@@ -22,8 +22,3 @@ struct WindowSheet: Identifiable {
     var kind: Kind
     var done: ((CreatedEntity) -> Void)?
 }
-
-extension EnvironmentValues {
-    /// Presents a sheet over this main window (set by `MainWindow`).
-    @Entry var presentSheet: ((WindowSheet) -> Void)?
-}

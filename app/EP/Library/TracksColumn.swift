@@ -13,8 +13,7 @@ struct TracksColumn: View {
     @Environment(Player.self) private var player
     /// The row whose sources popover is open (its state icon, or "Sources…").
     @State private var sourcesRowID: String?
-    @Environment(\.presentSheet) private var presentSheet
-    @Environment(\.openImport) private var openImport
+    @Environment(WindowModel.self) private var window: WindowModel?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -25,7 +24,7 @@ struct TracksColumn: View {
                 // Import… starts from the first track's link (the server says whether
                 // it imports it).
                 NoPlayableBanner(text: banner) {
-                    openImport?(browser.tracks.lazy.compactMap { $0.playability.link?.url }.first)
+                    window?.openImport(link: browser.tracks.lazy.compactMap { $0.playability.link?.url }.first)
                 }
             }
             content
@@ -132,14 +131,14 @@ struct TracksColumn: View {
             // ⌥↩ on a link-only track offers Import (§3.5): the import sheet with its link.
             .onKeyPress(.return, phases: .down) { press in
                 guard press.modifiers == .option, let row = browser.selectedTrack, row.playState == .linkOnly,
-                    let link = row.playability.link?.url, let openImport
+                    let link = row.playability.link?.url, let window
                 else { return .ignored }
-                openImport(link)
+                window.openImport(link: link)
                 return .handled
             }
             .contextMenu(forSelectionType: String.self) { ids in
                 if let row = ids.first.flatMap(row(id:)) {
-                    Button("Edit…") { presentSheet?(WindowSheet(kind: .edit(.recording(row.recordingID)))) }
+                    Button("Edit…") { window?.present(WindowSheet(kind: .edit(.recording(row.recordingID)))) }
                     Button("Sources…") { sourcesRowID = row.id }
                     Divider()
                     AddToPlaylistMenu(item: .init(row: row))
@@ -157,7 +156,7 @@ struct TracksColumn: View {
             .focusedValue(
                 \.editSelection,
                 browser.selectedTrack.map { row in
-                    { presentSheet?(WindowSheet(kind: .edit(.recording(row.recordingID)))) }
+                    { window?.present(WindowSheet(kind: .edit(.recording(row.recordingID)))) }
                 }
             )
             .accessibilityIdentifier("tracks.list")

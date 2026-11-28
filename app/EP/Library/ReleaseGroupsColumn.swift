@@ -12,7 +12,7 @@ struct ReleaseGroupsColumn: View {
     let moveRight: () -> Void
 
     @Environment(LibraryBrowser.self) private var browser
-    @Environment(\.presentSheet) private var presentSheet
+    @Environment(WindowModel.self) private var window: WindowModel?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -117,14 +117,14 @@ struct ReleaseGroupsColumn: View {
                 if let id = selection.first?.releaseGroupID,
                     let group = (browser.releaseGroups + browser.appearances).first(where: { $0.id == id })
                 {
-                    Button("Edit…") { presentSheet?(WindowSheet(kind: .edit(.releaseGroup(group.id)))) }
+                    Button("Edit…") { window?.present(WindowSheet(kind: .edit(.releaseGroup(group.id)))) }
                     Button("Copy Link") { copyNoteLink(group.link) }
                 }
             }
             .focusedValue(
                 \.editSelection,
                 browser.location.album?.releaseGroupID.map { id in
-                    { presentSheet?(WindowSheet(kind: .edit(.releaseGroup(id)))) }
+                    { window?.present(WindowSheet(kind: .edit(.releaseGroup(id)))) }
                 }
             )
             .onChange(of: browser.location.album) { _, album in
@@ -216,8 +216,7 @@ private struct LooseTracksRow: View {
 private struct NoReleasesView: View {
     let artist: Components.Schemas.ArtistDetail
 
-    @Environment(\.presentSheet) private var presentSheet
-    @Environment(\.openImport) private var openImport
+    @Environment(WindowModel.self) private var window: WindowModel?
 
     var body: some View {
         VStack(spacing: 12) {
@@ -241,11 +240,11 @@ private struct NoReleasesView: View {
             HStack(spacing: 8) {
                 Button("Add album by hand…") {
                     let credit = CreditPart(artistID: artist.id, name: artist.name, joinPhrase: "")
-                    presentSheet?(WindowSheet(kind: .create(kinds: [.album], name: "", credit: [credit])))
+                    window?.present(WindowSheet(kind: .create(kinds: [.album], name: "", credit: [credit])))
                 }
                 .accessibilityIdentifier("releaseGroups.addByHand")
-                Button("Import…") { openImport?(nil) }
-                    .disabled(openImport == nil)
+                Button("Import…") { window?.openImport(link: nil) }
+                    .disabled(window == nil)
                     .accessibilityIdentifier("releaseGroups.import")
             }
             .controlSize(.small)

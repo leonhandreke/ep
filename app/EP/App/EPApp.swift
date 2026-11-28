@@ -69,7 +69,7 @@ struct EPApp: App {
     var body: some Scene {
         WindowGroup("EP", id: "main", for: WindowTarget.self) { $target in
             MainWindow(
-                model: WindowModel(connection: connection, player: player, playlists: playlists),
+                model: WindowModel(connection: connection, player: player, playlists: playlists, imports: imports),
                 initialTarget: target?.target)
                 .environment(settings)
                 .environment(connection)

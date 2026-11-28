@@ -13,13 +13,13 @@ struct NoteEditor: View {
     @Environment(ServerConnection.self) private var connection
     @Environment(CoverImages.self) private var covers
     @Environment(\.openEntity) private var openEntity
-    @Environment(\.presentSheet) private var presentSheet
+    @Environment(WindowModel.self) private var window: WindowModel?
     @State private var height: CGFloat = 24
 
     var body: some View {
         NoteTextRepresentable(
             document: document, id: id, editable: connection.isConnected, connection: connection, covers: covers,
-            openEntity: openEntity, presentSheet: presentSheet, height: $height
+            openEntity: openEntity, window: window, height: $height
         )
         .frame(height: height)
         .frame(maxWidth: 720, alignment: .leading)
@@ -33,7 +33,7 @@ private struct NoteTextRepresentable: NSViewRepresentable {
     let connection: ServerConnection
     let covers: CoverImages
     let openEntity: OpenEntityAction?
-    let presentSheet: ((WindowSheet) -> Void)?
+    let window: WindowModel?
     @Binding var height: CGFloat
 
     func makeCoordinator() -> NoteEditorCoordinator {
@@ -61,7 +61,7 @@ private struct NoteTextRepresentable: NSViewRepresentable {
         let coordinator = context.coordinator
         coordinator.heightBinding = $height
         coordinator.openEntity = openEntity
-        coordinator.presentSheet = presentSheet
+        coordinator.windowModel = window
         coordinator.covers = covers
         view.isEditable = editable
         if !editable { coordinator.autocomplete.close() }
@@ -78,7 +78,8 @@ final class NoteEditorCoordinator: NSObject, NSTextViewDelegate {
     weak var textView: NoteTextView?
     var heightBinding: Binding<CGFloat>?
     var openEntity: OpenEntityAction?
-    var presentSheet: ((WindowSheet) -> Void)?
+    /// The window the editor is in: its sheets.
+    weak var windowModel: WindowModel?
     var covers: CoverImages?
     let autocomplete: LinkAutocomplete
     let popup = FloatingPopup()
@@ -298,8 +299,8 @@ final class NoteEditorCoordinator: NSObject, NSTextViewDelegate {
     /// "New album or recording…" and "Search MusicBrainz": a sheet; what it adds to the
     /// library is linked in place of the `[[` query.
     private func present(_ kind: WindowSheet.Kind, replacing query: LinkQuery) {
-        guard let presentSheet else { return NSSound.beep() }
-        presentSheet(
+        guard let windowModel else { return NSSound.beep() }
+        windowModel.present(
             WindowSheet(kind: kind) { [weak self] created in
                 self?.insertCreated(created, replacing: query)
             })

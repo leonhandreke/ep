@@ -23,7 +23,13 @@ final class WindowModel {
     /// What the search palette (⌘K, ⌘F) searches; it keeps what was typed while closed.
     let search: SearchStore
 
-    init(connection: ServerConnection, player: Player, playlists: PlaylistStore) {
+    /// The edit, create, MusicBrainz, import or review sheet over this window.
+    var sheet: WindowSheet?
+
+    @ObservationIgnored private let imports: ImportStore
+
+    init(connection: ServerConnection, player: Player, playlists: PlaylistStore, imports: ImportStore) {
+        self.imports = imports
         let navigation = WindowNavigation()
         self.navigation = navigation
         let artists = ArtistList(connection: connection)
@@ -47,4 +53,42 @@ final class WindowModel {
 
     /// The view shown: part of the window's location.
     var section: AppSection { navigation.location.section }
+
+    // MARK: - Sheets
+
+    /// Presents a sheet over this window (edit, create, MusicBrainz from the lists and the
+    /// note editor).
+    func present(_ sheet: WindowSheet) {
+        self.sheet = sheet
+    }
+
+    /// The import sheet, with a link to start from (⌘V, a link-only track's Import…).
+    func openImport(link: String?) {
+        sheet = WindowSheet(kind: .importer(link: link))
+    }
+
+    /// The import sheet opened for its jobs (⇧⌘I): the link field does not take the keyboard.
+    func openImports() {
+        sheet = WindowSheet(kind: .importer(link: nil, focusLink: false))
+    }
+
+    /// The toast's button: a job to review opens its review sheet; any other shows the
+    /// import sheet.
+    func open(_ toast: ImportStore.Toast) {
+        imports.dismissToast()
+        if toast.kind == .review {
+            sheet = WindowSheet(kind: .review(jobID: toast.jobID))
+        } else {
+            openImports()
+        }
+    }
+
+    /// File ▸ New Artist… / Album… / Recording…: an album or recording is credited to the
+    /// artist shown, to begin with.
+    func newEntity(_ kind: Creator.Kind) {
+        let credit =
+            kind == .artist || section != .library
+            ? [] : browser.artist.map { [CreditPart(artistID: $0.id, name: $0.name, joinPhrase: "")] } ?? []
+        sheet = WindowSheet(kind: .create(kinds: [kind], name: "", credit: credit))
+    }
 }

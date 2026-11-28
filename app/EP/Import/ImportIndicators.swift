@@ -115,9 +115,3 @@ struct ImportToast: View {
         .accessibilityIdentifier("import.toast")
     }
 }
-
-extension EnvironmentValues {
-    /// Opens the import sheet of this main window, with a link to start from (set by
-    /// `MainWindow`): Import… buttons, ⌥↩ on a link-only track.
-    @Entry var openImport: ((String?) -> Void)?
-}

@@ -45,8 +45,6 @@ struct MainWindow: View {
     @State private var playlistNamePrompt: PlaylistNamePrompt?
     /// The search palette (⌘K, ⌘F) while open.
     @State private var searchOpen = false
-    /// The edit, create or MusicBrainz sheet over this window.
-    @State private var sheet: WindowSheet?
     /// What this window was opened to show (⌥⌘-click), shown once connected.
     @State private var pendingTarget: OpenTarget?
     /// Tells this window apart for the import toast, which shows in the active window only.
@@ -90,7 +88,7 @@ struct MainWindow: View {
                     SearchPalette(store: model.search) { searchOpen = false }
                 }
             }
-            .background { PasteLinkMonitor { link in openImport(link: link) } }
+            .background { PasteLinkMonitor { link in model.openImport(link: link) } }
             .sheet(item: $playlistNamePrompt) { prompt in
                 PlaylistNameSheet(prompt: prompt) { name in
                     playlistNamePrompt = nil
@@ -107,7 +105,7 @@ struct MainWindow: View {
 
     @ViewBuilder private var toast: some View {
         if let toast = imports.toast, imports.showsToast(in: windowID) {
-            ImportToast(toast: toast) { open(toast) }
+            ImportToast(toast: toast) { model.open(toast) }
                 .padding(.trailing, 16)
                 .padding(.bottom, Metrics.playerBarHeight + 12)
                 .transition(.move(edge: .trailing).combined(with: .opacity))
@@ -121,7 +119,7 @@ struct MainWindow: View {
                 UnreachableBanner()
             }
             if showsEmptyLibrary {
-                EmptyLibraryView(importer: { openImport(link: nil) })
+                EmptyLibraryView(importer: { model.openImport(link: nil) })
             } else {
                 listsAndPanels
                     // §11.2: what was last loaded stays visible, at 55 % opacity.
@@ -177,31 +175,30 @@ struct MainWindow: View {
             .environment(browser)
             .environment(radio)
             .environment(playlistBrowser)
+            .environment(model)
             .environment(\.askPlaylistName) { playlistNamePrompt = $0 }
             .environment(\.openPlaylist) { playlistBrowser.navigate(to: $0) }
             .environment(\.openEntity, OpenEntityAction(handler: open))
             .environment(\.showTag) { tag in openSearch(tag: tag) }
-            .environment(\.presentSheet) { sheet = $0 }
-            .environment(\.openImport) { link in openImport(link: link) }
-            .sheet(item: $sheet) { sheet in
+            .sheet(item: $model.sheet) { sheet in
                 sheetView(sheet)
             }
             .toolbar {
                 MainToolbar(
                     section: sectionBinding, history: navigation, search: { openSearch(tag: nil) },
-                    importer: { openImport(link: nil) })
+                    importer: { model.openImport(link: nil) })
             }
             .toolbarBackground(Palette.bar, for: .windowToolbar)
             .focusedSceneValue(\.detailPanelsCollapsed, $detailPanelsCollapsed)
             .focusedSceneValue(\.history, navigation)
             .focusedSceneValue(\.showPlaying, showPlaying)
             .focusedSceneValue(\.openSearch) { openSearch(tag: nil) }
-            .focusedSceneValue(\.newEntity) { kind in newEntity(kind) }
+            .focusedSceneValue(\.newEntity) { kind in model.newEntity(kind) }
             .focusedSceneValue(\.section, sectionBinding)
             .focusedSceneValue(\.importClipboardLink) {
-                if let link = PasteLinkMonitor.MonitorView.link(on: .general) { openImport(link: link) }
+                if let link = PasteLinkMonitor.MonitorView.link(on: .general) { model.openImport(link: link) }
             }
-            .focusedSceneValue(\.openImports) { sheet = WindowSheet(kind: .importer(link: nil, focusLink: false)) }
+            .focusedSceneValue(\.openImports) { model.openImports() }
             // The server is the only source of truth and does not push: load once connected
             // (again after being unreachable), and reload when the window becomes active.
             .onChange(of: connection.isConnected, initial: true) { _, connected in
@@ -258,9 +255,9 @@ struct MainWindow: View {
         case .importer(let link, let focusLink):
             ImportSheet(
                 link: link, focusLink: focusLink,
-                review: { id in self.sheet = WindowSheet(kind: .review(jobID: id)) },
+                review: { id in model.present(WindowSheet(kind: .review(jobID: id))) },
                 showExisting: { ref in
-                    self.sheet = nil
+                    model.sheet = nil
                     open(OpenTarget(entity: ref), newWindow: false)
                 })
         case .review(let jobID):
@@ -268,34 +265,9 @@ struct MainWindow: View {
         }
     }
 
-    /// The import sheet, with a link to start from (⌘V, a link-only track's Import…).
-    private func openImport(link: String?) {
-        sheet = WindowSheet(kind: .importer(link: link))
-    }
-
-    /// The toast's button: a job to review opens its review sheet; any other shows the
-    /// import sheet.
-    private func open(_ toast: ImportStore.Toast) {
-        imports.dismissToast()
-        if toast.kind == .review {
-            sheet = WindowSheet(kind: .review(jobID: toast.jobID))
-        } else {
-            sheet = WindowSheet(kind: .importer(link: nil, focusLink: false))
-        }
-    }
-
     /// Something just created: shown in the Library.
     private func show(_ created: CreatedEntity) {
         open(OpenTarget(entity: created.ref), newWindow: false)
-    }
-
-    /// File ▸ New Artist… / Album… / Recording…: an album or recording is credited to the
-    /// artist shown, to begin with.
-    private func newEntity(_ kind: Creator.Kind) {
-        let credit =
-            kind == .artist || section != .library
-            ? [] : browser.artist.map { [CreditPart(artistID: $0.id, name: $0.name, joinPhrase: "")] } ?? []
-        sheet = WindowSheet(kind: .create(kinds: [kind], name: "", credit: credit))
     }
 
     /// Opens the search palette; a tag click opens it filtered to the tag, with nothing
@@ -370,11 +342,12 @@ struct MainWindow: View {
     let connection = ServerConnection(serverURL: AppSettings.defaultServerURL)
     let player = Player(connection: connection, engine: AudioOutput())
     let playlists = PlaylistStore(connection: connection)
-    MainWindow(model: WindowModel(connection: connection, player: player, playlists: playlists))
+    let imports = ImportStore(connection: connection)
+    MainWindow(model: WindowModel(connection: connection, player: player, playlists: playlists, imports: imports))
         .environment(connection)
         .environment(playlists)
         .environment(player)
-        .environment(ImportStore(connection: connection))
+        .environment(imports)
         .environment(CoverImages())
         .frame(width: 1440, height: 900)
 }

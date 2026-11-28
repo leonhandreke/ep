@@ -483,7 +483,7 @@ private struct NothingPlaying: View {
 private struct NoticeView: View {
     let notice: Player.Notice
     @Environment(\.openURL) private var openURL
-    @Environment(\.openImport) private var openImport
+    @Environment(WindowModel.self) private var window: WindowModel?
 
     var body: some View {
         HStack(spacing: 10) {
@@ -497,10 +497,10 @@ private struct NoticeView: View {
                 Button("Open in \(kind.displayName)") { openURL(url) }
                     .controlSize(.small)
                     .accessibilityIdentifier("player.notice.open")
-                Button("Import…") { openImport?(url.absoluteString) }
+                Button("Import…") { window?.openImport(link: url.absoluteString) }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
-                    .disabled(openImport == nil)
+                    .disabled(window == nil)
                     .accessibilityIdentifier("player.notice.import")
             }
         }
