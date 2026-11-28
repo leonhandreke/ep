@@ -4,7 +4,14 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from ep.models import ArtistCredit
-from tests.helpers import credit, make_artist, make_recording, make_release_group, make_track
+from tests.helpers import (
+    credit,
+    make_artist,
+    make_recording,
+    make_release_group,
+    make_track,
+    post,
+)
 
 
 def test_create_and_get_recording(client: TestClient) -> None:
@@ -163,3 +170,50 @@ def test_unknown_track_reference_is_a_validation_error(client: TestClient) -> No
     response = client.patch(f"/tracks/{track['id']}", json={"recording_id": missing})
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "recording_id"]
+
+
+def test_track_order_and_new_tracks(client: TestClient) -> None:
+    bjork = make_artist(client, "Björk")
+    album = make_release_group(client, bjork, "Medúlla")
+    first = post(
+        client,
+        "/tracks",
+        {"release_group_id": album["id"], "new_recording": {"title": "Pleasure Is All Mine"}},
+    )
+    assert first["position"] == 1
+    assert first["recording"]["artist_credit"]["name"] == "Björk"  # the album's credit
+    second = post(
+        client,
+        "/tracks",
+        {
+            "release_group_id": album["id"],
+            "new_recording": {
+                "title": "Where Is the Line",
+                "artist_credit": [
+                    {"artist_id": bjork["id"], "join_phrase": " feat. "},
+                    {"new_artist": {"name": "Robert Wyatt"}},
+                ],
+            },
+        },
+    )
+    assert second["position"] == 2
+    assert second["recording"]["artist_credit"]["name"] == "Björk feat. Robert Wyatt"
+    both = {"release_group_id": album["id"], "recording_id": first["recording"]["id"]}
+    response = client.post("/tracks", json={**both, "new_recording": {"title": "x"}})
+    assert response.status_code == 422
+
+    url = f"/release-groups/{album['id']}/track-order"
+    body = {
+        "tracks": [
+            {"id": second["id"], "disc": 1, "position": 1},
+            {"id": first["id"], "disc": 2, "position": 1},
+        ]
+    }
+    reordered = client.put(url, json=body).json()
+    assert [(t["id"], t["disc"], t["position"]) for t in reordered] == [
+        (second["id"], 1, 1),
+        (first["id"], 2, 1),
+    ]
+    assert client.put(url, json={"tracks": body["tracks"][:1]}).status_code == 422
+    same = [{**place, "disc": 1, "position": 1} for place in body["tracks"]]
+    assert client.put(url, json={"tracks": same}).status_code == 422

@@ -1,12 +1,17 @@
 import uuid
+from pathlib import Path
 
 from fastapi.testclient import TestClient
+from sqlmodel import Session
 
 from tests.helpers import (
+    TIMESTAMP,
     credit,
     make_artist,
+    make_episode_track,
     make_recording,
     make_release_group,
+    make_source,
     make_track,
     post,
 )
@@ -251,3 +256,55 @@ def test_list_artists_leaves_out_artists_that_only_appear(client: TestClient) ->
 
     make_release_group(client, rhye, "Woman")
     assert names() == ["Bonobo", "Empty", "Loose", "Rhye"]
+
+
+def test_artist_detail_filter_and_server_counts(
+    client: TestClient, session: Session, audio_dir: Path
+) -> None:
+    bjork = make_artist(client, "Björk")
+    make_artist(client, "Brant Bjork")
+    make_artist(client, "Nina Simone")
+    make_release_group(client, bjork, "Homogenic")
+    make_recording(client, bjork, "Loose One")
+    radio = make_artist(client, "Laurel Halo")
+    heard = make_recording(client, radio, "Heard")
+    episode_track = make_episode_track(
+        session, make_source(client, "file", uri=str(audio_dir / "song.m4a")), heard["id"], 0
+    )
+    detail = client.get(f"/artists/{bjork['id']}").json()
+    assert detail["counts"] == {
+        "release_groups": 1,
+        "loose_recordings": 1,
+        "appearances": 0,
+        "radio_episodes": 0,
+    }
+    radio_detail = client.get(f"/artists/{radio['id']}").json()
+    assert radio_detail["radio_only"] is True
+    assert radio_detail["counts"]["radio_episodes"] == 1
+    assert radio_detail["counts"]["loose_recordings"] == 0  # radio-only ones are hidden
+
+    names = [a["name"] for a in client.get("/artists", params={"q": "BJORK"}).json()]
+    assert names == ["Björk", "Brant Bjork"]
+    assert client.get("/artists", params={"q": "laurel"}).json() == []
+    assert len(client.get("/artists", params={"q": "laurel", "include_radio_only": True}).json())
+
+    server = client.get("/server").json()
+    assert server["version"]
+    assert server["counts"] == {
+        "artists": 3,
+        "radio_only_artists": 1,
+        "release_groups": 1,
+        "recordings": 2,
+        "tracks": 0,
+        "radio_shows": 1,
+        "radio_episodes": 1,
+    }
+    assert server["library_dir"]["host_path"] == server["library_dir"]["path"]
+    # The release group's radio appearances (none) and the recording's, with playback.
+    [appearance] = client.get(f"/recordings/{heard['id']}/radio-appearances").json()
+    assert appearance["playback"]["source_id"] == str(episode_track.source_id)
+
+
+def test_timestamps_have_milliseconds_in_utc(client: TestClient) -> None:
+    artist = make_artist(client)
+    assert TIMESTAMP.match(artist["created_at"]) and TIMESTAMP.match(artist["updated_at"])

@@ -3,8 +3,16 @@ from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
+from sqlmodel import Session
 
-from tests.helpers import make_artist, make_recording, make_release_group, make_track
+from tests.helpers import (
+    make_artist,
+    make_episode_track,
+    make_recording,
+    make_release_group,
+    make_source,
+    make_track,
+)
 
 COVER = (Path(__file__).parent / "fixtures" / "cover.png").read_bytes()
 
@@ -237,3 +245,34 @@ def test_search_other_scripts_by_prefix(client: TestClient) -> None:
     ):
         make_artist(client, name)
         assert titles(search(client, prefix, types="artist")) == [name], name
+
+
+def test_search_groups_counts_radio_and_tags(
+    client: TestClient, session: Session, audio_dir: Path
+) -> None:
+    bjork = make_artist(client, "Björk")
+    vespertine = make_release_group(client, bjork, "Vespertine")
+    cocoon = make_recording(client, bjork, "Cocoon", length_ms=268_000)
+    make_track(client, vespertine, cocoon)
+    make_recording(client, bjork, "Loose")
+    episode_track = make_episode_track(
+        session, make_source(client, "file", uri=str(audio_dir / "song.m4a")), cocoon["id"], 2000
+    )
+    hits = client.get("/search", params={"q": "bjork vesp"}).json()
+    [album] = [h for h in hits if h["type"] == "release_group"]
+    assert (album["track_count"], album["release_group_type"]) == (1, "album")
+    [episode] = [h for h in hits if h["type"] == "radio_episode"]
+    assert episode["radio_match"]["episode_track_id"] == str(episode_track.id)
+    assert episode["radio_match"]["recording"]["title"] == "Cocoon"
+    assert episode["radio_match"]["start_ms"] == 2000
+    [artist] = client.get("/search", params={"q": "bjork", "types": "artist"}).json()
+    assert (artist["release_group_count"], artist["loose_recording_count"]) == (1, 1)
+    [track] = client.get("/search", params={"q": "cocoon", "types": "recording"}).json()
+    assert (track["release_group_title"], track["length_ms"]) == ("Vespertine", 268_000)
+
+    # per_type caps each type; tag_id keeps only tagged entities.
+    capped = client.get("/search", params={"q": "bjork", "per_type": 1}).json()
+    assert max(sum(h["type"] == t for h in capped) for t in {h["type"] for h in capped}) == 1
+    [tag] = client.post(f"/entity-tags/recording/{cocoon['id']}", json={"name": "strings"}).json()
+    tagged = client.get("/search", params={"q": "bjork cocoon", "tag_id": tag["id"]}).json()
+    assert [h["title"] for h in tagged] == ["Cocoon"]
