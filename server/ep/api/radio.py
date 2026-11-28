@@ -36,12 +36,10 @@ from ep.models import (
     RadioEpisodeTrack,
     RadioShow,
     Recording,
-    Source,
-    SourceKind,
     WatchDir,
     rel,
 )
-from ep.radio import delete_episode, delete_show, delete_unused_recordings, radio_only_ids
+from ep.radio import RangeError, change_episode_track, delete_episode, delete_show
 from ep.settings import Settings
 
 router = APIRouter(prefix="/radio", tags=["radio"])
@@ -202,48 +200,14 @@ def update_radio_episode_track(
     track = session.get(RadioEpisodeTrack, id)
     if track is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"radio_episode_track {id} not found")
-    replaced: set[uuid.UUID] = set()
-    if body.recording_id is not MISSING and body.recording_id != track.recording_id:
-        if body.recording_id is not None:
-            get_or_422(session, Recording, body.recording_id, ("recording_id",))
-        if track.recording_id is not None:
-            replaced = radio_only_ids(session, [track.recording_id])
-        track.recording_id = body.recording_id
-        if track.source is not None:
-            track.source.recording_id = body.recording_id
-    if body.start_ms is not MISSING or body.end_ms is not MISSING:
-        slice_ = track.source or _new_slice(session, track, body.start_ms)
-        if body.start_ms is not MISSING:
-            slice_.start_ms = body.start_ms
-        if body.end_ms is not MISSING:
-            slice_.end_ms = body.end_ms
-        if slice_.end_ms is not None and slice_.end_ms <= (slice_.start_ms or 0):
-            raise unprocessable(("end_ms",), "must be after start_ms", slice_.end_ms, "value_error")
-        slice_.duration_ms = slice_.end_ms - (slice_.start_ms or 0) if slice_.end_ms else None
-        if body.offset_is_estimate is MISSING:
-            track.offset_is_estimate = False
-    if body.offset_is_estimate is not MISSING:
-        track.offset_is_estimate = body.offset_is_estimate
-    # A radio-only recording that no episode track plays any more goes (``ep.radio``).
-    delete_unused_recordings(session, replaced)
+    if body.recording_id is not MISSING and body.recording_id is not None:
+        get_or_422(session, Recording, body.recording_id, ("recording_id",))
+    try:
+        change_episode_track(
+            session, track, body.recording_id, body.start_ms, body.end_ms, body.offset_is_estimate
+        )
+    except RangeError as e:
+        raise unprocessable((e.field,), str(e), e.value, e.type) from None
     session.commit()
     session.refresh(track)
     return EpisodeTrackPlaybacks.load(session, [track], None).track(track)
-
-
-def _new_slice(session: Session, track: RadioEpisodeTrack, start_ms: int | object) -> Source:
-    episode = track.episode
-    if episode.source_id is None:
-        raise unprocessable(
-            ("start_ms",), "the episode has no audio file to slice", None, "value_error"
-        )
-    if start_ms is MISSING:
-        raise unprocessable(("start_ms",), "required for an entry without a range", None)
-    source = Source(
-        kind=SourceKind.slice,
-        parent_id=episode.source_id,
-        recording_id=track.recording_id,
-    )
-    session.add(source)
-    track.source = source
-    return source

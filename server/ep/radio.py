@@ -14,6 +14,7 @@ import uuid
 from collections.abc import Iterable
 from pathlib import Path
 
+from pydantic import MISSING
 from sqlalchemy import ColumnElement, and_, exists
 from sqlalchemy.orm import Mapped, aliased
 from sqlmodel import Session, col, select
@@ -142,6 +143,69 @@ def delete_unused_slices(session: Session, source_ids: Iterable[uuid.UUID]) -> N
         if session.exec(used).first() is None:
             session.delete(source)
     session.flush()
+
+
+class RangeError(ValueError):
+    """A time range an episode track cannot have: the ``field`` at fault, why
+    (``str()``), the value given and the kind of error (as in a 422's ``type``)."""
+
+    def __init__(self, field: str, message: str, value: object, type: str) -> None:
+        super().__init__(message)
+        self.field, self.value, self.type = field, value, type
+
+
+def change_episode_track(
+    session: Session,
+    track: RadioEpisodeTrack,
+    recording_id: uuid.UUID | MISSING | None = MISSING,
+    start_ms: int | MISSING = MISSING,
+    end_ms: int | MISSING | None = MISSING,
+    offset_is_estimate: bool | MISSING = MISSING,
+) -> None:
+    """Re-point an episode track to another recording (an existing one, or None) and/or
+    change its time range within the episode (``MISSING``: as it is). The track's slice
+    follows: it plays the new recording, and its range is the track's. A track without
+    a slice gets one when a range is given (``RangeError`` if the episode has no file or
+    no ``start_ms`` is given). A new range is no estimate unless ``offset_is_estimate``
+    says so. The previous recording is deleted if it was radio-only and no episode track
+    plays it any more (``delete_unused_recordings``)."""
+    replaced: set[uuid.UUID] = set()
+    if recording_id is not MISSING and recording_id != track.recording_id:
+        if track.recording_id is not None:
+            replaced = radio_only_ids(session, [track.recording_id])
+        track.recording_id = recording_id
+        if track.source is not None:
+            track.source.recording_id = recording_id
+    if start_ms is not MISSING or end_ms is not MISSING:
+        slice_ = track.source or _new_slice(session, track, start_ms)
+        if start_ms is not MISSING:
+            slice_.start_ms = start_ms
+        if end_ms is not MISSING:
+            slice_.end_ms = end_ms
+        if slice_.end_ms is not None and slice_.end_ms <= (slice_.start_ms or 0):
+            raise RangeError("end_ms", "must be after start_ms", slice_.end_ms, "value_error")
+        slice_.duration_ms = slice_.end_ms - (slice_.start_ms or 0) if slice_.end_ms else None
+        if offset_is_estimate is MISSING:
+            track.offset_is_estimate = False
+    if offset_is_estimate is not MISSING:
+        track.offset_is_estimate = offset_is_estimate
+    delete_unused_recordings(session, replaced)
+
+
+def _new_slice(session: Session, track: RadioEpisodeTrack, start_ms: int | MISSING) -> Source:
+    episode = track.episode
+    if episode.source_id is None:
+        raise RangeError("start_ms", "the episode has no audio file to slice", None, "value_error")
+    if start_ms is MISSING:
+        raise RangeError("start_ms", "required for an entry without a range", None, "not_found")
+    source = Source(
+        kind=SourceKind.slice,
+        parent_id=episode.source_id,
+        recording_id=track.recording_id,
+    )
+    session.add(source)
+    track.source = source
+    return source
 
 
 def delete_episode(

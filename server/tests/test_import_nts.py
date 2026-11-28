@@ -309,8 +309,31 @@ def test_entry_answer_and_manual_edits_survive_reimport(
     response = client.patch(f"/radio/episode-tracks/{entry.id}", json={"recording_id": None})
     assert response.status_code == 200
     assert response.json()["recording"] is None
-    assert client.patch(f"/radio/episode-tracks/{entry.id}", json={"end_ms": 1}).status_code == 422
+    response = client.patch(f"/radio/episode-tracks/{entry.id}", json={"end_ms": 1})
+    assert response.status_code == 422
+    assert response.json()["detail"] == [
+        {
+            "type": "value_error",
+            "loc": ["body", "end_ms"],
+            "msg": "must be after start_ms",
+            "input": 1,
+        }
+    ]
     assert entry.episode_id == episode.id
+    # A track without a range gets a slice only with a start.
+    untimed = episode_tracks(session)[5]
+    untimed.source_id = None  # as a track the station gave no time
+    session.commit()
+    response = client.patch(f"/radio/episode-tracks/{untimed.id}", json={"end_ms": 1000})
+    assert response.status_code == 422
+    assert response.json()["detail"] == [
+        {
+            "type": "not_found",
+            "loc": ["body", "start_ms"],
+            "msg": "required for an entry without a range",
+            "input": None,
+        }
+    ]
 
 
 def test_fetch_failures_are_issues(
