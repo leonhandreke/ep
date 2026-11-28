@@ -9,9 +9,12 @@ rolled back afterwards, so tests do not see each other's data.
 import base64
 import os
 import subprocess
+import uuid
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
+import httpx2
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -23,9 +26,15 @@ from sqlalchemy import Engine, create_engine, make_url, text
 from sqlmodel import Session
 
 from ep.db import get_session
+from ep.importers.framework import Importer
+from ep.importers.nts import NtsImporter
 from ep.jobs.queue import defer_app
 from ep.main import app
+from ep.models import ImportKind, JobState
 from ep.settings import Settings, get_settings
+from tests.fakes import FakeYtDlp, nts_transport
+from tests.helpers import make_artist, make_recording, make_release_group, make_track, post
+from tests.imports import EVANGELINE_ISRC, run_queued
 
 SERVER_DIR = Path(__file__).resolve().parent.parent
 
@@ -167,3 +176,76 @@ def audio_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     opus_file.save()
     (directory / "notes.txt").write_text("not audio")
     return directory
+
+
+@pytest.fixture
+def ytdlp() -> FakeYtDlp:
+    return FakeYtDlp()
+
+
+@pytest.fixture
+def responses() -> dict[str, httpx2.Response]:
+    """NTS API responses that replace the fixtures, by URL."""
+    return {}
+
+
+@pytest.fixture
+def run(
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    responses: dict[str, httpx2.Response],
+):
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
+    }
+
+    def run() -> dict[uuid.UUID, JobState | None]:
+        return run_queued(session, job_queue, settings, importers=importers)
+
+    return run
+
+
+@pytest.fixture
+def library(client: TestClient, audio_dir: Path) -> dict[str, Any]:
+    """What the library has before the import: "Evangeline" on a Cocteau Twins album
+    (with its ISRC, and a file), "Ruth Marie" as a loose recording with a YouTube file,
+    and two recordings "Limbo" by YMO that are equally good matches."""
+    cocteau = make_artist(client, "Cocteau Twins")
+    album = make_release_group(client, cocteau, "Four-Calendar Café")
+    evangeline = make_recording(client, cocteau, "Evangeline", length_ms=262000)
+    make_track(client, album, evangeline, 1)
+    post(
+        client,
+        f"/recordings/{evangeline['id']}/external-ids",
+        {"scheme": "isrc", "value": EVANGELINE_ISRC},
+    )
+    album_file = post(
+        client,
+        "/sources",
+        {"kind": "file", "uri": str(audio_dir / "album.flac"), "recording_id": evangeline["id"]},
+    )
+    kozelek = make_artist(client, "Mark Kozelek")
+    ruth = make_recording(client, kozelek, "Ruth Marie", length_ms=365000)
+    link = post(client, "/sources", {"kind": "youtube", "uri": "https://www.youtube.com/watch?v=r"})
+    post(
+        client,
+        "/sources",
+        {
+            "kind": "file",
+            "uri": str(audio_dir / "song.mp3"),
+            "parent_id": link["id"],
+            "recording_id": ruth["id"],
+        },
+    )
+    ymo = make_artist(client, "YMO")
+    limbos = [make_recording(client, ymo, "Limbo", length_ms=length) for length in (240000, 300000)]
+    return {
+        "evangeline": evangeline,
+        "album_file": album_file,
+        "ruth": ruth,
+        "kozelek": kozelek,
+        "cocteau": cocteau,
+        "limbos": limbos,
+    }

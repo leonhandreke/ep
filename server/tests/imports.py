@@ -1,21 +1,23 @@
 """Helpers for import tests: generated album folders and running queued jobs."""
 
+import json
 import uuid
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+import httpx2
 from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
-from sqlmodel import Session
+from sqlmodel import Session, SQLModel, func, select
 
 from ep.importers.folder import FolderImporter
 from ep.importers.framework import Importer, run_job
 from ep.jobs.queue import RUN_IMPORT
 from ep.jobs.tasks import IMPORTERS
-from ep.models import ImportKind, JobState
+from ep.models import ImportKind, JobState, RadioEpisodeTrack
 from ep.settings import Settings
-from tests.fakes import ffmpeg_output, web_transport
+from tests.fakes import NTS, NTS_EPISODE, NTS_EPISODE_API, ffmpeg_output, web_transport
 from tests.mock_musicbrainz import MockMusicBrainz
 
 # The worker's importers, but no folder import fetches from the real Cover Art Archive.
@@ -77,3 +79,39 @@ def review(client: TestClient, job_id: str, *answers: dict[str, Any]) -> dict[st
     response = client.post(f"/imports/{job_id}/review", json={"answers": list(answers)})
     assert response.status_code == 200, response.text
     return response.json()
+
+
+ENTRIES = 32
+
+
+EVANGELINE_ISRC = "GBF089390057"
+
+
+LIMBO_POSITION = 18
+
+
+def count(session: Session, model: type[SQLModel]) -> int:
+    return session.exec(select(func.count()).select_from(model)).one()
+
+
+def start(client: TestClient, url: str = NTS_EPISODE + "?utm_source=x") -> dict[str, Any]:
+    response = client.post("/imports", json={"kind": "nts", "input": url})
+    assert response.status_code == 201, response.text
+    job = response.json()
+    assert job["input"] == NTS_EPISODE
+    return job
+
+
+def episode_tracks(session: Session) -> dict[int, RadioEpisodeTrack]:
+    rows = session.exec(select(RadioEpisodeTrack)).all()
+    return {row.position: row for row in rows}
+
+
+def _episode_data() -> dict[str, Any]:
+    return json.loads((NTS / "episode_early-bird-show-w-pam-12th-november-2026.json").read_bytes())
+
+
+def _serve(responses: dict[str, httpx2.Response], data: dict[str, Any]) -> None:
+    tracklist = data["embeds"]["tracklist"]
+    tracklist["metadata"]["resultset"]["count"] = len(tracklist["results"])
+    responses[NTS_EPISODE_API] = httpx2.Response(200, content=json.dumps(data).encode())

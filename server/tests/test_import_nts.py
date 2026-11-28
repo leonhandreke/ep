@@ -1,25 +1,17 @@
-"""NTS import end to end: the saved API responses, fake downloads, radio rows and endpoints."""
+"""NTS import end to end: the saved API responses, fake downloads and radio rows."""
 
-import json
 import uuid
 from pathlib import Path
 from typing import Any
 
 import httpx2
-import pytest
 from fastapi.testclient import TestClient
-from procrastinate.testing import InMemoryConnector
-from sqlmodel import Session, SQLModel, func, select
+from sqlmodel import Session, select
 
-from ep.importers.framework import Importer
-from ep.importers.nts import NtsImporter
 from ep.models import (
     Artist,
     EntityType,
     ExternalId,
-    ImportKind,
-    JobState,
-    Note,
     RadioEpisode,
     RadioEpisodeTrack,
     RadioShow,
@@ -27,114 +19,23 @@ from ep.models import (
     Source,
     SourceKind,
 )
-from ep.playback import playabilities
-from ep.radio import _deletable_audio, radio_only_ids
 from ep.settings import Settings
 from tests.fakes import (
-    NTS,
     NTS_EPISODE,
     NTS_EPISODE_API,
     NTS_SOUNDCLOUD,
     FakeYtDlp,
-    nts_transport,
 )
-from tests.helpers import make_artist, make_recording, make_release_group, make_track, post
-from tests.imports import get_job, review, run_queued
-from tests.test_query_counts import count_selects
-
-ENTRIES = 32
-EVANGELINE_ISRC = "GBF089390057"
-LIMBO_POSITION = 18
-
-
-def count(session: Session, model: type[SQLModel]) -> int:
-    return session.exec(select(func.count()).select_from(model)).one()
-
-
-@pytest.fixture
-def ytdlp() -> FakeYtDlp:
-    return FakeYtDlp()
-
-
-@pytest.fixture
-def responses() -> dict[str, httpx2.Response]:
-    """NTS API responses that replace the fixtures, by URL."""
-    return {}
-
-
-@pytest.fixture
-def run(
-    session: Session,
-    job_queue: InMemoryConnector,
-    settings: Settings,
-    ytdlp: FakeYtDlp,
-    responses: dict[str, httpx2.Response],
-):
-    importers: dict[ImportKind, Importer] = {
-        ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
-    }
-
-    def run() -> dict[uuid.UUID, JobState | None]:
-        return run_queued(session, job_queue, settings, importers=importers)
-
-    return run
-
-
-def start(client: TestClient, url: str = NTS_EPISODE + "?utm_source=x") -> dict[str, Any]:
-    response = client.post("/imports", json={"kind": "nts", "input": url})
-    assert response.status_code == 201, response.text
-    job = response.json()
-    assert job["input"] == NTS_EPISODE
-    return job
-
-
-@pytest.fixture
-def library(client: TestClient, audio_dir: Path) -> dict[str, Any]:
-    """What the library has before the import: "Evangeline" on a Cocteau Twins album
-    (with its ISRC, and a file), "Ruth Marie" as a loose recording with a YouTube file,
-    and two recordings "Limbo" by YMO that are equally good matches."""
-    cocteau = make_artist(client, "Cocteau Twins")
-    album = make_release_group(client, cocteau, "Four-Calendar Café")
-    evangeline = make_recording(client, cocteau, "Evangeline", length_ms=262000)
-    make_track(client, album, evangeline, 1)
-    post(
-        client,
-        f"/recordings/{evangeline['id']}/external-ids",
-        {"scheme": "isrc", "value": EVANGELINE_ISRC},
-    )
-    album_file = post(
-        client,
-        "/sources",
-        {"kind": "file", "uri": str(audio_dir / "album.flac"), "recording_id": evangeline["id"]},
-    )
-    kozelek = make_artist(client, "Mark Kozelek")
-    ruth = make_recording(client, kozelek, "Ruth Marie", length_ms=365000)
-    link = post(client, "/sources", {"kind": "youtube", "uri": "https://www.youtube.com/watch?v=r"})
-    post(
-        client,
-        "/sources",
-        {
-            "kind": "file",
-            "uri": str(audio_dir / "song.mp3"),
-            "parent_id": link["id"],
-            "recording_id": ruth["id"],
-        },
-    )
-    ymo = make_artist(client, "YMO")
-    limbos = [make_recording(client, ymo, "Limbo", length_ms=length) for length in (240000, 300000)]
-    return {
-        "evangeline": evangeline,
-        "album_file": album_file,
-        "ruth": ruth,
-        "kozelek": kozelek,
-        "cocteau": cocteau,
-        "limbos": limbos,
-    }
-
-
-def episode_tracks(session: Session) -> dict[int, RadioEpisodeTrack]:
-    rows = session.exec(select(RadioEpisodeTrack)).all()
-    return {row.position: row for row in rows}
+from tests.imports import (
+    ENTRIES,
+    EVANGELINE_ISRC,
+    LIMBO_POSITION,
+    count,
+    episode_tracks,
+    get_job,
+    review,
+    start,
+)
 
 
 def test_import_episode(
@@ -376,304 +277,3 @@ def test_download_failure_is_an_issue(
     run()
     assert get_job(client, job["id"])["state"] == "done"
     assert count(session, RadioEpisodeTrack) == ENTRIES
-
-
-def test_radio_only_filtering_and_playback(
-    client: TestClient, session: Session, run: Any, library: dict[str, Any], audio_dir: Path
-) -> None:
-    start(client)
-    run()
-    names = {a["name"] for a in client.get("/artists").json()}
-    assert {"Cocteau Twins", "Mark Kozelek", "YMO"} <= names
-    assert "Nigel Peake" not in names
-    everyone = {a["name"] for a in client.get("/artists?include_radio_only=true").json()}
-    assert "Nigel Peake" in everyone
-    peake = session.exec(select(Artist).where(Artist.name == "Nigel Peake")).one()
-    assert client.get(f"/artists/{peake.id}/recordings").json() == []
-    [recording] = client.get(f"/artists/{peake.id}/recordings?include_radio_only=true").json()
-    assert recording["title"] == "NORTH SIX PARTS"
-    kozelek = client.get(f"/artists/{library['kozelek']['id']}/recordings").json()
-    assert [r["title"] for r in kozelek] == ["Ruth Marie"]
-    # Search hides radio-only artists and recordings by default.
-    assert not [h for h in client.get("/search?q=nigel peake").json() if h["type"] == "artist"]
-    hits = client.get("/search?q=nigel peake&include_radio_only=true").json()
-    assert any(h["type"] == "artist" and h["title"] == "Nigel Peake" for h in hits)
-    hits = client.get("/search?q=north six parts").json()
-    assert not [h for h in hits if h["type"] == "recording"]
-    assert any(
-        h["type"] == "recording"
-        for h in client.get("/search?q=north six parts&include_radio_only=true").json()
-    )
-
-    # A radio-only recording that gets a proper file is no longer radio-only, and plays
-    # the file, not the radio slice (older as it is).
-    peake_id = session.exec(select(Recording.id).where(Recording.title == "NORTH SIX PARTS")).one()
-    [entry] = [t for t in episode_tracks(session).values() if t.recording_id == peake_id]
-    file = post(
-        client,
-        "/sources",
-        {"kind": "file", "uri": str(audio_dir / "song.m4a"), "recording_id": str(peake_id)},
-    )
-    peake = session.get_one(Recording, peake_id)
-    playback = playabilities(session, [peake])[peake_id].playback
-    assert playback is not None
-    assert str(playback.source_id) == file["id"] and playback.source_id != entry.source_id
-    names = {a["name"] for a in client.get("/artists").json()}
-    assert "Nigel Peake" in names
-    # Evangeline: the album track plays the album file.
-    rg_tracks = client.get(f"/release-groups/{_release_group_of(client, library)}/tracks").json()
-    assert rg_tracks[0]["playability"]["playback"]["source_id"] == library["album_file"]["id"]
-
-
-def _release_group_of(client: TestClient, library: dict[str, Any]) -> str:
-    detail = client.get(f"/recordings/{library['evangeline']['id']}").json()
-    return detail["tracks"][0]["release_group"]["id"]
-
-
-def test_radio_endpoints(
-    client: TestClient, session: Session, run: Any, library: dict[str, Any], settings: Settings
-) -> None:
-    start(client)
-    run()
-    [show] = client.get("/radio/shows").json()
-    assert show["name"] == "The Early Bird Show w/ PAM"
-    assert show["image_url"].startswith(f"/covers/radio-show/{show['id']}?v=")
-    assert client.get(show["image_url"]).headers["content-type"] == "image/png"
-    assert client.get(f"/radio/shows/{show['id']}").json() == {**show, "episode_count": 1}
-    [episode] = client.get(f"/radio/shows/{show['id']}/episodes").json()
-    assert episode["url"] == NTS_EPISODE and episode["location"] == "Paris"
-    assert client.get(episode["image_url"]).status_code == 200
-
-    detail = client.get(f"/radio/episodes/{episode['id']}").json()
-    assert detail["show"]["id"] == show["id"]
-    assert detail["playback"]["file_source_id"] == episode["source_id"]
-    assert detail["playback"]["start_ms"] == 0
-    tracks = detail["tracks"]
-    assert [t["position"] for t in tracks] == list(range(1, ENTRIES + 1))
-    first = tracks[0]
-    assert (first["start_ms"], first["end_ms"], first["offset_is_estimate"]) == (8000, 430000, True)
-    assert first["playback"]["file_source_id"] == episode["source_id"]
-    assert (first["playback"]["start_ms"], first["playback"]["end_ms"]) == (8000, 430000)
-    assert first["in_library"] is False and first["library_playback"] is None
-    assert first["recording"]["artist_credit"]["name"] == "Nigel Peake"
-    ruth = tracks[4]
-    assert ruth["recording"]["id"] == library["ruth"]["id"]
-    assert ruth["in_library"] is True and ruth["library_playback"]["file_source_id"]
-    assert tracks[LIMBO_POSITION - 1]["recording"] is None
-    # The slice streams the episode file.
-    stream = client.get(f"/sources/{first['source_id']}/stream", headers={"Range": "bytes=0-9"})
-    assert stream.status_code == 206
-
-    # Appearances.
-    [appearance] = client.get(f"/recordings/{library['ruth']['id']}/radio-appearances").json()
-    assert appearance["episode"]["id"] == episode["id"]
-    assert appearance["show"]["id"] == show["id"]
-    assert (appearance["position"], appearance["start_ms"]) == (5, 1044000)
-    by_artist = client.get(f"/artists/{library['kozelek']['id']}/radio-appearances").json()
-    assert [a["episode_track_id"] for a in by_artist] == [appearance["episode_track_id"]]
-    assert client.get(f"/recordings/{uuid.uuid4()}/radio-appearances").status_code == 404
-
-    # Search and resolve.
-    hits = client.get("/search?q=early bird&types=radio_show&types=radio_episode").json()
-    assert {(h["type"], h["id"]) for h in hits} == {
-        ("radio_show", show["id"]),
-        ("radio_episode", episode["id"]),
-    }
-    episode_hit = next(h for h in hits if h["type"] == "radio_episode")
-    assert (episode_hit["subtitle"], episode_hit["date"]) == (
-        "The Early Bird Show w/ PAM",
-        "2026-11-12",
-    )
-    assert episode_hit["cover_url"] == episode["image_url"] and episode_hit["mbid"] is None
-    for type, id in ("radio_show", show["id"]), ("radio_episode", episode["id"]):
-        assert client.get(f"/resolve/{type}/{id}").json() == {"type": type, "id": id}
-
-    # Edits.
-    response = client.patch(f"/radio/shows/{show['id']}", json={"description": "Dawn chorus"})
-    assert response.json()["description"] == "Dawn chorus"
-    response = client.patch(
-        f"/radio/episodes/{episode['id']}", json={"location": None, "name": "PAM & Alice"}
-    )
-    assert (response.json()["location"], response.json()["name"]) == (None, "PAM & Alice")
-
-    # Deleting the episode removes what only it knew; library recordings stay.
-    recordings, artists = count(session, Recording), count(session, Artist)
-    audio = Path(session.get_one(Source, uuid.UUID(episode["source_id"])).uri or "")
-    response = client.delete(f"/radio/episodes/{episode['id']}?delete_audio=true")
-    assert response.status_code == 204, response.text
-    session.expire_all()
-    assert count(session, RadioEpisodeTrack) == 0
-    assert count(session, Recording) == recordings - (ENTRIES - 3)
-    assert count(session, Artist) < artists
-    for kept in (library["evangeline"], library["ruth"], *library["limbos"]):
-        assert session.get(Recording, uuid.UUID(kept["id"])) is not None
-    assert session.exec(select(Artist).where(Artist.name == "Nigel Peake")).first() is None
-    kinds = set(session.exec(select(Source.kind)).all())
-    assert SourceKind.slice not in kinds and SourceKind.nts not in kinds
-    assert SourceKind.soundcloud not in kinds
-    assert not audio.exists()
-    assert list((settings.library_dir / "_covers" / "radio-episode").iterdir()) == []
-    assert client.delete(f"/radio/shows/{show['id']}").status_code == 204
-    assert count(session, RadioShow) == 0
-
-
-def test_radio_list_query_counts(
-    client: TestClient, session: Session, run: Any, library: dict[str, Any]
-) -> None:
-    start(client)
-    run()
-    show = session.exec(select(RadioShow)).one()
-    episode = session.exec(select(RadioEpisode)).one()
-    for path, expected in [
-        # Paged lists: one more for the total.
-        ("/radio/shows", 2),
-        (f"/radio/shows/{show.id}/episodes", 3),
-        # episode + show, tracks + recordings + credits, credit names, sources + ancestors
-        (f"/radio/episodes/{episode.id}", 4),
-        # recording, entries + episodes + shows + recording credits + slices, names,
-        # slices + ancestors
-        (f"/recordings/{library['ruth']['id']}/radio-appearances", 4),
-        (f"/artists/{library['kozelek']['id']}/radio-appearances", 4),
-        ("/artists", 2),
-        # artist, total, recordings + credits, names, sources + ancestors
-        (f"/artists/{library['kozelek']['id']}/recordings", 5),
-    ]:
-        with count_selects(session) as statements:
-            response = client.get(path)
-        assert response.status_code == 200, response.text
-        assert len(statements) == expected, (path, "\n\n".join(statements))
-
-
-def _episode_data() -> dict[str, Any]:
-    return json.loads((NTS / "episode_early-bird-show-w-pam-12th-november-2026.json").read_bytes())
-
-
-def _serve(responses: dict[str, httpx2.Response], data: dict[str, Any]) -> None:
-    tracklist = data["embeds"]["tracklist"]
-    tracklist["metadata"]["resultset"]["count"] = len(tracklist["results"])
-    responses[NTS_EPISODE_API] = httpx2.Response(200, content=json.dumps(data).encode())
-
-
-def test_delete_audio_only_deletes_library_files(tmp_path: Path) -> None:
-    library = tmp_path / "library"
-    watched = tmp_path / "watch"
-    (library / "_radio").mkdir(parents=True)
-    watched.mkdir()
-    inside = library / "_radio" / "episode.opus"
-    outside = watched / "episode.opus"
-    for path in inside, outside:
-        path.write_bytes(b"audio")
-    (library / "link.opus").symlink_to(outside)
-    (library / "watch").symlink_to(watched, target_is_directory=True)
-
-    def deletable(uri: Path | str, managed: bool = True, protected: tuple[Path, ...] = (watched,)):
-        source = Source(kind=SourceKind.file, uri=str(uri), managed=managed)
-        return _deletable_audio(source, library, protected)
-
-    assert deletable(inside) == inside.resolve()
-    assert deletable(inside, managed=False) is None
-    assert deletable(library / ".." / "watch" / "episode.opus") is None
-    assert deletable(outside) is None
-    assert deletable(library / "link.opus") is None
-    assert deletable(library / "watch" / "episode.opus") is None
-    assert deletable(library / "_radio" / "missing.opus") is None
-    # A watched directory inside the library.
-    assert deletable(inside, protected=(library / "_radio",)) is None
-    assert inside.exists() and outside.exists()
-
-
-# Tags and notes
-
-
-def entity_tags(client: TestClient, type: str, id: object) -> list[str]:
-    response = client.get(f"/entity-tags/{type}/{id}")
-    assert response.status_code == 200, response.text
-    return [tag["name"] for tag in response.json()]
-
-
-def test_annotated_radio_recordings_are_kept(
-    client: TestClient,
-    session: Session,
-    run: Any,
-    library: dict[str, Any],
-    responses: dict[str, httpx2.Response],
-) -> None:
-    """Deleting an episode, re-importing it or re-pointing an entry deletes the
-    recordings only radio knew, but never one with a note, a tag or a link to it (the
-    user's writing is never deleted as a side effect); the episode's own note goes."""
-    start(client)
-    run()
-    tracks = episode_tracks(session)
-    radio_only = radio_only_ids(
-        session, (t.recording_id for t in tracks.values() if t.recording_id)
-    )
-    positions = [p for p in sorted(tracks) if tracks[p].recording_id in radio_only][:5]
-    assert positions[0] == 1
-    made = {p: session.get_one(Recording, tracks[p].recording_id) for p in positions}
-    noted, tagged, linked, repointed, plain = made.values()
-    noted_artist = noted.artist_credit.names[0].artist
-    put = {"base_updated_at": None}
-    assert client.put(f"/notes/recording/{noted.id}", json={**put, "body": "!"}).status_code == 200
-    assert client.post(f"/entity-tags/recording/{tagged.id}", json={"name": "x"}).status_code == 200
-    author = library["kozelek"]["id"]
-    episode = session.exec(select(RadioEpisode)).one()
-    body = f"[[recording:{linked.id}|this]] on [[radio_episode:{episode.id}|the show]]"
-    assert client.put(f"/notes/artist/{author}", json={**put, "body": body}).status_code == 200
-    put_note = client.put(f"/notes/recording/{repointed.id}", json={**put, "body": "keep"})
-    assert put_note.status_code == 200
-    episode_note = client.put(f"/notes/radio_episode/{episode.id}", json={**put, "body": "ep"})
-    assert episode_note.status_code == 200
-
-    # Re-pointing the entry away from an annotated recording keeps it.
-    response = client.patch(
-        f"/radio/episode-tracks/{tracks[positions[3]].id}",
-        json={"recording_id": library["ruth"]["id"]},
-    )
-    assert response.status_code == 200, response.text
-    session.expire_all()
-    assert session.get(Recording, repointed.id) is not None
-
-    # NTS drops the first entry from the tracklist: its recording has a note, it stays.
-    data = _episode_data()
-    del data["embeds"]["tracklist"]["results"][0]
-    _serve(responses, data)
-    start(client, NTS_EPISODE)
-    run()
-    session.expire_all()
-    assert session.get(Recording, noted.id) is not None
-
-    kept = [recording.id for recording in (noted, tagged, linked, repointed)]
-    plain_id = plain.id
-    assert client.delete(f"/radio/episodes/{episode.id}").status_code == 204
-    session.expire_all()
-    assert all(session.get(Recording, id) is not None for id in kept)
-    assert session.get(Recording, plain_id) is None
-    assert session.get(Artist, noted_artist.id) is not None
-    # Kept recordings are in no tracklist: no longer hidden as radio-only.
-    assert radio_only_ids(session, kept) == set()
-    # The episode's note went; the link to it is broken, the text stays.
-    assert client.get(f"/notes/recording/{kept[0]}").json()["body"] == "!"
-    note = client.get(f"/notes/artist/{author}").json()
-    assert note["body"] == body
-    assert [link["target"] is None for link in note["links"]] == [False, True]
-    assert session.exec(select(Note).where(Note.entity_type == "radio_episode")).all() == []
-
-
-def test_annotated_artist_of_a_deleted_radio_recording_is_kept(
-    client: TestClient, session: Session, run: Any, library: dict[str, Any]
-) -> None:
-    start(client)
-    run()
-    entry = episode_tracks(session)[1]
-    recording = session.get_one(Recording, entry.recording_id)
-    artist = recording.artist_credit.names[0].artist
-    response = client.post(f"/entity-tags/artist/{artist.id}", json={"name": "favourite"})
-    assert response.status_code == 200
-    response = client.patch(
-        f"/radio/episode-tracks/{entry.id}", json={"recording_id": library["ruth"]["id"]}
-    )
-    assert response.status_code == 200
-    session.expire_all()
-    assert session.get(Recording, recording.id) is None
-    assert session.get(Artist, artist.id) is not None
-    assert entity_tags(client, "artist", artist.id) == ["favourite"]
