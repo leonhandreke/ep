@@ -234,8 +234,8 @@ uv run python -m ep.seed --database-url postgresql+psycopg://ep:ep@localhost:543
 
 `ep/seed.py` migrates, refuses a database with data and a non-empty directory or one
 under `~/Music`, and writes a small fixed library (every play state, a multi-disc and
-a single-file album, a radio show with two episodes, notes with links and a broken
-one, tags, jobs in each state, among them an NTS review with a 34-entry tracklist and
+a single-file album, a radio show with two episodes, a playlist with an album track, a
+radio entry and a loose track, notes with links and a broken one, tags, jobs in each state, among them an NTS review with a 34-entry tracklist and
 three uncertain entries) with generated audio and covers. The audio covers every
 decoder path: FLAC, MP3, AAC in M4A, Ogg Vorbis (Sigur Rós), WebM/Opus (the YouTube loose
 track "Loose Tone") and Ogg Opus (the episode "Homage to the night shift"; the other
@@ -587,9 +587,36 @@ docker rm -f ep-harness-db && rm -rf "$D"     # tear down
   import creates the entity**: re-importing never brings back a removed tag. YouTube
   video tags are not used (keyword noise).
 - Never deleted as a side effect: a recording radio created that has a note, a tag or
-  an inbound link outlives its tracklist entries (`delete_unused_recordings`), and so
+  an inbound link (or is in a playlist) outlives its tracklist entries
+  (`delete_unused_recordings`), and so
   does an annotated artist left uncredited. No code path merges two entities (attaching
   an incoming track to a library recording moves nothing), so no note is ever merged.
+
+## Playlists
+
+- Tables (`ep.models.playlist`, migration 0014): `playlist` (`name`, non-empty, not
+  unique), `playlist_item` (`position`, 0-based, unique per playlist **deferred** to
+  commit, so writes renumber without moving rows out of the way; exactly one of
+  `recording_id` and `radio_entry_id`, a check constraint; `track_id`, the album track
+  the recording was added from, only with a recording). An item goes with what it points
+  at (`ON DELETE CASCADE` on the recording and the tracklist entry, `SET NULL` on the
+  track); nothing in the catalogue or radio has a relationship to items, so ORM deletes
+  leave this to the database. Positions may then have gaps: reads give the index, the
+  next write renumbers. A recording in a playlist is never deleted as a side effect
+  (`ep.radio.delete_unused_recordings`, like an annotated one); an episode re-imported
+  keeps its entries (by position) and so their items, an entry NTS dropped goes.
+- Endpoints (`ep.api.playlists`, not paged): `GET /playlists` (by name ignoring case;
+  `recording_id`/`radio_entry_id` filter to the playlists containing it, with
+  `matching_item_ids`), `POST`, `GET/PATCH/DELETE /playlists/{id}`,
+  `POST /playlists/{id}/items` (`recording_id` and/or `track_id`, or `radio_entry_id`;
+  `position`: insert before, default and past the end append; an entry without a
+  slice, which could never play, is a 422), `DELETE /playlists/{id}/items?item_id=…`
+  (repeated, at least one: removes them all or, if any is not an item of the playlist,
+  none: 404), `PUT /playlists/{id}/items/order` (every item id once, else 422). Item writes answer with the whole `PlaylistDetail` and bump the
+  playlist's `updated_at`. A radio item plays the entry's slice only (`playback`), a
+  recording item the way the recording plays (`recording.playability`); `length_ms`
+  is the recording's, for a radio item the slice's (else the matched recording's).
+  `GET /playlists/{id}` is six statements, `GET /playlists` one.
 
 ## Tests
 

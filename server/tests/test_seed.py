@@ -103,5 +103,9 @@ def check(client: TestClient) -> None:
     details = client.get(f"/entity-details/artist/{bjork}").json()
     assert any(link["target"] is None for link in details["note"]["links"])  # a broken link
     assert details["tags"]
+    [playlist] = client.get("/playlists").json()
+    items = client.get(f"/playlists/{playlist['id']}").json()["items"]
+    assert [item["kind"] for item in items] == ["recording", "radio_entry", "recording"]
+    assert items[0]["release_group"] and all(item["playback"] for item in items)
     summary = client.get("/server").json()
     assert summary["counts"]["radio_only_artists"] == 2

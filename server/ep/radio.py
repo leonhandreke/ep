@@ -25,6 +25,7 @@ from ep.models import (
     Artist,
     ArtistCreditName,
     EntityType,
+    PlaylistItem,
     RadioEpisode,
     RadioEpisodeTrack,
     RadioShow,
@@ -98,15 +99,16 @@ def radio_only_ids(session: Session, recording_ids: Iterable[uuid.UUID]) -> set[
 
 def delete_unused_recordings(session: Session, recording_ids: Iterable[uuid.UUID]) -> int:
     """Delete those of the recordings that are in no tracklist, on no release group,
-    have no source and are not annotated (no note, tag or inbound link:
+    have no source, are in no playlist (as a recording: an item of a radio entry goes
+    with the entry) and are not annotated (no note, tag or inbound link:
     ``ep.notes.store.annotated``), with their external IDs, credits and the artists
     left uncredited (unless annotated themselves).
 
     The rule for recordings that radio created: a radio-only recording lives as long as
-    a tracklist entry points at it, or the user wrote about it. Callers pass the
-    recordings that were radio-only before a change (an entry re-pointed, dropped from
-    the station's tracklist, an episode deleted); one that gained a track or a source
-    of its own meanwhile stays.
+    a tracklist entry points at it, or the user wrote about it or put it in a playlist.
+    Callers pass the recordings that were radio-only before a change (an entry
+    re-pointed, dropped from the station's tracklist, an episode deleted); one that
+    gained a track or a source of its own meanwhile stays.
     Returns how many were deleted. Flushes.
     """
     ids = set(recording_ids)
@@ -119,6 +121,7 @@ def delete_unused_recordings(session: Session, recording_ids: Iterable[uuid.UUID
             ~exists().where(col(RadioEpisodeTrack.recording_id) == col(Recording.id)),
             ~exists().where(col(Track.recording_id) == col(Recording.id)),
             ~exists().where(col(Source.recording_id) == col(Recording.id)),
+            ~exists().where(col(PlaylistItem.recording_id) == col(Recording.id)),
             ~annotated(EntityType.recording, col(Recording.id), col(Recording.mbid)),
         )
     ).all()

@@ -4,6 +4,7 @@ Each case builds a small and a larger library and counts the SELECTs of one requ
 with an empty session (as a request's own session would be).
 """
 
+import uuid
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from pathlib import Path
@@ -16,7 +17,14 @@ from sqlmodel import Session, select
 from ep.jobs.queue import create_import
 from ep.models import ImportKind, Source, SourceKind
 from ep.settings import Settings
-from tests.helpers import credit, make_artist, make_release_group, make_track, post
+from tests.helpers import (
+    credit,
+    make_artist,
+    make_release_group,
+    make_track,
+    post,
+    radio_episode,
+)
 
 
 @contextmanager
@@ -210,3 +218,58 @@ NOTE_CASES: list[tuple[str, Callable[[dict[str, str]], str], int]] = [
 
 def test_note_and_tag_lists_query_count(client: TestClient, session: Session) -> None:
     check_counts(client, session, [build_notes(client, size) for size in (1, 5)], NOTE_CASES)
+
+
+def build_playlist(
+    client: TestClient, session: Session, audio_dir: Path, audio_file: str, size: int
+) -> dict[str, str]:
+    """A playlist of ``size`` album tracks (each with its own credit, playable from a
+    file), ``size`` radio entries matched to them and ``size`` unmatched ones (from
+    ``size`` episodes, in ``size`` shows), and ``size`` recordings without an album."""
+    nina = make_artist(client, f"Nina {size}")
+    album = make_release_group(client, nina, f"Album {size}")
+    file = post(client, "/sources", {"kind": "file", "uri": str(audio_dir / audio_file)})
+    playlist = post(client, "/playlists", {"name": f"Playlist {size}"})
+    items: list[dict[str, Any]] = []
+    for n in range(size):
+        artist = make_artist(client, f"Artist {size} {n}")
+        song = post(client, "/recordings", {"title": f"S {n}", "artist_credit": credit(artist)})
+        track = make_track(client, album, song, n + 1)
+        post(
+            client,
+            "/sources",
+            {"kind": "slice", "parent_id": file["id"], "start_ms": 0, "recording_id": song["id"]},
+        )
+        loose = post(client, "/recordings", {"title": f"L {n}", "artist_credit": credit(nina)})
+        matched, unmatched = radio_episode(
+            session,
+            audio_dir / "album.flac",
+            [("A", "B", uuid.UUID(song["id"]), 0, 1000), ("C", "D", None, 1000, None)],
+            slug=f"{size}-{n}",
+        )
+        items += [
+            {"track_id": track["id"]},
+            {"recording_id": loose["id"]},
+            {"radio_entry_id": str(matched.id)},
+            {"radio_entry_id": str(unmatched.id)},
+        ]
+    for body in items:
+        post(client, f"/playlists/{playlist['id']}/items", body)
+    return {"playlist": playlist["id"], "recording": song["id"]}
+
+
+PLAYLIST_CASES: list[tuple[str, Callable[[dict[str, str]], str], int]] = [
+    # playlist; items + recordings + credits + tracks + release groups + credits +
+    # entries + slices + episodes + shows + matched recordings + credits; credit names
+    # (3 paths); sources + ancestors
+    ("playlist", lambda ids: f"/playlists/{ids['playlist']}", 6),
+    ("playlists", lambda ids: f"/playlists?recording_id={ids['recording']}", 1),
+]
+
+
+def test_playlist_query_count(client: TestClient, session: Session, audio_dir: Path) -> None:
+    libraries = [
+        build_playlist(client, session, audio_dir, audio_file, size)
+        for size, audio_file in ((1, "song.mp3"), (5, "song.m4a"))
+    ]
+    check_counts(client, session, libraries, PLAYLIST_CASES)

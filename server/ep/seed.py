@@ -81,6 +81,8 @@ from ep.models import (
     JobStage,
     JobState,
     Note,
+    Playlist,
+    PlaylistItem,
     RadioEpisode,
     RadioEpisodeTrack,
     RadioShow,
@@ -108,6 +110,7 @@ TABLES = (
     "recording",
     "source",
     "radio_show",
+    "playlist",
     "note",
     "tag",
     "import_job",
@@ -561,6 +564,32 @@ class Seeder:
                     )
                 )
         self.show = show
+        self.session.flush()
+
+    def playlists(self) -> None:
+        """A playlist of an album track, a radio entry (of a radio-only recording) and a
+        loose track."""
+        playlist = Playlist(id=det("playlist", "night"), name="Night drive")
+        self.session.add(playlist)
+        jóga, loose = self.recordings["Jóga"].id, self.recordings["Loose Tone"].id
+        entry = det("radio_episode_track", "homage-to-the-night-shift", "3")
+        items = [  # (recording, track, radio entry)
+            (jóga, det("track", "Homogenic", "1", "2"), None),
+            (None, None, entry),
+            (loose, None, None),
+        ]
+        self.session.flush()
+        for position, (recording_id, track_id, radio_entry_id) in enumerate(items):
+            self.session.add(
+                PlaylistItem(
+                    id=det("playlist_item", "night", str(position)),
+                    playlist_id=playlist.id,
+                    position=position,
+                    recording_id=recording_id,
+                    track_id=track_id,
+                    radio_entry_id=radio_entry_id,
+                )
+            )
         self.session.flush()
 
     # Notes and tags
@@ -1167,6 +1196,7 @@ class Seeder:
             "track",
             "radio_episode",
             "radio_episode_track",
+            "playlist_item",
             "note_link",
             "entity_tag",
         ):
@@ -1207,6 +1237,7 @@ def seed(database_url: str, library_dir: Path, watch_dir: Path) -> None:
             seeder = Seeder(session, library_dir.resolve(), watch_dir.resolve())
             seeder.catalogue()
             seeder.radio()
+            seeder.playlists()
             seeder.notes_and_tags()
             seeder.jobs(seeder.watch_dirs())
             seeder.fix_timestamps()

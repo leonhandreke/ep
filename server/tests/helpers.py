@@ -1,8 +1,15 @@
-"""Create catalogue entities through the API, for tests."""
+"""Create catalogue entities through the API (radio episodes in the database), for
+tests."""
 
+import uuid
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
+from sqlmodel import Session, select
+
+from ep.models import RadioEpisode, RadioEpisodeTrack, RadioShow, RadioStation, Source, SourceKind
 
 
 def post(client: TestClient, path: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -54,3 +61,53 @@ def make_track(
             **fields,
         },
     )
+
+
+def radio_episode(
+    session: Session,
+    audio_file: Path,
+    entries: list[tuple[str, str, uuid.UUID | None, int | None, int | None]],
+    slug: str = "night",
+) -> list[RadioEpisodeTrack]:
+    """An episode with an audio file and one entry per (artist, title, recording, start,
+    end), each with its slice (a recording's slice is a source of it; none without a
+    start: no time given). Episodes of one file share its source."""
+    show = RadioShow(station=RadioStation.nts, slug=f"show-{slug}", name="Late Night Tapes")
+    file = session.exec(
+        select(Source).where(Source.kind == SourceKind.file, Source.uri == str(audio_file))
+    ).first() or Source(kind=SourceKind.file, uri=str(audio_file))
+    episode = RadioEpisode(
+        show_id=show.id,
+        slug=slug,
+        name=f"Episode {slug}",
+        url=f"https://www.nts.live/shows/late-night/episodes/{slug}",
+        broadcast_at=datetime(2025, 3, 14, tzinfo=UTC),
+        source_id=file.id,
+    )
+    session.add_all([show, file, episode])
+    session.flush()
+    tracks = []
+    for position, (artist, title, recording_id, start, end) in enumerate(entries, 1):
+        piece = None
+        if start is not None:
+            piece = Source(
+                kind=SourceKind.slice,
+                parent_id=file.id,
+                start_ms=start,
+                end_ms=end,
+                recording_id=recording_id,
+            )
+            session.add(piece)
+            session.flush()
+        track = RadioEpisodeTrack(
+            episode_id=episode.id,
+            position=position,
+            artist_text=artist,
+            title_text=title,
+            recording_id=recording_id,
+            source_id=piece.id if piece is not None else None,
+        )
+        session.add(track)
+        tracks.append(track)
+    session.commit()
+    return tracks

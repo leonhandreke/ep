@@ -197,13 +197,23 @@ def playabilities(
     """How each recording plays (one query for all their sources and ancestors; a file
     system check per file tried)."""
     recordings = list(recordings)
+    if not recordings:
+        return {}
+    where = col(Source.recording_id).in_([r.id for r in recordings])
+    return playabilities_of(recordings, resolve_where_flagged(session, where))
+
+
+def playabilities_of(
+    recordings: Iterable[Recording], resolved: Iterable[Resolved]
+) -> dict[uuid.UUID, Playability]:
+    """How each recording plays, from resolved sources (``resolve_where_flagged``) that
+    include all of the recordings' sources (and maybe others, which are ignored)."""
+    recordings = list(recordings)
     by_recording: dict[uuid.UUID, list[Resolved]] = {r.id: [] for r in recordings}
-    if by_recording:
-        where = col(Source.recording_id).in_(by_recording)
-        for resolved in resolve_where_flagged(session, where):
-            recording_id = resolved.source.recording_id
-            if recording_id is not None and recording_id in by_recording:
-                by_recording[recording_id].append(resolved)
+    for found in resolved:
+        recording_id = found.source.recording_id
+        if recording_id is not None and recording_id in by_recording:
+            by_recording[recording_id].append(found)
     return {r.id: _playability(by_recording[r.id], r.preferred_source_id) for r in recordings}
 
 

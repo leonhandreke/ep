@@ -1,0 +1,394 @@
+"""Playlists: a name and an ordered list of items, each a library recording or a radio
+tracklist entry (``ep.models.playlist``).
+
+Item writes answer with the whole playlist (``PlaylistDetail``), renumber the positions
+(0, 1, ...: a cascade may have left gaps) and bump the playlist's ``updated_at``.
+"""
+
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query, status
+from sqlalchemy import ColumnElement, case, null, or_
+from sqlalchemy.dialects.postgresql import aggregate_order_by
+from sqlalchemy.orm import aliased, selectinload
+from sqlmodel import Session, col, func, select
+
+from ep.api.deps import SessionDep, get_or_404, get_or_422
+from ep.api.errors import CONFLICT, NOT_FOUND, unprocessable
+from ep.api.radio import EntryPlaybacks, entry_sources
+from ep.api.schemas import (
+    PlayableRecordingRead,
+    PlaylistCreate,
+    PlaylistDetail,
+    PlaylistItemCreate,
+    PlaylistItemKind,
+    PlaylistItemRead,
+    PlaylistOrderWrite,
+    PlaylistRadioEntryRead,
+    PlaylistRead,
+    PlaylistUpdate,
+    RadioEpisodeRead,
+    RadioShowRead,
+    RecordingRead,
+    ReleaseGroupRead,
+)
+from ep.api.tracks import playability_read, playback_read
+from ep.models import (
+    ArtistCredit,
+    Playlist,
+    PlaylistItem,
+    RadioEpisode,
+    RadioEpisodeTrack,
+    Recording,
+    ReleaseGroup,
+    Source,
+    Track,
+    rel,
+)
+from ep.models.base import utcnow
+from ep.playback import playabilities_of, resolve_where_flagged
+
+router = APIRouter(prefix="/playlists", tags=["playlists"])
+
+
+# Reading
+
+
+def _summaries(
+    session: Session, where: ColumnElement[bool] | None, match: ColumnElement[bool] | None
+) -> list[PlaylistRead]:
+    """Playlists (``where``) with their item count and length, by name; with ``match``
+    (a condition on ``PlaylistItem``) only those with a matching item, and their ids.
+    One statement. The length of an item is as ``_item_length``."""
+    own, matched = aliased(Recording), aliased(Recording)
+    entry, slice_ = aliased(RadioEpisodeTrack), aliased(Source)
+    length = case(
+        (
+            col(PlaylistItem.radio_entry_id).is_not(None),
+            func.coalesce(
+                col(slice_.end_ms) - func.coalesce(col(slice_.start_ms), 0),
+                col(matched.length_ms),
+            ),
+        ),
+        else_=col(own.length_ms),
+    )
+    matching = (
+        func.array_agg(aggregate_order_by(col(PlaylistItem.id), col(PlaylistItem.position)))
+        .filter(match)
+        .label("matching")
+        if match is not None
+        else None
+    )
+    stats = (
+        select(
+            col(PlaylistItem.playlist_id).label("playlist_id"),
+            func.count().label("item_count"),
+            func.sum(length).label("length_ms"),
+            *([matching] if matching is not None else []),
+        )
+        .select_from(PlaylistItem)
+        .outerjoin(own, col(own.id) == col(PlaylistItem.recording_id))
+        .outerjoin(entry, col(entry.id) == col(PlaylistItem.radio_entry_id))
+        .outerjoin(slice_, col(slice_.id) == col(entry.source_id))
+        .outerjoin(matched, col(matched.id) == col(entry.recording_id))
+        .group_by(col(PlaylistItem.playlist_id))
+        .subquery()
+    )
+    query = select(
+        Playlist,
+        stats.c.item_count,
+        stats.c.length_ms,
+        stats.c.matching if matching is not None else null(),
+    ).outerjoin(stats, stats.c.playlist_id == col(Playlist.id))
+    if where is not None:
+        query = query.where(where)
+    if matching is not None:
+        query = query.where(stats.c.matching.is_not(None))
+    rows = session.exec(query.order_by(func.lower(col(Playlist.name)), col(Playlist.id))).all()
+    return [
+        PlaylistRead(
+            id=playlist.id,
+            created_at=playlist.created_at,
+            updated_at=playlist.updated_at,
+            name=playlist.name,
+            item_count=item_count or 0,
+            length_ms=length_ms or 0,
+            matching_item_ids=list(matching_ids or []),
+        )
+        for playlist, item_count, length_ms, matching_ids in rows
+    ]
+
+
+def _summary(session: Session, id: uuid.UUID) -> PlaylistRead:
+    [summary] = _summaries(session, col(Playlist.id) == id, None)
+    return summary
+
+
+def _load(session: Session, id: uuid.UUID) -> Playlist:
+    """The playlist with its items and everything they show (a fixed number of
+    statements)."""
+    items = selectinload(rel(Playlist.items))
+    entry = items.joinedload(rel(PlaylistItem.radio_entry))
+    playlist = (
+        session.exec(
+            select(Playlist)
+            .where(Playlist.id == id)
+            .options(
+                items.joinedload(rel(PlaylistItem.recording))
+                .joinedload(rel(Recording.artist_credit))
+                .selectinload(rel(ArtistCredit.names)),
+                items.joinedload(rel(PlaylistItem.track))
+                .joinedload(rel(Track.release_group))
+                .joinedload(rel(ReleaseGroup.artist_credit))
+                .selectinload(rel(ArtistCredit.names)),
+                entry.joinedload(rel(RadioEpisodeTrack.source)),
+                entry.joinedload(rel(RadioEpisodeTrack.episode)).joinedload(rel(RadioEpisode.show)),
+                entry.joinedload(rel(RadioEpisodeTrack.recording))
+                .joinedload(rel(Recording.artist_credit))
+                .selectinload(rel(ArtistCredit.names)),
+            )
+            .execution_options(populate_existing=True)
+        )
+        .unique()
+        .one_or_none()
+    )
+    if playlist is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"playlist {id} not found")
+    return playlist
+
+
+def _item_length(item: PlaylistItem) -> int | None:
+    """A recording's length; for a radio entry its slice's, else its recording's."""
+    if (entry := item.radio_entry) is not None:
+        source = entry.source
+        if source is not None and source.end_ms is not None:
+            return source.end_ms - (source.start_ms or 0)
+        return entry.recording.length_ms if entry.recording is not None else None
+    return item.recording.length_ms if item.recording is not None else None
+
+
+def _detail(session: Session, id: uuid.UUID) -> PlaylistDetail:
+    playlist = _load(session, id)
+    items = playlist.items
+    entries = [item.radio_entry for item in items if item.radio_entry is not None]
+    recordings = {item.recording.id: item.recording for item in items if item.recording}
+    recordings |= {entry.recording.id: entry.recording for entry in entries if entry.recording}
+    # Everything that plays, in one statement: the recordings' sources and the slices.
+    where = entry_sources(entries, recording_ids=recordings)
+    resolved = resolve_where_flagged(session, where) if where is not None else []
+    found = playabilities_of(recordings.values(), resolved)
+    entry_playbacks = EntryPlaybacks(resolved)
+
+    def recording_read(recording: Recording) -> PlayableRecordingRead:
+        return PlayableRecordingRead(
+            **RecordingRead.model_validate(recording).model_dump(),
+            playability=playability_read(found[recording.id]),
+        )
+
+    reads = []
+    for position, item in enumerate(items):
+        if (entry := item.radio_entry) is not None:
+            recording = entry.recording
+            playback = entry_playbacks.by_source.get(entry.source_id) if entry.source_id else None
+            reads.append(
+                PlaylistItemRead(
+                    id=item.id,
+                    created_at=item.created_at,
+                    updated_at=item.updated_at,
+                    position=position,
+                    kind=PlaylistItemKind.radio_entry,
+                    recording=recording_read(recording) if recording is not None else None,
+                    track_id=None,
+                    release_group=None,
+                    radio_entry=PlaylistRadioEntryRead(
+                        entry=entry_playbacks.track(entry),
+                        episode=RadioEpisodeRead.model_validate(entry.episode),
+                        show=RadioShowRead.model_validate(entry.episode.show),
+                    ),
+                    title=recording.title if recording is not None else entry.title_text,
+                    artist=(
+                        recording.artist_credit.name if recording is not None else entry.artist_text
+                    ),
+                    length_ms=_item_length(item),
+                    playback=playback_read(playback),
+                )
+            )
+            continue
+        recording = item.recording
+        assert recording is not None
+        # The album it was added from, while the track is still one of this recording.
+        track = item.track if item.track and item.track.recording_id == recording.id else None
+        playability = found[recording.id]
+        reads.append(
+            PlaylistItemRead(
+                id=item.id,
+                created_at=item.created_at,
+                updated_at=item.updated_at,
+                position=position,
+                kind=PlaylistItemKind.recording,
+                recording=recording_read(recording),
+                track_id=track.id if track is not None else None,
+                release_group=(
+                    ReleaseGroupRead.model_validate(track.release_group) if track else None
+                ),
+                radio_entry=None,
+                title=(track.title if track and track.title else None) or recording.title,
+                artist=recording.artist_credit.name,
+                length_ms=_item_length(item),
+                playback=playback_read(playability.playback),
+            )
+        )
+    return PlaylistDetail(
+        id=playlist.id,
+        created_at=playlist.created_at,
+        updated_at=playlist.updated_at,
+        name=playlist.name,
+        item_count=len(reads),
+        length_ms=sum(read.length_ms or 0 for read in reads),
+        items=reads,
+    )
+
+
+@router.get("")
+def list_playlists(
+    session: SessionDep,
+    recording_id: uuid.UUID | None = None,
+    radio_entry_id: uuid.UUID | None = None,
+) -> list[PlaylistRead]:
+    """All playlists, by name (not paged). With ``recording_id`` and/or
+    ``radio_entry_id``, only those that contain the recording (as a recording item, not
+    as a radio entry matched to it) or the radio entry, each with the ids of the items
+    that are it (``matching_item_ids``)."""
+    conditions: list[ColumnElement[bool]] = []
+    if recording_id is not None:
+        conditions.append(col(PlaylistItem.recording_id) == recording_id)
+    if radio_entry_id is not None:
+        conditions.append(col(PlaylistItem.radio_entry_id) == radio_entry_id)
+    return _summaries(session, None, or_(*conditions) if conditions else None)
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_playlist(body: PlaylistCreate, session: SessionDep) -> PlaylistRead:
+    playlist = Playlist(name=body.name)
+    session.add(playlist)
+    session.commit()
+    return _summary(session, playlist.id)
+
+
+@router.get("/{id}", responses=NOT_FOUND)
+def get_playlist(id: uuid.UUID, session: SessionDep) -> PlaylistDetail:
+    """A playlist with its items in order, each with what it shows and how it plays."""
+    return _detail(session, id)
+
+
+@router.patch("/{id}", responses=NOT_FOUND)
+def update_playlist(id: uuid.UUID, body: PlaylistUpdate, session: SessionDep) -> PlaylistRead:
+    playlist = get_or_404(session, Playlist, id)
+    playlist.sqlmodel_update(body.model_dump())
+    session.commit()
+    return _summary(session, id)
+
+
+@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)
+def delete_playlist(id: uuid.UUID, session: SessionDep) -> None:
+    """Delete a playlist and its items (not what they point at)."""
+    session.delete(get_or_404(session, Playlist, id))
+    session.commit()
+
+
+# Items
+
+
+def _renumber(playlist: Playlist, items: list[PlaylistItem]) -> None:
+    """``items`` (all of the playlist's) at positions 0, 1, ... in this order; the
+    playlist changed now. Positions are unique per playlist only at commit (deferred):
+    no need to move them out of the way first."""
+    for position, item in enumerate(items):
+        item.position = position
+    playlist.updated_at = utcnow()
+
+
+@router.post("/{id}/items", status_code=status.HTTP_201_CREATED, responses=NOT_FOUND | CONFLICT)
+def add_playlist_item(
+    id: uuid.UUID, body: PlaylistItemCreate, session: SessionDep
+) -> PlaylistDetail:
+    """Add a recording (from an album: with its ``track_id``) or a radio entry, before
+    the item at ``position`` (default: at the end). The same thing may be in a playlist
+    more than once. 422 for an unknown recording, track or entry, a track of another
+    recording, or an entry without a time range (no slice: it could not play)."""
+    playlist = get_or_404(session, Playlist, id)
+    recording_id = body.recording_id
+    if recording_id is not None:
+        get_or_422(session, Recording, recording_id, ("recording_id",))
+    if body.track_id is not None:
+        track = get_or_422(session, Track, body.track_id, ("track_id",))
+        if recording_id is None:
+            recording_id = track.recording_id
+        elif track.recording_id != recording_id:
+            raise unprocessable(
+                ("track_id",), "not a track of the recording", str(body.track_id), "value_error"
+            )
+    if body.radio_entry_id is not None:
+        entry = get_or_422(session, RadioEpisodeTrack, body.radio_entry_id, ("radio_entry_id",))
+        # A radio item plays only the entry's part of the episode.
+        if entry.source_id is None:
+            raise unprocessable(
+                ("radio_entry_id",),
+                "has no time range in its episode",
+                str(body.radio_entry_id),
+                "value_error",
+            )
+    items = list(playlist.items)
+    item = PlaylistItem(
+        playlist_id=playlist.id,
+        position=len(items),
+        recording_id=recording_id,
+        track_id=body.track_id,
+        radio_entry_id=body.radio_entry_id,
+    )
+    session.add(item)
+    position = len(items) if body.position is None else min(body.position, len(items))
+    items.insert(position, item)
+    _renumber(playlist, items)
+    session.commit()
+    return _detail(session, id)
+
+
+@router.delete("/{id}/items", responses=NOT_FOUND)
+def remove_playlist_items(
+    id: uuid.UUID,
+    session: SessionDep,
+    item_id: Annotated[list[uuid.UUID], Query(min_length=1)],
+) -> PlaylistDetail:
+    """Remove items (``item_id`` repeated, at least one; duplicates are fine), all or
+    none: 404 if any is not an item of this playlist."""
+    playlist = get_or_404(session, Playlist, id)
+    items = {item.id: item for item in playlist.items}
+    if missing := [str(gone) for gone in dict.fromkeys(item_id) if gone not in items]:
+        raise HTTPException(
+            status.HTTP_404_NOT_FOUND, f"playlist_item {', '.join(missing)} not found"
+        )
+    removed = set(item_id)
+    for gone in removed:
+        session.delete(items[gone])
+    _renumber(playlist, [item for item in playlist.items if item.id not in removed])
+    session.commit()
+    return _detail(session, id)
+
+
+@router.put("/{id}/items/order", responses=NOT_FOUND | CONFLICT)
+def set_playlist_item_order(
+    id: uuid.UUID, body: PlaylistOrderWrite, session: SessionDep
+) -> PlaylistDetail:
+    """Put the items in a new order (e.g. after dragging rows): ``item_ids`` lists every
+    item of the playlist once (else 422)."""
+    playlist = get_or_404(session, Playlist, id)
+    items = {item.id: item for item in playlist.items}
+    if len(body.item_ids) != len(items) or set(body.item_ids) != set(items):
+        raise unprocessable(
+            ("item_ids",), "must list every item of the playlist once", None, "value_error"
+        )
+    _renumber(playlist, [items[item_id] for item_id in body.item_ids])
+    session.commit()
+    return _detail(session, id)

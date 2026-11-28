@@ -598,6 +598,98 @@ class RadioAppearanceRead(BaseModel):
     playback: PlaybackRead | None
 
 
+# Playlists
+
+
+class PlaylistCreate(BaseModel):
+    name: NonEmptyStr
+
+
+class PlaylistUpdate(BaseModel):
+    """Changes (PATCH): omitted fields stay as they are."""
+
+    name: NonEmptyStr | MISSING = MISSING
+
+
+class PlaylistRead(Read):
+    name: str
+    item_count: int
+    # Sum of the items' lengths (those known).
+    length_ms: int
+    # With a filter (``GET /playlists?recording_id=``, ``?radio_entry_id=``): the items
+    # that are the thing filtered by, in order (to remove them); empty otherwise.
+    matching_item_ids: list[uuid.UUID] = []
+
+
+class PlaylistItemKind(StrEnum):
+    # A library track (``recording_id``): plays the way the recording plays.
+    recording = "recording"
+    # A radio tracklist entry (``radio_entry_id``): plays the entry's slice of the
+    # episode file only.
+    radio_entry = "radio_entry"
+
+
+class PlaylistRadioEntryRead(BaseModel):
+    """A radio tracklist entry in a playlist, with its episode and show."""
+
+    entry: RadioEpisodeTrackRead
+    episode: RadioEpisodeRead
+    show: RadioShowRead
+
+
+class PlaylistItemRead(Read):
+    # 0-based index in the playlist.
+    position: int
+    kind: PlaylistItemKind
+    # The recording (``recording``), or the one the radio entry is matched to, if any;
+    # with how it plays in the library.
+    recording: PlayableRecordingRead | None
+    # ``recording``: the track it was added from (its album), if any and still there.
+    track_id: uuid.UUID | None
+    release_group: ReleaseGroupRead | None
+    # ``radio_entry``: the entry.
+    radio_entry: PlaylistRadioEntryRead | None
+    # To show: the recording's title (the track's, if it has its own) and credit, else
+    # the station's text.
+    title: str
+    artist: str
+    # ``recording``: the recording's length; ``radio_entry``: the slice's, else the
+    # matched recording's.
+    length_ms: int | None
+    # What plays: the recording's playability playback, or the entry's slice; null if
+    # it does not play.
+    playback: PlaybackRead | None
+
+
+class PlaylistDetail(PlaylistRead):
+    items: list[PlaylistItemRead]
+
+
+class PlaylistItemCreate(BaseModel):
+    """An item: a recording (``recording_id`` and/or ``track_id``, the track of it on
+    an album, whose recording it is when ``recording_id`` is omitted), or a radio
+    tracklist entry (``radio_entry_id``)."""
+
+    recording_id: uuid.UUID | None = None
+    track_id: uuid.UUID | None = None
+    radio_entry_id: uuid.UUID | None = None
+    # Insert before the item at this index; omitted (or past the end): append.
+    position: NonNegativeInt | None = None
+
+    @model_validator(mode="after")
+    def _one_thing(self) -> Self:
+        recording = self.recording_id is not None or self.track_id is not None
+        if recording == (self.radio_entry_id is not None):
+            raise ValueError("give a recording (recording_id, track_id) or a radio_entry_id")
+        return self
+
+
+class PlaylistOrderWrite(BaseModel):
+    """Every item of the playlist once, in the new order."""
+
+    item_ids: list[uuid.UUID]
+
+
 # External IDs
 
 

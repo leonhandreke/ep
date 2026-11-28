@@ -9,6 +9,7 @@ from ep.api import (
     links,
     musicbrainz,
     notes,
+    playlists,
     radio,
     recordings,
     release_groups,
@@ -29,6 +30,7 @@ router.include_router(recordings.router)
 router.include_router(tracks.router)
 router.include_router(sources.router)
 router.include_router(radio.router)
+router.include_router(playlists.router)
 router.include_router(radio.appearances_router)
 router.include_router(covers.router)
 router.include_router(search.router)

@@ -6,7 +6,7 @@ that recording other than from radio, and how to play the entry and the whole ep
 """
 
 import uuid
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, status
@@ -45,7 +45,7 @@ from ep.models import (
     WatchDir,
     rel,
 )
-from ep.playback import Playback, resolve_where, resolve_where_flagged
+from ep.playback import Playback, Resolved, resolve_where, resolve_where_flagged
 from ep.radio import delete_episode, delete_show, delete_unused_recordings, radio_only_ids
 from ep.settings import Settings
 
@@ -163,36 +163,32 @@ def _load_episode(session: Session, id: uuid.UUID) -> RadioEpisode:
     return episode
 
 
-class _Playbacks:
+class EntryPlaybacks:
     """Playback for tracklist entries (their slices, their recordings in the library)
-    and the episode file, resolved in one query."""
+    and episode files, from resolved sources (``resolve_where_flagged``) that include
+    the slices and the recordings' sources."""
 
-    def __init__(
-        self,
-        session: Session,
-        tracks: Sequence[RadioEpisodeTrack],
-        episode_source: uuid.UUID | None,
-    ) -> None:
-        recording_ids = {t.recording_id for t in tracks if t.recording_id is not None}
-        source_ids = {t.source_id for t in tracks if t.source_id is not None}
-        if episode_source is not None:
-            source_ids.add(episode_source)
-        conditions: list[ColumnElement[bool]] = []
-        if recording_ids:
-            conditions.append(col(Source.recording_id).in_(recording_ids))
-        if source_ids:
-            conditions.append(col(Source.id).in_(source_ids))
+    def __init__(self, resolved: Iterable[Resolved]) -> None:
         self.by_source: dict[uuid.UUID, Playback] = {}
         self.library: dict[uuid.UUID, Playback] = {}
-        if not conditions:
-            return
-        for resolved in resolve_where_flagged(session, or_(*conditions)):
-            source, playback = resolved.source, resolved.playback
+        for found in resolved:
+            source, playback = found.source, found.playback
             if playback is None:
                 continue
             self.by_source[source.id] = playback
-            if resolved.radio is None and source.recording_id is not None:
+            if found.radio is None and source.recording_id is not None:
                 self.library.setdefault(source.recording_id, playback)
+
+    @classmethod
+    def load(
+        cls,
+        session: Session,
+        tracks: Sequence[RadioEpisodeTrack],
+        episode_source: uuid.UUID | None,
+    ) -> EntryPlaybacks:
+        """For these entries and the episode file, resolved in one query."""
+        where = entry_sources(tracks, episode_source)
+        return cls(resolve_where_flagged(session, where) if where is not None else [])
 
     def track(self, track: RadioEpisodeTrack) -> RadioEpisodeTrackRead:
         source = track.source
@@ -227,11 +223,32 @@ class _Playbacks:
         )
 
 
+def entry_sources(
+    tracks: Iterable[RadioEpisodeTrack],
+    *source_ids: uuid.UUID | None,
+    recording_ids: Iterable[uuid.UUID] = (),
+) -> ColumnElement[bool] | None:
+    """SQL: the sources ``EntryPlaybacks`` needs for these entries (their slices and their
+    recordings' sources), the other sources given (e.g. episode files) and the sources
+    of other recordings; None if that is nothing."""
+    tracks = list(tracks)
+    recordings = {t.recording_id for t in tracks if t.recording_id is not None}
+    recordings |= set(recording_ids)
+    sources = {t.source_id for t in tracks if t.source_id is not None}
+    sources |= {id for id in source_ids if id is not None}
+    conditions: list[ColumnElement[bool]] = []
+    if recordings:
+        conditions.append(col(Source.recording_id).in_(recordings))
+    if sources:
+        conditions.append(col(Source.id).in_(sources))
+    return or_(*conditions) if conditions else None
+
+
 @router.get("/episodes/{id}", responses=NOT_FOUND)
 def get_radio_episode(id: uuid.UUID, session: SessionDep) -> RadioEpisodeDetail:
     """An episode with its show and its tracklist, in order."""
     episode = _load_episode(session, id)
-    playbacks = _Playbacks(session, episode.tracks, episode.source_id)
+    playbacks = EntryPlaybacks.load(session, episode.tracks, episode.source_id)
     return RadioEpisodeDetail(
         **RadioEpisodeRead.model_validate(episode).model_dump(),
         image_path=episode.image_path,
@@ -308,7 +325,7 @@ def update_radio_episode_track(
     delete_unused_recordings(session, replaced)
     session.commit()
     session.refresh(track)
-    return _Playbacks(session, [track], None).track(track)
+    return EntryPlaybacks.load(session, [track], None).track(track)
 
 
 def _new_slice(session: Session, track: RadioEpisodeTrack, start_ms: int | object) -> Source:
