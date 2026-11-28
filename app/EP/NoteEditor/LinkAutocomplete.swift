@@ -161,9 +161,9 @@ final class LinkAutocomplete {
     func settle() async { await searchTask?.value }
 
     private func search(_ text: String) {
-        searchTask?.cancel()
         let trimmed = text.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else {
+            searchTask?.cancel()
             hits = []
             resultsQuery = text
             isSearching = false
@@ -172,24 +172,20 @@ final class LinkAutocomplete {
         isSearching = true
         let client = connection.client
         let debounce = debounce
-        searchTask = Task {
-            do {
-                if debounce > .zero { try await Task.sleep(for: debounce) }
-                let found = try await client.searchLibrary(
-                    query: .init(q: trimmed, limit: Self.limit, includeRadioOnly: true)
-                ).ok.body.json
-                guard !Task.isCancelled, query?.text == text else { return }
-                hits = found.map(EntitySummary.init)
-                resultsQuery = text
-                selection = 0
-                isSearching = false
-            } catch {
-                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
-                hits = []
-                resultsQuery = text
-                isSearching = false
-                connection.reportFailure(error)
-            }
+        connection.load(&searchTask) { [self] in
+            if debounce > .zero { try await Task.sleep(for: debounce) }
+            let found = try await client.searchLibrary(
+                query: .init(q: trimmed, limit: Self.limit, includeRadioOnly: true)
+            ).ok.body.json
+            guard !Task.isCancelled, query?.text == text else { return }
+            hits = found.map(EntitySummary.init)
+            resultsQuery = text
+            selection = 0
+            isSearching = false
+        } failed: { [self] _ in
+            hits = []
+            resultsQuery = text
+            isSearching = false
         }
     }
 }
