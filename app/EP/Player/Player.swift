@@ -87,8 +87,8 @@ final class Player {
 
     /// Plays an album, a track (recording) or an episode found in search (⌘↩), or puts it
     /// next in the queue (⌥↩; with nothing playing, it plays). An episode found by what it
-    /// played starts at that entry. Artists and shows do not play.
-    func play(_ ref: EntityRef, from entryID: String? = nil, next: Bool = false) {
+    /// played starts at that episode track. Artists and shows do not play.
+    func play(_ ref: EntityRef, from episodeTrackID: String? = nil, next: Bool = false) {
         requestTask?.cancel()
         let client = connection.client
         requestTask = Task {
@@ -117,7 +117,7 @@ final class Player {
                 case .radioEpisode:
                     let episode = try await client.getRadioEpisode(path: .init(id: ref.id)).ok.body.json
                     guard !Task.isCancelled else { return }
-                    guard let item = PlayItem(episode: episode, from: entryID) else {
+                    guard let item = PlayItem(episode: episode, from: episodeTrackID) else {
                         if !next { show(.noSource(title: episode.name)) }
                         return
                     }
@@ -158,11 +158,11 @@ final class Player {
     /// Waits for a play request being loaded (tests).
     func settle() async { await requestTask?.value }
 
-    /// Plays a radio episode from one of its tracklist entries (or the start): the
+    /// Plays a radio episode from one of its episode tracks (or the start): the
     /// Radio view's "play from here". The queue is left as it is.
-    func playEpisode(_ episode: Components.Schemas.RadioEpisodeDetail, from entryID: String? = nil) {
+    func playEpisode(_ episode: Components.Schemas.RadioEpisodeDetail, from episodeTrackID: String? = nil) {
         requestTask?.cancel()
-        guard let item = PlayItem(episode: episode, from: entryID) else {
+        guard let item = PlayItem(episode: episode, from: episodeTrackID) else {
             return show(.noSource(title: episode.name))
         }
         if let current { history.append(current) }
@@ -448,7 +448,7 @@ final class Player {
     /// of a track included): that is shown in the Library (`libraryTarget`).
     var radioTarget: OpenTarget? {
         guard let current, current.target == nil, case .episode(let episode) = current.kind else { return nil }
-        return OpenTarget(entity: EntityRef(type: .radioEpisode, id: episode.id), radioEntryID: currentEntry?.id)
+        return OpenTarget(entity: EntityRef(type: .radioEpisode, id: episode.id), episodeTrackID: currentEntry?.id)
     }
 
     /// Whether "Show playing" has somewhere to go.

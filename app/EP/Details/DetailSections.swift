@@ -555,7 +555,7 @@ private struct RadioAppearanceRow: View {
 
     private func open() {
         openEntity?(
-            OpenTarget(entity: EntityRef(type: .radioEpisode, id: appearance.episodeID), radioEntryID: appearance.id),
+            OpenTarget(entity: EntityRef(type: .radioEpisode, id: appearance.episodeID), episodeTrackID: appearance.id),
             newWindow: NSEvent.modifierFlags.contains([.command, .option]))
     }
 

@@ -4,7 +4,7 @@ import SwiftUI
 /// The Radio view's three list columns (§6): shows, the show's episodes, the episode's
 /// tracklist. Keyboard as in the Library: ← and → move between the columns; moving right
 /// into a column with nothing selected selects its first row; Return plays from the
-/// selected entry.
+/// selected episode track.
 struct RadioColumns: View {
     @Environment(RadioBrowser.self) private var radio
     @FocusState private var focus: RadioColumn?
@@ -30,8 +30,8 @@ struct RadioColumns: View {
             if radio.location.episodeID == nil { radio.select(episode: first.id) }
             focus = .episodes
         case .episodes:
-            guard radio.location.episodeID != nil, let first = radio.entries.first else { return }
-            if radio.location.entryID == nil { radio.select(entry: first.id) }
+            guard radio.location.episodeID != nil, let first = radio.tracks.first else { return }
+            if radio.location.trackID == nil { radio.select(track: first.id) }
             focus = .tracklist
         case .tracklist:
             break
@@ -257,9 +257,9 @@ private struct EpisodeRow: View {
 // MARK: - Tracklist
 
 /// Header "14 Mar 2025 — Homage to the night shift" / "31 entries · 2:00:00 · 22 matched";
-/// 26 pt rows on the grid `64 1fr 1.3fr 120`: time, artist, title, state. Matched entries'
+/// 26 pt rows on the grid `64 1fr 1.3fr 120`: time, artist, title, state. Matched tracks'
 /// artist and title have a link icon each that shows them in the Library. Double-click or Return plays the episode
-/// from the entry; the entry playing now shows the bars.
+/// from the track; the track playing now shows the bars.
 private struct TracklistColumn: View {
     var focus: FocusState<RadioColumn?>.Binding
     let moveLeft: () -> Void
@@ -271,7 +271,7 @@ private struct TracklistColumn: View {
     var body: some View {
         VStack(spacing: 0) {
             ColumnHeader(id: "tracklist", title: title, meta: radio.episode.map(RadioFormat.tracklistMeta))
-            if let error = radio.entryError {
+            if let error = radio.trackError {
                 Text(error)
                     .font(Typography.secondary)
                     .foregroundStyle(Palette.danger)
@@ -283,8 +283,8 @@ private struct TracklistColumn: View {
             content
         }
         .sheet(item: $repointing) { request in
-            RepointSheet(entry: request.entry) { recordingID in
-                radio.repoint(entry: request.id, to: recordingID)
+            RepointSheet(track: request.track) { recordingID in
+                radio.repoint(track: request.id, to: recordingID)
             }
         }
     }
@@ -306,87 +306,87 @@ private struct TracklistColumn: View {
         } else {
             switch radio.episodePhase {
             case .failed(let message): ColumnMessage(id: "tracklist", text: message) { radio.reload() }
-            default: DelayedSkeleton(rowHeight: RowHeight.tracklistEntry)
+            default: DelayedSkeleton(rowHeight: RowHeight.episodeTrack)
             }
         }
     }
 
-    /// The entry of this episode playing now.
-    private func playingEntryID(_ episode: Components.Schemas.RadioEpisodeDetail) -> String? {
+    /// The track of this episode playing now.
+    private func playingTrackID(_ episode: Components.Schemas.RadioEpisodeDetail) -> String? {
         guard case .episode(let playing) = player.current?.kind, playing.id == episode.id else { return nil }
         return player.currentEntry?.id
     }
 
     private func list(_ episode: Components.Schemas.RadioEpisodeDetail) -> some View {
-        let playing = playingEntryID(episode)
+        let playing = playingTrackID(episode)
         return ScrollViewReader { proxy in
             List(
-                selection: shownSelection(radio.location.entryID) {
-                    radio.select(entry: $0)
+                selection: shownSelection(radio.location.trackID) {
+                    radio.select(track: $0)
                 }
             ) {
-                ForEach(episode.tracks, id: \.id) { entry in
+                ForEach(episode.tracks, id: \.id) { track in
                     TracklistRow(
-                        entry: entry, emphasized: focus.wrappedValue == .tracklist && entry.id == radio.location.entryID,
-                        isPlaying: entry.id == playing
+                        track: track, emphasized: focus.wrappedValue == .tracklist && track.id == radio.location.trackID,
+                        isPlaying: track.id == playing
                     )
-                    .tag(entry.id)
-                    .softSelection(focus.wrappedValue != .tracklist && entry.id == radio.location.entryID)
+                    .tag(track.id)
+                    .softSelection(focus.wrappedValue != .tracklist && track.id == radio.location.trackID)
                     .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                     .listRowSeparator(.hidden)
                 }
             }
             .listStyle(.inset)
             .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, RowHeight.tracklistEntry)
+            .environment(\.defaultMinListRowHeight, RowHeight.episodeTrack)
             .focused(focus, equals: .tracklist)
             .onKeyPress(.leftArrow) {
                 moveLeft()
                 return .handled
             }
             .contextMenu(forSelectionType: String.self) { ids in
-                if let entry = ids.first.flatMap({ id in episode.tracks.first { $0.id == id } }) {
-                    menu(for: entry)
+                if let track = ids.first.flatMap({ id in episode.tracks.first { $0.id == id } }) {
+                    menu(for: track)
                 }
             } primaryAction: { ids in
                 if let id = ids.first { radio.play(from: id) }
             }
-            .onChange(of: radio.location.entryID) { _, id in
+            .onChange(of: radio.location.trackID) { _, id in
                 if let id { proxy.scrollTo(id) }
             }
             .accessibilityIdentifier("tracklist.list")
         }
     }
 
-    @ViewBuilder private func menu(for entry: Components.Schemas.RadioEpisodeTrackRead) -> some View {
-        Button("Play from Here") { radio.play(from: entry.id) }
-            .disabled(entry.startMs == nil || radio.episode?.playback == nil)
-        // Only an entry with a time range: its part of the episode is what plays.
-        if entry.playback != nil {
-            AddToPlaylistMenu(item: .init(radioEntry: entry.id))
+    @ViewBuilder private func menu(for track: Components.Schemas.RadioEpisodeTrackRead) -> some View {
+        Button("Play from Here") { radio.play(from: track.id) }
+            .disabled(track.startMs == nil || radio.episode?.playback == nil)
+        // Only a track with a time range: its part of the episode is what plays.
+        if track.playback != nil {
+            AddToPlaylistMenu(item: .init(episodeTrack: track.id))
         }
         Divider()
-        Button(entry.recording == nil ? "Match to Recording…" : "Match to Another Recording…") {
-            repointing = RepointRequest(entry: entry)
+        Button(track.recording == nil ? "Match to Recording…" : "Match to Another Recording…") {
+            repointing = RepointRequest(track: track)
         }
-        if entry.recording != nil {
-            Button("Unmatch") { radio.repoint(entry: entry.id, to: nil) }
+        if track.recording != nil {
+            Button("Unmatch") { radio.repoint(track: track.id, to: nil) }
         }
-        if let recording = entry.recording {
+        if let recording = track.recording {
             Divider()
             Button("Copy Link") { copyNoteLink(recording.link) }
         }
     }
 }
 
-/// The entry whose recording is being chosen (the re-point sheet).
+/// The episode track whose recording is being chosen (the re-point sheet).
 private struct RepointRequest: Identifiable {
-    let entry: Components.Schemas.RadioEpisodeTrackRead
-    var id: String { entry.id }
+    let track: Components.Schemas.RadioEpisodeTrackRead
+    var id: String { track.id }
 }
 
 private struct TracklistRow: View {
-    let entry: Components.Schemas.RadioEpisodeTrackRead
+    let track: Components.Schemas.RadioEpisodeTrackRead
     let emphasized: Bool
     let isPlaying: Bool
 
@@ -397,7 +397,7 @@ private struct TracklistRow: View {
 
     var body: some View {
         let colors = RowForeground(emphasized: emphasized)
-        let recording = entry.recording
+        let recording = track.recording
         TextRow(spacing: 8) {
             TextRow(spacing: 4) {
                 if isPlaying {
@@ -406,8 +406,8 @@ private struct TracklistRow: View {
                         .centeredOnText()
                         .accessibilityHidden(true)
                 }
-                Text(RadioFormat.time(entry))
-                    .italic(entry.offsetIsEstimate)
+                Text(RadioFormat.time(track))
+                    .italic(track.offsetIsEstimate)
                     .monospacedDigit()
             }
             .font(Typography.body)
@@ -415,28 +415,28 @@ private struct TracklistRow: View {
             .frame(width: 64, alignment: .leading)
             ColumnGrid(spec: Self.textColumns) {
                 cell(
-                    recording?.artistCredit.name ?? entry.artistText,
+                    recording?.artistCredit.name ?? track.artistText,
                     to: recording?.artistCredit.names.first.map { EntityRef(type: .artist, id: $0.artistId) },
-                    colors: colors, id: "tracklist.row.\(entry.id).artist", label: String(localized: "Show artist")
+                    colors: colors, id: "tracklist.row.\(track.id).artist", label: String(localized: "Show artist")
                 )
                 cell(
-                    recording?.title ?? entry.titleText,
+                    recording?.title ?? track.titleText,
                     to: recording.map { EntityRef(type: .recording, id: $0.id) }, colors: colors,
-                    id: "tracklist.row.\(entry.id).title", label: String(localized: "Show track")
+                    id: "tracklist.row.\(track.id).title", label: String(localized: "Show track")
                 )
             }
-            Text(RadioFormat.state(entry))
+            Text(RadioFormat.state(track))
                 .font(Typography.meta)
                 .foregroundStyle(
-                    emphasized ? Palette.selText : entry.state == .excerptOnly ? Palette.warn : Palette.text3
+                    emphasized ? Palette.selText : track.state == .excerptOnly ? Palette.warn : Palette.text3
                 )
                 .lineLimit(1)
                 .frame(width: 120, alignment: .trailing)
         }
         .padding(.horizontal, 6)
-        .frame(height: RowHeight.tracklistEntry)
+        .frame(height: RowHeight.episodeTrack)
         .contentShape(Rectangle())
-        .help(RadioFormat.help(entry))
+        .help(RadioFormat.help(track))
         .accessibilityElement(children: .combine)
         .accessibilityValue(isPlaying ? String(localized: "Now playing") : "")
         // The links are folded into the row: VoiceOver reaches them as actions.
@@ -448,14 +448,14 @@ private struct TracklistRow: View {
                 Button("Show Track") { open(EntityRef(type: .recording, id: recording.id)) }
             }
         }
-        .accessibilityIdentifier("tracklist.row.\(entry.id)")
+        .accessibilityIdentifier("tracklist.row.\(track.id)")
     }
 
     private func open(_ ref: EntityRef) {
         openEntity?(OpenTarget(entity: ref), newWindow: false)
     }
 
-    /// An entry's artist or title, as text; a matched one is followed by a small link icon
+    /// An episode track's artist or title, as text; a matched one is followed by a small link icon
     /// that shows it in the Library (⌥⌘-click: in a new window). Unmatched text is `--text2`.
     private func cell(_ text: String, to ref: EntityRef?, colors: RowForeground, id: String, label: String)
         -> some View

@@ -14,8 +14,8 @@ struct EntitySummary: Identifiable, Hashable {
     /// The note link to it, as the server writes it.
     var link: String
     var linkKey: LinkKey
-    /// For an episode found by what it played: the tracklist entry that played it.
-    var radioEntryID: String?
+    /// For an episode found by what it played: the episode track that played it.
+    var episodeTrackID: String?
 
     var id: EntityRef { ref }
     /// Artist, show and episode images are circles; covers are rounded squares.
@@ -37,7 +37,7 @@ struct EntitySummary: Identifiable, Hashable {
             counts: (hit.releaseGroupCount, hit.looseRecordingCount))
         // An episode found by what it played: "… · plays “Cocoon” at 41:10".
         if let match = hit.radioMatch {
-            radioEntryID = match.episodeTrackId
+            episodeTrackID = match.episodeTrackId
             let time = LibraryFormat.duration(ms: match.startMs).map { match.offsetIsEstimate ? "~" + $0 : $0 }
             let plays =
                 time.map { String(localized: "plays “\(match.recording.title)” at \($0)") }

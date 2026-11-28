@@ -191,10 +191,10 @@ extension PlayItem {
     }
 
     /// A radio episode, from the chosen entry (or the start). Nil when it has no audio.
-    init?(episode: Components.Schemas.RadioEpisodeDetail, from entryID: String? = nil) {
+    init?(episode: Components.Schemas.RadioEpisodeDetail, from episodeTrackID: String? = nil) {
         guard let playback = episode.playback else { return nil }
         let entries = Self.entries(of: episode)
-        let start = entryID.flatMap { id in entries.first { $0.id == id }?.startMS } ?? playback.startMs
+        let start = episodeTrackID.flatMap { id in entries.first { $0.id == id }?.startMS } ?? playback.startMs
         self.init(
             kind: .episode(Self.episodeInfo(episode)), title: episode.name, subtitle: episode.show.name,
             coverPath: episode.imageUrl, target: nil, fileSourceID: playback.fileSourceId,

@@ -61,7 +61,7 @@ struct SearchStoreTests {
         #expect(store.groups[1].hits.map(\.title) == ["Hidden Place", "Pagan Poetry"])
         #expect(store.hits.map(\.title) == ["Vespertine", "Hidden Place", "Pagan Poetry", "Björk", "Strings only"])
         let episode = try #require(store.hits.last)
-        #expect(episode.radioEntryID == "t7")
+        #expect(episode.episodeTrackID == "t7")
         #expect(episode.detail.hasSuffix("plays “Cocoon” at 41:10"))
 
         store.move(10)

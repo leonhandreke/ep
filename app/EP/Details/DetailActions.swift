@@ -12,11 +12,11 @@ struct OpenEntityAction {
     }
 }
 
-/// What `OpenEntityAction` opens: an entity, or a radio tracklist entry in its episode.
+/// What `OpenEntityAction` opens: an entity, or a radio episode track in its episode.
 nonisolated struct OpenTarget: Hashable, Codable, Sendable {
     var entity: EntityRef
-    /// A tracklist entry of `entity` (an episode).
-    var radioEntryID: String?
+    /// An episode track of `entity` (an episode).
+    var episodeTrackID: String?
 }
 
 extension EnvironmentValues {

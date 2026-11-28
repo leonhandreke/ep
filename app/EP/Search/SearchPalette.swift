@@ -204,13 +204,13 @@ struct SearchPalette: View {
     private func open(_ hit: EntitySummary) {
         close()
         openEntity?(
-            OpenTarget(entity: hit.ref, radioEntryID: hit.radioEntryID),
+            OpenTarget(entity: hit.ref, episodeTrackID: hit.episodeTrackID),
             newWindow: NSEvent.modifierFlags.contains([.command, .option]))
     }
 
     private func play(_ hit: EntitySummary, next: Bool) {
         guard Player.plays(hit.ref.type) else { return NSSound.beep() }
-        player.play(hit.ref, from: hit.radioEntryID, next: next)
+        player.play(hit.ref, from: hit.episodeTrackID, next: next)
         close()
     }
 

@@ -2,19 +2,19 @@ import EPAPI
 import Foundation
 import Observation
 
-/// Where the Radio view is: the selected show → episode → tracklist entry. Part of an
+/// Where the Radio view is: the selected show → episode → episode track. Part of an
 /// entry of the window's navigation history (`WindowLocation`).
 nonisolated struct RadioLocation: NavigationLocation {
     var showID: String?
     var episodeID: String?
-    var entryID: String?
+    var trackID: String?
 }
 
 /// One window's Radio view (§6): the shows, the selected show's episodes, the selected
 /// episode with its tracklist; its location is in the window's one history
 /// (`WindowNavigation`, shared with the Library). Selection flows left
 /// to right like the Library's (`LibraryBrowser`); `navigate(to:)` shows a show, an
-/// episode or an entry from anywhere else (links, backlinks, search, "Show playing").
+/// episode or an episode track from anywhere else (links, backlinks, search, "Show playing").
 @Observable
 final class RadioBrowser: HistoryNavigating {
     typealias Phase = LibraryBrowser.Phase
@@ -32,15 +32,15 @@ final class RadioBrowser: HistoryNavigating {
 
     private(set) var episode: Components.Schemas.RadioEpisodeDetail?
     private(set) var episodePhase = Phase.idle
-    /// Re-pointing an entry failed (shown over the tracklist until the next change).
-    private(set) var entryError: String?
+    /// Re-pointing an episode track failed (shown over the tracklist until the next change).
+    private(set) var trackError: String?
 
-    /// The tracklist's entries, in tracklist order.
-    var entries: [Components.Schemas.RadioEpisodeTrackRead] { episode?.tracks ?? [] }
+    /// The episode's tracks, in tracklist order.
+    var tracks: [Components.Schemas.RadioEpisodeTrackRead] { episode?.tracks ?? [] }
 
-    var selectedEntry: Components.Schemas.RadioEpisodeTrackRead? {
-        guard let id = location.entryID else { return nil }
-        return entries.first { $0.id == id }
+    var selectedTrack: Components.Schemas.RadioEpisodeTrackRead? {
+        guard let id = location.trackID else { return nil }
+        return tracks.first { $0.id == id }
     }
 
     /// Set by the window to hand "play from here" to the app's player.
@@ -51,7 +51,7 @@ final class RadioBrowser: HistoryNavigating {
     @ObservationIgnored private var showTask: Task<Void, Never>?
     @ObservationIgnored private var episodeTask: Task<Void, Never>?
     @ObservationIgnored private var navigateTask: Task<Void, Never>?
-    @ObservationIgnored private var entryTask: Task<Void, Never>?
+    @ObservationIgnored private var trackTask: Task<Void, Never>?
 
     /// `navigation`: the window's history (one of its own when nil, for tests).
     init(
@@ -77,10 +77,10 @@ final class RadioBrowser: HistoryNavigating {
         go(to: RadioLocation(showID: location.showID, episodeID: id), column: .second)
     }
 
-    /// Selecting an entry changes the current history entry, it does not add one.
-    func select(entry id: String?) {
-        guard id != location.entryID else { return }
-        navigation.replaceCurrent { $0.radio.entryID = id }
+    /// Selecting an episode track changes the current history entry, it does not add one.
+    func select(track id: String?) {
+        guard id != location.trackID else { return }
+        navigation.replaceCurrent { $0.radio.trackID = id }
     }
 
     // MARK: - History (the window's)
@@ -92,7 +92,7 @@ final class RadioBrowser: HistoryNavigating {
 
     // MARK: - Navigation entry point
 
-    /// Shows a radio show, an episode or one of its entries, and records it in the history.
+    /// Shows a radio show, an episode or one of its tracks, and records it in the history.
     /// An episode is asked for its show (one request).
     func navigate(to target: OpenTarget) {
         navigateTask?.cancel()
@@ -115,10 +115,10 @@ final class RadioBrowser: HistoryNavigating {
         case .radioEpisode:
             let id = target.entity.id
             if let episode, episode.id == id {
-                return RadioLocation(showID: episode.showId, episodeID: id, entryID: target.radioEntryID)
+                return RadioLocation(showID: episode.showId, episodeID: id, trackID: target.episodeTrackID)
             }
             let episode = try await connection.client.getRadioEpisode(path: .init(id: id)).ok.body.json
-            return RadioLocation(showID: episode.showId, episodeID: id, entryID: target.radioEntryID)
+            return RadioLocation(showID: episode.showId, episodeID: id, trackID: target.episodeTrackID)
         case .artist, .releaseGroup, .recording:
             return nil
         }
@@ -126,19 +126,19 @@ final class RadioBrowser: HistoryNavigating {
 
     // MARK: - Playing and re-pointing
 
-    /// Plays the shown episode from an entry (double-click, Return), or from the start.
-    func play(from entryID: String?) {
+    /// Plays the shown episode from one of its tracks (double-click, Return), or from the start.
+    func play(from trackID: String?) {
         guard let episode else { return }
-        onPlay?(episode, entryID)
+        onPlay?(episode, trackID)
     }
 
-    /// Re-points an entry to another library recording, or unmatches it (nil): the
-    /// server moves the entry's slice along. The tracklist is read again afterwards.
-    func repoint(entry id: String, to recordingID: String?) {
-        entryError = nil
+    /// Re-points an episode track to another library recording, or unmatches it (nil):
+    /// the server moves the track's slice along. The tracklist is read again afterwards.
+    func repoint(track id: String, to recordingID: String?) {
+        trackError = nil
         let client = connection.client
-        let previous = entryTask
-        entryTask = Task {
+        let previous = trackTask
+        trackTask = Task {
             await previous?.value
             do {
                 typealias Keys = Components.Schemas.RadioEpisodeTrackUpdate.CodingKeys
@@ -155,7 +155,7 @@ final class RadioBrowser: HistoryNavigating {
                 await episodeTask?.value
             } catch {
                 guard !ServerConnection.isCancellation(error) else { return }
-                entryError = String(localized: "Couldn’t change the entry.")
+                trackError = String(localized: "Couldn’t change the entry.")
                 connection.reportFailure(error)
             }
         }
@@ -173,7 +173,7 @@ final class RadioBrowser: HistoryNavigating {
     /// Waits for the loads in flight (tests).
     func settle() async {
         await navigateTask?.value
-        await entryTask?.value
+        await trackTask?.value
         await showsTask?.value
         await showTask?.value
         await episodeTask?.value
@@ -195,7 +195,7 @@ final class RadioBrowser: HistoryNavigating {
         }
         if location.episodeID != before.episodeID {
             episode = nil
-            entryError = nil
+            trackError = nil
             loadEpisode()
         }
     }
@@ -308,31 +308,31 @@ enum RadioFormat {
         .compactMap(\.self).joined(separator: " · ")
     }
 
-    /// The entry's time in the episode: "28:02", "~58:40" when estimated; "" without one.
-    static func time(_ entry: Components.Schemas.RadioEpisodeTrackRead) -> String {
-        guard let time = LibraryFormat.duration(ms: entry.startMs) else { return "" }
-        return entry.offsetIsEstimate ? "~" + time : time
+    /// The episode track's time in the episode: "28:02", "~58:40" when estimated; "" without one.
+    static func time(_ track: Components.Schemas.RadioEpisodeTrackRead) -> String {
+        guard let time = LibraryFormat.duration(ms: track.startMs) else { return "" }
+        return track.offsetIsEstimate ? "~" + time : time
     }
 
     /// The state column: "in library", "only this excerpt", "not matched", plus
     /// " · est. time" for an estimated time. "in library" says whether the library plays
     /// it from a file of its own.
-    static func state(_ entry: Components.Schemas.RadioEpisodeTrackRead) -> String {
+    static func state(_ track: Components.Schemas.RadioEpisodeTrackRead) -> String {
         let state: String =
-            switch entry.state {
+            switch track.state {
             case .inLibrary:
-                entry.libraryPlayback != nil ? String(localized: "in library") : String(localized: "in library, no file")
+                track.libraryPlayback != nil ? String(localized: "in library") : String(localized: "in library, no file")
             case .excerptOnly: String(localized: "only this excerpt")
             case .notMatched: String(localized: "not matched")
             }
-        return entry.offsetIsEstimate && entry.startMs != nil ? state + String(localized: " · est. time") : state
+        return track.offsetIsEstimate && track.startMs != nil ? state + String(localized: " · est. time") : state
     }
 
     /// The row tooltip.
-    static func help(_ entry: Components.Schemas.RadioEpisodeTrackRead) -> String {
-        switch entry.state {
+    static func help(_ track: Components.Schemas.RadioEpisodeTrackRead) -> String {
+        switch track.state {
         case .inLibrary:
-            entry.libraryPlayback != nil
+            track.libraryPlayback != nil
                 ? String(localized: "Matched to a library recording that plays from its own file")
                 : String(localized: "Matched to a library recording with no file of its own")
         case .excerptOnly: String(localized: "Matched to a recording known only from radio")

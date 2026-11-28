@@ -319,9 +319,9 @@ final class ReviewModel {
     }
 
     /// In the order of `issue.choices` (most likely first), `pick_candidate` expanded into
-    /// the candidates (best first) in its place. `radioEntry`: the issue is about a radio
-    /// tracklist entry (skipping leaves it as text).
-    static func options(for issue: Issue, radioEntry: Bool = false) -> [Option] {
+    /// the candidates (best first) in its place. `episodeTrack`: the issue is about a radio
+    /// episode track (skipping leaves it as text).
+    static func options(for issue: Issue, episodeTrack: Bool = false) -> [Option] {
         var options: [Option] = []
         for choice in issue.choices.compactMap(\.known) {
             if choice == .pickCandidate {
@@ -335,7 +335,7 @@ final class ReviewModel {
             } else {
                 options.append(
                     Option(
-                        choice: choice, title: title(of: choice, for: issue, radioEntry: radioEntry),
+                        choice: choice, title: title(of: choice, for: issue, episodeTrack: episodeTrack),
                         key: key(of: choice)))
             }
         }
@@ -369,7 +369,7 @@ final class ReviewModel {
         }
     }
 
-    static func title(of choice: Choice, for issue: Issue, radioEntry: Bool = false) -> String {
+    static func title(of choice: Choice, for issue: Issue, episodeTrack: Bool = false) -> String {
         switch choice {
         case .pickCandidate:
             return String(localized: "Use a candidate")
@@ -381,7 +381,7 @@ final class ReviewModel {
             default: return String(localized: "Create new")
             }
         case .skip:
-            if radioEntry { return String(localized: "Leave unmatched (plain text)") }
+            if episodeTrack { return String(localized: "Leave unmatched (plain text)") }
             return String(localized: "Skip — don’t import this")
         case .keepAsEntered:
             return issue.kind == .uncertainMetadata
@@ -505,7 +505,7 @@ final class ReviewModel {
             let track = issue.subject._type == .track ? tracks.first { $0.key == issue.subject.key } : nil
             var row = Row(
                 id: issue.id, issue: issue, title: issue.subject.label, question: shortQuestion(for: issue),
-                options: options(for: issue, radioEntry: track != nil && entries[issue.subject.key] != nil),
+                options: options(for: issue, episodeTrack: track != nil && entries[issue.subject.key] != nil),
                 eyebrow: eyebrow(for: issue))
             if let track {
                 let described = describe(track: track)

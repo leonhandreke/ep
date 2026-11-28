@@ -267,10 +267,10 @@ private struct PlaylistItemsColumn: View {
         Task { await store.remove([itemID], from: playlist.id) }
     }
 
-    /// Where an item is shown: a radio entry in its episode, a library item in the Library.
+    /// Where an item is shown: an episode track in its episode, a library item in the Library.
     static func target(of item: Components.Schemas.PlaylistItemRead) -> OpenTarget? {
         if let radio = item.episodeTrack {
-            return OpenTarget(entity: EntityRef(type: .radioEpisode, id: radio.episode.id), radioEntryID: radio.track.id)
+            return OpenTarget(entity: EntityRef(type: .radioEpisode, id: radio.episode.id), episodeTrackID: radio.track.id)
         }
         return item.recording.map { OpenTarget(entity: EntityRef(type: .recording, id: $0.id)) }
     }

@@ -127,13 +127,13 @@ enum Seed {
     static let svefnTrack = "127d6f5e-1eb8-59d3-9424-365b62a4b069"
     static let looseTone = "68639e66-9269-5435-92c9-fbf4fa9ab941"
     /// The radio show "Late Night Tapes" and its Ogg Opus episode "Homage to the night
-    /// shift" (60 s): entries 1 Jóga 0:05–0:15, 2 Loose Tone 0:15–0:25, 3 Ever New
+    /// shift" (60 s): episode tracks 1 Jóga 0:05–0:15, 2 Loose Tone 0:15–0:25, 3 Ever New
     /// (radio only), 4 Hour Logic (radio only), 5 not matched.
     static let nightDrivePlaylist = "2fd4fac6-6609-51dd-950c-7c376e4b6925"
     static let lateNightTapes = "18535ba5-749e-518e-bcef-5a27754f28a5"
     static let nightShift = "4e3839f0-c397-555a-abbb-202f0d909084"
-    static let nightShiftEntry1 = "0fecbb61-cf41-5537-852e-f8963eb84e43"
-    static let nightShiftEntry2 = "a4eb9251-3de0-5ef4-bfb0-ef05e1c85668"
+    static let nightShiftTrack1 = "0fecbb61-cf41-5537-852e-f8963eb84e43"
+    static let nightShiftTrack2 = "a4eb9251-3de0-5ef4-bfb0-ef05e1c85668"
     /// The tag "strings" (Homogenic, Jóga, Vespertine).
     static let stringsTag = "29734eee-8a42-579d-9c51-07f68f4f9b80"
     /// Import jobs, one per state: Agora running (downloading 3 of 5), Bunny Rabbit queued

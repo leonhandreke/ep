@@ -118,7 +118,7 @@ final class PlaylistStore {
         }
     }
 
-    /// Adds a library track (with the album it is on, if any) or a radio entry; at the end
+    /// Adds a library track (with the album it is on, if any) or an episode track; at the end
     /// unless `position` says where.
     func add(_ item: Components.Schemas.PlaylistItemCreate, to id: String) async {
         await change(String(localized: "Couldn’t add to the playlist.")) { client in
@@ -204,8 +204,8 @@ extension Components.Schemas.PlaylistItemCreate {
         }
     }
 
-    /// A radio tracklist entry: only its part of the episode plays.
-    init(radioEntry id: String) {
+    /// A radio episode track: only its part of the episode plays.
+    init(episodeTrack id: String) {
         self.init(episodeTrackId: id)
     }
 }

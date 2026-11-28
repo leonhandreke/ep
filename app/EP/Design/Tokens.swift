@@ -160,7 +160,7 @@ enum RowHeight {
     static let discHeading: CGFloat = 24
     static let show: CGFloat = 40
     static let episode: CGFloat = 48
-    static let tracklistEntry: CGFloat = 26
+    static let episodeTrack: CGFloat = 26
     static let searchHit: CGFloat = 46
     static let autocompleteAction: CGFloat = 36
     static let tagSuggestion: CGFloat = 28

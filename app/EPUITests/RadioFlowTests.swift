@@ -13,7 +13,7 @@ final class RadioFlowTests: EPUITestCase {
 
         // Entry 1 (Jóga, 0:05–0:15) of the Ogg Opus episode: the decoding engine plays it.
         // (Double-click on the time: the artist and title of a matched entry are links.)
-        let first = waitFor(app.row("tracklist", id: Seed.nightShiftEntry1))
+        let first = waitFor(app.row("tracklist", id: Seed.nightShiftTrack1))
         first.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5)).doubleClick()
         waitForText("Jóga", in: player.element("player.title"))
         waitForText("Late Night Tapes", in: player.element("player.context"))
@@ -21,7 +21,7 @@ final class RadioFlowTests: EPUITestCase {
         waitForText("Now playing", in: first)
 
         // Ten seconds on, entry 2 (Loose Tone) plays: the bar and the tracklist follow.
-        let second = app.row("tracklist", id: Seed.nightShiftEntry2)
+        let second = app.row("tracklist", id: Seed.nightShiftTrack2)
         waitForText("Loose Tone", in: player.element("player.title"), timeout: 20)
         waitForText("0:1", in: player.element("player.elapsed"))
         waitForText("Now playing", in: second)
@@ -30,7 +30,7 @@ final class RadioFlowTests: EPUITestCase {
         app.element("toolbar.section").radioButtons["Library"].click()
         waitForAbsence(second)
         app.typeKey("l", modifierFlags: .command)
-        waitFor(app.row("tracklist", id: Seed.nightShiftEntry2))
+        waitFor(app.row("tracklist", id: Seed.nightShiftTrack2))
         app.typeKey(" ", modifierFlags: [])
         waitForText("Play (Space)", in: player.element("player.playPause"))
     }

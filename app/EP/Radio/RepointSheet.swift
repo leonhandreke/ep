@@ -1,11 +1,11 @@
 import EPAPI
 import SwiftUI
 
-/// Re-points a tracklist entry: search the library's recordings (typo-tolerant, from
-/// the server) and choose the one the entry played. Unmatching is the context menu's
+/// Re-points an episode track: search the library's recordings (typo-tolerant, from
+/// the server) and choose the one the track played. Unmatching is the context menu's
 /// "Unmatch".
 struct RepointSheet: View {
-    let entry: Components.Schemas.RadioEpisodeTrackRead
+    let track: Components.Schemas.RadioEpisodeTrackRead
     let choose: (String) -> Void
 
     @Environment(ServerConnection.self) private var connection
@@ -16,7 +16,7 @@ struct RepointSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Match “\(entry.artistText) — \(entry.titleText)”")
+            Text("Match “\(track.artistText) — \(track.titleText)”")
                 .font(Typography.panelTitle)
             Text("Choose the library recording this entry played. The entry’s excerpt moves with it.")
                 .font(Typography.secondary)
@@ -77,7 +77,7 @@ struct RepointSheet: View {
         .onAppear {
             let store = SearchStore(connection: connection, types: [.recording], grouped: false)
             search = store
-            text = [entry.artistText, entry.titleText].joined(separator: " ")
+            text = [track.artistText, track.titleText].joined(separator: " ")
             store.update(text)
             focused = true
         }

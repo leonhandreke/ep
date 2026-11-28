@@ -104,7 +104,7 @@ struct MainWindow: View {
         _albumDetails = State(initialValue: album)
         _trackDetails = State(initialValue: track)
         let radio = RadioBrowser(connection: connection, navigation: navigation)
-        radio.onPlay = { [weak player] episode, entry in player?.playEpisode(episode, from: entry) }
+        radio.onPlay = { [weak player] episode, trackID in player?.playEpisode(episode, from: trackID) }
         _radio = State(initialValue: radio)
         _radioDetails = State(initialValue: EntityDetails(connection: connection))
         let playlistBrowser = PlaylistBrowser(store: playlists, navigation: navigation)

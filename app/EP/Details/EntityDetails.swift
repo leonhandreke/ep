@@ -214,10 +214,10 @@ struct RadioAppearance: Identifiable, Equatable {
     var episodeID: String
     var heading: String
     var played: String
-    /// "28:02", "~1:12:40"; nil when the entry has no time.
+    /// "28:02", "~1:12:40"; nil when the episode track has no time.
     var position: String?
     var isEstimated: Bool
-    /// The entry has a time in a file that plays.
+    /// The episode track has a time in a file that plays.
     var canPlay: Bool
 
     init(_ read: Components.Schemas.RadioAppearanceRead) {

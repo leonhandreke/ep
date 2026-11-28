@@ -309,14 +309,14 @@ struct LibraryBrowserTests {
 
         navigation.show(section: .radio)
         radio.select(show: "s1")
-        radio.select(entry: "e1")
+        radio.select(track: "e1")
         browser.navigate(to: .artist("a1"))
         await browser.settle()
         #expect(navigation.location.section == .library && browser.location.artistID == "a1")
 
         navigation.goBack()
         #expect(navigation.location.section == .radio)
-        #expect(radio.location == RadioLocation(showID: "s1", entryID: "e1"))
+        #expect(radio.location == RadioLocation(showID: "s1", trackID: "e1"))
         navigation.goBack()
         navigation.goBack()
         #expect(navigation.location.section == .library && !navigation.canGoBack)

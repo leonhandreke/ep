@@ -199,7 +199,7 @@ final class Scenarios: EPUITestCase {
         screenshot("radio")
     }
 
-    /// Playlists: "Night drive" with an album track, a radio entry and a loose track.
+    /// Playlists: "Night drive" with an album track, an episode track and a loose track.
     func testPlaylists() throws {
         let app = try launchConnected()
         app.element("toolbar.section").radioButtons["Playlists"].click()
@@ -214,7 +214,7 @@ final class Scenarios: EPUITestCase {
         let app = try launchConnected()
         openNightShift(in: app)
         // On the time: the artist and title of a matched entry are links into the Library.
-        waitFor(app.row("tracklist", id: Seed.nightShiftEntry2))
+        waitFor(app.row("tracklist", id: Seed.nightShiftTrack2))
             .coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5)).click()
         screenshot("radioEpisode")
     }
@@ -377,7 +377,7 @@ final class Scenarios: EPUITestCase {
         app.element("toolbar.section").radioButtons["Radio"].click()
         waitFor(app.row("shows", id: Seed.lateNightTapes)).click()
         waitFor(app.row("episodes", id: Seed.nightShift)).click()
-        waitFor(app.row("tracklist", id: Seed.nightShiftEntry1))
+        waitFor(app.row("tracklist", id: Seed.nightShiftTrack1))
     }
 
     /// Björk → `album`, then double-clicks the track row.
