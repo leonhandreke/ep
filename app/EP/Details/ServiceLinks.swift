@@ -8,6 +8,8 @@ import Observation
 /// `showsLoading` turns on after 300 ms.
 @Observable
 final class ServiceLinks {
+    /// Its own, not `LoadPhase`: what loaded is in the phase (the view shows the section
+    /// only for links), and MusicBrainz not answering is told apart from a failure.
     enum Phase: Equatable {
         case idle, loading
         case loaded([Components.Schemas.ServiceLinkRead])
@@ -50,29 +52,25 @@ final class ServiceLinks {
     func settle() async { await task?.value }
 
     private func load() {
-        task?.cancel()
         showsLoading = false
         guard let ref, ref.type == .artist || ref.type == .releaseGroup else {
+            task?.cancel()
             phase = .idle
             return
         }
         phase = .loading
         let client = connection.client
-        task = Task {
+        connection.load(&task) { [self] in
             let reveal = Task {
                 try? await Task.sleep(for: Metrics.skeletonDelay)
                 if !Task.isCancelled, phase == .loading { showsLoading = true }
             }
             defer { reveal.cancel() }
-            do {
-                let next = try await Self.fetch(ref, client: client)
-                guard !Task.isCancelled else { return }
-                phase = next
-            } catch {
-                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
-                phase = .failed
-                connection.reportFailure(error)
-            }
+            let next = try await Self.fetch(ref, client: client)
+            guard !Task.isCancelled else { return }
+            phase = next
+        } failed: { [self] _ in
+            phase = .failed
         }
     }
 
