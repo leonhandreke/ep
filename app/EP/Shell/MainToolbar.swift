@@ -37,7 +37,7 @@ struct MainToolbar: ToolbarContent {
             .pickerStyle(.segmented)
             .labelsHidden()
             .fixedSize()
-            .accessibilityLabel("Library or Radio")
+            .accessibilityLabel("Library, Radio or Playlists")
             .accessibilityIdentifier("toolbar.section")
         }
 

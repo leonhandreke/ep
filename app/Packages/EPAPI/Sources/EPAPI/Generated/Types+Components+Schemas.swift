@@ -3196,6 +3196,331 @@ extension Components {
                 case startMs = "start_ms"
             }
         }
+        /// - Remark: Generated from `#/components/schemas/PlaylistCreate`.
+        public struct PlaylistCreate: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlaylistCreate/name`.
+            public var name: Swift.String
+            /// Creates a new `PlaylistCreate`.
+            ///
+            /// - Parameters:
+            ///   - name:
+            public init(name: Swift.String) {
+                self.name = name
+            }
+            public enum CodingKeys: String, CodingKey {
+                case name
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PlaylistDetail`.
+        public struct PlaylistDetail: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlaylistDetail/created_at`.
+            public var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/PlaylistDetail/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PlaylistDetail/item_count`.
+            public var itemCount: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/PlaylistDetail/items`.
+            public var items: [Components.Schemas.PlaylistItemRead]
+            /// - Remark: Generated from `#/components/schemas/PlaylistDetail/length_ms`.
+            public var lengthMs: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/PlaylistDetail/matching_item_ids`.
+            public var matchingItemIds: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/PlaylistDetail/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PlaylistDetail/updated_at`.
+            public var updatedAt: Foundation.Date
+            /// Creates a new `PlaylistDetail`.
+            ///
+            /// - Parameters:
+            ///   - createdAt:
+            ///   - id:
+            ///   - itemCount:
+            ///   - items:
+            ///   - lengthMs:
+            ///   - matchingItemIds:
+            ///   - name:
+            ///   - updatedAt:
+            public init(
+                createdAt: Foundation.Date,
+                id: Swift.String,
+                itemCount: Swift.Int,
+                items: [Components.Schemas.PlaylistItemRead],
+                lengthMs: Swift.Int,
+                matchingItemIds: [Swift.String],
+                name: Swift.String,
+                updatedAt: Foundation.Date
+            ) {
+                self.createdAt = createdAt
+                self.id = id
+                self.itemCount = itemCount
+                self.items = items
+                self.lengthMs = lengthMs
+                self.matchingItemIds = matchingItemIds
+                self.name = name
+                self.updatedAt = updatedAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case createdAt = "created_at"
+                case id
+                case itemCount = "item_count"
+                case items
+                case lengthMs = "length_ms"
+                case matchingItemIds = "matching_item_ids"
+                case name
+                case updatedAt = "updated_at"
+            }
+        }
+        /// An item: a recording (``recording_id`` and/or ``track_id``, the track of it on
+        /// an album, whose recording it is when ``recording_id`` is omitted), or a radio
+        /// tracklist entry (``radio_entry_id``).
+        ///
+        /// - Remark: Generated from `#/components/schemas/PlaylistItemCreate`.
+        public struct PlaylistItemCreate: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemCreate/position`.
+            public var position: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemCreate/radio_entry_id`.
+            public var radioEntryId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemCreate/recording_id`.
+            public var recordingId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemCreate/track_id`.
+            public var trackId: Swift.String?
+            /// Creates a new `PlaylistItemCreate`.
+            ///
+            /// - Parameters:
+            ///   - position:
+            ///   - radioEntryId:
+            ///   - recordingId:
+            ///   - trackId:
+            public init(
+                position: Swift.Int? = nil,
+                radioEntryId: Swift.String? = nil,
+                recordingId: Swift.String? = nil,
+                trackId: Swift.String? = nil
+            ) {
+                self.position = position
+                self.radioEntryId = radioEntryId
+                self.recordingId = recordingId
+                self.trackId = trackId
+            }
+            public enum CodingKeys: String, CodingKey {
+                case position
+                case radioEntryId = "radio_entry_id"
+                case recordingId = "recording_id"
+                case trackId = "track_id"
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PlaylistItemKind`.
+        @frozen public enum PlaylistItemKind: String, Codable, Hashable, Sendable, CaseIterable {
+            case recording = "recording"
+            case radioEntry = "radio_entry"
+        }
+        /// - Remark: Generated from `#/components/schemas/PlaylistItemRead`.
+        public struct PlaylistItemRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/artist`.
+            public var artist: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/created_at`.
+            public var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/kind`.
+            public var kind: Components.Schemas.PlaylistItemKind
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/length_ms`.
+            public var lengthMs: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/playback`.
+            public var playback: Components.Schemas.PlaybackRead?
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/position`.
+            public var position: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/radio_entry`.
+            public var radioEntry: Components.Schemas.PlaylistRadioEntryRead?
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/recording`.
+            public var recording: Components.Schemas.PlayableRecordingRead?
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/release_group`.
+            public var releaseGroup: Components.Schemas.ReleaseGroupRead?
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/title`.
+            public var title: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/track_id`.
+            public var trackId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/updated_at`.
+            public var updatedAt: Foundation.Date
+            /// Creates a new `PlaylistItemRead`.
+            ///
+            /// - Parameters:
+            ///   - artist:
+            ///   - createdAt:
+            ///   - id:
+            ///   - kind:
+            ///   - lengthMs:
+            ///   - playback:
+            ///   - position:
+            ///   - radioEntry:
+            ///   - recording:
+            ///   - releaseGroup:
+            ///   - title:
+            ///   - trackId:
+            ///   - updatedAt:
+            public init(
+                artist: Swift.String,
+                createdAt: Foundation.Date,
+                id: Swift.String,
+                kind: Components.Schemas.PlaylistItemKind,
+                lengthMs: Swift.Int? = nil,
+                playback: Components.Schemas.PlaybackRead? = nil,
+                position: Swift.Int,
+                radioEntry: Components.Schemas.PlaylistRadioEntryRead? = nil,
+                recording: Components.Schemas.PlayableRecordingRead? = nil,
+                releaseGroup: Components.Schemas.ReleaseGroupRead? = nil,
+                title: Swift.String,
+                trackId: Swift.String? = nil,
+                updatedAt: Foundation.Date
+            ) {
+                self.artist = artist
+                self.createdAt = createdAt
+                self.id = id
+                self.kind = kind
+                self.lengthMs = lengthMs
+                self.playback = playback
+                self.position = position
+                self.radioEntry = radioEntry
+                self.recording = recording
+                self.releaseGroup = releaseGroup
+                self.title = title
+                self.trackId = trackId
+                self.updatedAt = updatedAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case artist
+                case createdAt = "created_at"
+                case id
+                case kind
+                case lengthMs = "length_ms"
+                case playback
+                case position
+                case radioEntry = "radio_entry"
+                case recording
+                case releaseGroup = "release_group"
+                case title
+                case trackId = "track_id"
+                case updatedAt = "updated_at"
+            }
+        }
+        /// Every item of the playlist once, in the new order.
+        ///
+        /// - Remark: Generated from `#/components/schemas/PlaylistOrderWrite`.
+        public struct PlaylistOrderWrite: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlaylistOrderWrite/item_ids`.
+            public var itemIds: [Swift.String]
+            /// Creates a new `PlaylistOrderWrite`.
+            ///
+            /// - Parameters:
+            ///   - itemIds:
+            public init(itemIds: [Swift.String]) {
+                self.itemIds = itemIds
+            }
+            public enum CodingKeys: String, CodingKey {
+                case itemIds = "item_ids"
+            }
+        }
+        /// A radio tracklist entry in a playlist, with its episode and show.
+        ///
+        /// - Remark: Generated from `#/components/schemas/PlaylistRadioEntryRead`.
+        public struct PlaylistRadioEntryRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlaylistRadioEntryRead/entry`.
+            public var entry: Components.Schemas.RadioEpisodeTrackRead
+            /// - Remark: Generated from `#/components/schemas/PlaylistRadioEntryRead/episode`.
+            public var episode: Components.Schemas.RadioEpisodeRead
+            /// - Remark: Generated from `#/components/schemas/PlaylistRadioEntryRead/show`.
+            public var show: Components.Schemas.RadioShowRead
+            /// Creates a new `PlaylistRadioEntryRead`.
+            ///
+            /// - Parameters:
+            ///   - entry:
+            ///   - episode:
+            ///   - show:
+            public init(
+                entry: Components.Schemas.RadioEpisodeTrackRead,
+                episode: Components.Schemas.RadioEpisodeRead,
+                show: Components.Schemas.RadioShowRead
+            ) {
+                self.entry = entry
+                self.episode = episode
+                self.show = show
+            }
+            public enum CodingKeys: String, CodingKey {
+                case entry
+                case episode
+                case show
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PlaylistRead`.
+        public struct PlaylistRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlaylistRead/created_at`.
+            public var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/PlaylistRead/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PlaylistRead/item_count`.
+            public var itemCount: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/PlaylistRead/length_ms`.
+            public var lengthMs: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/PlaylistRead/matching_item_ids`.
+            public var matchingItemIds: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/PlaylistRead/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PlaylistRead/updated_at`.
+            public var updatedAt: Foundation.Date
+            /// Creates a new `PlaylistRead`.
+            ///
+            /// - Parameters:
+            ///   - createdAt:
+            ///   - id:
+            ///   - itemCount:
+            ///   - lengthMs:
+            ///   - matchingItemIds:
+            ///   - name:
+            ///   - updatedAt:
+            public init(
+                createdAt: Foundation.Date,
+                id: Swift.String,
+                itemCount: Swift.Int,
+                lengthMs: Swift.Int,
+                matchingItemIds: [Swift.String],
+                name: Swift.String,
+                updatedAt: Foundation.Date
+            ) {
+                self.createdAt = createdAt
+                self.id = id
+                self.itemCount = itemCount
+                self.lengthMs = lengthMs
+                self.matchingItemIds = matchingItemIds
+                self.name = name
+                self.updatedAt = updatedAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case createdAt = "created_at"
+                case id
+                case itemCount = "item_count"
+                case lengthMs = "length_ms"
+                case matchingItemIds = "matching_item_ids"
+                case name
+                case updatedAt = "updated_at"
+            }
+        }
+        /// Changes (PATCH): omitted fields stay as they are.
+        ///
+        /// - Remark: Generated from `#/components/schemas/PlaylistUpdate`.
+        public struct PlaylistUpdate: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlaylistUpdate/name`.
+            public var name: Swift.String?
+            /// Creates a new `PlaylistUpdate`.
+            ///
+            /// - Parameters:
+            ///   - name:
+            public init(name: Swift.String? = nil) {
+                self.name = name
+            }
+            public enum CodingKeys: String, CodingKey {
+                case name
+            }
+        }
         /// How a recording plays here (the first that applies).
         ///
         /// - Remark: Generated from `#/components/schemas/PlayState`.

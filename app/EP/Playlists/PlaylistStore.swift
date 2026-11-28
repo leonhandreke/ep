@@ -1,0 +1,211 @@
+import EPAPI
+import Foundation
+import Observation
+import SwiftUI
+
+/// The playlists, for the whole app: the list (the Playlists view's left column, every
+/// "Add to Playlist" menu) and the playlists loaded with their items. Every change goes
+/// through here and answers with the playlist as it now is, which replaces what was shown;
+/// `revision` tells the Playlists sections of the detail panels to ask again.
+@Observable
+final class PlaylistStore {
+    typealias Playlist = Components.Schemas.PlaylistRead
+    typealias Detail = Components.Schemas.PlaylistDetail
+    typealias Item = Components.Schemas.PlaylistItemRead
+
+    /// By name.
+    private(set) var playlists: [Playlist] = []
+    private(set) var phase = LibraryBrowser.Phase.idle
+    /// Playlists loaded with their items, by ID.
+    private(set) var details: [String: Detail] = [:]
+    /// Playlists whose items could not be loaded.
+    private(set) var detailErrors: [String: String] = [:]
+    /// Bumped after every change.
+    private(set) var revision = 0
+    /// What the last change could not do, until the next one.
+    private(set) var error: String?
+
+    @ObservationIgnored private let connection: ServerConnection
+    @ObservationIgnored private var listTask: Task<Void, Never>?
+    @ObservationIgnored private var detailTasks: [String: Task<Void, Never>] = [:]
+
+    init(connection: ServerConnection) {
+        self.connection = connection
+    }
+
+    // MARK: - Loading
+
+    func reload() {
+        listTask?.cancel()
+        if playlists.isEmpty { phase = .loading }
+        let client = connection.client
+        listTask = Task {
+            do {
+                let list = try await client.listPlaylists(query: .init()).ok.body.json
+                guard !Task.isCancelled else { return }
+                playlists = list
+                phase = .loaded
+                // Loaded playlists that went away elsewhere.
+                let ids = Set(list.map(\.id))
+                details = details.filter { ids.contains($0.key) }
+            } catch {
+                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
+                phase = .failed(String(localized: "Couldn’t load playlists."))
+                connection.reportFailure(error)
+            }
+        }
+    }
+
+    /// Loads a playlist with its items (again, if loaded: content stays meanwhile).
+    func load(_ id: String) {
+        detailTasks[id]?.cancel()
+        let client = connection.client
+        detailTasks[id] = Task {
+            do {
+                let detail = try await client.getPlaylist(path: .init(id: id)).ok.body.json
+                guard !Task.isCancelled else { return }
+                detailErrors[id] = nil
+                show(detail)
+            } catch {
+                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
+                detailErrors[id] = String(localized: "Couldn’t load this playlist.")
+                connection.reportFailure(error)
+            }
+        }
+    }
+
+    /// The playlists that hold a recording (as a library item), each with those items.
+    func playlists(containing recordingID: String) async -> [Playlist]? {
+        do {
+            return try await connection.client.listPlaylists(query: .init(recordingId: recordingID)).ok.body.json
+        } catch {
+            if !ServerConnection.isCancellation(error) { connection.reportFailure(error) }
+            return nil
+        }
+    }
+
+    /// Waits for the loads in flight (tests).
+    func settle() async {
+        await listTask?.value
+        for task in detailTasks.values { await task.value }
+    }
+
+    // MARK: - Changes
+
+    /// Creates a playlist; nil if that failed.
+    @discardableResult func create(name: String) async -> Playlist? {
+        await change(String(localized: "Couldn’t create the playlist.")) { client in
+            let playlist = try await client.createPlaylist(body: .json(.init(name: name))).created.body.json
+            insert(playlist)
+            return playlist
+        }
+    }
+
+    func rename(_ id: String, to name: String) async {
+        await change(String(localized: "Couldn’t rename the playlist.")) { client in
+            let playlist = try await client.updatePlaylist(path: .init(id: id), body: .json(.init(name: name)))
+                .ok.body.json
+            insert(playlist)
+            details[id]?.name = playlist.name
+        }
+    }
+
+    func delete(_ id: String) async {
+        await change(String(localized: "Couldn’t delete the playlist.")) { client in
+            _ = try await client.deletePlaylist(path: .init(id: id)).noContent
+            playlists.removeAll { $0.id == id }
+            details[id] = nil
+        }
+    }
+
+    /// Adds a library track (with the album it is on, if any) or a radio entry; at the end
+    /// unless `position` says where.
+    func add(_ item: Components.Schemas.PlaylistItemCreate, to id: String) async {
+        await change(String(localized: "Couldn’t add to the playlist.")) { client in
+            show(try await client.addPlaylistItem(path: .init(id: id), body: .json(item)).created.body.json)
+        }
+    }
+
+    /// Makes a playlist and adds to it (the menus' "New Playlist…").
+    func create(name: String, adding item: Components.Schemas.PlaylistItemCreate?) async {
+        guard let playlist = await create(name: name), let item else { return }
+        await add(item, to: playlist.id)
+    }
+
+    /// Takes items out of a playlist, all or none.
+    func remove(_ itemIDs: [String], from id: String) async {
+        await change(String(localized: "Couldn’t remove from the playlist.")) { client in
+            guard !itemIDs.isEmpty else { return }
+            show(try await client.removePlaylistItems(path: .init(id: id), query: .init(itemId: itemIDs)).ok.body.json)
+        }
+    }
+
+    /// Moves items like `List.onMove`: shown at once, then sent; a refusal reloads.
+    func move(in id: String, from source: IndexSet, to destination: Int) async {
+        guard var detail = details[id] else { return }
+        detail.items.move(fromOffsets: source, toOffset: destination)
+        details[id] = detail
+        let order = detail.items.map(\.id)
+        await change(String(localized: "Couldn’t reorder the playlist.")) { client in
+            show(
+                try await client.setPlaylistItemOrder(path: .init(id: id), body: .json(.init(itemIds: order)))
+                    .ok.body.json)
+        }
+        if error != nil { load(id) }
+    }
+
+    func dismissError() { error = nil }
+
+    // MARK: - Private
+
+    private func change<T>(
+        _ failure: String, _ body: (Client) async throws -> T
+    ) async -> T? {
+        error = nil
+        defer { revision += 1 }
+        do {
+            return try await body(connection.client)
+        } catch {
+            if !ServerConnection.isCancellation(error) {
+                self.error = failure
+                connection.reportFailure(error)
+            }
+            return nil
+        }
+    }
+
+    /// A playlist as it now is: its items, and its line in the list.
+    private func show(_ detail: Detail) {
+        details[detail.id] = detail
+        insert(
+            Playlist(
+                createdAt: detail.createdAt, id: detail.id, itemCount: detail.itemCount, lengthMs: detail.lengthMs,
+                matchingItemIds: [], name: detail.name, updatedAt: detail.updatedAt))
+    }
+
+    /// Adds or replaces a playlist in the list, which stays in name order.
+    private func insert(_ playlist: Playlist) {
+        playlists.removeAll { $0.id == playlist.id }
+        let index =
+            playlists.firstIndex {
+                ($0.name.lowercased(), $0.id) > (playlist.name.lowercased(), playlist.id)
+            } ?? playlists.endIndex
+        playlists.insert(playlist, at: index)
+    }
+}
+
+extension Components.Schemas.PlaylistItemCreate {
+    /// A tracks-column row: an album's track (the album comes along), else a loose recording.
+    init(row: TrackRow) {
+        if row.number != nil {
+            self.init(trackId: row.id)
+        } else {
+            self.init(recordingId: row.recordingID)
+        }
+    }
+
+    /// A radio tracklist entry: only its part of the episode plays.
+    init(radioEntry id: String) {
+        self.init(radioEntryId: id)
+    }
+}

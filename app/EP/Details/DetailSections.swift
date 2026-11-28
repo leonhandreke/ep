@@ -1,8 +1,8 @@
 import EPAPI
 import SwiftUI
 
-/// The body of a detail panel (§3.7): Note, Tags (an artist or album: Links), Linked from
-/// and, for a track, Sources at the bottom, stacked 22 pt apart, scrolling together. `id`
+/// The body of a detail panel (§3.7): Note, Tags (a track: Playlists; an artist or album:
+/// Links), Linked from and, for a track, Sources at the bottom, stacked 22 pt apart, scrolling together. `id`
 /// prefixes the identifiers (`detail.artist`, …). The Radio view (stage 7) hosts Note,
 /// Tags and Linked from in tabs.
 struct DetailPanelBody: View {
@@ -28,6 +28,9 @@ struct DetailPanelBody: View {
                 VStack(alignment: .leading, spacing: Metrics.sectionSpacing) {
                     NoteSection(details: details, id: id)
                     TagsSection(details: details, id: id)
+                    if case .track = kind, let ref = details.ref, ref.type == .recording {
+                        PlaylistsSection(recordingID: ref.id, id: id)
+                    }
                     if let links, links.isShown, links.ref == details.ref {
                         LinksSection(links: links, id: id)
                     }

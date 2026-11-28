@@ -1,8 +1,8 @@
 import EPAPI
 import SwiftUI
 
-/// The three list columns (Library: artists, release groups, tracks — §3.2–3.4; Radio:
-/// shows, episodes, tracklist — §6).
+/// The list columns (Library: artists, release groups, tracks — §3.2–3.4; Radio:
+/// shows, episodes, tracklist — §6; Playlists: playlists, items).
 struct ListColumns: View {
     let section: AppSection
 
@@ -12,6 +12,8 @@ struct ListColumns: View {
             LibraryColumns()
         case .radio:
             RadioColumns()
+        case .playlists:
+            PlaylistColumns()
         }
     }
 }

@@ -199,6 +199,15 @@ final class Scenarios: EPUITestCase {
         screenshot("radio")
     }
 
+    /// Playlists: "Night drive" with an album track, a radio entry and a loose track.
+    func testPlaylists() throws {
+        let app = try launchConnected()
+        app.element("toolbar.section").radioButtons["Playlists"].click()
+        waitFor(app.row("playlists", id: Seed.nightDrivePlaylist)).click()
+        waitFor(app.element("playlistItems.list"))
+        screenshot("playlists")
+    }
+
     /// Radio: Late Night Tapes → "Homage to the night shift" with its tracklist (matched,
     /// radio-only and unmatched entries), the second entry selected.
     func testRadioEpisode() throws {

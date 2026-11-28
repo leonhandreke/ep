@@ -7,6 +7,7 @@ nonisolated struct WindowLocation: NavigationLocation {
     var section = AppSection.library
     var library = LibraryLocation()
     var radio = RadioLocation()
+    var playlists = PlaylistLocation()
 }
 
 /// A window's one navigation history, across the Library and the Radio view (decision 13:
@@ -23,6 +24,7 @@ final class WindowNavigation: HistoryNavigating {
     /// The views whose content follows the location (set by the browsers).
     @ObservationIgnored weak var library: LibraryBrowser?
     @ObservationIgnored weak var radio: RadioBrowser?
+    @ObservationIgnored weak var playlists: PlaylistBrowser?
     @ObservationIgnored private let clock: () -> ContinuousClock.Instant
 
     init(clock: @escaping () -> ContinuousClock.Instant = { .now }) {
@@ -47,7 +49,7 @@ final class WindowNavigation: HistoryNavigating {
         history.replaceCurrent(target)
     }
 
-    /// Switches the window's view (toolbar, ⌘1 / ⌘2): a history entry of its own.
+    /// Switches the window's view (toolbar, ⌘1 / ⌘2 / ⌘3): a history entry of its own.
     func show(section: AppSection) {
         guard section != location.section else { return }
         go(to: section, column: .jump) { _ in }
@@ -79,5 +81,6 @@ final class WindowNavigation: HistoryNavigating {
     private func showChanges(from before: WindowLocation) {
         library?.showChanges(from: before.library)
         radio?.showChanges(from: before.radio)
+        playlists?.showChanges(from: before.playlists)
     }
 }

@@ -106,6 +106,52 @@ nonisolated enum PlayerFixtures {
 
 private typealias P = PlayerFixtures
 
+/// A playlist: an album track from its own file, an entry of the episode `ep1` (its
+/// 5–15 s), and a loose track that does not play.
+nonisolated enum PlaylistFixtures {
+    typealias F = LibraryFixtures
+
+    static func item(
+        _ id: String, _ position: Int, kind: String, title: String, playback: String?, recording: String = "null",
+        trackID: String? = nil, releaseGroup: String = "null", radioEntry: String = "null"
+    ) -> String {
+        #"{"id": "\#(id)", \#(F.stamp), "position": \#(position), "kind": "\#(kind)", "recording": \#(recording), "track_id": \#(trackID.map { "\"\($0)\"" } ?? "null"), "release_group": \#(releaseGroup), "radio_entry": \#(radioEntry), "title": "\#(title)", "artist": "Björk", "length_ms": 4000, "playback": \#(playback ?? "null")}"#
+    }
+
+    static func playableRecording(_ id: String, _ title: String, playability: String) -> String {
+        let recording = F.recording(id, title, credit: F.credit("c-a1", "Björk", artists: ["a1"]))
+        return String(recording.dropLast()) + #", "playability": \#(playability)}"#
+    }
+
+    static let radioEntry = """
+        {"entry": \(P.entry(1, start: 5000, end: 15000)),
+         "episode": {"id": "ep1", \(F.stamp), "show_id": "show1", "slug": "s", "name": "Homage to the night shift",
+           "description": "", "broadcast_at": null, "location": null, "url": "https://nts", "source_id": "epfile",
+           "image_url": "/covers/radio-episode/ep1", "link": "l"},
+         "show": {"id": "show1", \(F.stamp), "station": "nts", "slug": "lnt", "name": "Late Night Tapes",
+           "description": "", "image_url": null, "link": "l"}}
+        """
+
+    static let playlist: String = {
+        let file = P.playback(file: "f1")
+        let slice = P.playback(file: "ep1", start: 5000, end: 15000, duration: 60000, mediaType: "audio/ogg")
+        let items = [
+            item(
+                "i1", 0, kind: "recording", title: "Hunter", playback: file,
+                recording: playableRecording("r1", "Hunter", playability: P.playability("file", playback: file)),
+                trackID: "t1", releaseGroup: F.releaseGroup("g1", "Homogenic", artist: "a1")),
+            item("i2", 1, kind: "radio_entry", title: "Song 1", playback: slice, radioEntry: radioEntry),
+            item(
+                "i3", 2, kind: "recording", title: "Loose", playback: nil,
+                recording: playableRecording("r3", "Loose", playability: P.playability("no_source"))),
+        ]
+        return """
+            {"id": "p1", \(F.stamp), "name": "Night drive", "item_count": 3, "length_ms": 12000,
+             "matching_item_ids": [], "items": [\(items.joined(separator: ","))]}
+            """
+    }()
+}
+
 @MainActor
 private func makePlayer(routes: [String: String] = [:]) -> (Player, StubEngine) {
     let engine = StubEngine()
@@ -190,6 +236,32 @@ struct PlayerTests {
         player.tick()
         #expect(!player.isPlaying)
         #expect(player.positionMS == 5000)
+    }
+
+    @Test func aPlaylistQueuesItsItemsAndARadioItemPlaysOnlyItsPart() async throws {
+        let (player, engine) = makePlayer(routes: ["/radio/episodes/ep1": P.episode])
+        let client = Client.ep(
+            serverURL: URL(string: "http://ep.test")!, transport: StubTransport(json: PlaylistFixtures.playlist))
+        let playlist = try await client.getPlaylist(path: .init(id: "p1")).ok.body.json
+
+        player.play(playlist: playlist)
+        await settle()
+        #expect(engine.loadedFile == "f1")
+        #expect(player.current?.subtitle == "Björk — Homogenic")
+        #expect(player.libraryTarget == .track("t1"))
+        // The item that does not play is left out.
+        #expect(player.queue.map(\.title) == ["Song 1"])
+
+        engine.onEnd?()
+        await settle()
+        #expect(engine.loadedFile == "ep1")
+        #expect(engine.loads.last?.seconds == 5)
+        #expect(player.current?.endMS == 15000)
+        #expect(player.current?.isEpisode == true)
+
+        // Chosen, an item that does not play says so.
+        player.play(playlist: playlist, from: "i3")
+        #expect(player.notice == .noSource(title: "Loose"))
     }
 
     @Test func aSingleFileAlbumIsOneItemWhoseTitleFollowsTheTrack() async throws {

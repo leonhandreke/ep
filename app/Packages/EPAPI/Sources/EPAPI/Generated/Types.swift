@@ -353,6 +353,66 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /notes/search`.
     /// - Remark: Generated from `#/paths//notes/search/get(search_notes)`.
     func searchNotes(_ input: Operations.SearchNotes.Input) async throws -> Operations.SearchNotes.Output
+    /// List Playlists
+    ///
+    /// All playlists, by name (not paged). With ``recording_id`` and/or
+    /// ``radio_entry_id``, only those that contain the recording (as a recording item, not
+    /// as a radio entry matched to it) or the radio entry, each with the ids of the items
+    /// that are it (``matching_item_ids``).
+    ///
+    /// - Remark: HTTP `GET /playlists`.
+    /// - Remark: Generated from `#/paths//playlists/get(list_playlists)`.
+    func listPlaylists(_ input: Operations.ListPlaylists.Input) async throws -> Operations.ListPlaylists.Output
+    /// Create Playlist
+    ///
+    /// - Remark: HTTP `POST /playlists`.
+    /// - Remark: Generated from `#/paths//playlists/post(create_playlist)`.
+    func createPlaylist(_ input: Operations.CreatePlaylist.Input) async throws -> Operations.CreatePlaylist.Output
+    /// Get Playlist
+    ///
+    /// A playlist with its items in order, each with what it shows and how it plays.
+    ///
+    /// - Remark: HTTP `GET /playlists/{id}`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/get(get_playlist)`.
+    func getPlaylist(_ input: Operations.GetPlaylist.Input) async throws -> Operations.GetPlaylist.Output
+    /// Update Playlist
+    ///
+    /// - Remark: HTTP `PATCH /playlists/{id}`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/patch(update_playlist)`.
+    func updatePlaylist(_ input: Operations.UpdatePlaylist.Input) async throws -> Operations.UpdatePlaylist.Output
+    /// Delete Playlist
+    ///
+    /// Delete a playlist and its items (not what they point at).
+    ///
+    /// - Remark: HTTP `DELETE /playlists/{id}`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/delete(delete_playlist)`.
+    func deletePlaylist(_ input: Operations.DeletePlaylist.Input) async throws -> Operations.DeletePlaylist.Output
+    /// Add Playlist Item
+    ///
+    /// Add a recording (from an album: with its ``track_id``) or a radio entry, before
+    /// the item at ``position`` (default: at the end). The same thing may be in a playlist
+    /// more than once. 422 for an unknown recording, track or entry, a track of another
+    /// recording, or an entry without a time range (no slice: it could not play).
+    ///
+    /// - Remark: HTTP `POST /playlists/{id}/items`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)`.
+    func addPlaylistItem(_ input: Operations.AddPlaylistItem.Input) async throws -> Operations.AddPlaylistItem.Output
+    /// Remove Playlist Items
+    ///
+    /// Remove items (``item_id`` repeated, at least one; duplicates are fine), all or
+    /// none: 404 if any is not an item of this playlist.
+    ///
+    /// - Remark: HTTP `DELETE /playlists/{id}/items`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/items/delete(remove_playlist_items)`.
+    func removePlaylistItems(_ input: Operations.RemovePlaylistItems.Input) async throws -> Operations.RemovePlaylistItems.Output
+    /// Set Playlist Item Order
+    ///
+    /// Put the items in a new order (e.g. after dragging rows): ``item_ids`` lists every
+    /// item of the playlist once (else 422).
+    ///
+    /// - Remark: HTTP `PUT /playlists/{id}/items/order`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/items/order/put(set_playlist_item_order)`.
+    func setPlaylistItemOrder(_ input: Operations.SetPlaylistItemOrder.Input) async throws -> Operations.SetPlaylistItemOrder.Output
     /// Update Radio Episode Track
     ///
     /// Re-point a tracklist entry to another recording (or to none) and/or adjust its
@@ -1448,6 +1508,138 @@ extension APIProtocol {
         try await searchNotes(Operations.SearchNotes.Input(
             query: query,
             headers: headers
+        ))
+    }
+    /// List Playlists
+    ///
+    /// All playlists, by name (not paged). With ``recording_id`` and/or
+    /// ``radio_entry_id``, only those that contain the recording (as a recording item, not
+    /// as a radio entry matched to it) or the radio entry, each with the ids of the items
+    /// that are it (``matching_item_ids``).
+    ///
+    /// - Remark: HTTP `GET /playlists`.
+    /// - Remark: Generated from `#/paths//playlists/get(list_playlists)`.
+    public func listPlaylists(
+        query: Operations.ListPlaylists.Input.Query = .init(),
+        headers: Operations.ListPlaylists.Input.Headers = .init()
+    ) async throws -> Operations.ListPlaylists.Output {
+        try await listPlaylists(Operations.ListPlaylists.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Create Playlist
+    ///
+    /// - Remark: HTTP `POST /playlists`.
+    /// - Remark: Generated from `#/paths//playlists/post(create_playlist)`.
+    public func createPlaylist(
+        headers: Operations.CreatePlaylist.Input.Headers = .init(),
+        body: Operations.CreatePlaylist.Input.Body
+    ) async throws -> Operations.CreatePlaylist.Output {
+        try await createPlaylist(Operations.CreatePlaylist.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Get Playlist
+    ///
+    /// A playlist with its items in order, each with what it shows and how it plays.
+    ///
+    /// - Remark: HTTP `GET /playlists/{id}`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/get(get_playlist)`.
+    public func getPlaylist(
+        path: Operations.GetPlaylist.Input.Path,
+        headers: Operations.GetPlaylist.Input.Headers = .init()
+    ) async throws -> Operations.GetPlaylist.Output {
+        try await getPlaylist(Operations.GetPlaylist.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Update Playlist
+    ///
+    /// - Remark: HTTP `PATCH /playlists/{id}`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/patch(update_playlist)`.
+    public func updatePlaylist(
+        path: Operations.UpdatePlaylist.Input.Path,
+        headers: Operations.UpdatePlaylist.Input.Headers = .init(),
+        body: Operations.UpdatePlaylist.Input.Body
+    ) async throws -> Operations.UpdatePlaylist.Output {
+        try await updatePlaylist(Operations.UpdatePlaylist.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Delete Playlist
+    ///
+    /// Delete a playlist and its items (not what they point at).
+    ///
+    /// - Remark: HTTP `DELETE /playlists/{id}`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/delete(delete_playlist)`.
+    public func deletePlaylist(
+        path: Operations.DeletePlaylist.Input.Path,
+        headers: Operations.DeletePlaylist.Input.Headers = .init()
+    ) async throws -> Operations.DeletePlaylist.Output {
+        try await deletePlaylist(Operations.DeletePlaylist.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Add Playlist Item
+    ///
+    /// Add a recording (from an album: with its ``track_id``) or a radio entry, before
+    /// the item at ``position`` (default: at the end). The same thing may be in a playlist
+    /// more than once. 422 for an unknown recording, track or entry, a track of another
+    /// recording, or an entry without a time range (no slice: it could not play).
+    ///
+    /// - Remark: HTTP `POST /playlists/{id}/items`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)`.
+    public func addPlaylistItem(
+        path: Operations.AddPlaylistItem.Input.Path,
+        headers: Operations.AddPlaylistItem.Input.Headers = .init(),
+        body: Operations.AddPlaylistItem.Input.Body
+    ) async throws -> Operations.AddPlaylistItem.Output {
+        try await addPlaylistItem(Operations.AddPlaylistItem.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Remove Playlist Items
+    ///
+    /// Remove items (``item_id`` repeated, at least one; duplicates are fine), all or
+    /// none: 404 if any is not an item of this playlist.
+    ///
+    /// - Remark: HTTP `DELETE /playlists/{id}/items`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/items/delete(remove_playlist_items)`.
+    public func removePlaylistItems(
+        path: Operations.RemovePlaylistItems.Input.Path,
+        query: Operations.RemovePlaylistItems.Input.Query,
+        headers: Operations.RemovePlaylistItems.Input.Headers = .init()
+    ) async throws -> Operations.RemovePlaylistItems.Output {
+        try await removePlaylistItems(Operations.RemovePlaylistItems.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Set Playlist Item Order
+    ///
+    /// Put the items in a new order (e.g. after dragging rows): ``item_ids`` lists every
+    /// item of the playlist once (else 422).
+    ///
+    /// - Remark: HTTP `PUT /playlists/{id}/items/order`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/items/order/put(set_playlist_item_order)`.
+    public func setPlaylistItemOrder(
+        path: Operations.SetPlaylistItemOrder.Input.Path,
+        headers: Operations.SetPlaylistItemOrder.Input.Headers = .init(),
+        body: Operations.SetPlaylistItemOrder.Input.Body
+    ) async throws -> Operations.SetPlaylistItemOrder.Output {
+        try await setPlaylistItemOrder(Operations.SetPlaylistItemOrder.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
     /// Update Radio Episode Track

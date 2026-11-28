@@ -38,6 +38,8 @@ struct DetailPanels: View {
             }
         case .radio:
             RadioDetailPanel(details: radio, collapsed: $collapsed)
+        case .playlists:
+            EmptyView()
         }
     }
 

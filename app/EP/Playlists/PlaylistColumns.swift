@@ -1,0 +1,340 @@
+import EPAPI
+import SwiftUI
+
+/// The Playlists view: the playlists on the left, the chosen playlist's items on the
+/// right. Items are dragged to reorder; Delete removes the selected item; double-click or
+/// Return plays from it, the rest of the playlist queued.
+struct PlaylistColumns: View {
+    var body: some View {
+        ColumnGrid(spec: .playlists) {
+            ListColumn(id: "playlists", label: "Playlists", background: Palette.side) {
+                PlaylistsColumn()
+            }
+            ListColumn(id: "playlistItems", label: "Playlist", trailingBorder: false) {
+                PlaylistItemsColumn()
+            }
+        }
+    }
+}
+
+// MARK: - Playlists
+
+private struct PlaylistsColumn: View {
+    @Environment(PlaylistBrowser.self) private var browser
+    @Environment(\.askPlaylistName) private var askName
+    @State private var deleting: Components.Schemas.PlaylistRead?
+    @FocusState private var focused: Bool
+
+    private var store: PlaylistStore { browser.store }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ColumnHeader(id: "playlists", title: String(localized: "Playlists"), meta: nil) {
+                Button {
+                    askName?(PlaylistNamePrompt(purpose: .create(adding: nil)))
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Palette.text2)
+                        .frame(width: 22, height: 22)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("New Playlist")
+                .accessibilityLabel("New Playlist")
+                .accessibilityIdentifier("playlists.new")
+            }
+            content
+        }
+        .confirmationDialog(
+            "Delete “\(deleting?.name ?? "")”?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })
+        ) {
+            Button("Delete Playlist", role: .destructive) {
+                guard let playlist = deleting else { return }
+                if browser.location.playlistID == playlist.id { browser.select(playlist: nil) }
+                Task { await store.delete(playlist.id) }
+            }
+        } message: {
+            Text("The tracks stay in the library.")
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        if store.playlists.isEmpty {
+            switch store.phase {
+            case .loading, .idle: DelayedSkeleton(rowHeight: RowHeight.artist)
+            case .failed(let message): ColumnMessage(id: "playlists", text: message) { store.reload() }
+            case .loaded:
+                ColumnMessage(
+                    id: "playlists",
+                    text: String(localized: "No playlists yet. Add tracks with “Add to Playlist” in their context menu."))
+            }
+        } else {
+            list
+        }
+    }
+
+    private var list: some View {
+        List(selection: shownSelection(browser.location.playlistID) { browser.select(playlist: $0) }) {
+            ForEach(store.playlists, id: \.id) { playlist in
+                let selected = playlist.id == browser.location.playlistID
+                PlaylistRow(playlist: playlist, emphasized: focused && selected)
+                    .tag(playlist.id)
+                    .softSelection(!focused && selected)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                    .listRowSeparator(.hidden)
+            }
+        }
+        .listStyle(.inset)
+        .scrollContentBackground(.hidden)
+        .environment(\.defaultMinListRowHeight, RowHeight.playlist)
+        .focused($focused)
+        .contextMenu(forSelectionType: String.self) { ids in
+            if let playlist = ids.first.flatMap({ id in store.playlists.first { $0.id == id } }) {
+                Button("Play") { play(playlist.id) }
+                    .disabled(playlist.itemCount == 0)
+                Divider()
+                Button("Rename…") {
+                    askName?(PlaylistNamePrompt(purpose: .rename(id: playlist.id), name: playlist.name))
+                }
+                Button("Delete…") { deleting = playlist }
+            }
+        } primaryAction: { ids in
+            if let id = ids.first { play(id) }
+        }
+        .onDeleteCommand {
+            deleting = browser.location.playlistID.flatMap { id in store.playlists.first { $0.id == id } }
+        }
+        .accessibilityIdentifier("playlists.list")
+    }
+
+    private func play(_ id: String) {
+        browser.select(playlist: id)
+        Task {
+            if store.details[id] == nil {
+                store.load(id)
+                await store.settle()
+            }
+            browser.play()
+        }
+    }
+}
+
+private struct PlaylistRow: View {
+    let playlist: Components.Schemas.PlaylistRead
+    let emphasized: Bool
+
+    var body: some View {
+        let colors = RowForeground(emphasized: emphasized)
+        TextRow(spacing: 8) {
+            Image(systemName: "music.note.list")
+                .font(.system(size: 11))
+                .foregroundStyle(colors.tertiary)
+                .centeredOnText()
+                .accessibilityHidden(true)
+            Text(playlist.name)
+                .font(Typography.body)
+                .foregroundStyle(colors.primary)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(LibraryFormat.count(playlist.itemCount))
+                .font(Typography.meta)
+                .monospacedDigit()
+                .foregroundStyle(colors.tertiary)
+        }
+        .padding(.horizontal, Metrics.rowPadding)
+        .frame(height: RowHeight.playlist)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("playlists.row.\(playlist.id)")
+    }
+}
+
+// MARK: - Items
+
+private struct PlaylistItemsColumn: View {
+    @Environment(PlaylistBrowser.self) private var browser
+    @Environment(\.openEntity) private var openEntity
+    @FocusState private var focused: Bool
+
+    private var store: PlaylistStore { browser.store }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            if let error = store.error {
+                HStack {
+                    Text(error).font(Typography.secondary).foregroundStyle(Palette.danger)
+                    Spacer(minLength: 0)
+                    Button("Dismiss") { store.dismissError() }.controlSize(.small)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .accessibilityIdentifier("playlistItems.error")
+            }
+            content
+        }
+    }
+
+    @ViewBuilder private var header: some View {
+        let playlist = browser.playlist
+        ColumnHeader(
+            id: "playlistItems", title: playlist?.name, meta: playlist.map(Self.meta), horizontalPadding: 14,
+            metaPlacement: .afterTitle
+        ) {
+            if browser.location.playlistID != nil {
+                Button("Play") { browser.play() }
+                    .buttonStyle(SmallBorderedButtonStyle())
+                    .disabled(playlist?.items.isEmpty ?? true)
+                    .accessibilityIdentifier("playlistItems.play")
+            }
+        }
+    }
+
+    /// "12 tracks · 54:10".
+    static func meta(_ playlist: Components.Schemas.PlaylistDetail) -> String {
+        let count =
+            playlist.itemCount == 1
+            ? String(localized: "1 track") : String(localized: "\(LibraryFormat.count(playlist.itemCount)) tracks")
+        return [count, playlist.lengthMs > 0 ? LibraryFormat.duration(ms: playlist.lengthMs) : nil]
+            .compactMap(\.self).joined(separator: " · ")
+    }
+
+    @ViewBuilder private var content: some View {
+        if let id = browser.location.playlistID {
+            if let playlist = browser.playlist {
+                if playlist.items.isEmpty {
+                    ColumnMessage(
+                        id: "playlistItems",
+                        text: String(
+                            localized:
+                                "Nothing in this playlist yet. Add tracks from the Library or the Radio view with “Add to Playlist”."
+                        ))
+                } else {
+                    list(playlist)
+                }
+            } else if let error = store.detailErrors[id] {
+                ColumnMessage(id: "playlistItems", text: error) { store.load(id) }
+            } else {
+                DelayedSkeleton(rowHeight: RowHeight.track)
+            }
+        } else {
+            Color.clear
+        }
+    }
+
+    private func list(_ playlist: Components.Schemas.PlaylistDetail) -> some View {
+        List(selection: shownSelection(browser.location.itemID) { browser.select(item: $0) }) {
+            ForEach(Array(playlist.items.enumerated()), id: \.element.id) { index, item in
+                let selected = item.id == browser.location.itemID
+                PlaylistItemRow(item: item, number: index + 1, emphasized: focused && selected)
+                    .tag(item.id)
+                    .softSelection(!focused && selected)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                    .listRowSeparator(.hidden)
+            }
+            .onMove { source, destination in
+                Task { await store.move(in: playlist.id, from: source, to: destination) }
+            }
+        }
+        .listStyle(.inset)
+        .scrollContentBackground(.hidden)
+        .environment(\.defaultMinListRowHeight, RowHeight.track)
+        .focused($focused)
+        .contextMenu(forSelectionType: String.self) { ids in
+            if let item = ids.first.flatMap({ id in playlist.items.first { $0.id == id } }) {
+                Button("Play from Here") { browser.play(from: item.id) }
+                    .disabled(item.playback == nil)
+                if let target = Self.target(of: item) {
+                    Button(item.radioEntry == nil ? "Show in Library" : "Show in Radio") {
+                        openEntity?(target, newWindow: false)
+                    }
+                }
+                Divider()
+                Button("Remove from Playlist") { remove(item.id, from: playlist) }
+            }
+        } primaryAction: { ids in
+            if let id = ids.first { browser.play(from: id) }
+        }
+        .onDeleteCommand {
+            if let id = browser.location.itemID { remove(id, from: playlist) }
+        }
+        .accessibilityIdentifier("playlistItems.list")
+    }
+
+    private func remove(_ itemID: String, from playlist: Components.Schemas.PlaylistDetail) {
+        if browser.location.itemID == itemID { browser.select(item: nil) }
+        Task { await store.remove([itemID], from: playlist.id) }
+    }
+
+    /// Where an item is shown: a radio entry in its episode, a library item in the Library.
+    static func target(of item: Components.Schemas.PlaylistItemRead) -> OpenTarget? {
+        if let radio = item.radioEntry {
+            return OpenTarget(entity: EntityRef(type: .radioEpisode, id: radio.episode.id), radioEntryID: radio.entry.id)
+        }
+        return item.recording.map { OpenTarget(entity: EntityRef(type: .recording, id: $0.id)) }
+    }
+}
+
+private struct PlaylistItemRow: View {
+    let item: Components.Schemas.PlaylistItemRead
+    let number: Int
+    let emphasized: Bool
+
+    /// Title, artist and where it is from (album, or show — episode).
+    private static let textColumns = ColumnSpec(fractions: [1.3, 1, 1], minimums: [0, 0, 0], gap: 12)
+
+    private var state: Components.Schemas.PlayState {
+        if item.radioEntry != nil { return item.playback == nil ? .noSource : .radioExcerpt }
+        return item.recording?.playability.state ?? .noSource
+    }
+
+    private var origin: String {
+        if let radio = item.radioEntry { return "\(radio.show.name) — \(radio.episode.name)" }
+        return item.releaseGroup?.title ?? ""
+    }
+
+    var body: some View {
+        let colors = RowForeground(emphasized: emphasized)
+        let dimmed = item.playback == nil
+        TextRow(spacing: 0) {
+            PlayStateIcon(state: state, emphasized: emphasized)
+                .frame(width: Metrics.trackIconColumn, height: RowHeight.track)
+                .help(state.label)
+                .centeredOnText()
+            Text("\(number)")
+                .font(Typography.body)
+                .monospacedDigit()
+                .foregroundStyle(colors.tertiary)
+                .frame(width: Metrics.trackNumberColumn - 6, alignment: .trailing)
+                .padding(.trailing, 6)
+            ColumnGrid(spec: Self.textColumns) {
+                Text(item.title)
+                    .font(Typography.body)
+                    .foregroundStyle(dimmed ? colors.tertiary : colors.primary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(item.artist)
+                    .font(Typography.body)
+                    .foregroundStyle(colors.secondary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(origin)
+                    .font(Typography.secondary)
+                    .foregroundStyle(colors.tertiary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Text(LibraryFormat.duration(ms: item.lengthMs) ?? "")
+                .font(Typography.meta)
+                .monospacedDigit()
+                .foregroundStyle(colors.tertiary)
+                .frame(width: Metrics.trackLengthColumn, alignment: .trailing)
+        }
+        .padding(.horizontal, 6)
+        .frame(height: RowHeight.track)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("playlistItems.row.\(item.id)")
+    }
+}

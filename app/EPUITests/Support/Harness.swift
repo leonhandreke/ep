@@ -129,6 +129,7 @@ enum Seed {
     /// The radio show "Late Night Tapes" and its Ogg Opus episode "Homage to the night
     /// shift" (60 s): entries 1 Jóga 0:05–0:15, 2 Loose Tone 0:15–0:25, 3 Ever New
     /// (radio only), 4 Hour Logic (radio only), 5 not matched.
+    static let nightDrivePlaylist = "2fd4fac6-6609-51dd-950c-7c376e4b6925"
     static let lateNightTapes = "18535ba5-749e-518e-bcef-5a27754f28a5"
     static let nightShift = "4e3839f0-c397-555a-abbb-202f0d909084"
     static let nightShiftEntry1 = "0fecbb61-cf41-5537-852e-f8963eb84e43"

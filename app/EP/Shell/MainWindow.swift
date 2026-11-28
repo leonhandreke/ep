@@ -1,9 +1,9 @@
 import EPAPI
 import SwiftUI
 
-/// The two views of the main window, switched in the toolbar.
+/// The three views of the main window, switched in the toolbar.
 nonisolated enum AppSection: String, CaseIterable, Identifiable {
-    case library, radio
+    case library, radio, playlists
 
     var id: Self { self }
 
@@ -11,6 +11,7 @@ nonisolated enum AppSection: String, CaseIterable, Identifiable {
         switch self {
         case .library: "Library"
         case .radio: "Radio"
+        case .playlists: "Playlists"
         }
     }
 
@@ -18,6 +19,7 @@ nonisolated enum AppSection: String, CaseIterable, Identifiable {
         switch self {
         case .library: .library
         case .radio: .radio
+        case .playlists: .playlists
         }
     }
 }
@@ -50,6 +52,10 @@ struct MainWindow: View {
     /// This window's Radio view: shows, episodes, tracklist; its tabbed panel.
     @State private var radio: RadioBrowser
     @State private var radioDetails: EntityDetails
+    /// This window's Playlists view (the playlists are the app's).
+    @State private var playlistBrowser: PlaylistBrowser
+    /// The playlist name prompt over this window.
+    @State private var playlistNamePrompt: PlaylistNamePrompt?
     /// The search palette (⌘K, ⌘F) while open; it keeps what was typed while closed.
     @State private var search: SearchStore
     @State private var searchOpen = false
@@ -66,7 +72,7 @@ struct MainWindow: View {
     /// Detail panel height in points; 0 until first laid out (then half the space).
     @SceneStorage("detailPanelsHeight") private var detailPanelsHeight: Double = 0
 
-    init(connection: ServerConnection, player: Player, initialTarget: OpenTarget? = nil) {
+    init(connection: ServerConnection, player: Player, playlists: PlaylistStore, initialTarget: OpenTarget? = nil) {
         let navigation = WindowNavigation()
         _navigation = State(initialValue: navigation)
         let browser = LibraryBrowser(connection: connection, navigation: navigation)
@@ -101,6 +107,9 @@ struct MainWindow: View {
         radio.onPlay = { [weak player] episode, entry in player?.playEpisode(episode, from: entry) }
         _radio = State(initialValue: radio)
         _radioDetails = State(initialValue: EntityDetails(connection: connection))
+        let playlistBrowser = PlaylistBrowser(store: playlists, navigation: navigation)
+        playlistBrowser.onPlay = { [weak player] playlist, item in player?.play(playlist: playlist, from: item) }
+        _playlistBrowser = State(initialValue: playlistBrowser)
         _search = State(initialValue: SearchStore(connection: connection))
         _pendingTarget = State(initialValue: initialTarget)
     }
@@ -127,6 +136,12 @@ struct MainWindow: View {
                 }
             }
             .background { PasteLinkMonitor { link in openImport(link: link) } }
+            .sheet(item: $playlistNamePrompt) { prompt in
+                PlaylistNameSheet(prompt: prompt) { name in
+                    playlistNamePrompt = nil
+                    if let name { named(prompt, name) }
+                }
+            }
             .background(Palette.bg)
             .frame(minWidth: WindowMetrics.minimumWidth, minHeight: WindowMetrics.minimumHeight)
             .navigationTitle("EP")
@@ -168,7 +183,18 @@ struct MainWindow: View {
         return server.counts.isEmptyLibrary
     }
 
-    private var listsAndPanels: some View {
+    @ViewBuilder private var listsAndPanels: some View {
+        if section == .playlists {
+            // No detail panels: the lists take the height.
+            ListColumns(section: section)
+                .frame(maxHeight: .infinity)
+                .overlay(alignment: .bottom) { HairlineDivider() }
+        } else {
+            listsAndDetailPanels
+        }
+    }
+
+    private var listsAndDetailPanels: some View {
         GeometryReader { geometry in
                 let available = geometry.size.height - Metrics.dividerHeight
                 let panels = clampedPanelsHeight(available: available)
@@ -199,6 +225,9 @@ struct MainWindow: View {
             .environment(artists)
             .environment(browser)
             .environment(radio)
+            .environment(playlistBrowser)
+            .environment(\.askPlaylistName) { playlistNamePrompt = $0 }
+            .environment(\.openPlaylist) { playlistBrowser.navigate(to: $0) }
             .environment(\.openEntity, OpenEntityAction(handler: open))
             .environment(\.showTag) { tag in openSearch(tag: tag) }
             .environment(\.presentSheet) { sheet = $0 }
@@ -361,6 +390,23 @@ struct MainWindow: View {
         trackDetails.reload()
         radio.reload()
         radioDetails.reload()
+        playlistBrowser.reload()
+    }
+
+    /// The name prompt answered: a playlist created (shown when made in the Playlists
+    /// view, else what was to be added goes in) or renamed.
+    private func named(_ prompt: PlaylistNamePrompt, _ name: String) {
+        let store = playlistBrowser.store
+        switch prompt.purpose {
+        case .create(let item?):
+            Task { await store.create(name: name, adding: item) }
+        case .create(nil):
+            Task {
+                if let playlist = await store.create(name: name) { playlistBrowser.navigate(to: playlist.id) }
+            }
+        case .rename(let id):
+            Task { await store.rename(id, to: name) }
+        }
     }
 
     /// Opens a link, backlink or radio appearance target (`OpenEntityAction`): here (the
@@ -386,8 +432,10 @@ struct MainWindow: View {
 #Preview {
     let connection = ServerConnection(serverURL: AppSettings.defaultServerURL)
     let player = Player(connection: connection, engine: AudioOutput())
-    MainWindow(connection: connection, player: player)
+    let playlists = PlaylistStore(connection: connection)
+    MainWindow(connection: connection, player: player, playlists: playlists)
         .environment(connection)
+        .environment(playlists)
         .environment(player)
         .environment(ImportStore(connection: connection))
         .environment(CoverImages())

@@ -38,6 +38,8 @@ struct EPApp: App {
     @State private var imports: ImportStore
     /// The server's watched folders (Settings, the empty library).
     @State private var watchFolders: WatchFolders
+    /// The playlists all windows share.
+    @State private var playlists: PlaylistStore
 
     init() {
         let settings = AppSettings()
@@ -48,6 +50,7 @@ struct EPApp: App {
         _player = State(initialValue: player)
         _imports = State(initialValue: ImportStore(connection: connection))
         _watchFolders = State(initialValue: WatchFolders(connection: connection))
+        _playlists = State(initialValue: PlaylistStore(connection: connection))
         let covers = CoverImages()
         _covers = State(initialValue: covers)
         LaunchOptions.applyAppearance()
@@ -65,13 +68,14 @@ struct EPApp: App {
 
     var body: some Scene {
         WindowGroup("EP", id: "main", for: WindowTarget.self) { $target in
-            MainWindow(connection: connection, player: player, initialTarget: target?.target)
+            MainWindow(connection: connection, player: player, playlists: playlists, initialTarget: target?.target)
                 .environment(settings)
                 .environment(connection)
                 .environment(covers)
                 .environment(player)
                 .environment(imports)
                 .environment(watchFolders)
+                .environment(playlists)
         }
         .defaultSize(LaunchOptions.windowSize)
         .windowToolbarStyle(.unified(showsTitle: false))
@@ -150,6 +154,9 @@ struct AppCommands: Commands {
             Button("Radio") { section?.wrappedValue = .radio }
                 .keyboardShortcut("2", modifiers: .command)
                 .disabled(section == nil || section?.wrappedValue == .radio)
+            Button("Playlists") { section?.wrappedValue = .playlists }
+                .keyboardShortcut("3", modifiers: .command)
+                .disabled(section == nil || section?.wrappedValue == .playlists)
             Divider()
         }
         CommandGroup(after: .toolbar) {
@@ -192,7 +199,7 @@ extension FocusedValues {
     @Entry var newEntity: ((Creator.Kind) -> Void)?
     /// Opens the focused main window's import sheet (⇧⌘I).
     @Entry var openImports: (() -> Void)?
-    /// The focused main window's Library | Radio switch (⌘1, ⌘2).
+    /// The focused main window's Library | Radio | Playlists switch (⌘1, ⌘2, ⌘3).
     @Entry var section: Binding<AppSection>?
     /// Starts an import from a link on the pasteboard; nil without one.
     @Entry var importClipboardLink: (() -> Void)?

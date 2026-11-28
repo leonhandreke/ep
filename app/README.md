@@ -32,6 +32,9 @@ EP/                   the app target
   Radio/              RadioBrowser (per window: shows, episodes, tracklist, history,
                       navigate(to:), re-pointing entries), the three columns, the tabbed
                       panel, the re-point sheet
+  Playlists/          PlaylistStore (one for the app: the playlists, their items, every change),
+                      PlaylistBrowser (per window: the playlist shown), the two columns, the
+                      "Add to Playlist" menu, the name prompt and the track panel's Playlists section
   Search/             SearchStore (debounced, grouped, tag filter) and the ⌘K palette
   Editing/            edit forms (PATCH bodies) and their stores, the edit sheets, credits
                       as tokens, create by hand (Creator), MusicBrainz search; WindowSheet
@@ -157,7 +160,10 @@ names).
   `.notice`, …), `detail` (`detail.<artist|album|track|episode>` with `.title`,
   `.collapse`, `.note`, `.note.editor`, `.note.status`, `.note.conflict` (`.keepMine`,
   `.useTheirs`), `.tags`, `.tag.<tag>` (`.remove`), `.addTag` (`.suggestions.row.<n>`),
-  `.linkedFrom`, `.backlink.<entity>`, `.radio.<entry>` (`.play`)), `linkSuggestions`
+  `.linkedFrom`, `.backlink.<entity>`, `.radio.<entry>` (`.play`), `.playlists` (`.add`,
+  `.playlists.playlist.<playlist>` with `.remove`)), the Playlists view's columns
+  `playlists` (`.new`, `.list`, `.row.<playlist>`) and `playlistItems` (`.play`, `.list`,
+  `.row.<item>`, `.error`), the name prompt `playlistName` (`.field`, `.save`, `.cancel`), `linkSuggestions`
   (`.row.<n>`, `.newArtist`, `.newOther`, `.searchMusicBrainz`), one per
   list column (`artists`, `releaseGroups`, `tracks`, `shows`, `episodes`, `tracklist`;
   the column itself is `<area>.column`, its header `<area>.header`), the Radio panel
@@ -239,7 +245,7 @@ the review sheet `review` (`.sheet`, `.title`, `.headline`, `.filter`, `.questio
   clears the filter, then shows radio-only artists.
 - **Menus**: Go (Back ⌘[, Forward ⌘]), File (New Artist/Album/Recording…, Import… ⇧⌘I,
   Import Link from Clipboard — ⌘V outside text fields), Edit (Edit… ⌘E, Search… ⌘K,
-  Find… ⌘F), View (Library ⌘1, Radio ⌘2, Hide/Show Detail Panels ⌥⌘D), Controls
+  Find… ⌘F), View (Library ⌘1, Radio ⌘2, Playlists ⌘3, Hide/Show Detail Panels ⌥⌘D), Controls
   (Play/Pause — Space outside text fields and sheets, Next, Previous, Show Playing ⌘L),
   Settings… ⌘,. Space in the review sheet previews the incoming track.
 - **Tests**: Swift Testing; happy path and the most important failures only.

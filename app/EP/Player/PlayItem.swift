@@ -271,3 +271,49 @@ struct PlayerLink: Equatable {
     var text: String
     var target: OpenTarget?
 }
+
+// MARK: - Playlists
+
+extension PlayItem {
+    /// What plays for a playlist from one of its items: that item, then the rest of the
+    /// playlist as the queue. Items that do not play are left out. A library item plays as
+    /// its recording does; a radio item only its part of the episode.
+    static func queue(from playlist: Components.Schemas.PlaylistDetail, startingAt itemID: String?) -> [PlayItem] {
+        let items = playlist.items
+        let start = itemID.flatMap { id in items.firstIndex { $0.id == id } } ?? 0
+        guard items.indices.contains(start) else { return [] }
+        return items[start...].compactMap(PlayItem.init(playlistItem:))
+    }
+
+    /// One playlist item; nil when it does not play.
+    init?(playlistItem item: Components.Schemas.PlaylistItemRead) {
+        guard let playback = item.playback else { return nil }
+        if let radio = item.radioEntry {
+            let episode = radio.episode
+            self.init(
+                kind: .excerpt(episodeID: episode.id), title: item.title,
+                subtitle: Self.subtitle(artist: item.artist, album: episode.name), coverPath: episode.imageUrl,
+                target: nil, fileSourceID: playback.fileSourceId,
+                subtitleLinks: [
+                    PlayerLink(
+                        text: radio.show.name, target: OpenTarget(entity: EntityRef(type: .radioShow, id: radio.show.id)))
+                ],
+                mediaType: playback.mediaType, durationMS: playback.fileDurationMs, startMS: playback.startMs,
+                endMS: playback.endMs, playFromMS: playback.startMs)
+        } else if let recording = item.recording {
+            let row = TrackRow(looseRecording: recording, artistID: recording.artistCredit.names.first?.artistId ?? "")
+            self.init(row: row, playback: playback, album: nil, trackCount: 1)
+            title = item.title
+            if let album = item.releaseGroup {
+                let link = OpenTarget(entity: EntityRef(type: .releaseGroup, id: album.id))
+                subtitle = Self.subtitle(artist: row.artistName, album: album.title)
+                coverPath = album.coverUrl
+                subtitleLinks.append(PlayerLink(text: album.title, target: link))
+                albumTarget = link
+                if let trackID = item.trackId { target = .track(trackID) }
+            }
+        } else {
+            return nil
+        }
+    }
+}

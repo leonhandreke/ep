@@ -138,6 +138,18 @@ final class Player {
         }
     }
 
+    /// Plays a playlist from one of its items (or the start), the rest of it queued. An
+    /// item that does not play shows why when it is the one chosen.
+    func play(playlist: Components.Schemas.PlaylistDetail, from itemID: String? = nil) {
+        requestTask?.cancel()
+        let items = PlayItem.queue(from: playlist, startingAt: itemID)
+        if let itemID, let item = playlist.items.first(where: { $0.id == itemID }), item.playback == nil {
+            return show(.noSource(title: item.title))
+        }
+        if items.isEmpty { return show(.noSource(title: playlist.name)) }
+        start(items)
+    }
+
     /// Whether `play(_:)` can play this kind of entity.
     static func plays(_ type: Components.Schemas.EntityType) -> Bool {
         [.releaseGroup, .recording, .radioEpisode].contains(type)

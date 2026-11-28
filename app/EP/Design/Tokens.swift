@@ -156,6 +156,7 @@ enum RowHeight {
     static let artist: CGFloat = 22
     static let releaseGroup: CGFloat = 42
     static let track: CGFloat = 26
+    static let playlist: CGFloat = 26
     static let discHeading: CGFloat = 24
     static let show: CGFloat = 40
     static let episode: CGFloat = 48
@@ -225,6 +226,8 @@ nonisolated struct ColumnSpec: Equatable {
     static let library = ColumnSpec(fractions: [25, 30, 45], minimums: [300, 340, 460])
     /// Radio lists: 17/26/57, at least 200/280/380 (§6).
     static let radio = ColumnSpec(fractions: [17, 26, 57], minimums: [200, 280, 380])
+    /// Playlists: the playlists and the chosen playlist's items, 22/78, at least 220/600.
+    static let playlists = ColumnSpec(fractions: [22, 78], minimums: [220, 600])
     /// Player bar: 3/5/2, at least 280/420/180, 16 apart (§3.8): the left column holds the
     /// cover and an episode's context line; the right only the queue and volume.
     static let playerBar = ColumnSpec(fractions: [3, 5, 2], minimums: [280, 420, 180], gap: 16)

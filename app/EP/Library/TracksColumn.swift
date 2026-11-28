@@ -142,6 +142,8 @@ struct TracksColumn: View {
                     Button("Edit…") { presentSheet?(WindowSheet(kind: .edit(.recording(row.recordingID)))) }
                     Button("Sources…") { sourcesRowID = row.id }
                     Divider()
+                    AddToPlaylistMenu(item: .init(row: row))
+                    Divider()
                     Button("Copy Link") { copyNoteLink(row.link) }
                 }
             } primaryAction: { ids in

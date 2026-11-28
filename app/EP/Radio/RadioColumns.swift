@@ -361,6 +361,10 @@ private struct TracklistColumn: View {
     @ViewBuilder private func menu(for entry: Components.Schemas.RadioEpisodeTrackRead) -> some View {
         Button("Play from Here") { radio.play(from: entry.id) }
             .disabled(entry.startMs == nil || radio.episode?.playback == nil)
+        // Only an entry with a time range: its part of the episode is what plays.
+        if entry.playback != nil {
+            AddToPlaylistMenu(item: .init(radioEntry: entry.id))
+        }
         Divider()
         Button(entry.recording == nil ? "Match to Recording…" : "Match to Another Recording…") {
             repointing = RepointRequest(entry: entry)
