@@ -67,7 +67,7 @@ def search_library(
 
     Radio episodes are also found by what they played: an episode that played a
     matching recording, or a track of a matching release group, is a hit with
-    ``radio_match`` (the entry and its time). Release group hits carry their track
+    ``radio_match`` (the episode track and its time). Release group hits carry their track
     count, artist hits their release group and loose recording counts. Each hit
     carries the link to write for it (``link``: ``[[type:uuid|Title]]``, the UUID being
     the MBID if there is one, else the id).
@@ -100,7 +100,11 @@ def search_library(
         session,
         {
             *by_type[EntityType.recording],
-            *(entry.recording_id for _, entry in radio.values() if entry.recording_id),
+            *(
+                episode_track.recording_id
+                for _, episode_track in radio.values()
+                if episode_track.recording_id
+            ),
         },
     )
     track_counts = _track_counts(session, by_type[EntityType.release_group])
@@ -110,13 +114,15 @@ def search_library(
         read = entity_read(hit.entity, albums)
         match: RadioMatchRead | None = None
         if hit.type is EntityType.radio_episode and hit.entity.id in radio:
-            _, entry = radio[hit.entity.id]
-            if entry.recording is not None:
+            _, episode_track = radio[hit.entity.id]
+            if episode_track.recording is not None:
                 match = RadioMatchRead(
-                    episode_track_id=entry.id,
-                    recording=entity_read(entry.recording, albums),
-                    start_ms=entry.source.start_ms if entry.source is not None else None,
-                    offset_is_estimate=entry.offset_is_estimate,
+                    episode_track_id=episode_track.id,
+                    recording=entity_read(episode_track.recording, albums),
+                    start_ms=episode_track.source.start_ms
+                    if episode_track.source is not None
+                    else None,
+                    offset_is_estimate=episode_track.offset_is_estimate,
                 )
         is_artist = hit.type is EntityType.artist
         reads.append(
@@ -147,7 +153,7 @@ def _radio_matches(
     session: Session, hits: Sequence[SearchHit], tag_id: uuid.UUID | None
 ) -> dict[uuid.UUID, tuple[SearchHit, RadioEpisodeTrack]]:
     """Episodes that played a recording hit or a track of a release group hit: for each,
-    a hit scored from the best such hit, and the entry (one query)."""
+    a hit scored from the best such hit, and the episode track (one query)."""
     scores = {
         hit.entity.id: hit.score
         for hit in hits
@@ -182,14 +188,14 @@ def _radio_matches(
             )
         )
     found: dict[uuid.UUID, tuple[SearchHit, RadioEpisodeTrack]] = {}
-    for entry in session.exec(query).unique():
-        assert entry.recording_id is not None
-        score = scores.get(entry.recording_id) or scores[via[entry.recording_id]]
+    for episode_track in session.exec(query).unique():
+        assert episode_track.recording_id is not None
+        score = scores.get(episode_track.recording_id) or scores[via[episode_track.recording_id]]
         score *= RADIO_MATCH_FACTOR
-        current = found.get(entry.episode_id)
+        current = found.get(episode_track.episode_id)
         if current is None or score > current[0].score:
-            hit = SearchHit(EntityType.radio_episode, entry.episode, score)
-            found[entry.episode_id] = (hit, entry)
+            hit = SearchHit(EntityType.radio_episode, episode_track.episode, score)
+            found[episode_track.episode_id] = (hit, episode_track)
     return found
 
 

@@ -1916,7 +1916,7 @@
           "recordings"
         ],
         "summary": "List Recording Sources",
-        "description": "The sources of this recording, oldest first: what each is (its own file, a range\nof a shared file, a radio excerpt, a link), where it came from (its parent sources),\nthe file it plays from (with its host path and whether it is there), the radio\nentry of an excerpt, whether it can be chosen to play, whether the user chose it and\nwhich one will play.\n\nThe changes made from this list (``POST /recordings/{id}/sources``,\n``PATCH /recordings/{id}/sources/{source_id}``,\n``PUT /recordings/{id}/preferred-source``) answer with it.",
+        "description": "The sources of this recording, oldest first: what each is (its own file, a range\nof a shared file, a radio excerpt, a link), where it came from (its parent sources),\nthe file it plays from (with its host path and whether it is there), the radio\nepisode track of an excerpt, whether it can be chosen to play, whether the user chose it and\nwhich one will play.\n\nThe changes made from this list (``POST /recordings/{id}/sources``,\n``PATCH /recordings/{id}/sources/{source_id}``,\n``PUT /recordings/{id}/preferred-source``) answer with it.",
         "operationId": "list_recording_sources",
         "parameters": [
           {
@@ -3438,7 +3438,7 @@
           "radio"
         ],
         "summary": "Update Radio Episode Track",
-        "description": "Re-point a tracklist entry to another recording (or to none) and/or adjust its\ntime range within the episode. The entry's slice follows: it plays the new\nrecording, and its range is the entry's. An entry without a slice gets one when a\nrange is given (if the episode has a file). The previous recording is deleted if it\nwas only known from radio and no entry plays it any more.",
+        "description": "Re-point an episode track to another recording (or to none) and/or adjust its\ntime range within the episode. The track's slice follows: it plays the new\nrecording, and its range is the track's. A track without a slice gets one when a\nrange is given (if the episode has a file). The previous recording is deleted if it\nwas only known from radio and no episode track plays it any more.",
         "operationId": "update_radio_episode_track",
         "parameters": [
           {
@@ -4446,7 +4446,7 @@
           "search"
         ],
         "summary": "Search Library",
-        "description": "Artists, release groups, recordings, radio shows and radio episodes matching\n``q``, best first.\n\nAccent- and case-insensitive; finds prefixes (\"bjo\" finds \"Björk\"), tolerates small\ntypos, and matches artist and title together (\"nina simone sinnerman\"). ``types``\n(repeatable) limits the entity types; default all. ``per_type`` caps the hits of\neach type (for results grouped by type), ``limit`` all of them. ``tag_id``: only\nentities with that tag. Give ``q``, ``tag_id`` or both: without ``q``, everything\nwith the tag, by type (artists, release groups, recordings, radio shows, radio\nepisodes) and then by name, with ``score`` null, in pages (``limit``, ``offset``;\n``X-Total-Count`` is the length of the whole list). A search with ``q`` is ranked and\nnot paged: ``offset`` must be 0 and ``X-Total-Count`` is the number of hits.\nArtists and recordings only known from radio tracklists are left out unless\n``include_radio_only``.\n\nRadio episodes are also found by what they played: an episode that played a\nmatching recording, or a track of a matching release group, is a hit with\n``radio_match`` (the entry and its time). Release group hits carry their track\ncount, artist hits their release group and loose recording counts. Each hit\ncarries the link to write for it (``link``: ``[[type:uuid|Title]]``, the UUID being\nthe MBID if there is one, else the id).",
+        "description": "Artists, release groups, recordings, radio shows and radio episodes matching\n``q``, best first.\n\nAccent- and case-insensitive; finds prefixes (\"bjo\" finds \"Björk\"), tolerates small\ntypos, and matches artist and title together (\"nina simone sinnerman\"). ``types``\n(repeatable) limits the entity types; default all. ``per_type`` caps the hits of\neach type (for results grouped by type), ``limit`` all of them. ``tag_id``: only\nentities with that tag. Give ``q``, ``tag_id`` or both: without ``q``, everything\nwith the tag, by type (artists, release groups, recordings, radio shows, radio\nepisodes) and then by name, with ``score`` null, in pages (``limit``, ``offset``;\n``X-Total-Count`` is the length of the whole list). A search with ``q`` is ranked and\nnot paged: ``offset`` must be 0 and ``X-Total-Count`` is the number of hits.\nArtists and recordings only known from radio tracklists are left out unless\n``include_radio_only``.\n\nRadio episodes are also found by what they played: an episode that played a\nmatching recording, or a track of a matching release group, is a hit with\n``radio_match`` (the episode track and its time). Release group hits carry their track\ncount, artist hits their release group and loose recording counts. Each hit\ncarries the link to write for it (``link``: ``[[type:uuid|Title]]``, the UUID being\nthe MBID if there is one, else the id).",
         "operationId": "search_library",
         "parameters": [
           {

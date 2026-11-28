@@ -82,7 +82,7 @@ def test_items_of_both_kinds(client: TestClient, session: Session, audio_dir: Pa
     )
     night = playlist(client)
 
-    # A track (its recording follows), then a radio entry, then one inserted first.
+    # A track (its recording follows), then an episode track, then one inserted first.
     detail = add(client, night["id"], track_id=lib["track"]["id"])
     [item] = detail["items"]
     assert item["kind"] == "recording" and item["position"] == 0
@@ -132,21 +132,21 @@ def test_items_of_both_kinds(client: TestClient, session: Session, audio_dir: Pa
 
 def test_item_validation(client: TestClient, session: Session, audio_dir: Path) -> None:
     lib = library(client, audio_dir)
-    [entry, untimed] = radio_episode(
+    [episode_track, untimed] = radio_episode(
         session, audio_dir / "album.flac", [("A", "B", None, 0, 1000), ("C", "D", None, None, None)]
     )
     night = playlist(client)
     path = f"/playlists/{night['id']}/items"
     for body in (
         {},
-        {"recording_id": lib["song"]["id"], "episode_track_id": str(entry.id)},
-        {"track_id": lib["track"]["id"], "episode_track_id": str(entry.id)},
+        {"recording_id": lib["song"]["id"], "episode_track_id": str(episode_track.id)},
+        {"track_id": lib["track"]["id"], "episode_track_id": str(episode_track.id)},
         {"recording_id": str(uuid.uuid4())},
         {"track_id": str(uuid.uuid4())},
         {"episode_track_id": str(uuid.uuid4())},
         # A track of another recording.
         {"recording_id": lib["song"]["id"], "track_id": lib["other_track"]["id"]},
-        # An entry without a time range: it could never play.
+        # An episode track without a time range: it could never play.
         {"episode_track_id": str(untimed.id)},
     ):
         response = client.post(path, json=body)
@@ -154,7 +154,7 @@ def test_item_validation(client: TestClient, session: Session, audio_dir: Path) 
     assert response.json()["detail"][0]["loc"] == ["body", "episode_track_id"]
     assert client.get(f"/playlists/{night['id']}").json()["items"] == []
     response = client.post(
-        f"/playlists/{uuid.uuid4()}/items", json={"episode_track_id": str(entry.id)}
+        f"/playlists/{uuid.uuid4()}/items", json={"episode_track_id": str(episode_track.id)}
     )
     assert response.status_code == 404
 
@@ -198,22 +198,22 @@ def test_remove_and_reorder(client: TestClient, audio_dir: Path) -> None:
 
 def test_filters(client: TestClient, session: Session, audio_dir: Path) -> None:
     lib = library(client, audio_dir)
-    [entry] = radio_episode(
+    [episode_track] = radio_episode(
         session, audio_dir / "album.flac", [("A", "B", uuid.UUID(lib["song"]["id"]), 0, 1000)]
     )
     night, day, empty = playlist(client, "Night"), playlist(client, "Day"), playlist(client, "E")
     add(client, night["id"], recording_id=lib["song"]["id"])
     add(client, night["id"], recording_id=lib["other"]["id"])
     twice = add(client, night["id"], track_id=lib["track"]["id"])["items"]
-    # A radio entry matched to the recording is not the recording.
-    radio = add(client, day["id"], episode_track_id=str(entry.id))["items"][0]
+    # An episode track matched to the recording is not the recording.
+    radio = add(client, day["id"], episode_track_id=str(episode_track.id))["items"][0]
 
     found = client.get("/playlists", params={"recording_id": lib["song"]["id"]}).json()
     assert [(p["name"], p["matching_item_ids"]) for p in found] == [
         ("Night", [twice[0]["id"], twice[2]["id"]])
     ]
     assert found[0]["item_count"] == 3
-    found = client.get("/playlists", params={"episode_track_id": str(entry.id)}).json()
+    found = client.get("/playlists", params={"episode_track_id": str(episode_track.id)}).json()
     assert [(p["name"], p["matching_item_ids"]) for p in found] == [("Day", [radio["id"]])]
     assert client.get("/playlists", params={"recording_id": str(uuid.uuid4())}).json() == []
     every = client.get("/playlists").json()
@@ -229,7 +229,7 @@ def test_items_go_with_what_they_point_at(
     nina = lib["nina"]
     loose = make_recording(client, nina, "Loose")  # no track, no source: deletable
     radio_only = make_recording(client, nina, "Radio only")
-    [entry, kept] = radio_episode(
+    [episode_track, kept] = radio_episode(
         session,
         audio_dir / "album.flac",
         [
@@ -238,10 +238,10 @@ def test_items_go_with_what_they_point_at(
         ],
     )
     night = playlist(client)
-    add(client, night["id"], episode_track_id=str(entry.id))
+    add(client, night["id"], episode_track_id=str(episode_track.id))
     add(client, night["id"], recording_id=loose["id"])
     add(client, night["id"], track_id=lib["track"]["id"])
-    # The radio-only recording as a recording, and its entry.
+    # The radio-only recording as a recording, and its episode track.
     add(client, night["id"], recording_id=radio_only["id"])
     detail = add(client, night["id"], episode_track_id=str(kept.id))
     assert len(detail["items"]) == 5
@@ -259,7 +259,7 @@ def test_items_go_with_what_they_point_at(
     assert items[1]["track_id"] is None and items[1]["release_group"] is None
     assert [i["position"] for i in items] == [0, 1, 2, 3]
 
-    # Deleting the episode takes its entries' items; the radio-only recording in the
+    # Deleting the episode takes its episode tracks' items; the radio-only recording in the
     # playlist is kept (``delete_unused_recordings``), with nothing to play.
     episode_id = items[0]["episode_track"]["episode"]["id"]
     assert client.delete(f"/radio/episodes/{episode_id}").status_code == 204

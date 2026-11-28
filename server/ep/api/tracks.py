@@ -37,7 +37,9 @@ def playability_read(playability: Playability) -> PlayabilityRead:
         state=playability.state,
         playback=playback_read(playability.playback),
         episode_track=(
-            RadioEpisodeTrackRefRead(episode_track_id=radio.track_id, episode_id=radio.episode_id)
+            RadioEpisodeTrackRefRead(
+                episode_track_id=radio.episode_track_id, episode_id=radio.episode_id
+            )
             if radio is not None
             else None
         ),

@@ -1,8 +1,9 @@
 """Radio shows, episodes and their tracklists (imported from NTS, ``ep.importers.nts``).
 
-Episodes list their tracklist with the station's text, the time range of each entry
-within the episode, the recording it was matched to (if any), whether the library has
-that recording other than from radio, and how to play the entry and the whole episode.
+Episodes list their tracklist (their episode tracks) with the station's text, the time
+range of each track within the episode, the recording it was matched to (if any), whether
+the library has that recording other than from radio, and how to play the track and the
+whole episode.
 """
 
 import uuid
@@ -163,8 +164,8 @@ def _load_episode(session: Session, id: uuid.UUID) -> RadioEpisode:
     return episode
 
 
-class EntryPlaybacks:
-    """Playback for tracklist entries (their slices, their recordings in the library)
+class EpisodeTrackPlaybacks:
+    """Playback for episode tracks (their slices, their recordings in the library)
     and episode files, from resolved sources (``resolve_where_flagged``) that include
     the slices and the recordings' sources."""
 
@@ -185,9 +186,9 @@ class EntryPlaybacks:
         session: Session,
         tracks: Sequence[RadioEpisodeTrack],
         episode_source: uuid.UUID | None,
-    ) -> EntryPlaybacks:
-        """For these entries and the episode file, resolved in one query."""
-        where = entry_sources(tracks, episode_source)
+    ) -> EpisodeTrackPlaybacks:
+        """For these episode tracks and the episode file, resolved in one query."""
+        where = episode_track_sources(tracks, episode_source)
         return cls(resolve_where_flagged(session, where) if where is not None else [])
 
     def track(self, track: RadioEpisodeTrack) -> RadioEpisodeTrackRead:
@@ -223,14 +224,14 @@ class EntryPlaybacks:
         )
 
 
-def entry_sources(
+def episode_track_sources(
     tracks: Iterable[RadioEpisodeTrack],
     *source_ids: uuid.UUID | None,
     recording_ids: Iterable[uuid.UUID] = (),
 ) -> ColumnElement[bool] | None:
-    """SQL: the sources ``EntryPlaybacks`` needs for these entries (their slices and their
-    recordings' sources), the other sources given (e.g. episode files) and the sources
-    of other recordings; None if that is nothing."""
+    """SQL: the sources ``EpisodeTrackPlaybacks`` needs for these episode tracks (their
+    slices and their recordings' sources), the other sources given (e.g. episode files)
+    and the sources of other recordings; None if that is nothing."""
     tracks = list(tracks)
     recordings = {t.recording_id for t in tracks if t.recording_id is not None}
     recordings |= set(recording_ids)
@@ -248,7 +249,7 @@ def entry_sources(
 def get_radio_episode(id: uuid.UUID, session: SessionDep) -> RadioEpisodeDetail:
     """An episode with its show and its tracklist, in order."""
     episode = _load_episode(session, id)
-    playbacks = EntryPlaybacks.load(session, episode.tracks, episode.source_id)
+    playbacks = EpisodeTrackPlaybacks.load(session, episode.tracks, episode.source_id)
     return RadioEpisodeDetail(
         **RadioEpisodeRead.model_validate(episode).model_dump(),
         image_path=episode.image_path,
@@ -291,11 +292,11 @@ def delete_radio_episode(
 def update_radio_episode_track(
     id: uuid.UUID, body: RadioEpisodeTrackUpdate, session: SessionDep
 ) -> RadioEpisodeTrackRead:
-    """Re-point a tracklist entry to another recording (or to none) and/or adjust its
-    time range within the episode. The entry's slice follows: it plays the new
-    recording, and its range is the entry's. An entry without a slice gets one when a
+    """Re-point an episode track to another recording (or to none) and/or adjust its
+    time range within the episode. The track's slice follows: it plays the new
+    recording, and its range is the track's. A track without a slice gets one when a
     range is given (if the episode has a file). The previous recording is deleted if it
-    was only known from radio and no entry plays it any more."""
+    was only known from radio and no episode track plays it any more."""
     track = session.get(RadioEpisodeTrack, id)
     if track is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"radio_episode_track {id} not found")
@@ -321,11 +322,11 @@ def update_radio_episode_track(
             track.offset_is_estimate = False
     if body.offset_is_estimate is not MISSING:
         track.offset_is_estimate = body.offset_is_estimate
-    # A radio-only recording that no entry plays any more goes (``ep.radio``).
+    # A radio-only recording that no episode track plays any more goes (``ep.radio``).
     delete_unused_recordings(session, replaced)
     session.commit()
     session.refresh(track)
-    return EntryPlaybacks.load(session, [track], None).track(track)
+    return EpisodeTrackPlaybacks.load(session, [track], None).track(track)
 
 
 def _new_slice(session: Session, track: RadioEpisodeTrack, start_ms: int | object) -> Source:
@@ -350,7 +351,7 @@ def _new_slice(session: Session, track: RadioEpisodeTrack, start_ms: int | objec
 
 
 def _appearances(session: Session, recordings: ColumnElement[bool]) -> list[RadioAppearanceRead]:
-    """Tracklist entries of the recordings matching ``recordings``, newest episode
+    """Episode tracks of the recordings matching ``recordings``, newest episode
     first, each with how to play it (one query for all playbacks)."""
     tracks = (
         session.exec(
@@ -426,6 +427,6 @@ def artist_appearances(session: Session, id: uuid.UUID) -> list[RadioAppearanceR
 
 
 def release_group_appearances(session: Session, id: uuid.UUID) -> list[RadioAppearanceRead]:
-    """The radio entries that played a track of the release group."""
+    """The radio episode tracks that played a track of the release group."""
     on_it = select(Track.recording_id).where(Track.release_group_id == id)
     return _appearances(session, col(Recording.id).in_(on_it))

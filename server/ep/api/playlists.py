@@ -1,5 +1,5 @@
 """Playlists: a name and an ordered list of items, each a library recording or a radio
-tracklist entry (``ep.models.playlist``).
+episode track (``ep.models.playlist``).
 
 Item writes answer with the whole playlist (``PlaylistDetail``), renumber the positions
 (0, 1, ...: a cascade may have left gaps) and bump the playlist's ``updated_at``.
@@ -16,7 +16,7 @@ from sqlmodel import Session, col, func, select
 
 from ep.api.deps import SessionDep, get_or_404, get_or_422
 from ep.api.errors import CONFLICT, NOT_FOUND, unprocessable
-from ep.api.radio import EntryPlaybacks, entry_sources
+from ep.api.radio import EpisodeTrackPlaybacks, episode_track_sources
 from ep.api.schemas import (
     PlayableRecordingRead,
     PlaylistCreate,
@@ -62,7 +62,7 @@ def _summaries(
     (a condition on ``PlaylistItem``) only those with a matching item, and their ids.
     One statement. The length of an item is as ``_item_length``."""
     own, matched = aliased(Recording), aliased(Recording)
-    entry, slice_ = aliased(RadioEpisodeTrack), aliased(Source)
+    episode_track, slice_ = aliased(RadioEpisodeTrack), aliased(Source)
     length = case(
         (
             col(PlaylistItem.radio_entry_id).is_not(None),
@@ -89,9 +89,9 @@ def _summaries(
         )
         .select_from(PlaylistItem)
         .outerjoin(own, col(own.id) == col(PlaylistItem.recording_id))
-        .outerjoin(entry, col(entry.id) == col(PlaylistItem.radio_entry_id))
-        .outerjoin(slice_, col(slice_.id) == col(entry.source_id))
-        .outerjoin(matched, col(matched.id) == col(entry.recording_id))
+        .outerjoin(episode_track, col(episode_track.id) == col(PlaylistItem.radio_entry_id))
+        .outerjoin(slice_, col(slice_.id) == col(episode_track.source_id))
+        .outerjoin(matched, col(matched.id) == col(episode_track.recording_id))
         .group_by(col(PlaylistItem.playlist_id))
         .subquery()
     )
@@ -129,7 +129,7 @@ def _load(session: Session, id: uuid.UUID) -> Playlist:
     """The playlist with its items and everything they show (a fixed number of
     statements)."""
     items = selectinload(rel(Playlist.items))
-    entry = items.joinedload(rel(PlaylistItem.radio_entry))
+    episode_track = items.joinedload(rel(PlaylistItem.radio_entry))
     playlist = (
         session.exec(
             select(Playlist)
@@ -142,9 +142,11 @@ def _load(session: Session, id: uuid.UUID) -> Playlist:
                 .joinedload(rel(Track.release_group))
                 .joinedload(rel(ReleaseGroup.artist_credit))
                 .selectinload(rel(ArtistCredit.names)),
-                entry.joinedload(rel(RadioEpisodeTrack.source)),
-                entry.joinedload(rel(RadioEpisodeTrack.episode)).joinedload(rel(RadioEpisode.show)),
-                entry.joinedload(rel(RadioEpisodeTrack.recording))
+                episode_track.joinedload(rel(RadioEpisodeTrack.source)),
+                episode_track.joinedload(rel(RadioEpisodeTrack.episode)).joinedload(
+                    rel(RadioEpisode.show)
+                ),
+                episode_track.joinedload(rel(RadioEpisodeTrack.recording))
                 .joinedload(rel(Recording.artist_credit))
                 .selectinload(rel(ArtistCredit.names)),
             )
@@ -159,26 +161,30 @@ def _load(session: Session, id: uuid.UUID) -> Playlist:
 
 
 def _item_length(item: PlaylistItem) -> int | None:
-    """A recording's length; for a radio entry its slice's, else its recording's."""
-    if (entry := item.radio_entry) is not None:
-        source = entry.source
+    """A recording's length; for an episode track its slice's, else its recording's."""
+    if (episode_track := item.radio_entry) is not None:
+        source = episode_track.source
         if source is not None and source.end_ms is not None:
             return source.end_ms - (source.start_ms or 0)
-        return entry.recording.length_ms if entry.recording is not None else None
+        return episode_track.recording.length_ms if episode_track.recording is not None else None
     return item.recording.length_ms if item.recording is not None else None
 
 
 def _detail(session: Session, id: uuid.UUID) -> PlaylistDetail:
     playlist = _load(session, id)
     items = playlist.items
-    entries = [item.radio_entry for item in items if item.radio_entry is not None]
+    episode_tracks = [item.radio_entry for item in items if item.radio_entry is not None]
     recordings = {item.recording.id: item.recording for item in items if item.recording}
-    recordings |= {entry.recording.id: entry.recording for entry in entries if entry.recording}
+    recordings |= {
+        episode_track.recording.id: episode_track.recording
+        for episode_track in episode_tracks
+        if episode_track.recording
+    }
     # Everything that plays, in one statement: the recordings' sources and the slices.
-    where = entry_sources(entries, recording_ids=recordings)
+    where = episode_track_sources(episode_tracks, recording_ids=recordings)
     resolved = resolve_where_flagged(session, where) if where is not None else []
     found = playabilities_of(recordings.values(), resolved)
-    entry_playbacks = EntryPlaybacks(resolved)
+    track_playbacks = EpisodeTrackPlaybacks(resolved)
 
     def recording_read(recording: Recording) -> PlayableRecordingRead:
         return PlayableRecordingRead(
@@ -188,9 +194,13 @@ def _detail(session: Session, id: uuid.UUID) -> PlaylistDetail:
 
     reads = []
     for position, item in enumerate(items):
-        if (entry := item.radio_entry) is not None:
-            recording = entry.recording
-            playback = entry_playbacks.by_source.get(entry.source_id) if entry.source_id else None
+        if (episode_track := item.radio_entry) is not None:
+            recording = episode_track.recording
+            playback = (
+                track_playbacks.by_source.get(episode_track.source_id)
+                if episode_track.source_id
+                else None
+            )
             reads.append(
                 PlaylistItemRead(
                     id=item.id,
@@ -202,13 +212,15 @@ def _detail(session: Session, id: uuid.UUID) -> PlaylistDetail:
                     track_id=None,
                     release_group=None,
                     episode_track=PlaylistRadioEpisodeTrackRead(
-                        track=entry_playbacks.track(entry),
-                        episode=RadioEpisodeRead.model_validate(entry.episode),
-                        show=RadioShowRead.model_validate(entry.episode.show),
+                        track=track_playbacks.track(episode_track),
+                        episode=RadioEpisodeRead.model_validate(episode_track.episode),
+                        show=RadioShowRead.model_validate(episode_track.episode.show),
                     ),
-                    title=recording.title if recording is not None else entry.title_text,
+                    title=recording.title if recording is not None else episode_track.title_text,
                     artist=(
-                        recording.artist_credit.name if recording is not None else entry.artist_text
+                        recording.artist_credit.name
+                        if recording is not None
+                        else episode_track.artist_text
                     ),
                     length_ms=_item_length(item),
                     playback=playback_read(playback),
@@ -331,9 +343,11 @@ def add_playlist_item(
                 ("track_id",), "not a track of the recording", str(body.track_id), "value_error"
             )
     if body.episode_track_id is not None:
-        entry = get_or_422(session, RadioEpisodeTrack, body.episode_track_id, ("episode_track_id",))
-        # A radio item plays only the entry's part of the episode.
-        if entry.source_id is None:
+        episode_track = get_or_422(
+            session, RadioEpisodeTrack, body.episode_track_id, ("episode_track_id",)
+        )
+        # A radio item plays only the episode track's part of the episode.
+        if episode_track.source_id is None:
             raise unprocessable(
                 ("episode_track_id",),
                 "has no time range in its episode",

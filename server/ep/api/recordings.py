@@ -143,7 +143,7 @@ def list_recording_sources(
     """The sources of this recording, oldest first: what each is (its own file, a range
     of a shared file, a radio excerpt, a link), where it came from (its parent sources),
     the file it plays from (with its host path and whether it is there), the radio
-    entry of an excerpt, whether it can be chosen to play, whether the user chose it and
+    episode track of an excerpt, whether it can be chosen to play, whether the user chose it and
     which one will play.
 
     The changes made from this list (``POST /recordings/{id}/sources``,
@@ -213,12 +213,14 @@ def _recording_source_reads(
 ) -> list[RecordingSourceRead]:
     resolved = resolve_where_flagged(session, col(Source.recording_id) == recording.id)
     playing = playabilities(session, [recording])[recording.id].playback
-    entries = _radio_entries(session, [r.radio.track_id for r in resolved if r.radio])
+    episode_tracks = _episode_tracks(
+        session, [r.radio.episode_track_id for r in resolved if r.radio]
+    )
     job_ids = {r.source.id: _import_job_id(r) for r in resolved}
     jobs = _import_jobs(session, {id for id in job_ids.values() if id is not None}, settings)
     return [
         _recording_source_read(
-            r, recording, playing, entries, jobs.get(job_ids[r.source.id]), settings
+            r, recording, playing, episode_tracks, jobs.get(job_ids[r.source.id]), settings
         )
         for r in resolved
     ]
@@ -269,7 +271,7 @@ def _import_jobs(
     }
 
 
-def _radio_entries(
+def _episode_tracks(
     session: Session, track_ids: list[uuid.UUID]
 ) -> dict[uuid.UUID, RadioEpisodeTrack]:
     if not track_ids:
@@ -286,7 +288,7 @@ def _recording_source_read(
     resolved: Resolved,
     recording: Recording,
     playing: Playback | None,
-    entries: dict[uuid.UUID, RadioEpisodeTrack],
+    episode_tracks: dict[uuid.UUID, RadioEpisodeTrack],
     imported_by: SourceImportRead | None,
     settings: Settings,
 ) -> RecordingSourceRead:
@@ -312,12 +314,14 @@ def _recording_source_read(
                 size=node.size,
             )
     radio = None
-    if resolved.radio is not None and (entry := entries.get(resolved.radio.track_id)):
+    if resolved.radio is not None and (
+        episode_track := episode_tracks.get(resolved.radio.episode_track_id)
+    ):
         radio = RadioSliceRead(
-            episode_track_id=entry.id,
-            episode=RadioEpisodeRead.model_validate(entry.episode),
-            show=RadioShowRead.model_validate(entry.episode.show),
-            offset_is_estimate=entry.offset_is_estimate,
+            episode_track_id=episode_track.id,
+            episode=RadioEpisodeRead.model_validate(episode_track.episode),
+            show=RadioShowRead.model_validate(episode_track.episode.show),
+            offset_is_estimate=episode_track.offset_is_estimate,
         )
     if source.kind in LINK_KINDS:
         role = SourceRole.link

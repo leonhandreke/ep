@@ -109,7 +109,7 @@ CASES: list[tuple[str, Callable[[dict[str, str]], str], int]] = [
     # that added them
     ("recording_sources", lambda ids: f"/recordings/{ids['recording']}/sources", 4),
     # threshold + normalised query, then per type: by name/title, as "artist title";
-    # radio entries that played hits (tracks of release group hits, entries), release
+    # episode tracks that played hits (tracks of release group hits, episode tracks), release
     # groups of recording hits, track counts, artist counts (release groups, loose)
     ("search", lambda ids: "/search?q=nina%20song", 14),
 ]
@@ -224,7 +224,7 @@ def build_playlist(
     client: TestClient, session: Session, audio_dir: Path, audio_file: str, size: int
 ) -> dict[str, str]:
     """A playlist of ``size`` album tracks (each with its own credit, playable from a
-    file), ``size`` radio entries matched to them and ``size`` unmatched ones (from
+    file), ``size`` episode tracks matched to them and ``size`` unmatched ones (from
     ``size`` episodes, in ``size`` shows), and ``size`` recordings without an album."""
     nina = make_artist(client, f"Nina {size}")
     album = make_release_group(client, nina, f"Album {size}")
@@ -260,7 +260,7 @@ def build_playlist(
 
 PLAYLIST_CASES: list[tuple[str, Callable[[dict[str, str]], str], int]] = [
     # playlist; items + recordings + credits + tracks + release groups + credits +
-    # entries + slices + episodes + shows + matched recordings + credits; credit names
+    # episode tracks + slices + episodes + shows + matched recordings + credits; credit names
     # (3 paths); sources + ancestors
     ("playlist", lambda ids: f"/playlists/{ids['playlist']}", 6),
     ("playlists", lambda ids: f"/playlists?recording_id={ids['recording']}", 1),

@@ -52,7 +52,7 @@ def source(client: TestClient, kind: str, **fields: Any) -> dict[str, Any]:
     return post(client, "/sources", {"kind": kind, **fields})
 
 
-def radio_entry(
+def make_episode_track(
     session: Session, episode_file: dict[str, Any], recording_id: str | None, start: int
 ) -> RadioEpisodeTrack:
     show = session.exec(select(RadioShow)).first() or RadioShow(
@@ -74,7 +74,7 @@ def radio_entry(
         end_ms=start + 1000,
         recording_id=uuid.UUID(recording_id) if recording_id else None,
     )
-    entry = RadioEpisodeTrack(
+    episode_track = RadioEpisodeTrack(
         episode=episode,
         episode_id=episode.id,
         position=1,
@@ -84,9 +84,9 @@ def radio_entry(
         source=slice_,
         offset_is_estimate=True,
     )
-    session.add_all([show, episode, slice_, entry])
+    session.add_all([show, episode, slice_, episode_track])
     session.commit()
-    return entry
+    return episode_track
 
 
 def test_play_states(
@@ -104,7 +104,7 @@ def test_play_states(
     album_file = source(client, "file", uri=str(audio_dir / "album.flac"))
     source(client, "slice", parent_id=album_file["id"], start_ms=1000, recording_id=ranged["id"])
     episode_file = source(client, "file", uri=str(audio_dir / "song.m4a"))
-    entry = radio_entry(session, episode_file, excerpt["id"], 0)
+    episode_track = make_episode_track(session, episode_file, excerpt["id"], 0)
     gone = settings.media_roots[2] / "gone.mp3"
     shutil.copyfile(audio_dir / "song.mp3", gone)
     lost = source(client, "file", uri=str(gone), recording_id=missing["id"])
@@ -116,8 +116,8 @@ def test_play_states(
     assert states == ["file", "slice", "radio_excerpt", "file_missing", "link_only", "no_source"]
     by_title = {t["recording"]["title"]: t["playability"] for t in tracks}
     assert by_title["Excerpt"]["episode_track"] == {
-        "episode_track_id": str(entry.id),
-        "episode_id": str(entry.episode_id),
+        "episode_track_id": str(episode_track.id),
+        "episode_id": str(episode_track.episode_id),
     }
     assert by_title["Missing"]["playback"] is None
     assert by_title["Missing"]["missing_file_source_id"] == lost["id"]
@@ -145,7 +145,7 @@ def test_play_states(
         "opus",
     )
 
-    # The radio entry as the sources list shows it.
+    # The episode track as the sources list shows it.
     [excerpt_source] = client.get(f"/recordings/{excerpt['id']}/sources").json()
     assert excerpt_source["role"] == "radio_excerpt"
     assert excerpt_source["radio"]["show"]["name"] == "Late Night Tapes"
@@ -156,7 +156,7 @@ def test_play_states(
     gone_episode = settings.media_roots[2] / "episode.m4a"
     shutil.copyfile(audio_dir / "song.m4a", gone_episode)
     lost_episode = source(client, "file", uri=str(gone_episode))
-    radio_entry(session, lost_episode, nothing["id"], 5000)
+    make_episode_track(session, lost_episode, nothing["id"], 5000)
     gone_episode.unlink()
     playability = client.get(f"/recordings/{nothing['id']}").json()["playability"]
     assert (playability["state"], playability["missing_file_source_id"]) == (
@@ -218,7 +218,7 @@ def test_artist_detail_filter_and_server_counts(
     make_recording(client, bjork, "Loose One")
     radio = make_artist(client, "Laurel Halo")
     heard = make_recording(client, radio, "Heard")
-    entry = radio_entry(
+    episode_track = make_episode_track(
         session, source(client, "file", uri=str(audio_dir / "song.m4a")), heard["id"], 0
     )
     detail = client.get(f"/artists/{bjork['id']}").json()
@@ -252,7 +252,7 @@ def test_artist_detail_filter_and_server_counts(
     assert server["library_dir"]["host_path"] == server["library_dir"]["path"]
     # The release group's radio appearances (none) and the recording's, with playback.
     [appearance] = client.get(f"/recordings/{heard['id']}/radio-appearances").json()
-    assert appearance["playback"]["source_id"] == str(entry.source_id)
+    assert appearance["playback"]["source_id"] == str(episode_track.source_id)
 
 
 def test_host_paths(client: TestClient, settings: Settings, audio_dir: Path) -> None:
@@ -343,14 +343,14 @@ def test_search_groups_counts_radio_and_tags(
     cocoon = make_recording(client, bjork, "Cocoon", length_ms=268_000)
     make_track(client, vespertine, cocoon)
     make_recording(client, bjork, "Loose")
-    entry = radio_entry(
+    episode_track = make_episode_track(
         session, source(client, "file", uri=str(audio_dir / "song.m4a")), cocoon["id"], 2000
     )
     hits = client.get("/search", params={"q": "bjork vesp"}).json()
     [album] = [h for h in hits if h["type"] == "release_group"]
     assert (album["track_count"], album["release_group_type"]) == (1, "album")
     [episode] = [h for h in hits if h["type"] == "radio_episode"]
-    assert episode["radio_match"]["episode_track_id"] == str(entry.id)
+    assert episode["radio_match"]["episode_track_id"] == str(episode_track.id)
     assert episode["radio_match"]["recording"]["title"] == "Cocoon"
     assert episode["radio_match"]["start_ms"] == 2000
     [artist] = client.get("/search", params={"q": "bjork", "types": "artist"}).json()

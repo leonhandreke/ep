@@ -567,19 +567,20 @@ class Seeder:
         self.session.flush()
 
     def playlists(self) -> None:
-        """A playlist of an album track, a radio entry (of a radio-only recording) and a
+        """A playlist of an album track, a radio episode track (of a radio-only recording)
+        and a
         loose track."""
         playlist = Playlist(id=det("playlist", "night"), name="Night drive")
         self.session.add(playlist)
         jóga, loose = self.recordings["Jóga"].id, self.recordings["Loose Tone"].id
-        entry = det("radio_episode_track", "homage-to-the-night-shift", "3")
-        items = [  # (recording, track, radio entry)
+        episode_track = det("radio_episode_track", "homage-to-the-night-shift", "3")
+        items = [  # (recording, track, episode track)
             (jóga, det("track", "Homogenic", "1", "2"), None),
-            (None, None, entry),
+            (None, None, episode_track),
             (loose, None, None),
         ]
         self.session.flush()
-        for position, (recording_id, track_id, radio_entry_id) in enumerate(items):
+        for position, (recording_id, track_id, episode_track_id) in enumerate(items):
             self.session.add(
                 PlaylistItem(
                     id=det("playlist_item", "night", str(position)),
@@ -587,7 +588,7 @@ class Seeder:
                     position=position,
                     recording_id=recording_id,
                     track_id=track_id,
-                    radio_entry_id=radio_entry_id,
+                    radio_entry_id=episode_track_id,
                 )
             )
         self.session.flush()

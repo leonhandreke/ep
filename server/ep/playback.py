@@ -96,10 +96,10 @@ def resolve_where(
 
 
 @dataclass(frozen=True)
-class RadioEntryRef:
-    """The radio tracklist entry a slice plays."""
+class RadioEpisodeTrackRef:
+    """The radio episode track a slice plays."""
 
-    track_id: uuid.UUID
+    episode_track_id: uuid.UUID
     episode_id: uuid.UUID
 
 
@@ -107,14 +107,14 @@ class RadioEntryRef:
 class Resolved:
     source: Source
     playback: Playback | None
-    # Set if the source is a radio tracklist entry's slice.
-    radio: RadioEntryRef | None
+    # Set if the source is a radio episode track's slice.
+    radio: RadioEpisodeTrackRef | None
     # The source's ancestors, nearest first (loaded with it).
     ancestors: tuple[Source, ...]
 
 
 def resolve_where_flagged(session: Session, where: ColumnElement[bool]) -> list[Resolved]:
-    """``resolve_where``, each source also with the radio entry it is the slice of and
+    """``resolve_where``, each source also with the radio episode track it is the slice of and
     its ancestors."""
     chain = select(col(Source.id), col(Source.parent_id)).where(where).cte(recursive=True)
     chain = chain.union(
@@ -122,7 +122,7 @@ def resolve_where_flagged(session: Session, where: ColumnElement[bool]) -> list[
             chain, col(Source.id) == chain.c.parent_id
         )
     )
-    entry = (
+    episode_track = (
         select(RadioEpisodeTrack.id, RadioEpisodeTrack.episode_id)
         .where(col(RadioEpisodeTrack.source_id) == col(Source.id))
         .order_by(col(RadioEpisodeTrack.id))
@@ -130,13 +130,13 @@ def resolve_where_flagged(session: Session, where: ColumnElement[bool]) -> list[
         .lateral()
     )
     rows = session.exec(
-        select(Source, where, entry.c.id, entry.c.episode_id)
-        .outerjoin(entry, sa_true())
+        select(Source, where, episode_track.c.id, episode_track.c.episode_id)
+        .outerjoin(episode_track, sa_true())
         .where(col(Source.id).in_(select(chain.c.id)))
         .order_by(col(Source.created_at), col(Source.id))
     ).all()
     result = []
-    for source, matches, track_id, episode_id in rows:
+    for source, matches, episode_track_id, episode_id in rows:
         if not matches:
             continue
         ancestors: list[Source] = []
@@ -146,7 +146,11 @@ def resolve_where_flagged(session: Session, where: ColumnElement[bool]) -> list[
             seen.add(node.id)
             ancestors.append(node)
             node = node.parent
-        radio = RadioEntryRef(track_id, episode_id) if track_id is not None else None
+        radio = (
+            RadioEpisodeTrackRef(episode_track_id, episode_id)
+            if episode_track_id is not None
+            else None
+        )
         result.append(Resolved(source, try_resolve(source), radio, tuple(ancestors)))
     return result
 
@@ -183,8 +187,8 @@ class Playability:
     # What plays: the preferred source if it plays, else the oldest library source whose
     # file is there, else the oldest radio excerpt.
     playback: Playback | None
-    # The radio entry ``playback`` plays (a radio excerpt).
-    radio: RadioEntryRef | None
+    # The radio episode track ``playback`` plays (a radio excerpt).
+    radio: RadioEpisodeTrackRef | None
     # The recording's oldest link source (any state).
     link: Source | None
     # ``file_missing``: the file source that was not found.

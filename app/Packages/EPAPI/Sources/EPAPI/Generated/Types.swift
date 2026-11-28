@@ -416,11 +416,11 @@ public protocol APIProtocol: Sendable {
     func setPlaylistItemOrder(_ input: Operations.SetPlaylistItemOrder.Input) async throws -> Operations.SetPlaylistItemOrder.Output
     /// Update Radio Episode Track
     ///
-    /// Re-point a tracklist entry to another recording (or to none) and/or adjust its
-    /// time range within the episode. The entry's slice follows: it plays the new
-    /// recording, and its range is the entry's. An entry without a slice gets one when a
+    /// Re-point an episode track to another recording (or to none) and/or adjust its
+    /// time range within the episode. The track's slice follows: it plays the new
+    /// recording, and its range is the track's. A track without a slice gets one when a
     /// range is given (if the episode has a file). The previous recording is deleted if it
-    /// was only known from radio and no entry plays it any more.
+    /// was only known from radio and no episode track plays it any more.
     ///
     /// - Remark: HTTP `PATCH /radio/episode-tracks/{id}`.
     /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)`.
@@ -544,7 +544,7 @@ public protocol APIProtocol: Sendable {
     /// The sources of this recording, oldest first: what each is (its own file, a range
     /// of a shared file, a radio excerpt, a link), where it came from (its parent sources),
     /// the file it plays from (with its host path and whether it is there), the radio
-    /// entry of an excerpt, whether it can be chosen to play, whether the user chose it and
+    /// episode track of an excerpt, whether it can be chosen to play, whether the user chose it and
     /// which one will play.
     ///
     /// The changes made from this list (``POST /recordings/{id}/sources``,
@@ -668,7 +668,7 @@ public protocol APIProtocol: Sendable {
     ///
     /// Radio episodes are also found by what they played: an episode that played a
     /// matching recording, or a track of a matching release group, is a hit with
-    /// ``radio_match`` (the entry and its time). Release group hits carry their track
+    /// ``radio_match`` (the episode track and its time). Release group hits carry their track
     /// count, artist hits their release group and loose recording counts. Each hit
     /// carries the link to write for it (``link``: ``[[type:uuid|Title]]``, the UUID being
     /// the MBID if there is one, else the id).
@@ -1646,11 +1646,11 @@ extension APIProtocol {
     }
     /// Update Radio Episode Track
     ///
-    /// Re-point a tracklist entry to another recording (or to none) and/or adjust its
-    /// time range within the episode. The entry's slice follows: it plays the new
-    /// recording, and its range is the entry's. An entry without a slice gets one when a
+    /// Re-point an episode track to another recording (or to none) and/or adjust its
+    /// time range within the episode. The track's slice follows: it plays the new
+    /// recording, and its range is the track's. A track without a slice gets one when a
     /// range is given (if the episode has a file). The previous recording is deleted if it
-    /// was only known from radio and no entry plays it any more.
+    /// was only known from radio and no episode track plays it any more.
     ///
     /// - Remark: HTTP `PATCH /radio/episode-tracks/{id}`.
     /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)`.
@@ -1936,7 +1936,7 @@ extension APIProtocol {
     /// The sources of this recording, oldest first: what each is (its own file, a range
     /// of a shared file, a radio excerpt, a link), where it came from (its parent sources),
     /// the file it plays from (with its host path and whether it is there), the radio
-    /// entry of an excerpt, whether it can be chosen to play, whether the user chose it and
+    /// episode track of an excerpt, whether it can be chosen to play, whether the user chose it and
     /// which one will play.
     ///
     /// The changes made from this list (``POST /recordings/{id}/sources``,
@@ -2184,7 +2184,7 @@ extension APIProtocol {
     ///
     /// Radio episodes are also found by what they played: an episode that played a
     /// matching recording, or a track of a matching release group, is a hit with
-    /// ``radio_match`` (the entry and its time). Release group hits carry their track
+    /// ``radio_match`` (the episode track and its time). Release group hits carry their track
     /// count, artist hits their release group and loose recording counts. Each hit
     /// carries the link to write for it (``link``: ``[[type:uuid|Title]]``, the UUID being
     /// the MBID if there is one, else the id).
