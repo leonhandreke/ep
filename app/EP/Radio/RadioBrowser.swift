@@ -17,21 +17,19 @@ nonisolated struct RadioLocation: NavigationLocation {
 /// episode or an episode track from anywhere else (links, backlinks, search, "Show playing").
 @Observable
 final class RadioBrowser: HistoryNavigating {
-    typealias Phase = LoadPhase
-
     /// The window's history, which holds where the Radio view is.
     let navigation: WindowNavigation
     var location: RadioLocation { navigation.location.radio }
 
     private(set) var shows: [Components.Schemas.RadioShowRead] = []
-    private(set) var showsPhase = Phase.idle
+    private(set) var showsPhase = LoadPhase.idle
 
     private(set) var show: Components.Schemas.RadioShowDetail?
     private(set) var episodes: [Components.Schemas.RadioEpisodeRead] = []
-    private(set) var episodesPhase = Phase.idle
+    private(set) var episodesPhase = LoadPhase.idle
 
     private(set) var episode: Components.Schemas.RadioEpisodeDetail?
-    private(set) var episodePhase = Phase.idle
+    private(set) var episodePhase = LoadPhase.idle
     /// Re-pointing an episode track failed (shown over the tracklist until the next change).
     private(set) var trackError: String?
 
@@ -201,75 +199,62 @@ final class RadioBrowser: HistoryNavigating {
     }
 
     private func loadShows() {
-        showsTask?.cancel()
         if shows.isEmpty { showsPhase = .loading }
         let client = connection.client
-        showsTask = Task {
-            do {
-                let shows = try await allPages { limit, offset in
-                    let ok = try await client.listRadioShows(query: .init(limit: limit, offset: offset)).ok
-                    return (try ok.body.json, ok.headers.xTotalCount)
-                }
-                guard !Task.isCancelled else { return }
-                self.shows = shows
-                showsPhase = .loaded
-            } catch {
-                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
-                showsPhase = .failed(String(localized: "Couldn’t load shows."))
-                connection.reportFailure(error)
+        connection.load(&showsTask) { [self] in
+            let shows = try await allPages { limit, offset in
+                let ok = try await client.listRadioShows(query: .init(limit: limit, offset: offset)).ok
+                return (try ok.body.json, ok.headers.xTotalCount)
             }
+            guard !Task.isCancelled else { return }
+            self.shows = shows
+            showsPhase = .loaded
+        } failed: { [self] _ in
+            showsPhase = .failed(String(localized: "Couldn’t load shows."))
         }
     }
 
     private func loadShow() {
-        showTask?.cancel()
         guard let id = location.showID else {
+            showTask?.cancel()
             episodesPhase = .idle
             return
         }
         episodesPhase = .loading
         let client = connection.client
-        showTask = Task {
-            do {
-                async let detail = client.getRadioShow(path: .init(id: id)).ok.body.json
-                let episodes = try await allPages { limit, offset in
-                    let ok = try await client.listRadioShowEpisodes(
-                        path: .init(id: id), query: .init(limit: limit, offset: offset)
-                    ).ok
-                    return (try ok.body.json, ok.headers.xTotalCount)
-                }
-                let show = try await detail
-                guard !Task.isCancelled, id == location.showID else { return }
-                self.show = show
-                self.episodes = episodes
-                episodesPhase = .loaded
-            } catch {
-                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
-                episodesPhase = .failed(String(localized: "Couldn’t load episodes."))
-                connection.reportFailure(error)
+        connection.load(&showTask) { [self] in
+            async let detail = client.getRadioShow(path: .init(id: id)).ok.body.json
+            let episodes = try await allPages { limit, offset in
+                let ok = try await client.listRadioShowEpisodes(
+                    path: .init(id: id), query: .init(limit: limit, offset: offset)
+                ).ok
+                return (try ok.body.json, ok.headers.xTotalCount)
             }
+            let show = try await detail
+            guard !Task.isCancelled, id == location.showID else { return }
+            self.show = show
+            self.episodes = episodes
+            episodesPhase = .loaded
+        } failed: { [self] _ in
+            episodesPhase = .failed(String(localized: "Couldn’t load episodes."))
         }
     }
 
     private func loadEpisode() {
-        episodeTask?.cancel()
         guard let id = location.episodeID else {
+            episodeTask?.cancel()
             episodePhase = .idle
             return
         }
         episodePhase = .loading
         let client = connection.client
-        episodeTask = Task {
-            do {
-                let episode = try await client.getRadioEpisode(path: .init(id: id)).ok.body.json
-                guard !Task.isCancelled, id == location.episodeID else { return }
-                self.episode = episode
-                episodePhase = .loaded
-            } catch {
-                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
-                episodePhase = .failed(String(localized: "Couldn’t load the tracklist."))
-                connection.reportFailure(error)
-            }
+        connection.load(&episodeTask) { [self] in
+            let episode = try await client.getRadioEpisode(path: .init(id: id)).ok.body.json
+            guard !Task.isCancelled, id == location.episodeID else { return }
+            self.episode = episode
+            episodePhase = .loaded
+        } failed: { [self] _ in
+            episodePhase = .failed(String(localized: "Couldn’t load the tracklist."))
         }
     }
 }
