@@ -2,7 +2,8 @@
 episode track (``ep.models.playlist``).
 
 Item writes answer with the whole playlist (``PlaylistDetail``), renumber the positions
-(0, 1, ...: a cascade may have left gaps) and bump the playlist's ``updated_at``.
+(0, 1, ...: a cascade may have left gaps) and bump the playlist's ``updated_at``
+(``ep.playlists``).
 """
 
 import uuid
@@ -46,8 +47,8 @@ from ep.models import (
     Track,
     rel,
 )
-from ep.models.base import utcnow
 from ep.playback import playabilities_of, resolve_where_flagged
+from ep.playlists import insert_item, remove_items, renumber
 
 router = APIRouter(prefix="/playlists", tags=["playlists"])
 
@@ -312,15 +313,6 @@ def delete_playlist(id: uuid.UUID, session: SessionDep) -> None:
 # Items
 
 
-def _renumber(playlist: Playlist, items: list[PlaylistItem]) -> None:
-    """``items`` (all of the playlist's) at positions 0, 1, ... in this order; the
-    playlist changed now. Positions are unique per playlist only at commit (deferred):
-    no need to move them out of the way first."""
-    for position, item in enumerate(items):
-        item.position = position
-    playlist.updated_at = utcnow()
-
-
 @router.post("/{id}/items", status_code=status.HTTP_201_CREATED, responses=NOT_FOUND | CONFLICT)
 def add_playlist_item(
     id: uuid.UUID, body: PlaylistItemCreate, session: SessionDep
@@ -354,18 +346,9 @@ def add_playlist_item(
                 str(body.episode_track_id),
                 "value_error",
             )
-    items = list(playlist.items)
-    item = PlaylistItem(
-        playlist_id=playlist.id,
-        position=len(items),
-        recording_id=recording_id,
-        track_id=body.track_id,
-        episode_track_id=body.episode_track_id,
+    insert_item(
+        session, playlist, body.position, recording_id, body.track_id, body.episode_track_id
     )
-    session.add(item)
-    position = len(items) if body.position is None else min(body.position, len(items))
-    items.insert(position, item)
-    _renumber(playlist, items)
     session.commit()
     return _detail(session, id)
 
@@ -384,10 +367,7 @@ def remove_playlist_items(
         raise HTTPException(
             status.HTTP_404_NOT_FOUND, f"playlist_item {', '.join(missing)} not found"
         )
-    removed = set(item_id)
-    for gone in removed:
-        session.delete(items[gone])
-    _renumber(playlist, [item for item in playlist.items if item.id not in removed])
+    remove_items(session, playlist, item_id)
     session.commit()
     return _detail(session, id)
 
@@ -404,6 +384,6 @@ def set_playlist_item_order(
         raise unprocessable(
             ("item_ids",), "must list every item of the playlist once", None, "value_error"
         )
-    _renumber(playlist, [items[item_id] for item_id in body.item_ids])
+    renumber(playlist, [items[item_id] for item_id in body.item_ids])
     session.commit()
     return _detail(session, id)
