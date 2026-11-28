@@ -102,12 +102,12 @@ final class SearchStore {
     func settle() async { await searchTask?.value }
 
     private func search() {
-        searchTask?.cancel()
         generation += 1
         let current = generation
         let text = trimmed
         let tag = tag
         guard !text.isEmpty || tag != nil else {
+            searchTask?.cancel()
             show([], query: false)
             isSearching = false
             return
@@ -116,30 +116,26 @@ final class SearchStore {
         failed = false
         let client = connection.client
         let (types, debounce, grouped) = (types, debounce, grouped)
-        searchTask = Task {
-            do {
-                if debounce > .zero { try await Task.sleep(for: debounce) }
-                let found: [EntitySummary]
-                if text.isEmpty {
-                    // Everything with the tag: the server lists it in pages (no ranking).
-                    found = try await Self.taggedHits(client: client, tag: tag?.id, types: types)
-                } else {
-                    found = try await client.searchLibrary(
-                        query: .init(
-                            q: text, types: types, limit: Self.limit,
-                            perType: grouped ? Self.perType : nil, tagId: tag?.id, includeRadioOnly: true)
-                    ).ok.body.json.map(EntitySummary.init)
-                }
-                guard !Task.isCancelled, current == generation else { return }
-                show(found, query: !text.isEmpty)
-                isSearching = false
-            } catch {
-                guard !Task.isCancelled, current == generation, !ServerConnection.isCancellation(error) else { return }
-                show([], query: true)
-                isSearching = false
-                failed = true
-                connection.reportFailure(error)
+        connection.load(&searchTask, isCurrent: { [self] in current == generation }) { [self] in
+            if debounce > .zero { try await Task.sleep(for: debounce) }
+            let found: [EntitySummary]
+            if text.isEmpty {
+                // Everything with the tag: the server lists it in pages (no ranking).
+                found = try await Self.taggedHits(client: client, tag: tag?.id, types: types)
+            } else {
+                found = try await client.searchLibrary(
+                    query: .init(
+                        q: text, types: types, limit: Self.limit,
+                        perType: grouped ? Self.perType : nil, tagId: tag?.id, includeRadioOnly: true)
+                ).ok.body.json.map(EntitySummary.init)
             }
+            guard !Task.isCancelled, current == generation else { return }
+            show(found, query: !text.isEmpty)
+            isSearching = false
+        } failed: { [self] _ in
+            show([], query: true)
+            isSearching = false
+            failed = true
         }
     }
 
