@@ -77,11 +77,9 @@ struct ReviewSheet: View {
     /// Space: the selected question's incoming track plays, or stops. The app's player
     /// pauses meanwhile.
     private func togglePreview(_ row: ReviewModel.Row) {
-        guard let source = row.preview else { return }
+        guard let source = row.preview, let url = connection.url(source.streamPath) else { return }
         if player.isPlaying { player.pause() }
-        preview.toggle(
-            source, rowID: row.id,
-            url: ReviewPreview.url(server: connection.serverURL, jobID: jobID, trackKey: source.trackKey))
+        preview.toggle(source, rowID: row.id, url: url)
     }
 
     private func handle(_ press: KeyPress) -> KeyPress.Result {

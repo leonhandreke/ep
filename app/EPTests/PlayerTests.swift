@@ -406,7 +406,7 @@ struct EpisodePlaybackTests {
             PlayItem.Entry(id: "c", startMS: 10000, endMS: nil, title: "C", artist: "", number: 3),
         ]
         let item = PlayItem(
-            kind: .singleFile(album: "X", trackCount: 3), title: "X", subtitle: "", fileSourceID: "f",
+            kind: .singleFile(album: "X", trackCount: 3), title: "X", subtitle: "", streamPath: "/sources/f/stream",
             mediaType: "audio/flac", durationMS: 12000, startMS: 0, endMS: 9000, playFromMS: 0, entries: entries)
         #expect(item.entry(at: 3999)?.id == "a")
         #expect(item.entry(at: 4000)?.id == "b")

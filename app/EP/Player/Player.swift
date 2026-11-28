@@ -200,10 +200,10 @@ final class Player {
         stopEngine()
         current = item
         notice = nil
+        guard let url = connection.url(item.streamPath) else { return fail(Self.describe(URLError(.badURL))) }
         isLoading = true
         positionMS = ms ?? item.playFromMS
         shownEntryID = item.entry(at: positionMS + PlayItem.tolerance)?.id
-        let url = connection.serverURL.appending(path: "sources/\(item.fileSourceID)/stream")
         let start = Double(positionMS) / 1000
         loadTask = Task {
             do {

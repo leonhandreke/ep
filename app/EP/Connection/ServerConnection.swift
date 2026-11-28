@@ -45,6 +45,9 @@ final class ServerConnection {
         client = .ep(serverURL: serverURL, transport: transport)
     }
 
+    /// A path on this server the API gives (`cover_url`, `stream_url`), as an absolute URL.
+    func url(_ path: String) -> URL? { URL(string: path, relativeTo: serverURL)?.absoluteURL }
+
     var isConnected: Bool {
         if case .connected = state { true } else { false }
     }

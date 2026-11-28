@@ -51,7 +51,7 @@ struct CoverThumbnail: View {
     @State private var image: NSImage?
 
     private var url: URL? {
-        path.flatMap { URL(string: $0, relativeTo: connection.serverURL)?.absoluteURL }
+        path.flatMap(connection.url)
     }
 
     var body: some View {

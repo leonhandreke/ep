@@ -74,7 +74,9 @@ struct StatesTests {
         let today = ImportFormat.time(now, now: now)
         #expect(today.contains(now.formatted(date: .omitted, time: .shortened)))
         let yesterday = try #require(Calendar.current.date(byAdding: .day, value: -1, to: now))
-        #expect(ImportFormat.time(yesterday, now: now) != ImportFormat.time(yesterday, now: now.addingTimeInterval(86_400 * 3)))
+        #expect(
+            ImportFormat.time(yesterday, now: now)
+                != ImportFormat.time(yesterday, now: now.addingTimeInterval(86_400 * 3)))
         let older = try #require(Calendar.current.date(byAdding: .day, value: -10, to: now))
         #expect(ImportFormat.time(older, now: now) == older.formatted(.dateTime.day().month(.abbreviated)))
     }
@@ -87,10 +89,18 @@ struct StatesTests {
         )
         let job = try JSONDecoder.iso8601Fractional.decode(
             Components.Schemas.ImportJobRead.self,
-            from: Data(ImportFixtures.read("j1", state: "needs_review", proposal: withMedium).utf8))
+            from: Data(
+                ImportFixtures.read(
+                    "j1", state: "needs_review", proposal: withMedium,
+                    streamURLs: #"{"ep#1": "/imports/j1/stream?track_key=ep%231"}"#
+                ).utf8))
         let rows = ReviewModel.rows(for: job)
         let first = try #require(rows.first { $0.id == "uncertain_recording:ep#1" })
-        #expect(first.preview == .init(trackKey: "ep#1", mediaType: "audio/ogg", startMS: 602_000, endMS: nil))
+        #expect(
+            first.preview
+                == .init(
+                    streamPath: "/imports/j1/stream?track_key=ep%231", mediaType: "audio/ogg", startMS: 602_000,
+                    endMS: nil))
 
         let without = try JSONDecoder.iso8601Fractional.decode(
             Components.Schemas.ImportJobRead.self,
@@ -99,7 +109,9 @@ struct StatesTests {
 
         let engine = StubEngine()
         let preview = ReviewPreview { engine }
-        let url = ReviewPreview.url(server: URL(string: "http://ep.test")!, jobID: "j1", trackKey: "ep#1")
+        let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, retryDelays: [])
+        let firstPreview = try #require(first.preview)
+        let url = try #require(connection.url(firstPreview.streamPath))
         #expect(url.absoluteString == "http://ep.test/imports/j1/stream?track_key=ep%231")
         preview.toggle(try #require(first.preview), rowID: first.id, url: url)
         for _ in 0..<50 where !engine.playing { try await Task.sleep(for: .milliseconds(10)) }
@@ -112,7 +124,8 @@ struct StatesTests {
         let suite = "ep.tests.volume.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: StubTransport(json: "{}"))
+        let connection = ServerConnection(
+            serverURL: URL(string: "http://ep.test")!, transport: StubTransport(json: "{}"))
         Player(connection: connection, engine: StubEngine(), defaults: defaults).volume = 0.4
         let engine = StubEngine()
         let player = Player(connection: connection, engine: engine, defaults: defaults)
@@ -135,6 +148,8 @@ struct StatesTests {
         let empty =
             #"{"artists": 0, "radio_only_artists": 0, "release_groups": 0, "recordings": 0, "tracks": 0, "radio_shows": 0, "radio_episodes": 0}"#
         #expect(try decode(empty).isEmptyLibrary)
-        #expect(try !decode(empty.replacingOccurrences(of: #""radio_shows": 0"#, with: #""radio_shows": 1"#)).isEmptyLibrary)
+        #expect(
+            try !decode(empty.replacingOccurrences(of: #""radio_shows": 0"#, with: #""radio_shows": 1"#)).isEmptyLibrary
+        )
     }
 }

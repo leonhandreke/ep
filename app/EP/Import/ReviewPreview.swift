@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// Space in the review sheet (design 7.2, "space preview audio"): plays the selected
-/// incoming track from the job's files (`GET /imports/{id}/stream?track_key=`), its
+/// incoming track from the job's files (its `stream_urls` entry), its
 /// range of the medium's file, through an engine of its own. The app's player pauses
 /// meanwhile; the preview stops at the end of the track, on Space, or when the sheet
 /// closes or another question is chosen.
@@ -19,13 +19,6 @@ final class ReviewPreview {
 
     init(makeEngine: @escaping () -> any PlaybackEngine = { AudioOutput() }) {
         self.makeEngine = makeEngine
-    }
-
-    /// The stream of a track of job `jobID` on `server`.
-    static func url(server: URL, jobID: String, trackKey: String) -> URL {
-        server.appending(path: "imports/\(jobID)/stream").appending(queryItems: [
-            URLQueryItem(name: "track_key", value: trackKey)
-        ])
     }
 
     /// Plays `preview` for row `rowID`, or stops when that row plays already.

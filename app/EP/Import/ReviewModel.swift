@@ -58,10 +58,11 @@ final class ReviewModel {
         }
     }
 
-    /// Where an incoming track's audio is: `GET /imports/{id}/stream?track_key=` serves its
-    /// medium's whole file; the track is `startMS..<endMS` of it.
+    /// Where an incoming track's audio is: its stream (`stream_urls`, a path on the server,
+    /// `GET /imports/{id}/stream?track_key=`) serves its medium's whole file; the track is
+    /// `startMS..<endMS` of it.
     struct Preview: Equatable {
-        var trackKey: String
+        var streamPath: String
         var mediaType: String
         var startMS: Int
         var endMS: Int?
@@ -435,10 +436,12 @@ final class ReviewModel {
 
         /// A medium's media type is known once its file is there (probed).
         func preview(of track: Components.Schemas.IncomingTrack) -> Preview? {
-            guard let key = track.mediumKey, let mediaType = media[key]?.mediaType else { return nil }
+            guard let key = track.mediumKey, let mediaType = media[key]?.mediaType,
+                let streamPath = job.streamUrls.additionalProperties[track.key]
+            else { return nil }
             let entry = entries[track.key]
             return Preview(
-                trackKey: track.key, mediaType: mediaType, startMS: track.startMs ?? entry?.startMs ?? 0,
+                streamPath: streamPath, mediaType: mediaType, startMS: track.startMs ?? entry?.startMs ?? 0,
                 endMS: track.endMs ?? entry?.endMs)
         }
 

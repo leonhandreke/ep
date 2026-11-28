@@ -1,7 +1,8 @@
 import EPAPI
 import Foundation
 
-/// One thing in the player: a span of one file on the server (`GET /sources/{id}/stream`).
+/// One thing in the player: a span of one file on the server (`stream_url`,
+/// `GET /sources/{id}/stream`).
 ///
 /// A track from its own file is the whole file. A single-file album is one item for all
 /// its tracks (consecutive ranges of one file): the scrubber covers the file, each track
@@ -17,7 +18,8 @@ struct PlayItem: Identifiable, Equatable {
     var coverPath: String?
     /// What the title and "Show playing" navigate to when no entry says otherwise.
     var target: LibraryEntity?
-    var fileSourceID: String
+    /// The file's audio (`stream_url`, a path on the server).
+    var streamPath: String
     /// The second line in parts (artist, album; an episode's show), each with where a
     /// click on it goes. An entry playing replaces the artist (`Entry.artistTarget`).
     var subtitleLinks: [PlayerLink] = []
@@ -164,7 +166,7 @@ extension PlayItem {
         let albumTarget = album.map { OpenTarget(entity: EntityRef(type: .releaseGroup, id: $0.id)) }
         self.init(
             kind: kind, title: row.title, subtitle: Self.subtitle(artist: row.artistName, album: album?.title),
-            coverPath: album?.coverUrl, target: row.libraryEntity, fileSourceID: playback.fileSourceId,
+            coverPath: album?.coverUrl, target: row.libraryEntity, streamPath: playback.streamUrl,
             subtitleLinks: [PlayerLink(text: row.artistName, target: row.artistTarget)]
                 + (album.map { [PlayerLink(text: $0.title, target: albumTarget)] } ?? []),
             albumTarget: albumTarget, mediaType: playback.mediaType,
@@ -182,7 +184,7 @@ extension PlayItem {
         return PlayItem(
             kind: .singleFile(album: album?.title ?? row.title, trackCount: album?.trackCount ?? trackCount),
             title: album?.title ?? row.title, subtitle: row.artistName, coverPath: album?.coverUrl,
-            target: row.libraryEntity, fileSourceID: playback.fileSourceId,
+            target: row.libraryEntity, streamPath: playback.streamUrl,
             subtitleLinks: [PlayerLink(text: row.artistName, target: row.artistTarget)],
             albumTarget: album.map { OpenTarget(entity: EntityRef(type: .releaseGroup, id: $0.id)) },
             mediaType: playback.mediaType,
@@ -197,7 +199,7 @@ extension PlayItem {
         let start = episodeTrackID.flatMap { id in entries.first { $0.id == id }?.startMS } ?? playback.startMs
         self.init(
             kind: .episode(Self.episodeInfo(episode)), title: episode.name, subtitle: episode.show.name,
-            coverPath: episode.imageUrl, target: nil, fileSourceID: playback.fileSourceId,
+            coverPath: episode.imageUrl, target: nil, streamPath: playback.streamUrl,
             subtitleLinks: [
                 PlayerLink(
                     text: episode.show.name,
@@ -293,10 +295,11 @@ extension PlayItem {
             self.init(
                 kind: .excerpt(episodeID: episode.id), title: item.title,
                 subtitle: Self.subtitle(artist: item.artist, album: episode.name), coverPath: episode.imageUrl,
-                target: nil, fileSourceID: playback.fileSourceId,
+                target: nil, streamPath: playback.streamUrl,
                 subtitleLinks: [
                     PlayerLink(
-                        text: radio.show.name, target: OpenTarget(entity: EntityRef(type: .radioShow, id: radio.show.id)))
+                        text: radio.show.name,
+                        target: OpenTarget(entity: EntityRef(type: .radioShow, id: radio.show.id)))
                 ],
                 mediaType: playback.mediaType, durationMS: playback.fileDurationMs, startMS: playback.startMs,
                 endMS: playback.endMs, playFromMS: playback.startMs)
