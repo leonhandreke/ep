@@ -35,6 +35,10 @@ final class WindowModel {
     /// environment.
     @ObservationIgnored var openWindow: OpenWindowAction?
 
+    /// Tells this window apart for the import toast, which shows in the active window only.
+    let id = UUID()
+
+    @ObservationIgnored private let connection: ServerConnection
     @ObservationIgnored private let player: Player
     @ObservationIgnored private let imports: ImportStore
 
@@ -42,6 +46,7 @@ final class WindowModel {
         connection: ServerConnection, player: Player, playlists: PlaylistStore, imports: ImportStore,
         initialTarget: OpenTarget? = nil
     ) {
+        self.connection = connection
         self.player = player
         self.imports = imports
         pendingTarget = initialTarget
@@ -68,6 +73,61 @@ final class WindowModel {
 
     /// The view shown: part of the window's location.
     var section: AppSection { navigation.location.section }
+
+    // MARK: - Loading
+
+    // The server is the only source of truth and does not push: the window loads once
+    // connected (again after being unreachable), and reloads when it becomes active and
+    // when an import put something into the library.
+
+    /// Everything this window shows, again; unsaved note edits are saved first.
+    func reload() {
+        NoteDocument.flushUnsaved()
+        artists.reload()
+        browser.reload()
+        radio.reload()
+        details.reload()
+        playlistBrowser.reload()
+    }
+
+    /// Connected (on launch, or again after being unreachable); then what the window was
+    /// opened to show.
+    func connected() {
+        reload()
+        imports.refresh()
+        openPendingTarget()
+    }
+
+    /// The window became the active one.
+    func becameActive() {
+        if connection.isConnected {
+            reload()
+            imports.refresh()
+        }
+        Task { await connection.refresh() }
+    }
+
+    /// A job put something into the library: what this window shows may have changed (the
+    /// counts too: the empty library gives way to the columns).
+    func libraryChanged() {
+        reload()
+        Task { await connection.refresh() }
+    }
+
+    // MARK: - Import toast
+
+    /// Whether the import toast shows here (the active main window's).
+    var showsToast: Bool { imports.showsToast(in: id) }
+
+    /// The window appears active: the toast moves here.
+    func claimToast() {
+        imports.toastWindow = id
+    }
+
+    /// The window closed: no window shows the toast until another becomes active.
+    func releaseToast() {
+        if imports.toastWindow == id { imports.toastWindow = nil }
+    }
 
     // MARK: - Opening
 

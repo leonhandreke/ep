@@ -36,13 +36,10 @@ nonisolated struct WindowTarget: Hashable, Codable, Sendable {
 /// panel height and collapsed state.
 struct MainWindow: View {
     @Environment(ServerConnection.self) private var connection
-    @Environment(Player.self) private var player
     @Environment(ImportStore.self) private var imports
     @Environment(\.appearsActive) private var appearsActive
     /// This window's state: its history, browsers, detail panels and search.
     @State private var model: WindowModel
-    /// Tells this window apart for the import toast, which shows in the active window only.
-    @State private var windowID = UUID()
     @Environment(\.openWindow) private var openWindow
     /// The view shown, kept for window restoration (the history holds it while open).
     @SceneStorage("section") private var storedSection = AppSection.library
@@ -97,7 +94,7 @@ struct MainWindow: View {
     }
 
     @ViewBuilder private var toast: some View {
-        if let toast = imports.toast, imports.showsToast(in: windowID) {
+        if let toast = imports.toast, model.showsToast {
             ImportToast(toast: toast) { model.open(toast) }
                 .padding(.trailing, 16)
                 .padding(.bottom, Metrics.playerBarHeight + 12)
@@ -185,10 +182,7 @@ struct MainWindow: View {
             // The server is the only source of truth and does not push: load once connected
             // (again after being unreachable), and reload when the window becomes active.
             .onChange(of: connection.isConnected, initial: true) { _, connected in
-                guard connected else { return }
-                reloadLibrary()
-                imports.refresh()
-                model.openPendingTarget()
+                if connected { model.connected() }
             }
             // The panels follow the selection; a track's note and tags are its recording's.
             .onChange(of: browser.location.artistID, initial: true) { _, id in details.show(artistID: id) }
@@ -196,40 +190,28 @@ struct MainWindow: View {
             .onChange(of: browser.selectedTrack?.recordingID, initial: true) { _, id in details.show(recordingID: id) }
             .onChange(of: radio.location, initial: true) { _, location in details.show(radio: location) }
             .onChange(of: appearsActive, initial: true) { _, active in
-                if active { imports.toastWindow = windowID }
+                if active { model.claimToast() }
             }
             .onChange(of: appearsActive) { _, active in
-                guard active else { return }
-                if connection.isConnected {
-                    reloadLibrary()
-                    imports.refresh()
-                }
-                Task { await connection.refresh() }
+                if active { model.becameActive() }
             }
-            .onDisappear {
-                if imports.toastWindow == windowID { imports.toastWindow = nil }
-            }
-            // A job put something into the library: what this window shows may have changed.
-            // (The counts too: the empty library gives way to the columns.)
-            .onChange(of: imports.libraryChanges) {
-                reloadLibrary()
-                Task { await connection.refresh() }
-            }
+            .onDisappear { model.releaseToast() }
+            .onChange(of: imports.libraryChanges) { model.libraryChanged() }
     }
 
     @ViewBuilder private func sheetView(_ sheet: WindowSheet) -> some View {
         let done = sheet.done ?? model.show
         switch sheet.kind {
         case .edit(let target):
-            EditSheet(target: target) { reloadLibrary() }
+            EditSheet(target: target) { model.reload() }
         case .create(let kinds, let name, let credit):
             CreateSheet(kinds: kinds, name: name, credit: credit) { created in
-                reloadLibrary()
+                model.reload()
                 done(created)
             }
         case .musicBrainz(let query):
             MusicBrainzSheet(query: query) { created in
-                reloadLibrary()
+                model.reload()
                 done(created)
             }
         case .importer(let link, let focusLink):
@@ -243,15 +225,6 @@ struct MainWindow: View {
         case .review(let jobID):
             ReviewSheet(jobID: jobID) { job in imports.started(job) }
         }
-    }
-
-    private func reloadLibrary() {
-        NoteDocument.flushUnsaved()
-        model.artists.reload()
-        browser.reload()
-        radio.reload()
-        details.reload()
-        playlistBrowser.reload()
     }
 
     private func clampedPanelsHeight(available: CGFloat) -> CGFloat {
