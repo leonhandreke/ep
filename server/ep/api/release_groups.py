@@ -40,13 +40,6 @@ from ep.service_links import release_group_links
 
 router = APIRouter(prefix="/release-groups", tags=["release groups"])
 
-# Oldest first; undated release groups last. Partial dates sort correctly as text.
-release_group_order = (
-    col(ReleaseGroup.date).asc().nulls_last(),
-    col(ReleaseGroup.title),
-    col(ReleaseGroup.id),
-)
-
 
 @router.post("", status_code=status.HTTP_201_CREATED, responses=CONFLICT)
 def create_release_group(body: ReleaseGroupCreate, session: SessionDep) -> ReleaseGroupRead:

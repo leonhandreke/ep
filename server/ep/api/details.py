@@ -10,7 +10,7 @@ from ep.api.deps import SessionDep
 from ep.api.entities import entity_reads, get_entity_or_404
 from ep.api.errors import NOT_FOUND
 from ep.api.notes import backlink_reads, current_note_read
-from ep.api.radio import artist_appearances, recording_appearances, release_group_appearances
+from ep.api.reads.radio import artist_appearances, recording_appearances, release_group_appearances
 from ep.api.schemas import EntityDetailsRead
 from ep.api.tags import entity_tag_reads
 from ep.models import EntityType

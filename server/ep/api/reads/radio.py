@@ -1,0 +1,181 @@
+"""Radio episode tracks as responses: in an episode's tracklist and in playlists
+(``EpisodeTrackPlaybacks``), and the radio appearances of a recording, an artist or a
+release group."""
+
+import uuid
+from collections.abc import Iterable, Sequence
+
+from sqlalchemy import ColumnElement, or_
+from sqlalchemy.orm import contains_eager, joinedload
+from sqlmodel import Session, col, select
+
+from ep.api.reads.orders import episode_order
+from ep.api.reads.playback import playback_read
+from ep.api.schemas import (
+    RadioAppearanceRead,
+    RadioEpisodeRead,
+    RadioEpisodeTrackRead,
+    RadioEpisodeTrackState,
+    RadioShowRead,
+    RecordingRead,
+)
+from ep.models import (
+    ArtistCredit,
+    ArtistCreditName,
+    RadioEpisode,
+    RadioEpisodeTrack,
+    Recording,
+    Source,
+    Track,
+    rel,
+)
+from ep.playback import Playback, Resolved, resolve_where, resolve_where_flagged
+
+
+class EpisodeTrackPlaybacks:
+    """Playback for episode tracks (their slices, their recordings in the library)
+    and episode files, from resolved sources (``resolve_where_flagged``) that include
+    the slices and the recordings' sources."""
+
+    def __init__(self, resolved: Iterable[Resolved]) -> None:
+        self.by_source: dict[uuid.UUID, Playback] = {}
+        self.library: dict[uuid.UUID, Playback] = {}
+        for found in resolved:
+            source, playback = found.source, found.playback
+            if playback is None:
+                continue
+            self.by_source[source.id] = playback
+            if found.radio is None and source.recording_id is not None:
+                self.library.setdefault(source.recording_id, playback)
+
+    @classmethod
+    def load(
+        cls,
+        session: Session,
+        tracks: Sequence[RadioEpisodeTrack],
+        episode_source: uuid.UUID | None,
+    ) -> EpisodeTrackPlaybacks:
+        """For these episode tracks and the episode file, resolved in one query."""
+        where = episode_track_sources(tracks, episode_source)
+        return cls(resolve_where_flagged(session, where) if where is not None else [])
+
+    def track(self, track: RadioEpisodeTrack) -> RadioEpisodeTrackRead:
+        source = track.source
+        library = self.library.get(track.recording_id) if track.recording_id else None
+        if library is not None:
+            state = RadioEpisodeTrackState.in_library
+        elif track.recording_id is not None:
+            state = RadioEpisodeTrackState.excerpt_only
+        else:
+            state = RadioEpisodeTrackState.not_matched
+        return RadioEpisodeTrackRead(
+            state=state,
+            id=track.id,
+            created_at=track.created_at,
+            updated_at=track.updated_at,
+            episode_id=track.episode_id,
+            position=track.position,
+            artist_text=track.artist_text,
+            title_text=track.title_text,
+            start_ms=source.start_ms if source is not None else None,
+            end_ms=source.end_ms if source is not None else None,
+            offset_is_estimate=track.offset_is_estimate,
+            source_id=track.source_id,
+            recording=(
+                RecordingRead.model_validate(track.recording)
+                if track.recording is not None
+                else None
+            ),
+            in_library=library is not None,
+            library_playback=playback_read(library),
+            playback=playback_read(
+                self.by_source.get(track.source_id) if track.source_id else None
+            ),
+        )
+
+
+def episode_track_sources(
+    tracks: Iterable[RadioEpisodeTrack],
+    *source_ids: uuid.UUID | None,
+    recording_ids: Iterable[uuid.UUID] = (),
+) -> ColumnElement[bool] | None:
+    """SQL: the sources ``EpisodeTrackPlaybacks`` needs for these episode tracks (their
+    slices and their recordings' sources), the other sources given (e.g. episode files)
+    and the sources of other recordings; None if that is nothing."""
+    tracks = list(tracks)
+    recordings = {t.recording_id for t in tracks if t.recording_id is not None}
+    recordings |= set(recording_ids)
+    sources = {t.source_id for t in tracks if t.source_id is not None}
+    sources |= {id for id in source_ids if id is not None}
+    conditions: list[ColumnElement[bool]] = []
+    if recordings:
+        conditions.append(col(Source.recording_id).in_(recordings))
+    if sources:
+        conditions.append(col(Source.id).in_(sources))
+    return or_(*conditions) if conditions else None
+
+
+def _appearances(session: Session, recordings: ColumnElement[bool]) -> list[RadioAppearanceRead]:
+    """Episode tracks of the recordings matching ``recordings``, newest episode
+    first, each with how to play it (one query for all playbacks)."""
+    tracks = (
+        session.exec(
+            select(RadioEpisodeTrack)
+            .join(rel(RadioEpisodeTrack.episode))
+            .join(rel(RadioEpisode.show))
+            .join(Recording, col(RadioEpisodeTrack.recording_id) == Recording.id)
+            .where(recordings)
+            .order_by(*episode_order, col(RadioEpisodeTrack.position))
+            .options(
+                contains_eager(rel(RadioEpisodeTrack.episode)).contains_eager(
+                    rel(RadioEpisode.show)
+                ),
+                contains_eager(rel(RadioEpisodeTrack.recording))
+                .joinedload(rel(Recording.artist_credit))
+                .selectinload(rel(ArtistCredit.names)),
+                joinedload(rel(RadioEpisodeTrack.source)),
+            )
+        )
+        .unique()
+        .all()
+    )
+    slice_ids = [track.source_id for track in tracks if track.source_id is not None]
+    playbacks = {
+        source.id: playback
+        for source, playback in (
+            resolve_where(session, col(Source.id).in_(slice_ids)) if slice_ids else []
+        )
+    }
+    reads = []
+    for track in tracks:
+        assert track.recording is not None
+        source = track.source
+        reads.append(
+            RadioAppearanceRead(
+                episode_track_id=track.id,
+                position=track.position,
+                start_ms=source.start_ms if source is not None else None,
+                end_ms=source.end_ms if source is not None else None,
+                offset_is_estimate=track.offset_is_estimate,
+                recording=RecordingRead.model_validate(track.recording),
+                episode=RadioEpisodeRead.model_validate(track.episode),
+                show=RadioShowRead.model_validate(track.episode.show),
+                playback=playback_read(playbacks.get(track.source_id) if track.source_id else None),
+            )
+        )
+    return reads
+
+
+def recording_appearances(session: Session, id: uuid.UUID) -> list[RadioAppearanceRead]:
+    return _appearances(session, col(Recording.id) == id)
+
+
+def artist_appearances(session: Session, id: uuid.UUID) -> list[RadioAppearanceRead]:
+    credits = select(ArtistCreditName.artist_credit_id).where(ArtistCreditName.artist_id == id)
+    return _appearances(session, col(Recording.artist_credit_id).in_(credits))
+
+
+def release_group_appearances(session: Session, id: uuid.UUID) -> list[RadioAppearanceRead]:
+    """The radio episode tracks that played a track of the release group."""
+    on_it = select(Track.recording_id).where(Track.release_group_id == id)
+    return _appearances(session, col(Recording.id).in_(on_it))
