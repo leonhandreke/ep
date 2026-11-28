@@ -11,13 +11,8 @@ import Observation
 /// it to every album and radio excerpt.
 @Observable
 final class EntityDetails {
-    enum Phase: Equatable {
-        case idle, loading, loaded
-        case failed(String)
-    }
-
     private(set) var ref: EntityRef?
-    private(set) var phase = Phase.idle
+    private(set) var phase = LoadPhase.idle
     private(set) var entity: Components.Schemas.EntityRead?
     private(set) var note: NoteDocument?
     private(set) var tags: [Components.Schemas.TagRead] = []
@@ -72,24 +67,20 @@ final class EntityDetails {
     }
 
     private func load() {
-        loadTask?.cancel()
         guard let ref else {
+            loadTask?.cancel()
             phase = .idle
             return
         }
         if entity == nil { phase = .loading }
         let client = connection.client
-        loadTask = Task {
-            do {
-                let details = try await client.getEntityDetails(path: .init(_type: ref.type, id: ref.id)).ok.body.json
-                guard !Task.isCancelled, ref == self.ref else { return }
-                apply(details)
-                phase = .loaded
-            } catch {
-                guard !Task.isCancelled, !ServerConnection.isCancellation(error), ref == self.ref else { return }
-                if entity == nil { phase = .failed(String(localized: "Couldn’t load details.")) }
-                connection.reportFailure(error)
-            }
+        connection.load(&loadTask, isCurrent: { [self] in ref == self.ref }) { [self] in
+            let details = try await client.getEntityDetails(path: .init(_type: ref.type, id: ref.id)).ok.body.json
+            guard !Task.isCancelled, ref == self.ref else { return }
+            apply(details)
+            phase = .loaded
+        } failed: { [self] _ in
+            if entity == nil { phase = .failed(String(localized: "Couldn’t load details.")) }
         }
     }
 
