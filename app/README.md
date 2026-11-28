@@ -14,17 +14,25 @@ EP.xcodeproj          hand-written; buildable folders, so new files need no proj
 EP/                   the app target
   App/                EPApp (scenes, menu commands, focused values)
   Connection/         ServerConnection (app-wide API client + connected/unreachable, retries
-                      by itself while unreachable: 5, 10, 20, then 30 s), the banner
-  Design/             Tokens.swift (all colours, fonts, sizes), ColumnGrid layout
+                      by itself while unreachable: 5, 10, 20, then 30 s), the banner,
+                      ConnectionStatusText
+  Design/             Tokens.swift (all colours, fonts, sizes), ColumnGrid layout, RowAlignment
+    Components/       what several features share: ColumnHeader, ColumnMessage, DelayedSkeleton,
+                      RowForeground, ListSelection (shownSelection, softSelection), HoverRowStyle,
+                      SmallBorderedButtonStyle, FlowLayout
   Settings/           AppSettings (UserDefaults + launch overrides), Settings window,
                       WatchFolders (/watch-dirs) and the "Watch a folder…" panel
-  Shell/              main window frame: toolbar, list columns, detail panels, player bar
-  Library/            artists / albums / tracks columns: ArtistList and LibraryBrowser
-                      (per window: selection, history, navigate(to:)), CoverImages, the
-                      sources popover (SourcesStore)
+  Shell/              main window frame: toolbar, list columns, detail panels, player bar;
+                      WindowSheet (the sheet a window presents), Navigation (NavigationHistory
+                      and its location types), WindowNavigation (the window's history)
+  Library/            artists / albums / tracks columns (LibraryColumns): ArtistList and
+                      LibraryBrowser (per window: selection, history, navigate(to:)),
+                      LibraryLocation, CoverImages
+  Sources/            a track's sources: SourcesStore, the tracks column's popover, the track
+                      panel's Sources section
   Details/            detail panels: EntityDetails (one entity's note, tags, backlinks, radio
                       appearances from GET /entity-details), the Note / Tags / Linked from
-                      sections (the Radio view hosts them in tabs), tag suggestions,
+                      sections (the Radio view hosts them in tabs; Links: ServiceLinks), tag suggestions,
                       FloatingPopup (suggestion lists over the window), OpenEntityAction
   NoteEditor/         the note editor: NoteLinks, NoteStyling, LinkQuery (pure, UTF-16
                       NSRange), NoteDocument (autosave, 409), LinkAutocomplete, NoteTextView
@@ -37,12 +45,12 @@ EP/                   the app target
                       "Add to Playlist" menu, the name prompt and the track panel's Playlists section
   Search/             SearchStore (debounced, grouped, tag filter) and the ⌘K palette
   Editing/            edit forms (PATCH bodies) and their stores, the edit sheets, credits
-                      as tokens, create by hand (Creator), MusicBrainz search; WindowSheet
+                      as tokens, create by hand (Creator), MusicBrainz search
   Import/             ImportStore (one for the app: summary polling while jobs run, jobs,
                       logs, actions, toast, library reloads), ImportDraft (link kind via
                       /links/classify, folder by host path), ReviewModel (issues as
                       questions, defaults, keys, answers); the import and review sheets,
-                      toolbar button, toast, ⌘V monitor
+                      toolbar button, toast, PasteLinkMonitor (⌘V)
   Player/             Player (one for the app: item, queue, transport), PlayItem (spans,
                       long-file entries), player bar, Now Playing, Space key
     Audio/            engines: AVPlayer, and AVAudioEngine fed by decoders for Ogg
