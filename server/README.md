@@ -70,6 +70,18 @@ uv run alembic revision --autogenerate -m "add catalogue"
 
 ## API conventions
 
+- Module layout (`ep/api/`): one router per resource (`artists`, `recordings`,
+  `radio`, `playlists`, ...); routers never import each other. What several share lives
+  outside them: `deps` (dependencies, `get_or_404`/`found_or_404`, `get_or_422`, artist
+  credits from input), `errors` (error bodies, `not_found`, `unprocessable`), `inputs`
+  (request input checked and turned into rows: folder paths, sources added or changed),
+  `entities` (`EntityRead` of mixed types) and the package `reads` (response builders:
+  `playback`, `tracks`, `radio` with episode track playback and radio appearances,
+  `sources`, `imports`, `notes`, `tags`, and `orders`, list orders several endpoints
+  use). Changes that are more than setting fields are domain functions outside the API
+  (`ep.radio.change_episode_track`, `ep.playlists`), which endpoints validate for and
+  call. A detail read is its row's read plus its own fields: `Read.from_row(row,
+  counts=...)`.
 - List endpoints load what they render in a fixed number of queries, however many rows:
   eager-load relationships (`ep.credits.with_credit` for artist credits, `joinedload`/
   `selectinload`/`contains_eager`), never a lazy load per row.
@@ -615,7 +627,7 @@ docker rm -f ep-harness-db && rm -rf "$D"     # tear down
   without a slice, which could never play, is a 422), `DELETE /playlists/{id}/items?item_id=…`
   (repeated, at least one: removes them all or, if any is not an item of the playlist,
   none: 404), `PUT /playlists/{id}/items/order` (every item id once, else 422). Item writes answer with the whole `PlaylistDetail` and bump the
-  playlist's `updated_at`. A radio item plays the episode track's slice only (`playback`), a
+  playlist's `updated_at` (`ep.playlists`: `insert_item`, `remove_items`, `renumber`). A radio item plays the episode track's slice only (`playback`), a
   recording item the way the recording plays (`recording.playability`); `length_ms`
   is the recording's, for a radio item the slice's (else the matched recording's).
   `GET /playlists/{id}` is six statements, `GET /playlists` one.
