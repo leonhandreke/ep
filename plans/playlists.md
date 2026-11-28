@@ -14,11 +14,11 @@ Two tables (migration 0014):
     recording plays (its playability). Optional `track_id` (FK track, `ON DELETE SET NULL`):
     the album it was added from, for the cover and album name only; it must be a track of
     that recording.
-  - `radio_entry_id` (FK radio_episode_track, `ON DELETE CASCADE`): a tracklist entry of a
-    radio episode. Plays only that entry's slice of the episode file, whether or not the entry
-    is matched to a recording.
+  - `episode_track_id` (FK radio_episode_track, `ON DELETE CASCADE`): a track of a radio
+    episode's tracklist. Plays only that track's slice of the episode file, whether or not the
+    track is matched to a recording.
 
-  A check constraint enforces exactly one of `recording_id` / `radio_entry_id`. The same thing
+  A check constraint enforces exactly one of `recording_id` / `episode_track_id`. The same thing
   may appear in a playlist more than once.
 
 Things a playlist item points at can disappear (recording deleted, radio-only recording

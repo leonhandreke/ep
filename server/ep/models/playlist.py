@@ -1,10 +1,10 @@
 """Playlists: a name and an ordered list of items (see plans/playlists.md).
 
 An item is exactly one of a library recording (``recording_id``, with the track it was
-added from for its album, ``track_id``, optional) or a radio tracklist entry
-(``radio_entry_id``: plays only the entry's slice of the episode file). What an item
-points at may go (a recording deleted or garbage-collected, an episode deleted or an
-entry dropped on re-import): the database deletes the item with it (``ON DELETE
+added from for its album, ``track_id``, optional) or a radio episode track
+(``episode_track_id``: plays only the track's slice of the episode file). What an item
+points at may go (a recording deleted or garbage-collected, an episode deleted or a
+track dropped on re-import): the database deletes the item with it (``ON DELETE
 CASCADE``; a deleted track only clears ``track_id``), so no ORM relationship points from
 the catalogue or radio rows to the items. Positions are 0-based and unique per playlist,
 checked at commit (deferred) so reorders can swap; after a cascade they may have gaps,
@@ -40,7 +40,8 @@ class PlaylistItem(Base, table=True):
         # Also serves "the items of a playlist".
         sa.UniqueConstraint("playlist_id", "position", deferrable=True, initially="DEFERRED"),
         sa.CheckConstraint(
-            "(recording_id IS NULL) <> (radio_entry_id IS NULL)", name="recording_or_radio_entry"
+            "(recording_id IS NULL) <> (episode_track_id IS NULL)",
+            name="recording_or_episode_track",
         ),
         sa.CheckConstraint(
             "track_id IS NULL OR recording_id IS NOT NULL", name="track_of_recording"
@@ -58,12 +59,12 @@ class PlaylistItem(Base, table=True):
     track_id: uuid.UUID | None = Field(
         default=None, foreign_key="track.id", ondelete="SET NULL", index=True
     )
-    # A radio tracklist entry. Indexed (also: the cascade): playlists containing it.
-    radio_entry_id: uuid.UUID | None = Field(
+    # A radio episode track. Indexed (also: the cascade): playlists containing it.
+    episode_track_id: uuid.UUID | None = Field(
         default=None, foreign_key="radio_episode_track.id", ondelete="CASCADE", index=True
     )
 
     playlist: Playlist = Relationship(back_populates="items")
     recording: Recording | None = Relationship()
     track: Track | None = Relationship()
-    radio_entry: RadioEpisodeTrack | None = Relationship()
+    episode_track: RadioEpisodeTrack | None = Relationship()

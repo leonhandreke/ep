@@ -65,7 +65,7 @@ def _summaries(
     episode_track, slice_ = aliased(RadioEpisodeTrack), aliased(Source)
     length = case(
         (
-            col(PlaylistItem.radio_entry_id).is_not(None),
+            col(PlaylistItem.episode_track_id).is_not(None),
             func.coalesce(
                 col(slice_.end_ms) - func.coalesce(col(slice_.start_ms), 0),
                 col(matched.length_ms),
@@ -89,7 +89,7 @@ def _summaries(
         )
         .select_from(PlaylistItem)
         .outerjoin(own, col(own.id) == col(PlaylistItem.recording_id))
-        .outerjoin(episode_track, col(episode_track.id) == col(PlaylistItem.radio_entry_id))
+        .outerjoin(episode_track, col(episode_track.id) == col(PlaylistItem.episode_track_id))
         .outerjoin(slice_, col(slice_.id) == col(episode_track.source_id))
         .outerjoin(matched, col(matched.id) == col(episode_track.recording_id))
         .group_by(col(PlaylistItem.playlist_id))
@@ -129,7 +129,7 @@ def _load(session: Session, id: uuid.UUID) -> Playlist:
     """The playlist with its items and everything they show (a fixed number of
     statements)."""
     items = selectinload(rel(Playlist.items))
-    episode_track = items.joinedload(rel(PlaylistItem.radio_entry))
+    episode_track = items.joinedload(rel(PlaylistItem.episode_track))
     playlist = (
         session.exec(
             select(Playlist)
@@ -162,7 +162,7 @@ def _load(session: Session, id: uuid.UUID) -> Playlist:
 
 def _item_length(item: PlaylistItem) -> int | None:
     """A recording's length; for an episode track its slice's, else its recording's."""
-    if (episode_track := item.radio_entry) is not None:
+    if (episode_track := item.episode_track) is not None:
         source = episode_track.source
         if source is not None and source.end_ms is not None:
             return source.end_ms - (source.start_ms or 0)
@@ -173,7 +173,7 @@ def _item_length(item: PlaylistItem) -> int | None:
 def _detail(session: Session, id: uuid.UUID) -> PlaylistDetail:
     playlist = _load(session, id)
     items = playlist.items
-    episode_tracks = [item.radio_entry for item in items if item.radio_entry is not None]
+    episode_tracks = [item.episode_track for item in items if item.episode_track is not None]
     recordings = {item.recording.id: item.recording for item in items if item.recording}
     recordings |= {
         episode_track.recording.id: episode_track.recording
@@ -194,7 +194,7 @@ def _detail(session: Session, id: uuid.UUID) -> PlaylistDetail:
 
     reads = []
     for position, item in enumerate(items):
-        if (episode_track := item.radio_entry) is not None:
+        if (episode_track := item.episode_track) is not None:
             recording = episode_track.recording
             playback = (
                 track_playbacks.by_source.get(episode_track.source_id)
@@ -276,7 +276,7 @@ def list_playlists(
     if recording_id is not None:
         conditions.append(col(PlaylistItem.recording_id) == recording_id)
     if episode_track_id is not None:
-        conditions.append(col(PlaylistItem.radio_entry_id) == episode_track_id)
+        conditions.append(col(PlaylistItem.episode_track_id) == episode_track_id)
     return _summaries(session, None, or_(*conditions) if conditions else None)
 
 
@@ -360,7 +360,7 @@ def add_playlist_item(
         position=len(items),
         recording_id=recording_id,
         track_id=body.track_id,
-        radio_entry_id=body.episode_track_id,
+        episode_track_id=body.episode_track_id,
     )
     session.add(item)
     position = len(items) if body.position is None else min(body.position, len(items))

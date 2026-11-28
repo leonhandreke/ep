@@ -594,26 +594,26 @@ docker rm -f ep-harness-db && rm -rf "$D"     # tear down
 
 ## Playlists
 
-- Tables (`ep.models.playlist`, migration 0014): `playlist` (`name`, non-empty, not
-  unique), `playlist_item` (`position`, 0-based, unique per playlist **deferred** to
+- Tables (`ep.models.playlist`, migrations 0014 and 0015): `playlist` (`name`, non-empty,
+  not unique), `playlist_item` (`position`, 0-based, unique per playlist **deferred** to
   commit, so writes renumber without moving rows out of the way; exactly one of
-  `recording_id` and `radio_entry_id`, a check constraint; `track_id`, the album track
+  `recording_id` and `episode_track_id`, a check constraint; `track_id`, the album track
   the recording was added from, only with a recording). An item goes with what it points
-  at (`ON DELETE CASCADE` on the recording and the tracklist entry, `SET NULL` on the
+  at (`ON DELETE CASCADE` on the recording and the episode track, `SET NULL` on the
   track); nothing in the catalogue or radio has a relationship to items, so ORM deletes
   leave this to the database. Positions may then have gaps: reads give the index, the
   next write renumbers. A recording in a playlist is never deleted as a side effect
   (`ep.radio.delete_unused_recordings`, like an annotated one); an episode re-imported
-  keeps its entries (by position) and so their items, an entry NTS dropped goes.
+  keeps its episode tracks (by position) and so their items, a track NTS dropped goes.
 - Endpoints (`ep.api.playlists`, not paged): `GET /playlists` (by name ignoring case;
   `recording_id`/`episode_track_id` filter to the playlists containing it, with
   `matching_item_ids`), `POST`, `GET/PATCH/DELETE /playlists/{id}`,
   `POST /playlists/{id}/items` (`recording_id` and/or `track_id`, or `episode_track_id`;
-  `position`: insert before, default and past the end append; an entry without a
-  slice, which could never play, is a 422), `DELETE /playlists/{id}/items?item_id=…`
+  `position`: insert before, default and past the end append; an episode track
+  without a slice, which could never play, is a 422), `DELETE /playlists/{id}/items?item_id=…`
   (repeated, at least one: removes them all or, if any is not an item of the playlist,
   none: 404), `PUT /playlists/{id}/items/order` (every item id once, else 422). Item writes answer with the whole `PlaylistDetail` and bump the
-  playlist's `updated_at`. A radio item plays the entry's slice only (`playback`), a
+  playlist's `updated_at`. A radio item plays the episode track's slice only (`playback`), a
   recording item the way the recording plays (`recording.playability`); `length_ms`
   is the recording's, for a radio item the slice's (else the matched recording's).
   `GET /playlists/{id}` is six statements, `GET /playlists` one.

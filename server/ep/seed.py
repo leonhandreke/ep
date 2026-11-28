@@ -588,7 +588,7 @@ class Seeder:
                     position=position,
                     recording_id=recording_id,
                     track_id=track_id,
-                    radio_entry_id=episode_track_id,
+                    episode_track_id=episode_track_id,
                 )
             )
         self.session.flush()
