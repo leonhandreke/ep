@@ -7,7 +7,6 @@ from the start (keeping the answers), ``dismiss`` takes it out of the inbox.
 """
 
 import uuid
-from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated
 
@@ -17,23 +16,17 @@ from sqlalchemy import select as sa_select
 from sqlmodel import Session, col, func, select
 
 from ep.api.deps import PAGED, PageDep, SessionDep, SettingsDep, get_or_404
-from ep.api.entities import entity_reads
 from ep.api.errors import CONFLICT, NOT_FOUND, ErrorRead, unprocessable
+from ep.api.inputs import check_folder_input
+from ep.api.reads.imports import job_proposal, job_read, job_summaries, progress_read
 from ep.api.schemas import (
-    CreatedCountsRead,
-    ImportCountsRead,
     ImportCreate,
     ImportJobRead,
     ImportJobSummary,
     ImportsSummaryRead,
-    ImportStep,
-    IssueBriefRead,
-    JobAction,
-    ProgressRead,
     ReviewRequest,
 )
-from ep.entities import load_entities
-from ep.host_paths import from_host, to_host
+from ep.host_paths import from_host
 from ep.importers.framework import (
     ATTENTION,
     CANCELLABLE,
@@ -42,7 +35,6 @@ from ep.importers.framework import (
     RETRYABLE,
     REVIEWABLE,
     answer_fits,
-    credit_name,
     discard_work,
     job_work_dir,
     record_answers,
@@ -51,209 +43,16 @@ from ep.importers.framework import (
 from ep.importers.proposal import (
     Answer,
     Choice,
-    IssueKind,
-    LogEntry,
     Proposal,
-    TargetKind,
-    UrlCover,
 )
 from ep.jobs.queue import create_import, enqueue_import
-from ep.links import classify
 from ep.media_roots import is_within_media_roots
 from ep.metadata import bandcamp, nts
 from ep.metadata.ytdlp import youtube_url
-from ep.models import EntityType, ImportJob, ImportKind, JobStage, JobState, WatchDir
+from ep.models import ImportJob, ImportKind, JobState, WatchDir
 from ep.probe import media_type_of_path
-from ep.settings import Settings
 
 router = APIRouter(prefix="/imports", tags=["imports"])
-
-
-def _proposal(job: ImportJob) -> Proposal | None:
-    return Proposal.model_validate(job.proposal) if job.proposal is not None else None
-
-
-_STEPS = {
-    JobStage.fetch: ImportStep.metadata,
-    JobStage.resolve: ImportStep.metadata,
-    JobStage.match: ImportStep.matching,
-    JobStage.propose: ImportStep.matching,
-    JobStage.download: ImportStep.downloading,
-    JobStage.apply: ImportStep.applying,
-}
-# Issues a retry tries again.
-_FAILURES = frozenset(
-    {
-        IssueKind.download_failed,
-        IssueKind.unreadable_file,
-        IssueKind.fetch_failed,
-        IssueKind.unexpected_response,
-    }
-)
-_ACTIVE = (JobState.running, JobState.applying, JobState.queued)
-
-
-def progress_read(job: ImportJob) -> ProgressRead:
-    fraction = None
-    if job.progress_total:
-        done = job.progress_done + (job.progress_item or 0.0)
-        fraction = min(done / job.progress_total, 1.0)
-    return ProgressRead(
-        stage=job.stage,
-        step=_STEPS.get(job.stage) if job.stage else None,
-        done=job.progress_done,
-        total=job.progress_total,
-        fraction=fraction,
-    )
-
-
-def _title(proposal: Proposal | None) -> tuple[str | None, str | None]:
-    """What is imported: the release, the loose track or the radio episode, and its
-    artist credit (the show for an episode)."""
-    if proposal is None:
-        return None, None
-    if proposal.radio is not None:
-        return proposal.radio.episode.name, proposal.radio.show.name
-    for release in proposal.releases:
-        if release.target.kind is not TargetKind.skip:
-            return release.title, credit_name(release.credit)
-    tracks = [t for t in proposal.loose_tracks if t.target.kind is not TargetKind.skip]
-    if tracks:
-        return tracks[0].title, credit_name(tracks[0].credit)
-    return None, None
-
-
-def _cover_url(proposal: Proposal | None) -> str | None:
-    if proposal is None:
-        return None
-    if proposal.radio is not None:
-        image = proposal.radio.episode.image or proposal.radio.show.image
-        return image.url if image is not None else None
-    for release in proposal.releases:
-        if isinstance(release.cover, UrlCover):
-            return release.cover.url
-    return None
-
-
-def _conflict_id(proposal: Proposal | None) -> uuid.UUID | None:
-    for issue in proposal.open_issues() if proposal else []:
-        if issue.kind is IssueKind.release_conflict and issue.candidates:
-            return issue.candidates[0].id
-    return None
-
-
-def _queue_order(session: Session) -> list[uuid.UUID]:
-    """Active jobs in the order the worker takes them: the running one, then queued
-    ones by when they were queued (their last state change)."""
-    rows = session.exec(
-        select(ImportJob.id, ImportJob.state)
-        .where(col(ImportJob.state).in_(_ACTIVE))
-        .order_by(col(ImportJob.updated_at), col(ImportJob.id))
-    ).all()
-    running = [id for id, state in rows if state is not JobState.queued]
-    return running + [id for id, state in rows if state is JobState.queued]
-
-
-def job_summaries(
-    session: Session, settings: Settings, jobs: Sequence[ImportJob]
-) -> list[ImportJobSummary]:
-    """Summaries of jobs (a fixed number of queries)."""
-    proposals = {job.id: _proposal(job) for job in jobs}
-    order = _queue_order(session) if any(j.state is JobState.queued for j in jobs) else []
-    conflicts = {job.id: _conflict_id(proposals[job.id]) for job in jobs}
-    ids = {id for id in conflicts.values() if id is not None}
-    existing = (
-        entity_reads(
-            session, load_entities(session, {(EntityType.release_group, i) for i in ids}).values()
-        )
-        if ids
-        else {}
-    )
-    summaries = []
-    for job in jobs:
-        conflict = conflicts[job.id]
-        waiting_for = None
-        if job.state is JobState.queued and job.id in order:
-            position = order.index(job.id)
-            waiting_for = order[position - 1] if position > 0 else None
-        summaries.append(
-            ImportJobSummary(
-                **_summary_fields(job, proposals[job.id], settings),
-                existing=existing.get(conflict) if conflict else None,
-                waiting_for=waiting_for,
-            )
-        )
-    return summaries
-
-
-def _summary_fields(job: ImportJob, proposal: Proposal | None, settings: Settings) -> dict:
-    open_issues = proposal.open_issues() if proposal else []
-    actions = []
-    if job.state in REVIEWABLE and open_issues:
-        actions.append(JobAction.review)
-    if job.state in RETRYABLE:
-        actions.append(JobAction.retry)
-    if job.state in DISMISSABLE:
-        actions.append(JobAction.dismiss)
-    if job.state in CANCELLABLE:
-        actions.append(JobAction.cancel)
-    first = next((i for i in open_issues if i.blocking), open_issues[0] if open_issues else None)
-    title, subtitle = _title(proposal)
-    tracks = proposal.all_tracks() if proposal else []
-    link = classify(job.input) if job.kind is not ImportKind.folder else None
-    created = job.created or {}
-    return {
-        "id": job.id,
-        "created_at": job.created_at,
-        "updated_at": job.updated_at,
-        "kind": job.kind,
-        "input": job.input,
-        "input_host_path": to_host(job.input, settings) if job.kind is ImportKind.folder else None,
-        "link_kind": link.link_kind if link else None,
-        "watch_dir_id": job.watch_dir_id,
-        "state": job.state,
-        "progress": progress_read(job),
-        "error": job.error,
-        "title": title,
-        "subtitle": subtitle,
-        "cover_url": _cover_url(proposal),
-        "first_issue": (
-            IssueBriefRead(id=first.id, kind=first.kind, message=first.message) if first else None
-        ),
-        "open_issues": len(open_issues),
-        "counts": ImportCountsRead(
-            tracks=sum(1 for t in tracks if t.target.kind is not TargetKind.skip),
-            failed=sum(1 for i in open_issues if i.kind in _FAILURES),
-        ),
-        "created": CreatedCountsRead(
-            artists=created.get("artist", 0),
-            release_groups=created.get("release_group", 0),
-            recordings=created.get("recording", 0),
-            tracks=created.get("track", 0),
-            sources=created.get("source", 0),
-        ),
-        "actions": actions,
-    }
-
-
-def job_read(session: Session, settings: Settings, job: ImportJob) -> ImportJobRead:
-    [summary] = job_summaries(session, settings, [job])
-    return ImportJobRead(
-        **summary.model_dump(),
-        log=[LogEntry.model_validate(entry) for entry in job.log],
-        proposal=_proposal(job),
-    )
-
-
-def check_folder_input(path_text: str, settings: Settings, loc: tuple[str, ...]) -> Path:
-    path = Path(path_text)
-    if not path.is_absolute():
-        raise unprocessable(loc, "an absolute path is required", path_text, "value_error")
-    if not is_within_media_roots(path, settings.media_roots):
-        raise unprocessable(loc, "must be under one of the media roots", path_text, "value_error")
-    if not path.is_dir():
-        raise unprocessable(loc, "not a directory", path_text, "value_error")
-    return path
 
 
 def check_url_input(kind: ImportKind, url: str, loc: tuple[str, ...]) -> str:
@@ -406,7 +205,7 @@ def review_import_job(
     not fit; 409 unless the job is ``needs_review`` or ``failed``.
     """
     job = _job_in(session, id, REVIEWABLE, "reviewed")
-    issues = {issue.id: issue for issue in (_proposal(job) or Proposal()).issues}
+    issues = {issue.id: issue for issue in (job_proposal(job) or Proposal()).issues}
     answers: dict[str, Answer] = {}
     for index, given in enumerate(body.answers):
         issue = issues.get(given.issue_id)
@@ -499,7 +298,7 @@ def stream_import_track(
     review: the whole file of its medium, with HTTP Range; play the track's
     ``start_ms``..``end_ms``. 409 while the medium is not downloaded (or has no audio)."""
     job = get_or_404(session, ImportJob, id)
-    proposal = _proposal(job) or Proposal()
+    proposal = job_proposal(job) or Proposal()
     track = next((t for t in proposal.all_tracks() if t.key == track_key), None)
     if track is None:
         raise HTTPException(

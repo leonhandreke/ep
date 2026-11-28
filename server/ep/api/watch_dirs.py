@@ -16,7 +16,8 @@ from sqlmodel import Session, col, func, select
 
 from ep.api.deps import SessionDep, SettingsDep, get_or_404
 from ep.api.errors import CONFLICT, NOT_FOUND, unprocessable
-from ep.api.imports import check_folder_input, job_summaries
+from ep.api.inputs import check_folder_input
+from ep.api.reads.imports import job_summaries
 from ep.api.schemas import (
     ImportJobSummary,
     WatchDirCreate,
