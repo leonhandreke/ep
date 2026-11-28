@@ -13,16 +13,11 @@ import Observation
 /// so an answer to a stale query never lands.
 @Observable
 final class ArtistList {
-    enum Phase: Equatable {
-        case idle, loading, loaded
-        case failed(String)
-    }
-
     /// Rows in the list with the current filter, loaded or not.
     private(set) var total = 0
     /// Loaded pages by number: page `n` holds rows `n * pageSize ..< (n + 1) * pageSize`.
     private(set) var pages: [Int: [Components.Schemas.ArtistRead]] = [:]
-    private(set) var phase = Phase.idle
+    private(set) var phase = LoadPhase.idle
     /// Changes when a new list (filter, toggle) has arrived: the view scrolls to the
     /// selection again.
     private(set) var listVersion = 0
@@ -98,7 +93,6 @@ final class ArtistList {
     }
 
     private func start(debounced: Bool, keepingPages: Bool = false) {
-        pendingLoad?.cancel()
         pageLoads.values.forEach { $0.cancel() }
         pageLoads = [:]
         generation += 1
@@ -106,28 +100,24 @@ final class ArtistList {
         let numbers = keepingPages ? Set(pages.keys).union([0]).sorted() : [0]
         let (query, radio) = (query, includeRadioOnly)
         phase = .loading
-        pendingLoad = Task { [debounce] in
+        connection.load(&pendingLoad, isCurrent: { [self] in current == generation }) { [self, debounce] in
             if debounced {
                 do { try await Task.sleep(for: debounce) } catch { return }
             }
-            do {
-                var loaded: [Int: [Components.Schemas.ArtistRead]] = [:]
-                var total = 0
-                for number in numbers where number == 0 || number * pageSize < total {
-                    let (page, count) = try await fetch(page: number, query: query, radio: radio)
-                    loaded[number] = page
-                    total = count
-                }
-                guard current == generation, !Task.isCancelled else { return }
-                pages = loaded
-                self.total = total
-                phase = .loaded
-                if !keepingPages { listVersion += 1 }
-            } catch {
-                guard current == generation, !ServerConnection.isCancellation(error) else { return }
-                phase = .failed(String(localized: "Couldn’t load artists."))
-                connection.reportFailure(error)
+            var loaded: [Int: [Components.Schemas.ArtistRead]] = [:]
+            var total = 0
+            for number in numbers where number == 0 || number * pageSize < total {
+                let (page, count) = try await fetch(page: number, query: query, radio: radio)
+                loaded[number] = page
+                total = count
             }
+            guard current == generation, !Task.isCancelled else { return }
+            pages = loaded
+            self.total = total
+            phase = .loaded
+            if !keepingPages { listVersion += 1 }
+        } failed: { [self] _ in
+            phase = .failed(String(localized: "Couldn’t load artists."))
         }
     }
 
