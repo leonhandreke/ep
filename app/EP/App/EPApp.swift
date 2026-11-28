@@ -68,7 +68,9 @@ struct EPApp: App {
 
     var body: some Scene {
         WindowGroup("EP", id: "main", for: WindowTarget.self) { $target in
-            MainWindow(connection: connection, player: player, playlists: playlists, initialTarget: target?.target)
+            MainWindow(
+                model: WindowModel(connection: connection, player: player, playlists: playlists),
+                initialTarget: target?.target)
                 .environment(settings)
                 .environment(connection)
                 .environment(covers)

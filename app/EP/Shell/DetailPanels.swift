@@ -9,10 +9,7 @@ import SwiftUI
 struct DetailPanels: View {
     let section: AppSection
     @Binding var collapsed: Bool
-    let artist: EntityDetails
-    let album: EntityDetails
-    let track: EntityDetails
-    let radio: EntityDetails
+    let details: DetailPanelsModel
     @Environment(LibraryBrowser.self) private var browser
 
     var body: some View {
@@ -20,24 +17,24 @@ struct DetailPanels: View {
         case .library:
             ColumnGrid(spec: .library) {
                 DetailPanel(id: "artist", badge: "Artist", title: browser.artist?.name, collapsed: $collapsed) {
-                    DetailPanelBody(details: artist, id: "detail.artist", kind: .artist(name: browser.artist?.name))
+                    DetailPanelBody(details: details.artist, id: "detail.artist", kind: .artist(name: browser.artist?.name))
                 }
                 DetailPanel(id: "album", badge: "Album", title: albumTitle, collapsed: $collapsed) {
                     if browser.location.album == .looseTracks {
                         LooseTracksHint()
                     } else {
-                        DetailPanelBody(details: album, id: "detail.album", kind: .album)
+                        DetailPanelBody(details: details.album, id: "detail.album", kind: .album)
                     }
                 }
                 DetailPanel(
                     id: "track", badge: "Track", title: browser.selectedTrack?.title, collapsed: $collapsed,
                     trailingBorder: false
                 ) {
-                    DetailPanelBody(details: track, id: "detail.track", kind: .track)
+                    DetailPanelBody(details: details.track, id: "detail.track", kind: .track)
                 }
             }
         case .radio:
-            RadioDetailPanel(details: radio, collapsed: $collapsed)
+            RadioDetailPanel(details: details.radio, collapsed: $collapsed)
         case .playlists:
             EmptyView()
         }

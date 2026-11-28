@@ -39,25 +39,11 @@ struct MainWindow: View {
     @Environment(Player.self) private var player
     @Environment(ImportStore.self) private var imports
     @Environment(\.appearsActive) private var appearsActive
-    /// This window's one navigation history, across the Library and the Radio view: the
-    /// view shown and where each is.
-    @State private var navigation: WindowNavigation
-    /// This window's Library: its artist list (filter, toggle) and its selection.
-    @State private var artists: ArtistList
-    @State private var browser: LibraryBrowser
-    /// The three detail panels (artist, album, track), following the selection.
-    @State private var artistDetails: EntityDetails
-    @State private var albumDetails: EntityDetails
-    @State private var trackDetails: EntityDetails
-    /// This window's Radio view: shows, episodes, tracklist; its tabbed panel.
-    @State private var radio: RadioBrowser
-    @State private var radioDetails: EntityDetails
-    /// This window's Playlists view (the playlists are the app's).
-    @State private var playlistBrowser: PlaylistBrowser
+    /// This window's state: its history, browsers, detail panels and search.
+    @State private var model: WindowModel
     /// The playlist name prompt over this window.
     @State private var playlistNamePrompt: PlaylistNamePrompt?
-    /// The search palette (⌘K, ⌘F) while open; it keeps what was typed while closed.
-    @State private var search: SearchStore
+    /// The search palette (⌘K, ⌘F) while open.
     @State private var searchOpen = false
     /// The edit, create or MusicBrainz sheet over this window.
     @State private var sheet: WindowSheet?
@@ -72,47 +58,16 @@ struct MainWindow: View {
     /// Detail panel height in points; 0 until first laid out (then half the space).
     @SceneStorage("detailPanelsHeight") private var detailPanelsHeight: Double = 0
 
-    init(connection: ServerConnection, player: Player, playlists: PlaylistStore, initialTarget: OpenTarget? = nil) {
-        let navigation = WindowNavigation()
-        _navigation = State(initialValue: navigation)
-        let browser = LibraryBrowser(connection: connection, navigation: navigation)
-        browser.onPlay = { [weak player] in player?.play($0) }
-        _browser = State(initialValue: browser)
-        let artist = EntityDetails(connection: connection)
-        let album = EntityDetails(connection: connection)
-        let track = EntityDetails(connection: connection)
-        // A saved note may link to what another panel shows: its "Linked from" reloads.
-        artist.onNoteSaved = { [weak album, weak track] in
-            album?.reload(); track?.reload()
-        }
-        album.onNoteSaved = { [weak artist, weak track] in
-            artist?.reload(); track?.reload()
-        }
-        track.onNoteSaved = { [weak artist, weak album] in
-            artist?.reload(); album?.reload()
-        }
-        // A note saved or deleted: the note icons of the rows that show it.
-        let artistList = ArtistList(connection: connection)
-        _artists = State(initialValue: artistList)
-        for details in [artist, album, track] {
-            details.onHasNoteChanged = { [weak artistList, weak browser] ref, hasNote in
-                if ref.type == .artist { artistList?.setHasNote(hasNote, artistID: ref.id) }
-                browser?.setHasNote(hasNote, for: ref)
-            }
-        }
-        _artistDetails = State(initialValue: artist)
-        _albumDetails = State(initialValue: album)
-        _trackDetails = State(initialValue: track)
-        let radio = RadioBrowser(connection: connection, navigation: navigation)
-        radio.onPlay = { [weak player] episode, trackID in player?.playEpisode(episode, from: trackID) }
-        _radio = State(initialValue: radio)
-        _radioDetails = State(initialValue: EntityDetails(connection: connection))
-        let playlistBrowser = PlaylistBrowser(store: playlists, navigation: navigation)
-        playlistBrowser.onPlay = { [weak player] playlist, item in player?.play(playlist: playlist, from: item) }
-        _playlistBrowser = State(initialValue: playlistBrowser)
-        _search = State(initialValue: SearchStore(connection: connection))
+    init(model: WindowModel, initialTarget: OpenTarget? = nil) {
+        _model = State(initialValue: model)
         _pendingTarget = State(initialValue: initialTarget)
     }
+
+    private var navigation: WindowNavigation { model.navigation }
+    private var browser: LibraryBrowser { model.browser }
+    private var radio: RadioBrowser { model.radio }
+    private var playlistBrowser: PlaylistBrowser { model.playlistBrowser }
+    private var details: DetailPanelsModel { model.details }
 
     /// The view shown: part of the window's location.
     private var section: AppSection { navigation.location.section }
@@ -132,7 +87,7 @@ struct MainWindow: View {
             .animation(.easeOut(duration: 0.2), value: imports.toast)
             .overlay {
                 if searchOpen {
-                    SearchPalette(store: search) { searchOpen = false }
+                    SearchPalette(store: model.search) { searchOpen = false }
                 }
             }
             .background { PasteLinkMonitor { link in openImport(link: link) } }
@@ -203,16 +158,12 @@ struct MainWindow: View {
                         .frame(maxHeight: .infinity)
                     if detailPanelsCollapsed {
                         DetailPanels(
-                            section: section, collapsed: $detailPanelsCollapsed, artist: artistDetails,
-                            album: albumDetails, track: trackDetails, radio: radioDetails
-                        )
+                            section: section, collapsed: $detailPanelsCollapsed, details: details)
                         .frame(height: Metrics.panelHeaderHeight)
                     } else {
                         DetailDivider(height: panels, available: available) { detailPanelsHeight = $0 }
                         DetailPanels(
-                            section: section, collapsed: $detailPanelsCollapsed, artist: artistDetails,
-                            album: albumDetails, track: trackDetails, radio: radioDetails
-                        )
+                            section: section, collapsed: $detailPanelsCollapsed, details: details)
                         .frame(height: panels)
                     }
                 }
@@ -222,7 +173,7 @@ struct MainWindow: View {
     /// Environment, sheets, toolbar, focused values and reloads.
     private func applyModifiers(_ content: some View) -> some View {
         content
-            .environment(artists)
+            .environment(model.artists)
             .environment(browser)
             .environment(radio)
             .environment(playlistBrowser)
@@ -263,21 +214,10 @@ struct MainWindow: View {
                 }
             }
             // The panels follow the selection; a track's note and tags are its recording's.
-            .onChange(of: browser.location.artistID, initial: true) { _, id in
-                artistDetails.show(id.map { EntityRef(type: .artist, id: $0) })
-            }
-            .onChange(of: browser.location.album, initial: true) { _, album in
-                albumDetails.show(album?.releaseGroupID.map { EntityRef(type: .releaseGroup, id: $0) })
-            }
-            .onChange(of: browser.selectedTrack?.recordingID, initial: true) { _, id in
-                trackDetails.show(id.map { EntityRef(type: .recording, id: $0) })
-            }
-            // The Radio panel: the episode, else the show.
-            .onChange(of: radio.location, initial: true) { _, location in
-                radioDetails.show(
-                    location.episodeID.map { EntityRef(type: .radioEpisode, id: $0) }
-                        ?? location.showID.map { EntityRef(type: .radioShow, id: $0) })
-            }
+            .onChange(of: browser.location.artistID, initial: true) { _, id in details.show(artistID: id) }
+            .onChange(of: browser.location.album, initial: true) { _, album in details.show(album: album) }
+            .onChange(of: browser.selectedTrack?.recordingID, initial: true) { _, id in details.show(recordingID: id) }
+            .onChange(of: radio.location, initial: true) { _, location in details.show(radio: location) }
             .onChange(of: appearsActive, initial: true) { _, active in
                 if active { imports.toastWindow = windowID }
             }
@@ -362,10 +302,10 @@ struct MainWindow: View {
     /// typed (decision 7).
     private func openSearch(tag: Components.Schemas.TagRead?) {
         if let tag {
-            search.update("")
-            search.filter(by: tag)
+            model.search.update("")
+            model.search.filter(by: tag)
         } else if !searchOpen {
-            search.filter(by: nil)
+            model.search.filter(by: nil)
         }
         searchOpen = true
     }
@@ -383,13 +323,10 @@ struct MainWindow: View {
 
     private func reloadLibrary() {
         NoteDocument.flushUnsaved()
-        artists.reload()
+        model.artists.reload()
         browser.reload()
-        artistDetails.reload()
-        albumDetails.reload()
-        trackDetails.reload()
         radio.reload()
-        radioDetails.reload()
+        details.reload()
         playlistBrowser.reload()
     }
 
@@ -433,7 +370,7 @@ struct MainWindow: View {
     let connection = ServerConnection(serverURL: AppSettings.defaultServerURL)
     let player = Player(connection: connection, engine: AudioOutput())
     let playlists = PlaylistStore(connection: connection)
-    MainWindow(connection: connection, player: player, playlists: playlists)
+    MainWindow(model: WindowModel(connection: connection, player: player, playlists: playlists))
         .environment(connection)
         .environment(playlists)
         .environment(player)
