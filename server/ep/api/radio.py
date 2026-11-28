@@ -18,6 +18,7 @@ from sqlmodel import Session, col, func, select
 
 from ep.api.deps import PAGED, PageDep, SessionDep, SettingsDep, get_or_404, get_or_422
 from ep.api.errors import CONFLICT, NOT_FOUND, unprocessable
+from ep.api.reads.playback import playback_read
 from ep.api.schemas import (
     RadioAppearanceRead,
     RadioEpisodeDetail,
@@ -31,7 +32,6 @@ from ep.api.schemas import (
     RadioShowUpdate,
     RecordingRead,
 )
-from ep.api.tracks import playback_read
 from ep.models import (
     Artist,
     ArtistCredit,

@@ -11,6 +11,7 @@ from sqlmodel import col, func, select
 from ep.api.deps import PAGED, MusicBrainzDep, PageDep, SessionDep, WikidataDep, get_or_404
 from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND
 from ep.api.external_ids import add_external_id_routes
+from ep.api.reads.playback import playability_read
 from ep.api.release_groups import release_group_order
 from ep.api.schemas import (
     ArtistCountsRead,
@@ -24,7 +25,6 @@ from ep.api.schemas import (
     ReleaseGroupRead,
     ServiceLinkRead,
 )
-from ep.api.tracks import playability_read
 from ep.credits import with_credit
 from ep.external_ids import delete_external_ids
 from ep.metadata.musicbrainz import MusicBrainzError

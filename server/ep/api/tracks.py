@@ -1,81 +1,15 @@
 import uuid
-from collections.abc import Sequence
 
 from fastapi import APIRouter, status
 from sqlmodel import Session, func, select
 
 from ep.api.deps import SessionDep, artist_credit_from_input, get_or_404, get_or_422
 from ep.api.errors import CONFLICT, NOT_FOUND
-from ep.api.schemas import (
-    LinkRead,
-    PlayabilityRead,
-    PlaybackRead,
-    RadioEpisodeTrackRefRead,
-    RecordingRead,
-    TrackCreate,
-    TrackRead,
-    TrackUpdate,
-)
-from ep.credits import with_credit
+from ep.api.reads.tracks import track_read
+from ep.api.schemas import TrackCreate, TrackRead, TrackUpdate
 from ep.models import Recording, ReleaseGroup, Track
-from ep.playback import Playability, Playback, playabilities
 
 router = APIRouter(prefix="/tracks", tags=["tracks"])
-
-# Load option for track lists: what ``TrackRead`` shows of each track's recording.
-with_recording = with_credit(Track.recording, Recording.artist_credit)
-
-
-def playback_read(playback: Playback | None) -> PlaybackRead | None:
-    return PlaybackRead.model_validate(playback) if playback is not None else None
-
-
-def playability_read(playability: Playability) -> PlayabilityRead:
-    link = playability.link
-    radio = playability.radio
-    return PlayabilityRead(
-        state=playability.state,
-        playback=playback_read(playability.playback),
-        episode_track=(
-            RadioEpisodeTrackRefRead(
-                episode_track_id=radio.episode_track_id, episode_id=radio.episode_id
-            )
-            if radio is not None
-            else None
-        ),
-        link=(
-            LinkRead(source_id=link.id, kind=link.kind, url=link.uri or "")
-            if link is not None
-            else None
-        ),
-        missing_file_source_id=playability.missing_file_source_id,
-    )
-
-
-def track_reads(session: Session, tracks: Sequence[Track]) -> list[TrackRead]:
-    """Tracks with how each plays (one query for all; load the tracks ``with_recording``)."""
-    found = playabilities(
-        session, {track.recording.id: track.recording for track in tracks}.values()
-    )
-    return [_track_read(track, found[track.recording_id]) for track in tracks]
-
-
-def _track_read(track: Track, playability: Playability) -> TrackRead:
-    return TrackRead(
-        id=track.id,
-        created_at=track.created_at,
-        updated_at=track.updated_at,
-        release_group_id=track.release_group_id,
-        disc=track.disc,
-        position=track.position,
-        title=track.title,
-        recording=RecordingRead.model_validate(track.recording),
-        playability=playability_read(playability),
-    )
-
-
-def track_read(session: Session, track: Track) -> TrackRead:
-    return track_reads(session, [track])[0]
 
 
 def next_position(session: Session, release_group_id: uuid.UUID, disc: int) -> int:

@@ -19,6 +19,7 @@ from ep.api.deps import (
 )
 from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND, unprocessable
 from ep.api.external_ids import add_external_id_routes
+from ep.api.reads.tracks import track_reads, with_recording
 from ep.api.schemas import (
     ReleaseGroupCreate,
     ReleaseGroupDetail,
@@ -28,7 +29,6 @@ from ep.api.schemas import (
     TrackOrderWrite,
     TrackRead,
 )
-from ep.api.tracks import track_reads, with_recording
 from ep.covers import remove_cover_file
 from ep.credits import delete_artist_credit_if_unused, with_credit
 from ep.external_ids import delete_external_ids
