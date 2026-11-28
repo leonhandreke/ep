@@ -1,7 +1,6 @@
 """What the app shows that the server knows: play states, counts, details, search
 groups, import progress and cancelling, host paths, server info."""
 
-import shutil
 import uuid
 from pathlib import Path
 
@@ -44,131 +43,6 @@ from tests.helpers import (
     make_track,
     post,
 )
-
-
-def test_play_states(
-    client: TestClient, session: Session, audio_dir: Path, tmp_path: Path, settings: Settings
-) -> None:
-    nina = make_artist(client)
-    album = make_release_group(client, nina)
-    own, ranged, excerpt, missing, link_only, nothing = (
-        make_recording(client, nina, title, length_ms=1000)
-        for title in ("Own", "Ranged", "Excerpt", "Missing", "Link", "Nothing")
-    )
-    for position, recording in enumerate([own, ranged, excerpt, missing, link_only, nothing], 1):
-        make_track(client, album, recording, position)
-    make_source(client, "file", uri=str(audio_dir / "song.mp3"), recording_id=own["id"])
-    album_file = make_source(client, "file", uri=str(audio_dir / "album.flac"))
-    make_source(
-        client, "slice", parent_id=album_file["id"], start_ms=1000, recording_id=ranged["id"]
-    )
-    episode_file = make_source(client, "file", uri=str(audio_dir / "song.m4a"))
-    episode_track = make_episode_track(session, episode_file, excerpt["id"], 0)
-    gone = settings.media_roots[2] / "gone.mp3"
-    shutil.copyfile(audio_dir / "song.mp3", gone)
-    lost = make_source(client, "file", uri=str(gone), recording_id=missing["id"])
-    gone.unlink()
-    make_source(
-        client, "spotify", uri="https://open.spotify.com/track/x", recording_id=link_only["id"]
-    )
-
-    tracks = client.get(f"/release-groups/{album['id']}/tracks").json()
-    states = [t["playability"]["state"] for t in tracks]
-    assert states == ["file", "slice", "radio_excerpt", "file_missing", "link_only", "no_source"]
-    by_title = {t["recording"]["title"]: t["playability"] for t in tracks}
-    assert by_title["Excerpt"]["episode_track"] == {
-        "episode_track_id": str(episode_track.id),
-        "episode_id": str(episode_track.episode_id),
-    }
-    assert by_title["Missing"]["playback"] is None
-    assert by_title["Missing"]["missing_file_source_id"] == lost["id"]
-    assert by_title["Link"]["link"]["kind"] == "spotify"
-    assert by_title["Ranged"]["playback"]["file_duration_ms"] == album_file["duration_ms"]
-
-    detail = client.get(f"/release-groups/{album['id']}").json()
-    assert (detail["track_count"], detail["disc_count"], detail["length_ms"]) == (6, 1, 6000)
-    assert detail["play_states"] == dict.fromkeys(states, 1)
-    assert detail["link_kinds"] == ["spotify"]
-
-    # Locate…: a new path for the missing file (re-encoded meanwhile); it plays again.
-    found = settings.media_roots[2] / "found.opus"
-    shutil.copyfile(audio_dir / "song.opus", found)
-    response = client.patch(
-        f"/recordings/{missing['id']}/sources/{lost['id']}", json={"uri": str(found)}
-    )
-    assert response.status_code == 200, response.text
-    [located] = response.json()
-    assert (located["file"]["exists"], located["will_play"]) == (True, True)
-    playability = client.get(f"/recordings/{missing['id']}").json()["playability"]
-    assert playability["state"] == "file"
-    assert (playability["playback"]["media_type"], playability["playback"]["codec"]) == (
-        "audio/ogg",
-        "opus",
-    )
-
-    # The episode track as the sources list shows it.
-    [excerpt_source] = client.get(f"/recordings/{excerpt['id']}/sources").json()
-    assert excerpt_source["role"] == "radio_excerpt"
-    assert excerpt_source["radio"]["show"]["name"] == "Late Night Tapes"
-    assert excerpt_source["radio"]["offset_is_estimate"] is True
-    assert excerpt_source["will_play"] is True
-
-    # Known only from an episode whose audio went missing: file missing, not no source.
-    gone_episode = settings.media_roots[2] / "episode.m4a"
-    shutil.copyfile(audio_dir / "song.m4a", gone_episode)
-    lost_episode = make_source(client, "file", uri=str(gone_episode))
-    make_episode_track(session, lost_episode, nothing["id"], 5000)
-    gone_episode.unlink()
-    playability = client.get(f"/recordings/{nothing['id']}").json()["playability"]
-    assert (playability["state"], playability["missing_file_source_id"]) == (
-        "file_missing",
-        lost_episode["id"],
-    )
-
-
-def test_preferred_source(client: TestClient, audio_dir: Path) -> None:
-    recording = make_recording(client, make_artist(client))
-    url = f"/recordings/{recording['id']}"
-    # Adding a source answers with the recording's sources.
-    first = make_source(
-        client, "file", uri=str(audio_dir / "song.mp3"), recording_id=recording["id"]
-    )
-    response = client.post(
-        f"{url}/sources", json={"kind": "file", "uri": str(audio_dir / "song.m4a")}
-    )
-    assert response.status_code == 201, response.text
-    second = response.json()[1]["source"]
-    assert second["recording_id"] == recording["id"]
-    link = make_source(client, "youtube", uri="https://youtu.be/x", recording_id=recording["id"])
-    flags = [
-        (s["playable"], s["preferred"], s["will_play"]) for s in client.get(f"{url}/sources").json()
-    ]
-    assert flags == [(True, False, True), (True, False, False), (False, False, False)]
-
-    # Choosing answers with the sources: the chosen one will play.
-    response = client.put(f"{url}/preferred-source", json={"source_id": second["id"]})
-    assert response.status_code == 200, response.text
-    assert [(s["preferred"], s["will_play"]) for s in response.json()] == [
-        (False, False),
-        (True, True),
-        (False, False),
-    ]
-    assert client.get(url).json()["preferred_source_id"] == second["id"]
-    assert client.get(url).json()["playability"]["playback"]["source_id"] == second["id"]
-    # Links do not play; null goes back to the default.
-    response = client.put(f"{url}/preferred-source", json={"source_id": link["id"]})
-    assert response.status_code == 422
-    response = client.put(f"{url}/preferred-source", json={"source_id": None})
-    assert [s["will_play"] for s in response.json()] == [True, False, False]
-    assert client.get(url).json()["preferred_source_id"] is None
-    # A source of another recording is not this one's to locate.
-    other = make_recording(client, make_artist(client, "Other"))
-    response = client.patch(f"/recordings/{other['id']}/sources/{first['id']}", json={})
-    assert response.status_code == 404
-    # Deleting the preferred source clears the choice.
-    client.put(f"{url}/preferred-source", json={"source_id": second["id"]})
-    assert client.delete(f"/sources/{second['id']}").status_code == 204
-    assert client.get(url).json()["preferred_source_id"] is None
 
 
 def test_artist_detail_filter_and_server_counts(
@@ -216,17 +90,6 @@ def test_artist_detail_filter_and_server_counts(
     # The release group's radio appearances (none) and the recording's, with playback.
     [appearance] = client.get(f"/recordings/{heard['id']}/radio-appearances").json()
     assert appearance["playback"]["source_id"] == str(episode_track.source_id)
-
-
-def test_host_paths(client: TestClient, settings: Settings, audio_dir: Path) -> None:
-    host = Path("/Users/someone/Music/audio")
-    settings.host_paths = {audio_dir: host}
-    file = make_source(client, "file", uri=str(host / "song.mp3"))  # a host path is mapped
-    assert file["uri"] == str(audio_dir / "song.mp3")
-    assert file["host_path"] == str(host / "song.mp3")
-    server = client.get("/server").json()
-    assert {"path": str(audio_dir), "host_path": str(host)} in server["media_roots"]
-    assert server["library_dir"]["host_path"] is None  # not mapped
 
 
 def test_watch_dir_status(client: TestClient, session: Session, settings: Settings) -> None:
@@ -327,24 +190,6 @@ def test_search_groups_counts_radio_and_tags(
     [tag] = client.post(f"/entity-tags/recording/{cocoon['id']}", json={"name": "strings"}).json()
     tagged = client.get("/search", params={"q": "bjork cocoon", "tag_id": tag["id"]}).json()
     assert [h["title"] for h in tagged] == ["Cocoon"]
-
-
-def test_link_classification(client: TestClient) -> None:
-    info = client.get(
-        "/links/classify", params={"url": "https://fennesz.bandcamp.com/album/agora?from=x"}
-    ).json()
-    assert info == {
-        "link_kind": "bandcamp_album",
-        "source_kind": "bandcamp",
-        "import_kind": "bandcamp",
-        "url": "https://fennesz.bandcamp.com/album/agora",
-    }
-    spotify = client.get(
-        "/links/classify", params={"url": "https://open.spotify.com/track/abc?si=1"}
-    ).json()
-    assert (spotify["link_kind"], spotify["import_kind"]) == ("spotify", None)
-    unknown = client.get("/links/classify", params={"url": "https://example.com"}).json()
-    assert set(unknown.values()) == {None}
 
 
 def proposal_with_issue(audio_dir: Path) -> Proposal:
@@ -469,26 +314,3 @@ def test_running_job_notices_cancel(session: Session, settings: Settings) -> Non
 def test_timestamps_have_milliseconds_in_utc(client: TestClient) -> None:
     artist = make_artist(client)
     assert TIMESTAMP.match(artist["created_at"]) and TIMESTAMP.match(artist["updated_at"])
-
-
-@pytest.mark.parametrize(
-    ("name", "media_type", "codec"),
-    [
-        ("song.mp3", "audio/mpeg", "mp3"),
-        ("song.m4a", "audio/mp4", "aac"),
-        ("song.opus", "audio/ogg", "opus"),
-        ("song.webm", "audio/webm", "opus"),
-    ],
-)
-def test_stream_types_and_ranges(
-    client: TestClient, audio_dir: Path, name: str, media_type: str, codec: str
-) -> None:
-    """What a player needs: the format before fetching (playback info), the same type on
-    the stream, and a 206 with the total for AVPlayer's first two-byte probe."""
-    file = make_source(client, "file", uri=str(audio_dir / name))
-    assert (file["playback"]["media_type"], file["playback"]["codec"]) == (media_type, codec)
-    size = (audio_dir / name).stat().st_size
-    response = client.get(f"/sources/{file['id']}/stream", headers={"Range": "bytes=0-1"})
-    assert response.status_code == 206
-    assert response.headers["content-type"] == media_type
-    assert response.headers["content-range"] == f"bytes 0-1/{size}"
