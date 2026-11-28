@@ -45,9 +45,7 @@ Jobs leave the inbox only as ``done`` or ``dismissed``. Any exception while runn
 makes the job ``failed`` with the error and a traceback in its log.
 """
 
-import hashlib
 import os
-import shutil
 import traceback
 import uuid
 from collections import Counter
@@ -89,6 +87,12 @@ from ep.importers.framework.context import (
     record_answers,
     requeue,
 )
+from ep.importers.framework.downloads import (
+    _download,
+    fetch_image,
+    fetch_incoming_image,
+    sha256_file,
+)
 from ep.importers.framework.issues import _issue_candidate, decide, existing
 from ep.importers.framework.paths import discard_stale_work, discard_work, job_work_dir, safe_name
 from ep.importers.musicbrainz import (
@@ -114,7 +118,6 @@ from ep.importers.proposal import (
     FileCover,
     IncomingArtist,
     IncomingCreditPart,
-    IncomingImage,
     IncomingMedium,
     IncomingRelease,
     IncomingTrack,
@@ -131,7 +134,6 @@ from ep.importers.proposal import (
     Target,
     TargetKind,
     UndecidedTarget,
-    UrlCover,
     issue_id,
 )
 from ep.matching import match_recording, match_release_group
@@ -144,7 +146,6 @@ from ep.metadata.musicbrainz import (
     is_latin,
     render_artist_credit,
 )
-from ep.metadata.web import WebError
 from ep.models import (
     Artist,
     ArtistCredit,
@@ -287,135 +288,6 @@ def _entry(level: LogLevel, message: str) -> dict:
 
 
 # Downloads
-
-
-def _download(ctx: JobContext, importer: Importer, proposal: Proposal) -> None:
-    used = {t.medium_key for t in proposal.all_tracks() if t.target.kind is not TargetKind.skip}
-    pending = [medium for medium in proposal.media if medium.download and medium.key in used]
-    for release in proposal.releases:
-        if isinstance(release.cover, UrlCover) and release.target.kind is not TargetKind.skip:
-            path = fetch_image(ctx, importer, release.cover.url)
-            release.cover = FileCover(path=str(path)) if path else None
-    if not pending:
-        return
-    ctx.stage(JobStage.download, len(pending))
-    failed: list[Issue] = []
-    for medium in pending:
-        subject = Subject(type=SubjectType.medium, key=medium.key, label=_medium_label(medium))
-        issue = Issue(
-            id=issue_id(IssueKind.download_failed, medium.key),
-            kind=IssueKind.download_failed,
-            message="",
-            subject=subject,
-            choices=[Choice.retry, Choice.skip],
-        )
-        if (answer := ctx.answers.get(issue.id)) and answer.choice is Choice.skip:
-            issue.message = "download skipped"
-            ctx.raise_issue(issue)
-            _skip_medium(proposal, medium.key)
-        elif (path := _already_downloaded(ctx, medium)) is not None:
-            ctx.log(f"{_medium_label(medium)} is in the library already: {path}")
-            medium.path, medium.download, medium.managed = path, False, True
-        else:
-            try:
-                _download_medium(ctx, importer, medium)
-            except DownloadError as e:
-                issue.message = f"download failed: {e}"
-                ctx.raise_issue(issue)
-                failed.append(issue)
-        ctx.advance()
-    # With anything else to import, failed downloads do not hold the job up: it applies
-    # without their tracks (a retry downloads and adds them).
-    if failed and any(not medium.download for medium in proposal.media if medium.key in used):
-        for issue in failed:
-            issue.blocking = False
-
-
-def fetch_image(ctx: JobContext, importer: Importer, url: str) -> Path | None:
-    """A cover image from the web (``Importer.fetch_cover``), saved in the job's work
-    directory (reused by later runs); None (logged) if it cannot be fetched or is not an
-    image: the import goes on without it."""
-    directory = ctx.work_dir / "covers"
-    name = hashlib.sha256(url.encode()).hexdigest()[:16]
-    if found := sorted(directory.glob(f"{name}.*")):
-        return found[0]
-    try:
-        data = importer.fetch_cover(url)
-    except WebError as e:
-        ctx.log(f"cover not fetched: {e}", LogLevel.warning)
-        return None
-    if (extension := covers.image_extension(data)) is None:
-        ctx.log(f"cover {url} is not a JPEG, PNG or WebP image", LogLevel.warning)
-        return None
-    directory.mkdir(parents=True, exist_ok=True)
-    path = directory / f"{name}{extension}"
-    partial = path.with_name(path.name + ".part")
-    partial.write_bytes(data)
-    partial.replace(path)
-    ctx.log(f"cover fetched: {url}")
-    return path
-
-
-def fetch_incoming_image(ctx: JobContext, importer: Importer, image: IncomingImage) -> None:
-    """Fetch an ``IncomingImage`` (if not fetched yet) and set its ``path``."""
-    if image.path is None or not Path(image.path).is_file():
-        path = fetch_image(ctx, importer, image.url)
-        image.path = str(path) if path else None
-
-
-def _medium_dir(ctx: JobContext, medium: IncomingMedium) -> Path:
-    return ctx.work_dir / hashlib.sha256(medium.key.encode()).hexdigest()[:16]
-
-
-def _download_medium(ctx: JobContext, importer: Importer, medium: IncomingMedium) -> None:
-    """Download into the medium's work directory: ``partial/`` while the importer works,
-    the file itself once it succeeded (and is readable as audio)."""
-    directory = _medium_dir(ctx, medium)
-    done = next((p for p in sorted(directory.glob("*")) if p.is_file()), None)
-    if done is not None:
-        ctx.log(f"using the download of an earlier run: {done.name}")
-    else:
-        partial = directory / "partial"
-        partial.mkdir(parents=True, exist_ok=True)
-        file = importer.download(ctx, medium, partial)
-        if not file.is_file() or file.parent != partial:
-            raise ValueError(f"download returned {file}, not a file in {partial}")
-        done = directory / file.name
-        file.replace(done)
-        shutil.rmtree(partial)
-    try:
-        result = probe(done)
-        sha256 = sha256_file(done)
-    except (ProbeError, OSError) as e:
-        done.unlink(missing_ok=True)  # download it again on retry
-        raise DownloadError(f"the downloaded file cannot be read as audio: {e}") from e
-    medium.path, medium.download, medium.managed = str(done), False, True
-    for name, value in result.audio_facts().items():
-        setattr(medium, name, value)
-    medium.sha256 = sha256
-
-
-def _already_downloaded(ctx: JobContext, medium: IncomingMedium) -> str | None:
-    """The file of an earlier import from the same origin, if it is still there."""
-    if medium.origin is None:
-        return None
-    origins = select(Source.id).where(
-        Source.kind == medium.origin.kind, Source.uri == medium.origin.uri
-    )
-    files = ctx.session.exec(
-        select(Source.uri).where(Source.kind == SourceKind.file, col(Source.parent_id).in_(origins))
-    ).all()
-    return next((uri for uri in files if uri and Path(uri).is_file()), None)
-
-
-def _medium_label(medium: IncomingMedium) -> str:
-    return medium.path or (medium.origin.uri if medium.origin else medium.key)
-
-
-def _skip_medium(proposal: Proposal, key: str) -> None:
-    for track in proposal.all_tracks():
-        if track.medium_key == key:
-            track.target = SKIP
 
 
 # Review
@@ -1282,14 +1154,6 @@ def apply_proposal(ctx: JobContext, importer: Importer, proposal: Proposal) -> s
 
 
 # File facts
-
-
-def sha256_file(path: Path, chunk_size: int = 1 << 20) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as f:
-        while chunk := f.read(chunk_size):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 __all__ = [
