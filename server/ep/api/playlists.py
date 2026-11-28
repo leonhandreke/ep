@@ -32,7 +32,6 @@ from ep.api.schemas import (
     PlaylistUpdate,
     RadioEpisodeRead,
     RadioShowRead,
-    RecordingRead,
     ReleaseGroupRead,
 )
 from ep.models import (
@@ -188,9 +187,8 @@ def _detail(session: Session, id: uuid.UUID) -> PlaylistDetail:
     track_playbacks = EpisodeTrackPlaybacks(resolved)
 
     def recording_read(recording: Recording) -> PlayableRecordingRead:
-        return PlayableRecordingRead(
-            **RecordingRead.model_validate(recording).model_dump(),
-            playability=playability_read(found[recording.id]),
+        return PlayableRecordingRead.from_row(
+            recording, playability=playability_read(found[recording.id])
         )
 
     reads = []

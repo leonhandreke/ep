@@ -103,14 +103,7 @@ def get_recording(id: uuid.UUID, session: SessionDep) -> RecordingDetail:
     if recording is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"recording {id} not found")
     playability = playabilities(session, [recording])[recording.id]
-    return RecordingDetail.model_validate(
-        {
-            **RecordingRead.model_validate(recording).model_dump(),
-            "tracks": recording.tracks,
-            "playability": playability_read(playability),
-        },
-        from_attributes=True,
-    )
+    return RecordingDetail.from_row(recording, playability=playability_read(playability))
 
 
 @router.patch("/{id}", responses=NOT_FOUND | CONFLICT)

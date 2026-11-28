@@ -75,16 +75,13 @@ def get_release_group(id: uuid.UUID, session: SessionDep) -> ReleaseGroupDetail:
         for t in tracks
         if (p := found[t.recording_id]).state is PlayState.link_only and (link := p.link)
     }
-    return ReleaseGroupDetail.model_validate(
-        {
-            **ReleaseGroupRead.model_validate(release_group).model_dump(),
-            "cover_path": release_group.cover_path,
-            "track_count": len(tracks),
-            "disc_count": len({t.disc for t in tracks}),
-            "length_ms": sum(t.recording.length_ms or 0 for t in tracks),
-            "play_states": {state.value: states[state] for state in PlayState},
-            "link_kinds": sorted(link_kinds),
-        }
+    return ReleaseGroupDetail.from_row(
+        release_group,
+        track_count=len(tracks),
+        disc_count=len({t.disc for t in tracks}),
+        length_ms=sum(t.recording.length_ms or 0 for t in tracks),
+        play_states={state.value: states[state] for state in PlayState},
+        link_kinds=sorted(link_kinds),
     )
 
 

@@ -23,7 +23,6 @@ from ep.api.schemas import (
     ArtistUpdate,
     PlayableRecordingRead,
     RadioAppearanceRead,
-    RecordingRead,
     ReleaseGroupRead,
     ServiceLinkRead,
 )
@@ -218,17 +217,15 @@ def get_artist(id: uuid.UUID, session: SessionDep) -> ArtistDetail:
         .one()
     )
     n_release_groups, n_loose, n_appearances, n_episodes, radio_only = row
-    return ArtistDetail.model_validate(
-        {
-            **ArtistRead.model_validate(artist).model_dump(),
-            "counts": ArtistCountsRead(
-                release_groups=n_release_groups,
-                loose_recordings=n_loose,
-                appearances=n_appearances,
-                radio_episodes=n_episodes,
-            ),
-            "radio_only": radio_only,
-        }
+    return ArtistDetail.from_row(
+        artist,
+        counts=ArtistCountsRead(
+            release_groups=n_release_groups,
+            loose_recordings=n_loose,
+            appearances=n_appearances,
+            radio_episodes=n_episodes,
+        ),
+        radio_only=radio_only,
     )
 
 
@@ -312,12 +309,7 @@ def list_artist_recordings(
     ).all()
     found = playabilities(session, recordings)
     return [
-        PlayableRecordingRead.model_validate(
-            {
-                **RecordingRead.model_validate(recording).model_dump(),
-                "playability": playability_read(found[recording.id]),
-            }
-        )
+        PlayableRecordingRead.from_row(recording, playability=playability_read(found[recording.id]))
         for recording in recordings
     ]
 

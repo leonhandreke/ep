@@ -10,7 +10,7 @@ Timestamps in responses are ``Timestamp``: RFC 3339 in UTC with three fractional
 import uuid
 from datetime import date
 from enum import StrEnum
-from typing import Annotated, Self
+from typing import Annotated, Any, Self
 
 from pydantic import (
     MISSING,
@@ -78,6 +78,17 @@ class Read(BaseModel):
     id: uuid.UUID
     created_at: Timestamp
     updated_at: Timestamp
+
+    @classmethod
+    def from_row(cls, row: object, **fields: Any) -> Self:
+        """This read of a row (its attributes, as ``model_validate`` reads them) with
+        the ``fields`` the row does not have (a detail's counts, how it plays, ...)."""
+        own = {
+            name: getattr(row, name)
+            for name in cls.model_fields
+            if name not in fields and hasattr(row, name)
+        }
+        return cls.model_validate({**own, **fields}, from_attributes=True)
 
 
 def _link(type: EntityType, id: uuid.UUID, mbid: uuid.UUID | None, title: str) -> str:

@@ -78,13 +78,7 @@ def get_radio_show(id: uuid.UUID, session: SessionDep) -> RadioShowDetail:
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"radio_show {id} not found")
     show, episode_count = row
-    return RadioShowDetail.model_validate(
-        {
-            **RadioShowRead.model_validate(show).model_dump(),
-            "image_path": show.image_path,
-            "episode_count": episode_count,
-        }
-    )
+    return RadioShowDetail.from_row(show, episode_count=episode_count)
 
 
 @router.patch("/shows/{id}", responses=NOT_FOUND | CONFLICT)
@@ -150,10 +144,8 @@ def get_radio_episode(id: uuid.UUID, session: SessionDep) -> RadioEpisodeDetail:
     """An episode with its show and its tracklist, in order."""
     episode = _load_episode(session, id)
     playbacks = EpisodeTrackPlaybacks.load(session, episode.tracks, episode.source_id)
-    return RadioEpisodeDetail(
-        **RadioEpisodeRead.model_validate(episode).model_dump(),
-        image_path=episode.image_path,
-        show=RadioShowRead.model_validate(episode.show),
+    return RadioEpisodeDetail.from_row(
+        episode,
         playback=playback_read(
             playbacks.by_source.get(episode.source_id) if episode.source_id else None
         ),
