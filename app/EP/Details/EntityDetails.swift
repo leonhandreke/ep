@@ -221,7 +221,7 @@ struct RadioAppearance: Identifiable, Equatable {
     var canPlay: Bool
 
     init(_ read: Components.Schemas.RadioAppearanceRead) {
-        id = read.trackId
+        id = read.episodeTrackId
         episodeID = read.episode.id
         let date = read.episode.broadcastAt?.formatted(.dateTime.day().month(.abbreviated).year())
         heading = [read.show.name, date].compactMap(\.self).joined(separator: " — ")

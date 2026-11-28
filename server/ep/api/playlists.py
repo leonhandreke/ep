@@ -25,7 +25,7 @@ from ep.api.schemas import (
     PlaylistItemKind,
     PlaylistItemRead,
     PlaylistOrderWrite,
-    PlaylistRadioEntryRead,
+    PlaylistRadioEpisodeTrackRead,
     PlaylistRead,
     PlaylistUpdate,
     RadioEpisodeRead,
@@ -197,12 +197,12 @@ def _detail(session: Session, id: uuid.UUID) -> PlaylistDetail:
                     created_at=item.created_at,
                     updated_at=item.updated_at,
                     position=position,
-                    kind=PlaylistItemKind.radio_entry,
+                    kind=PlaylistItemKind.episode_track,
                     recording=recording_read(recording) if recording is not None else None,
                     track_id=None,
                     release_group=None,
-                    radio_entry=PlaylistRadioEntryRead(
-                        entry=entry_playbacks.track(entry),
+                    episode_track=PlaylistRadioEpisodeTrackRead(
+                        track=entry_playbacks.track(entry),
                         episode=RadioEpisodeRead.model_validate(entry.episode),
                         show=RadioShowRead.model_validate(entry.episode.show),
                     ),
@@ -232,7 +232,7 @@ def _detail(session: Session, id: uuid.UUID) -> PlaylistDetail:
                 release_group=(
                     ReleaseGroupRead.model_validate(track.release_group) if track else None
                 ),
-                radio_entry=None,
+                episode_track=None,
                 title=(track.title if track and track.title else None) or recording.title,
                 artist=recording.artist_credit.name,
                 length_ms=_item_length(item),
@@ -254,17 +254,17 @@ def _detail(session: Session, id: uuid.UUID) -> PlaylistDetail:
 def list_playlists(
     session: SessionDep,
     recording_id: uuid.UUID | None = None,
-    radio_entry_id: uuid.UUID | None = None,
+    episode_track_id: uuid.UUID | None = None,
 ) -> list[PlaylistRead]:
     """All playlists, by name (not paged). With ``recording_id`` and/or
-    ``radio_entry_id``, only those that contain the recording (as a recording item, not
-    as a radio entry matched to it) or the radio entry, each with the ids of the items
-    that are it (``matching_item_ids``)."""
+    ``episode_track_id``, only those that contain the recording (as a recording item,
+    not as a radio episode track matched to it) or the radio episode track, each with
+    the ids of the items that are it (``matching_item_ids``)."""
     conditions: list[ColumnElement[bool]] = []
     if recording_id is not None:
         conditions.append(col(PlaylistItem.recording_id) == recording_id)
-    if radio_entry_id is not None:
-        conditions.append(col(PlaylistItem.radio_entry_id) == radio_entry_id)
+    if episode_track_id is not None:
+        conditions.append(col(PlaylistItem.radio_entry_id) == episode_track_id)
     return _summaries(session, None, or_(*conditions) if conditions else None)
 
 
@@ -313,10 +313,11 @@ def _renumber(playlist: Playlist, items: list[PlaylistItem]) -> None:
 def add_playlist_item(
     id: uuid.UUID, body: PlaylistItemCreate, session: SessionDep
 ) -> PlaylistDetail:
-    """Add a recording (from an album: with its ``track_id``) or a radio entry, before
-    the item at ``position`` (default: at the end). The same thing may be in a playlist
-    more than once. 422 for an unknown recording, track or entry, a track of another
-    recording, or an entry without a time range (no slice: it could not play)."""
+    """Add a recording (from an album: with its ``track_id``) or a radio episode track,
+    before the item at ``position`` (default: at the end). The same thing may be in a
+    playlist more than once. 422 for an unknown recording, track or episode track, a
+    track of another recording, or an episode track without a time range (no slice: it
+    could not play)."""
     playlist = get_or_404(session, Playlist, id)
     recording_id = body.recording_id
     if recording_id is not None:
@@ -329,14 +330,14 @@ def add_playlist_item(
             raise unprocessable(
                 ("track_id",), "not a track of the recording", str(body.track_id), "value_error"
             )
-    if body.radio_entry_id is not None:
-        entry = get_or_422(session, RadioEpisodeTrack, body.radio_entry_id, ("radio_entry_id",))
+    if body.episode_track_id is not None:
+        entry = get_or_422(session, RadioEpisodeTrack, body.episode_track_id, ("episode_track_id",))
         # A radio item plays only the entry's part of the episode.
         if entry.source_id is None:
             raise unprocessable(
-                ("radio_entry_id",),
+                ("episode_track_id",),
                 "has no time range in its episode",
-                str(body.radio_entry_id),
+                str(body.episode_track_id),
                 "value_error",
             )
     items = list(playlist.items)
@@ -345,7 +346,7 @@ def add_playlist_item(
         position=len(items),
         recording_id=recording_id,
         track_id=body.track_id,
-        radio_entry_id=body.radio_entry_id,
+        radio_entry_id=body.episode_track_id,
     )
     session.add(item)
     position = len(items) if body.position is None else min(body.position, len(items))

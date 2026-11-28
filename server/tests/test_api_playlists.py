@@ -95,31 +95,31 @@ def test_items_of_both_kinds(client: TestClient, session: Session, audio_dir: Pa
     assert item["playback"] == item["recording"]["playability"]["playback"]
     assert detail["updated_at"] > night["updated_at"]
 
-    detail = add(client, night["id"], radio_entry_id=str(matched.id))
+    detail = add(client, night["id"], episode_track_id=str(matched.id))
     radio = detail["items"][1]
-    assert radio["kind"] == "radio_entry" and radio["recording"]["id"] == lib["song"]["id"]
-    assert radio["radio_entry"]["entry"]["id"] == str(matched.id)
-    assert radio["radio_entry"]["entry"]["state"] == "in_library"
-    assert radio["radio_entry"]["episode"]["name"] == "Episode night"
-    assert radio["radio_entry"]["show"]["name"] == "Late Night Tapes"
+    assert radio["kind"] == "episode_track" and radio["recording"]["id"] == lib["song"]["id"]
+    assert radio["episode_track"]["track"]["id"] == str(matched.id)
+    assert radio["episode_track"]["track"]["state"] == "in_library"
+    assert radio["episode_track"]["episode"]["name"] == "Episode night"
+    assert radio["episode_track"]["show"]["name"] == "Late Night Tapes"
     assert radio["release_group"] is None and radio["track_id"] is None
     # Plays the slice of the episode, not the recording's file.
     assert radio["playback"]["source_id"] == str(matched.source_id)
     assert (radio["playback"]["start_ms"], radio["playback"]["end_ms"]) == (1000, 2500)
     assert radio["length_ms"] == 1500 and radio["title"] == "Sinnerman"
 
-    detail = add(client, night["id"], radio_entry_id=str(unmatched.id), position=0)
+    detail = add(client, night["id"], episode_track_id=str(unmatched.id), position=0)
     first = detail["items"][0]
-    assert first["kind"] == "radio_entry" and first["recording"] is None
+    assert first["kind"] == "episode_track" and first["recording"] is None
     assert (first["title"], first["artist"]) == ("Untitled", "Somebody")
     assert first["length_ms"] is None and first["playback"]["end_ms"] is None
     # The same recording again (without its album), past the end: appended.
     detail = add(client, night["id"], recording_id=lib["song"]["id"], position=99)
     assert [i["position"] for i in detail["items"]] == [0, 1, 2, 3]
     assert [i["kind"] for i in detail["items"]] == [
-        "radio_entry",
+        "episode_track",
         "recording",
-        "radio_entry",
+        "episode_track",
         "recording",
     ]
     last = detail["items"][3]
@@ -139,22 +139,22 @@ def test_item_validation(client: TestClient, session: Session, audio_dir: Path) 
     path = f"/playlists/{night['id']}/items"
     for body in (
         {},
-        {"recording_id": lib["song"]["id"], "radio_entry_id": str(entry.id)},
-        {"track_id": lib["track"]["id"], "radio_entry_id": str(entry.id)},
+        {"recording_id": lib["song"]["id"], "episode_track_id": str(entry.id)},
+        {"track_id": lib["track"]["id"], "episode_track_id": str(entry.id)},
         {"recording_id": str(uuid.uuid4())},
         {"track_id": str(uuid.uuid4())},
-        {"radio_entry_id": str(uuid.uuid4())},
+        {"episode_track_id": str(uuid.uuid4())},
         # A track of another recording.
         {"recording_id": lib["song"]["id"], "track_id": lib["other_track"]["id"]},
         # An entry without a time range: it could never play.
-        {"radio_entry_id": str(untimed.id)},
+        {"episode_track_id": str(untimed.id)},
     ):
         response = client.post(path, json=body)
         assert response.status_code == 422, body
-    assert response.json()["detail"][0]["loc"] == ["body", "radio_entry_id"]
+    assert response.json()["detail"][0]["loc"] == ["body", "episode_track_id"]
     assert client.get(f"/playlists/{night['id']}").json()["items"] == []
     response = client.post(
-        f"/playlists/{uuid.uuid4()}/items", json={"radio_entry_id": str(entry.id)}
+        f"/playlists/{uuid.uuid4()}/items", json={"episode_track_id": str(entry.id)}
     )
     assert response.status_code == 404
 
@@ -206,14 +206,14 @@ def test_filters(client: TestClient, session: Session, audio_dir: Path) -> None:
     add(client, night["id"], recording_id=lib["other"]["id"])
     twice = add(client, night["id"], track_id=lib["track"]["id"])["items"]
     # A radio entry matched to the recording is not the recording.
-    radio = add(client, day["id"], radio_entry_id=str(entry.id))["items"][0]
+    radio = add(client, day["id"], episode_track_id=str(entry.id))["items"][0]
 
     found = client.get("/playlists", params={"recording_id": lib["song"]["id"]}).json()
     assert [(p["name"], p["matching_item_ids"]) for p in found] == [
         ("Night", [twice[0]["id"], twice[2]["id"]])
     ]
     assert found[0]["item_count"] == 3
-    found = client.get("/playlists", params={"radio_entry_id": str(entry.id)}).json()
+    found = client.get("/playlists", params={"episode_track_id": str(entry.id)}).json()
     assert [(p["name"], p["matching_item_ids"]) for p in found] == [("Day", [radio["id"]])]
     assert client.get("/playlists", params={"recording_id": str(uuid.uuid4())}).json() == []
     every = client.get("/playlists").json()
@@ -238,25 +238,30 @@ def test_items_go_with_what_they_point_at(
         ],
     )
     night = playlist(client)
-    add(client, night["id"], radio_entry_id=str(entry.id))
+    add(client, night["id"], episode_track_id=str(entry.id))
     add(client, night["id"], recording_id=loose["id"])
     add(client, night["id"], track_id=lib["track"]["id"])
     # The radio-only recording as a recording, and its entry.
     add(client, night["id"], recording_id=radio_only["id"])
-    detail = add(client, night["id"], radio_entry_id=str(kept.id))
+    detail = add(client, night["id"], episode_track_id=str(kept.id))
     assert len(detail["items"]) == 5
 
     assert client.delete(f"/recordings/{loose['id']}").status_code == 204
     assert client.delete(f"/tracks/{lib['track']['id']}").status_code == 204
     items = client.get(f"/playlists/{night['id']}").json()["items"]
-    assert [i["kind"] for i in items] == ["radio_entry", "recording", "recording", "radio_entry"]
+    assert [i["kind"] for i in items] == [
+        "episode_track",
+        "recording",
+        "recording",
+        "episode_track",
+    ]
     assert items[1]["recording"]["id"] == lib["song"]["id"]
     assert items[1]["track_id"] is None and items[1]["release_group"] is None
     assert [i["position"] for i in items] == [0, 1, 2, 3]
 
     # Deleting the episode takes its entries' items; the radio-only recording in the
     # playlist is kept (``delete_unused_recordings``), with nothing to play.
-    episode_id = items[0]["radio_entry"]["episode"]["id"]
+    episode_id = items[0]["episode_track"]["episode"]["id"]
     assert client.delete(f"/radio/episodes/{episode_id}").status_code == 204
     items = client.get(f"/playlists/{night['id']}").json()["items"]
     assert [i["recording"]["id"] for i in items] == [lib["song"]["id"], radio_only["id"]]

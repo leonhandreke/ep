@@ -37,7 +37,7 @@ struct EntitySummary: Identifiable, Hashable {
             counts: (hit.releaseGroupCount, hit.looseRecordingCount))
         // An episode found by what it played: "… · plays “Cocoon” at 41:10".
         if let match = hit.radioMatch {
-            radioEntryID = match.trackId
+            radioEntryID = match.episodeTrackId
             let time = LibraryFormat.duration(ms: match.startMs).map { match.offsetIsEstimate ? "~" + $0 : $0 }
             let plays =
                 time.map { String(localized: "plays “\(match.recording.title)” at \($0)") }

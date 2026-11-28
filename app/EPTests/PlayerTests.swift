@@ -46,10 +46,10 @@ nonisolated enum PlayerFixtures {
     static func playability(_ state: String, playback: String? = nil, episode: String? = nil, link: String? = nil)
         -> String
     {
-        let radio = episode.map { #"{"track_id": "e-\#($0)", "episode_id": "\#($0)"}"# } ?? "null"
+        let radio = episode.map { #"{"episode_track_id": "e-\#($0)", "episode_id": "\#($0)"}"# } ?? "null"
         let link = link.map { #"{"source_id": "l", "kind": "bandcamp", "url": "\#($0)"}"# } ?? "null"
         return
-            #"{"state": "\#(state)", "playback": \#(playback ?? "null"), "radio_entry": \#(radio), "link": \#(link), "missing_file_source_id": null}"#
+            #"{"state": "\#(state)", "playback": \#(playback ?? "null"), "episode_track": \#(radio), "link": \#(link), "missing_file_source_id": null}"#
     }
 
     static func track(_ id: String, _ title: String, position: Int, playability: String) -> String {
@@ -115,7 +115,7 @@ nonisolated enum PlaylistFixtures {
         _ id: String, _ position: Int, kind: String, title: String, playback: String?, recording: String = "null",
         trackID: String? = nil, releaseGroup: String = "null", radioEntry: String = "null"
     ) -> String {
-        #"{"id": "\#(id)", \#(F.stamp), "position": \#(position), "kind": "\#(kind)", "recording": \#(recording), "track_id": \#(trackID.map { "\"\($0)\"" } ?? "null"), "release_group": \#(releaseGroup), "radio_entry": \#(radioEntry), "title": "\#(title)", "artist": "Björk", "length_ms": 4000, "playback": \#(playback ?? "null")}"#
+        #"{"id": "\#(id)", \#(F.stamp), "position": \#(position), "kind": "\#(kind)", "recording": \#(recording), "track_id": \#(trackID.map { "\"\($0)\"" } ?? "null"), "release_group": \#(releaseGroup), "episode_track": \#(radioEntry), "title": "\#(title)", "artist": "Björk", "length_ms": 4000, "playback": \#(playback ?? "null")}"#
     }
 
     static func playableRecording(_ id: String, _ title: String, playability: String) -> String {
@@ -124,7 +124,7 @@ nonisolated enum PlaylistFixtures {
     }
 
     static let radioEntry = """
-        {"entry": \(P.entry(1, start: 5000, end: 15000)),
+        {"track": \(P.entry(1, start: 5000, end: 15000)),
          "episode": {"id": "ep1", \(F.stamp), "show_id": "show1", "slug": "s", "name": "Homage to the night shift",
            "description": "", "broadcast_at": null, "location": null, "url": "https://nts", "source_id": "epfile",
            "image_url": "/covers/radio-episode/ep1", "link": "l"},
@@ -140,7 +140,7 @@ nonisolated enum PlaylistFixtures {
                 "i1", 0, kind: "recording", title: "Hunter", playback: file,
                 recording: playableRecording("r1", "Hunter", playability: P.playability("file", playback: file)),
                 trackID: "t1", releaseGroup: F.releaseGroup("g1", "Homogenic", artist: "a1")),
-            item("i2", 1, kind: "radio_entry", title: "Song 1", playback: slice, radioEntry: radioEntry),
+            item("i2", 1, kind: "episode_track", title: "Song 1", playback: slice, radioEntry: radioEntry),
             item(
                 "i3", 2, kind: "recording", title: "Loose", playback: nil,
                 recording: playableRecording("r3", "Loose", playability: P.playability("no_source"))),

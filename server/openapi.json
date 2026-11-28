@@ -3502,7 +3502,7 @@
           "playlists"
         ],
         "summary": "List Playlists",
-        "description": "All playlists, by name (not paged). With ``recording_id`` and/or\n``radio_entry_id``, only those that contain the recording (as a recording item, not\nas a radio entry matched to it) or the radio entry, each with the ids of the items\nthat are it (``matching_item_ids``).",
+        "description": "All playlists, by name (not paged). With ``recording_id`` and/or\n``episode_track_id``, only those that contain the recording (as a recording item,\nnot as a radio episode track matched to it) or the radio episode track, each with\nthe ids of the items that are it (``matching_item_ids``).",
         "operationId": "list_playlists",
         "parameters": [
           {
@@ -3523,7 +3523,7 @@
             }
           },
           {
-            "name": "radio_entry_id",
+            "name": "episode_track_id",
             "in": "query",
             "required": false,
             "schema": {
@@ -3536,7 +3536,7 @@
                   "type": "null"
                 }
               ],
-              "title": "Radio Entry Id"
+              "title": "Episode Track Id"
             }
           }
         ],
@@ -3773,7 +3773,7 @@
           "playlists"
         ],
         "summary": "Add Playlist Item",
-        "description": "Add a recording (from an album: with its ``track_id``) or a radio entry, before\nthe item at ``position`` (default: at the end). The same thing may be in a playlist\nmore than once. 422 for an unknown recording, track or entry, a track of another\nrecording, or an entry without a time range (no slice: it could not play).",
+        "description": "Add a recording (from an album: with its ``track_id``) or a radio episode track,\nbefore the item at ``position`` (default: at the end). The same thing may be in a\nplaylist more than once. 422 for an unknown recording, track or episode track, a\ntrack of another recording, or an episode track without a time range (no slice: it\ncould not play).",
         "operationId": "add_playlist_item",
         "parameters": [
           {
@@ -8464,7 +8464,7 @@
           },
           "entries": {
             "items": {
-              "$ref": "#/components/schemas/IncomingRadioEntry"
+              "$ref": "#/components/schemas/IncomingRadioEpisodeTrack"
             },
             "type": "array",
             "title": "Entries"
@@ -8478,65 +8478,6 @@
           "entries"
         ],
         "title": "IncomingRadio"
-      },
-      "IncomingRadioEntry": {
-        "properties": {
-          "position": {
-            "type": "integer",
-            "title": "Position"
-          },
-          "track_key": {
-            "type": "string",
-            "title": "Track Key"
-          },
-          "artist_text": {
-            "type": "string",
-            "title": "Artist Text"
-          },
-          "title_text": {
-            "type": "string",
-            "title": "Title Text"
-          },
-          "start_ms": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Start Ms"
-          },
-          "end_ms": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "End Ms"
-          },
-          "offset_is_estimate": {
-            "type": "boolean",
-            "title": "Offset Is Estimate",
-            "default": false
-          }
-        },
-        "type": "object",
-        "required": [
-          "position",
-          "track_key",
-          "artist_text",
-          "title_text",
-          "start_ms",
-          "end_ms",
-          "offset_is_estimate"
-        ],
-        "title": "IncomingRadioEntry",
-        "description": "A tracklist entry: the station's text, and the loose track (``track_key``) that\nmaps it to a recording and, with a time range, to a slice of the episode file."
       },
       "IncomingRadioEpisode": {
         "properties": {
@@ -8618,6 +8559,65 @@
           "moods"
         ],
         "title": "IncomingRadioEpisode"
+      },
+      "IncomingRadioEpisodeTrack": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "track_key": {
+            "type": "string",
+            "title": "Track Key"
+          },
+          "artist_text": {
+            "type": "string",
+            "title": "Artist Text"
+          },
+          "title_text": {
+            "type": "string",
+            "title": "Title Text"
+          },
+          "start_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Ms"
+          },
+          "end_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Ms"
+          },
+          "offset_is_estimate": {
+            "type": "boolean",
+            "title": "Offset Is Estimate",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "track_key",
+          "artist_text",
+          "title_text",
+          "start_ms",
+          "end_ms",
+          "offset_is_estimate"
+        ],
+        "title": "IncomingRadioEpisodeTrack",
+        "description": "A radio episode track (a tracklist row): the station's text, and the loose\ntrack (``track_key``) that maps it to a recording and, with a time range, to a\nslice of the episode file."
       },
       "IncomingRadioShow": {
         "properties": {
@@ -9810,10 +9810,10 @@
               }
             ]
           },
-          "radio_entry": {
+          "episode_track": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/RadioEntryRefRead"
+                "$ref": "#/components/schemas/RadioEpisodeTrackRefRead"
               },
               {
                 "type": "null"
@@ -9847,7 +9847,7 @@
         "required": [
           "state",
           "playback",
-          "radio_entry",
+          "episode_track",
           "link",
           "missing_file_source_id"
         ],
@@ -10109,7 +10109,7 @@
             ],
             "title": "Track Id"
           },
-          "radio_entry_id": {
+          "episode_track_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -10119,7 +10119,7 @@
                 "type": "null"
               }
             ],
-            "title": "Radio Entry Id"
+            "title": "Episode Track Id"
           },
           "position": {
             "anyOf": [
@@ -10136,13 +10136,13 @@
         },
         "type": "object",
         "title": "PlaylistItemCreate",
-        "description": "An item: a recording (``recording_id`` and/or ``track_id``, the track of it on\nan album, whose recording it is when ``recording_id`` is omitted), or a radio\ntracklist entry (``radio_entry_id``)."
+        "description": "An item: a recording (``recording_id`` and/or ``track_id``, the track of it on\nan album, whose recording it is when ``recording_id`` is omitted), or a radio\nepisode track (``episode_track_id``)."
       },
       "PlaylistItemKind": {
         "type": "string",
         "enum": [
           "recording",
-          "radio_entry"
+          "episode_track"
         ],
         "title": "PlaylistItemKind"
       },
@@ -10202,10 +10202,10 @@
               }
             ]
           },
-          "radio_entry": {
+          "episode_track": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PlaylistRadioEntryRead"
+                "$ref": "#/components/schemas/PlaylistRadioEpisodeTrackRead"
               },
               {
                 "type": "null"
@@ -10252,7 +10252,7 @@
           "recording",
           "track_id",
           "release_group",
-          "radio_entry",
+          "episode_track",
           "title",
           "artist",
           "length_ms",
@@ -10278,9 +10278,9 @@
         "title": "PlaylistOrderWrite",
         "description": "Every item of the playlist once, in the new order."
       },
-      "PlaylistRadioEntryRead": {
+      "PlaylistRadioEpisodeTrackRead": {
         "properties": {
-          "entry": {
+          "track": {
             "$ref": "#/components/schemas/RadioEpisodeTrackRead"
           },
           "episode": {
@@ -10292,12 +10292,12 @@
         },
         "type": "object",
         "required": [
-          "entry",
+          "track",
           "episode",
           "show"
         ],
-        "title": "PlaylistRadioEntryRead",
-        "description": "A radio tracklist entry in a playlist, with its episode and show."
+        "title": "PlaylistRadioEpisodeTrackRead",
+        "description": "A radio episode track in a playlist, with its episode and show."
       },
       "PlaylistRead": {
         "properties": {
@@ -10501,10 +10501,10 @@
       },
       "RadioAppearanceRead": {
         "properties": {
-          "track_id": {
+          "episode_track_id": {
             "type": "string",
             "format": "uuid",
-            "title": "Track Id"
+            "title": "Episode Track Id"
           },
           "position": {
             "type": "integer",
@@ -10558,7 +10558,7 @@
         },
         "type": "object",
         "required": [
-          "track_id",
+          "episode_track_id",
           "position",
           "start_ms",
           "end_ms",
@@ -10570,36 +10570,6 @@
         ],
         "title": "RadioAppearanceRead",
         "description": "A recording played in a radio episode."
-      },
-      "RadioEntryRefRead": {
-        "properties": {
-          "track_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Track Id"
-          },
-          "episode_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Episode Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "track_id",
-          "episode_id"
-        ],
-        "title": "RadioEntryRefRead",
-        "description": "A radio tracklist entry (``GET /radio/episodes/{episode_id}`` has it)."
-      },
-      "RadioEntryState": {
-        "type": "string",
-        "enum": [
-          "in_library",
-          "excerpt_only",
-          "not_matched"
-        ],
-        "title": "RadioEntryState"
       },
       "RadioEpisodeDetail": {
         "properties": {
@@ -10965,7 +10935,7 @@
             ]
           },
           "state": {
-            "$ref": "#/components/schemas/RadioEntryState"
+            "$ref": "#/components/schemas/RadioEpisodeTrackState"
           }
         },
         "type": "object",
@@ -10988,7 +10958,37 @@
           "state"
         ],
         "title": "RadioEpisodeTrackRead",
-        "description": "A tracklist entry: the station's text, the time range within the episode, and the\nrecording it was matched to."
+        "description": "A radio episode track (a tracklist row): the station's text, the time range\nwithin the episode, and the recording it was matched to."
+      },
+      "RadioEpisodeTrackRefRead": {
+        "properties": {
+          "episode_track_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Episode Track Id"
+          },
+          "episode_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Episode Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "episode_track_id",
+          "episode_id"
+        ],
+        "title": "RadioEpisodeTrackRefRead",
+        "description": "A radio episode track (``GET /radio/episodes/{episode_id}`` has it)."
+      },
+      "RadioEpisodeTrackState": {
+        "type": "string",
+        "enum": [
+          "in_library",
+          "excerpt_only",
+          "not_matched"
+        ],
+        "title": "RadioEpisodeTrackState"
       },
       "RadioEpisodeTrackUpdate": {
         "properties": {
@@ -11072,10 +11072,10 @@
       },
       "RadioMatchRead": {
         "properties": {
-          "track_id": {
+          "episode_track_id": {
             "type": "string",
             "format": "uuid",
-            "title": "Track Id"
+            "title": "Episode Track Id"
           },
           "recording": {
             "$ref": "#/components/schemas/EntityRead"
@@ -11098,7 +11098,7 @@
         },
         "type": "object",
         "required": [
-          "track_id",
+          "episode_track_id",
           "recording",
           "start_ms",
           "offset_is_estimate"
@@ -11261,10 +11261,10 @@
       },
       "RadioSliceRead": {
         "properties": {
-          "track_id": {
+          "episode_track_id": {
             "type": "string",
             "format": "uuid",
-            "title": "Track Id"
+            "title": "Episode Track Id"
           },
           "episode": {
             "$ref": "#/components/schemas/RadioEpisodeRead"
@@ -11279,13 +11279,13 @@
         },
         "type": "object",
         "required": [
-          "track_id",
+          "episode_track_id",
           "episode",
           "show",
           "offset_is_estimate"
         ],
         "title": "RadioSliceRead",
-        "description": "The radio entry a slice plays."
+        "description": "The radio episode track a slice plays."
       },
       "RadioStation": {
         "type": "string",

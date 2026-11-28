@@ -52,8 +52,8 @@ from ep.importers.proposal import (
     IncomingImage,
     IncomingMedium,
     IncomingRadio,
-    IncomingRadioEntry,
     IncomingRadioEpisode,
+    IncomingRadioEpisodeTrack,
     IncomingRadioShow,
     IncomingRelease,
     IncomingTrack,
@@ -966,7 +966,7 @@ class Seeder:
                 episode=episode,
                 medium_key=url,
                 entries=[
-                    IncomingRadioEntry(
+                    IncomingRadioEpisodeTrack(
                         position=n,
                         track_key=track.key,
                         artist_text=track.credit[0].credited_name,

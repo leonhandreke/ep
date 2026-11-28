@@ -32,12 +32,12 @@ Tag `playlists`. Lists are small: `GET /playlists` is not paged.
 
 | Call | Body / query | Returns |
 |---|---|---|
-| `GET /playlists` | `recording_id`, `radio_entry_id` (optional filters: playlists containing it) | `[PlaylistRead]`, ordered by name (case-insensitive), id |
+| `GET /playlists` | `recording_id`, `episode_track_id` (optional filters: playlists containing it) | `[PlaylistRead]`, ordered by name (case-insensitive), id |
 | `POST /playlists` | `PlaylistCreate {name}` | 201 `PlaylistRead` |
 | `GET /playlists/{id}` | | `PlaylistDetail` |
 | `PATCH /playlists/{id}` | `PlaylistUpdate {name?}` | `PlaylistRead` |
 | `DELETE /playlists/{id}` | | 204 |
-| `POST /playlists/{id}/items` | `PlaylistItemCreate {recording_id? , track_id?, radio_entry_id?, position?}` (position: insert before; default append) | 201 `PlaylistDetail` |
+| `POST /playlists/{id}/items` | `PlaylistItemCreate {recording_id? , track_id?, episode_track_id?, position?}` (position: insert before; default append) | 201 `PlaylistDetail` |
 | `DELETE /playlists/{id}/items` | `item_id` (repeated, at least one; duplicates fine): all removed, or none and 404 if any is not an item of the playlist | `PlaylistDetail` |
 | `PUT /playlists/{id}/items/order` | `PlaylistOrderWrite {item_ids}` (a permutation of all item ids, else 422) | `PlaylistDetail` |
 
@@ -45,22 +45,22 @@ Tag `playlists`. Lists are small: `GET /playlists` is not paged.
   and with a filter, `matching_item_ids` (the items that are the filtered thing; empty
   otherwise) so the client can remove them.
 - `PlaylistDetail`: `PlaylistRead` + `items: [PlaylistItemRead]` in order.
-- `PlaylistItemRead`: id, `position`, `kind` (`recording` | `radio_entry`), and
-  - `recording: PlayableRecordingRead | null` (with playability; for a radio entry: the
+- `PlaylistItemRead`: id, `position`, `kind` (`recording` | `episode_track`), and
+  - `recording: PlayableRecordingRead | null` (with playability; for an episode track: the
     recording it is matched to, if any),
   - `release_group: ReleaseGroupRead | null` (from `track_id`) and `track_id`,
-  - `radio_entry: PlaylistRadioEntryRead | null`: the entry (`RadioEpisodeTrackRead`) plus
+  - `episode_track: PlaylistRadioEpisodeTrackRead | null`: the `track` (`RadioEpisodeTrackRead`) plus
     its episode (id, name, broadcast_at, image url, show id and name),
   - `title`, `artist` (display strings: the recording's, else the station's text),
     `length_ms` (recording length, else the slice's length),
   - `playback: PlaybackRead | null`: what plays (the recording's playability playback; the
-    entry's slice), null when it does not play.
+    episode track's slice), null when it does not play.
 
 Mutations of items return the whole detail, so the client replaces its state in one go.
 Every write bumps the playlist's `updated_at`. 404 for an unknown playlist / item, 422 for a
-body naming nothing, both things, an unknown recording / track / entry, a track of another
-recording, or a radio entry without a slice (no time range: it could never play; an item
-whose entry loses its slice later stays).
+body naming nothing, both things, an unknown recording / track / episode track, a track of another
+recording, or an episode track without a slice (no time range: it could never play; an item
+whose episode track loses its slice later stays).
 
 ## macOS app
 

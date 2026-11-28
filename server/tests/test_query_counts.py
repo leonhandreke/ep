@@ -250,8 +250,8 @@ def build_playlist(
         items += [
             {"track_id": track["id"]},
             {"recording_id": loose["id"]},
-            {"radio_entry_id": str(matched.id)},
-            {"radio_entry_id": str(unmatched.id)},
+            {"episode_track_id": str(matched.id)},
+            {"episode_track_id": str(unmatched.id)},
         ]
     for body in items:
         post(client, f"/playlists/{playlist['id']}/items", body)

@@ -10,7 +10,7 @@ from ep.api.schemas import (
     LinkRead,
     PlayabilityRead,
     PlaybackRead,
-    RadioEntryRefRead,
+    RadioEpisodeTrackRefRead,
     RecordingRead,
     TrackCreate,
     TrackRead,
@@ -36,8 +36,8 @@ def playability_read(playability: Playability) -> PlayabilityRead:
     return PlayabilityRead(
         state=playability.state,
         playback=playback_read(playability.playback),
-        radio_entry=(
-            RadioEntryRefRead(track_id=radio.track_id, episode_id=radio.episode_id)
+        episode_track=(
+            RadioEpisodeTrackRefRead(episode_track_id=radio.track_id, episode_id=radio.episode_id)
             if radio is not None
             else None
         ),

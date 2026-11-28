@@ -153,7 +153,7 @@ extension PlayItem {
     ) {
         let kind: Kind
         var entries: [Entry] = []
-        if let episodeID = row.playability.radioEntry?.episodeId {
+        if let episodeID = row.playability.episodeTrack?.episodeId {
             kind = .excerpt(episodeID: episodeID)
         } else if row.playability.state == .slice {
             kind = .singleFile(album: album?.title ?? row.title, trackCount: album?.trackCount ?? trackCount)
@@ -288,7 +288,7 @@ extension PlayItem {
     /// One playlist item; nil when it does not play.
     init?(playlistItem item: Components.Schemas.PlaylistItemRead) {
         guard let playback = item.playback else { return nil }
-        if let radio = item.radioEntry {
+        if let radio = item.episodeTrack {
             let episode = radio.episode
             self.init(
                 kind: .excerpt(episodeID: episode.id), title: item.title,

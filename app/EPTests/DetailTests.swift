@@ -41,7 +41,7 @@ nonisolated enum DetailFixtures {
             ? "null"
             : #"{"source_id": "x", "file_source_id": "f", "start_ms": \#(start), "end_ms": null, "file_duration_ms": null, "media_type": "audio/ogg", "codec": "opus"}"#
         return
-            #"{"track_id": "rt1", "position": 7, "start_ms": \#(start), "end_ms": null, "offset_is_estimate": \#(estimated), "recording": \#(recording), "episode": \#(episode), "show": \#(show), "playback": \#(playback)}"#
+            #"{"episode_track_id": "rt1", "position": 7, "start_ms": \#(start), "end_ms": null, "offset_is_estimate": \#(estimated), "recording": \#(recording), "episode": \#(episode), "show": \#(show), "playback": \#(playback)}"#
     }
 
     /// Björk's details: a note, one tag, a backlink with a snippet whose link comes after

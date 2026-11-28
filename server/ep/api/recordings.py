@@ -314,7 +314,7 @@ def _recording_source_read(
     radio = None
     if resolved.radio is not None and (entry := entries.get(resolved.radio.track_id)):
         radio = RadioSliceRead(
-            track_id=entry.id,
+            episode_track_id=entry.id,
             episode=RadioEpisodeRead.model_validate(entry.episode),
             show=RadioShowRead.model_validate(entry.episode.show),
             offset_is_estimate=entry.offset_is_estimate,

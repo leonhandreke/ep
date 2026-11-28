@@ -246,7 +246,7 @@ private struct PlaylistItemsColumn: View {
                 Button("Play from Here") { browser.play(from: item.id) }
                     .disabled(item.playback == nil)
                 if let target = Self.target(of: item) {
-                    Button(item.radioEntry == nil ? "Show in Library" : "Show in Radio") {
+                    Button(item.episodeTrack == nil ? "Show in Library" : "Show in Radio") {
                         openEntity?(target, newWindow: false)
                     }
                 }
@@ -269,8 +269,8 @@ private struct PlaylistItemsColumn: View {
 
     /// Where an item is shown: a radio entry in its episode, a library item in the Library.
     static func target(of item: Components.Schemas.PlaylistItemRead) -> OpenTarget? {
-        if let radio = item.radioEntry {
-            return OpenTarget(entity: EntityRef(type: .radioEpisode, id: radio.episode.id), radioEntryID: radio.entry.id)
+        if let radio = item.episodeTrack {
+            return OpenTarget(entity: EntityRef(type: .radioEpisode, id: radio.episode.id), radioEntryID: radio.track.id)
         }
         return item.recording.map { OpenTarget(entity: EntityRef(type: .recording, id: $0.id)) }
     }
@@ -285,12 +285,12 @@ private struct PlaylistItemRow: View {
     private static let textColumns = ColumnSpec(fractions: [1.3, 1, 1], minimums: [0, 0, 0], gap: 12)
 
     private var state: Components.Schemas.PlayState {
-        if item.radioEntry != nil { return item.playback == nil ? .noSource : .radioExcerpt }
+        if item.episodeTrack != nil { return item.playback == nil ? .noSource : .radioExcerpt }
         return item.recording?.playability.state ?? .noSource
     }
 
     private var origin: String {
-        if let radio = item.radioEntry { return "\(radio.show.name) — \(radio.episode.name)" }
+        if let radio = item.episodeTrack { return "\(radio.show.name) — \(radio.episode.name)" }
         return item.releaseGroup?.title ?? ""
     }
 

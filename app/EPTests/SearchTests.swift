@@ -11,7 +11,7 @@ nonisolated enum SearchFixtures {
     }
 
     static let radioMatch =
-        #"{"track_id": "t7", "recording": \#(DetailFixtures.entity("recording", "r3", "Cocoon")), "start_ms": 2470000, "offset_is_estimate": false}"#
+        #"{"episode_track_id": "t7", "recording": \#(DetailFixtures.entity("recording", "r3", "Cocoon")), "start_ms": 2470000, "offset_is_estimate": false}"#
 
     /// "bjork vesp": Vespertine first, then tracks, the artist and an episode that played Cocoon.
     static let results = "[" + [

@@ -361,10 +361,10 @@ class LinkRead(BaseModel):
     url: str
 
 
-class RadioEntryRefRead(BaseModel):
-    """A radio tracklist entry (``GET /radio/episodes/{episode_id}`` has it)."""
+class RadioEpisodeTrackRefRead(BaseModel):
+    """A radio episode track (``GET /radio/episodes/{episode_id}`` has it)."""
 
-    track_id: uuid.UUID
+    episode_track_id: uuid.UUID
     episode_id: uuid.UUID
 
 
@@ -375,8 +375,8 @@ class PlayabilityRead(BaseModel):
     # What plays: for ``file``, ``slice`` and ``radio_excerpt``; for ``file_missing`` a
     # radio excerpt if there is one; null otherwise.
     playback: PlaybackRead | None
-    # The radio entry ``playback`` plays, if it is a radio excerpt.
-    radio_entry: RadioEntryRefRead | None
+    # The radio episode track ``playback`` plays, if it is a radio excerpt.
+    episode_track: RadioEpisodeTrackRefRead | None
     # The recording's oldest link (in any state; for ``link_only`` the one to open).
     link: LinkRead | None
     # ``file_missing``: the file source not found on disk (give it a new ``uri`` with
@@ -526,7 +526,7 @@ class RadioEpisodeRead(Read):
         return _link(EntityType.radio_episode, self.id, None, self.name)
 
 
-class RadioEntryState(StrEnum):
+class RadioEpisodeTrackState(StrEnum):
     # Matched to a recording the library has other than from radio.
     in_library = "in_library"
     # Matched to a recording known only from radio (this excerpt plays it).
@@ -535,8 +535,8 @@ class RadioEntryState(StrEnum):
 
 
 class RadioEpisodeTrackRead(Read):
-    """A tracklist entry: the station's text, the time range within the episode, and the
-    recording it was matched to."""
+    """A radio episode track (a tracklist row): the station's text, the time range
+    within the episode, and the recording it was matched to."""
 
     episode_id: uuid.UUID
     position: int
@@ -547,7 +547,7 @@ class RadioEpisodeTrackRead(Read):
     start_ms: int | None
     end_ms: int | None
     offset_is_estimate: bool
-    # The slice of the episode file that plays the entry.
+    # The slice of the episode file that plays the track.
     source_id: uuid.UUID | None
     # The matched recording; null while unmatched.
     recording: RecordingRead | None
@@ -555,16 +555,16 @@ class RadioEpisodeTrackRead(Read):
     # of an album file), and how to play that.
     in_library: bool
     library_playback: PlaybackRead | None
-    # How to play the entry within the episode.
+    # How to play the track within the episode.
     playback: PlaybackRead | None
-    state: RadioEntryState
+    state: RadioEpisodeTrackState
 
 
 class RadioEpisodeDetail(RadioEpisodeRead):
     show: RadioShowRead
     # How to play the whole episode.
     playback: PlaybackRead | None
-    # Length of the episode file, if known (the scrubber's scale; the last entry may
+    # Length of the episode file, if known (the scrubber's scale; the last track may
     # have no end).
     duration_ms: int | None
     tracks: list[RadioEpisodeTrackRead]
@@ -584,8 +584,8 @@ class RadioEpisodeTrackUpdate(BaseModel):
 class RadioAppearanceRead(BaseModel):
     """A recording played in a radio episode."""
 
-    # The tracklist entry.
-    track_id: uuid.UUID
+    # The radio episode track.
+    episode_track_id: uuid.UUID
     position: int
     start_ms: int | None
     end_ms: int | None
@@ -593,7 +593,7 @@ class RadioAppearanceRead(BaseModel):
     recording: RecordingRead
     episode: RadioEpisodeRead
     show: RadioShowRead
-    # How to play the entry within the episode; null if it has no time or the episode
+    # How to play the track within the episode; null if it has no time or the episode
     # no file.
     playback: PlaybackRead | None
 
@@ -616,7 +616,7 @@ class PlaylistRead(Read):
     item_count: int
     # Sum of the items' lengths (those known).
     length_ms: int
-    # With a filter (``GET /playlists?recording_id=``, ``?radio_entry_id=``): the items
+    # With a filter (``GET /playlists?recording_id=``, ``?episode_track_id=``): the items
     # that are the thing filtered by, in order (to remove them); empty otherwise.
     matching_item_ids: list[uuid.UUID] = []
 
@@ -624,15 +624,15 @@ class PlaylistRead(Read):
 class PlaylistItemKind(StrEnum):
     # A library track (``recording_id``): plays the way the recording plays.
     recording = "recording"
-    # A radio tracklist entry (``radio_entry_id``): plays the entry's slice of the
+    # A radio episode track (``episode_track_id``): plays the track's slice of the
     # episode file only.
-    radio_entry = "radio_entry"
+    episode_track = "episode_track"
 
 
-class PlaylistRadioEntryRead(BaseModel):
-    """A radio tracklist entry in a playlist, with its episode and show."""
+class PlaylistRadioEpisodeTrackRead(BaseModel):
+    """A radio episode track in a playlist, with its episode and show."""
 
-    entry: RadioEpisodeTrackRead
+    track: RadioEpisodeTrackRead
     episode: RadioEpisodeRead
     show: RadioShowRead
 
@@ -641,22 +641,22 @@ class PlaylistItemRead(Read):
     # 0-based index in the playlist.
     position: int
     kind: PlaylistItemKind
-    # The recording (``recording``), or the one the radio entry is matched to, if any;
+    # The recording (``recording``), or the one the episode track is matched to, if any;
     # with how it plays in the library.
     recording: PlayableRecordingRead | None
     # ``recording``: the track it was added from (its album), if any and still there.
     track_id: uuid.UUID | None
     release_group: ReleaseGroupRead | None
-    # ``radio_entry``: the entry.
-    radio_entry: PlaylistRadioEntryRead | None
+    # ``episode_track``: the radio episode track.
+    episode_track: PlaylistRadioEpisodeTrackRead | None
     # To show: the recording's title (the track's, if it has its own) and credit, else
     # the station's text.
     title: str
     artist: str
-    # ``recording``: the recording's length; ``radio_entry``: the slice's, else the
+    # ``recording``: the recording's length; ``episode_track``: the slice's, else the
     # matched recording's.
     length_ms: int | None
-    # What plays: the recording's playability playback, or the entry's slice; null if
+    # What plays: the recording's playability playback, or the track's slice; null if
     # it does not play.
     playback: PlaybackRead | None
 
@@ -668,19 +668,19 @@ class PlaylistDetail(PlaylistRead):
 class PlaylistItemCreate(BaseModel):
     """An item: a recording (``recording_id`` and/or ``track_id``, the track of it on
     an album, whose recording it is when ``recording_id`` is omitted), or a radio
-    tracklist entry (``radio_entry_id``)."""
+    episode track (``episode_track_id``)."""
 
     recording_id: uuid.UUID | None = None
     track_id: uuid.UUID | None = None
-    radio_entry_id: uuid.UUID | None = None
+    episode_track_id: uuid.UUID | None = None
     # Insert before the item at this index; omitted (or past the end): append.
     position: NonNegativeInt | None = None
 
     @model_validator(mode="after")
     def _one_thing(self) -> Self:
         recording = self.recording_id is not None or self.track_id is not None
-        if recording == (self.radio_entry_id is not None):
-            raise ValueError("give a recording (recording_id, track_id) or a radio_entry_id")
+        if recording == (self.episode_track_id is not None):
+            raise ValueError("give a recording (recording_id, track_id) or an episode_track_id")
         return self
 
 
@@ -787,7 +787,7 @@ class SourceRole(StrEnum):
     file = "file"
     # A time range of a file shared with other recordings (single-file album).
     slice = "slice"
-    # A radio tracklist entry's range of the episode file.
+    # A radio episode track's range of the episode file.
     radio_excerpt = "radio_excerpt"
     # A link to elsewhere (not playable here).
     link = "link"
@@ -825,9 +825,9 @@ class SourceImportRead(Read):
 
 
 class RadioSliceRead(BaseModel):
-    """The radio entry a slice plays."""
+    """The radio episode track a slice plays."""
 
-    track_id: uuid.UUID
+    episode_track_id: uuid.UUID
     episode: RadioEpisodeRead
     show: RadioShowRead
     offset_is_estimate: bool
@@ -890,7 +890,8 @@ class EntityRead(BaseModel):
 class RadioMatchRead(BaseModel):
     """Where a radio episode plays what the search matched."""
 
-    track_id: uuid.UUID
+    # The radio episode track.
+    episode_track_id: uuid.UUID
     recording: EntityRead
     start_ms: int | None
     offset_is_estimate: bool
@@ -908,7 +909,7 @@ class SearchHitRead(EntityRead):
     release_group_count: int | None
     loose_recording_count: int | None
     # Episodes found because they played a matching recording (or a track of a
-    # matching release group): which entry, and when.
+    # matching release group): which episode track, and when.
     radio_match: RadioMatchRead | None
 
 
@@ -1146,7 +1147,7 @@ class ProgressRead(BaseModel):
 
 
 class ImportCountsRead(BaseModel):
-    # Incoming tracks (radio tracklist entries included) that are not skipped.
+    # Incoming tracks (radio episode tracks included) that are not skipped.
     tracks: int
     # Open issues that are failures (download failed, unreadable file, fetch failed):
     # what a retry would try again.

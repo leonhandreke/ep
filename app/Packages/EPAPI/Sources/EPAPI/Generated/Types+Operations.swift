@@ -10116,9 +10116,9 @@ public enum Operations {
     /// List Playlists
     ///
     /// All playlists, by name (not paged). With ``recording_id`` and/or
-    /// ``radio_entry_id``, only those that contain the recording (as a recording item, not
-    /// as a radio entry matched to it) or the radio entry, each with the ids of the items
-    /// that are it (``matching_item_ids``).
+    /// ``episode_track_id``, only those that contain the recording (as a recording item,
+    /// not as a radio episode track matched to it) or the radio episode track, each with
+    /// the ids of the items that are it (``matching_item_ids``).
     ///
     /// - Remark: HTTP `GET /playlists`.
     /// - Remark: Generated from `#/paths//playlists/get(list_playlists)`.
@@ -10129,19 +10129,19 @@ public enum Operations {
             public struct Query: Sendable, Hashable {
                 /// - Remark: Generated from `#/paths/playlists/GET/query/recording_id`.
                 public var recordingId: Swift.String?
-                /// - Remark: Generated from `#/paths/playlists/GET/query/radio_entry_id`.
-                public var radioEntryId: Swift.String?
+                /// - Remark: Generated from `#/paths/playlists/GET/query/episode_track_id`.
+                public var episodeTrackId: Swift.String?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
                 ///   - recordingId:
-                ///   - radioEntryId:
+                ///   - episodeTrackId:
                 public init(
                     recordingId: Swift.String? = nil,
-                    radioEntryId: Swift.String? = nil
+                    episodeTrackId: Swift.String? = nil
                 ) {
                     self.recordingId = recordingId
-                    self.radioEntryId = radioEntryId
+                    self.episodeTrackId = episodeTrackId
                 }
             }
             public var query: Operations.ListPlaylists.Input.Query
@@ -11165,10 +11165,11 @@ public enum Operations {
     }
     /// Add Playlist Item
     ///
-    /// Add a recording (from an album: with its ``track_id``) or a radio entry, before
-    /// the item at ``position`` (default: at the end). The same thing may be in a playlist
-    /// more than once. 422 for an unknown recording, track or entry, a track of another
-    /// recording, or an entry without a time range (no slice: it could not play).
+    /// Add a recording (from an album: with its ``track_id``) or a radio episode track,
+    /// before the item at ``position`` (default: at the end). The same thing may be in a
+    /// playlist more than once. 422 for an unknown recording, track or episode track, a
+    /// track of another recording, or an episode track without a time range (no slice: it
+    /// could not play).
     ///
     /// - Remark: HTTP `POST /playlists/{id}/items`.
     /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)`.

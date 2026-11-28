@@ -1723,7 +1723,7 @@ extension Components {
         /// - Remark: Generated from `#/components/schemas/IncomingRadio`.
         public struct IncomingRadio: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/IncomingRadio/entries`.
-            public var entries: [Components.Schemas.IncomingRadioEntry]
+            public var entries: [Components.Schemas.IncomingRadioEpisodeTrack]
             /// - Remark: Generated from `#/components/schemas/IncomingRadio/episode`.
             public var episode: Components.Schemas.IncomingRadioEpisode
             /// - Remark: Generated from `#/components/schemas/IncomingRadio/medium_key`.
@@ -1738,7 +1738,7 @@ extension Components {
             ///   - mediumKey:
             ///   - show:
             public init(
-                entries: [Components.Schemas.IncomingRadioEntry],
+                entries: [Components.Schemas.IncomingRadioEpisodeTrack],
                 episode: Components.Schemas.IncomingRadioEpisode,
                 mediumKey: Swift.String,
                 show: Components.Schemas.IncomingRadioShow
@@ -1753,62 +1753,6 @@ extension Components {
                 case episode
                 case mediumKey = "medium_key"
                 case show
-            }
-        }
-        /// A tracklist entry: the station's text, and the loose track (``track_key``) that
-        /// maps it to a recording and, with a time range, to a slice of the episode file.
-        ///
-        /// - Remark: Generated from `#/components/schemas/IncomingRadioEntry`.
-        public struct IncomingRadioEntry: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/IncomingRadioEntry/artist_text`.
-            public var artistText: Swift.String
-            /// - Remark: Generated from `#/components/schemas/IncomingRadioEntry/end_ms`.
-            public var endMs: Swift.Int?
-            /// - Remark: Generated from `#/components/schemas/IncomingRadioEntry/offset_is_estimate`.
-            public var offsetIsEstimate: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/IncomingRadioEntry/position`.
-            public var position: Swift.Int
-            /// - Remark: Generated from `#/components/schemas/IncomingRadioEntry/start_ms`.
-            public var startMs: Swift.Int?
-            /// - Remark: Generated from `#/components/schemas/IncomingRadioEntry/title_text`.
-            public var titleText: Swift.String
-            /// - Remark: Generated from `#/components/schemas/IncomingRadioEntry/track_key`.
-            public var trackKey: Swift.String
-            /// Creates a new `IncomingRadioEntry`.
-            ///
-            /// - Parameters:
-            ///   - artistText:
-            ///   - endMs:
-            ///   - offsetIsEstimate:
-            ///   - position:
-            ///   - startMs:
-            ///   - titleText:
-            ///   - trackKey:
-            public init(
-                artistText: Swift.String,
-                endMs: Swift.Int? = nil,
-                offsetIsEstimate: Swift.Bool,
-                position: Swift.Int,
-                startMs: Swift.Int? = nil,
-                titleText: Swift.String,
-                trackKey: Swift.String
-            ) {
-                self.artistText = artistText
-                self.endMs = endMs
-                self.offsetIsEstimate = offsetIsEstimate
-                self.position = position
-                self.startMs = startMs
-                self.titleText = titleText
-                self.trackKey = trackKey
-            }
-            public enum CodingKeys: String, CodingKey {
-                case artistText = "artist_text"
-                case endMs = "end_ms"
-                case offsetIsEstimate = "offset_is_estimate"
-                case position
-                case startMs = "start_ms"
-                case titleText = "title_text"
-                case trackKey = "track_key"
             }
         }
         /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisode`.
@@ -1874,6 +1818,63 @@ extension Components {
                 case name
                 case slug
                 case url
+            }
+        }
+        /// A radio episode track (a tracklist row): the station's text, and the loose
+        /// track (``track_key``) that maps it to a recording and, with a time range, to a
+        /// slice of the episode file.
+        ///
+        /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack`.
+        public struct IncomingRadioEpisodeTrack: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/artist_text`.
+            public var artistText: Swift.String
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/end_ms`.
+            public var endMs: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/offset_is_estimate`.
+            public var offsetIsEstimate: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/position`.
+            public var position: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/start_ms`.
+            public var startMs: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/title_text`.
+            public var titleText: Swift.String
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/track_key`.
+            public var trackKey: Swift.String
+            /// Creates a new `IncomingRadioEpisodeTrack`.
+            ///
+            /// - Parameters:
+            ///   - artistText:
+            ///   - endMs:
+            ///   - offsetIsEstimate:
+            ///   - position:
+            ///   - startMs:
+            ///   - titleText:
+            ///   - trackKey:
+            public init(
+                artistText: Swift.String,
+                endMs: Swift.Int? = nil,
+                offsetIsEstimate: Swift.Bool,
+                position: Swift.Int,
+                startMs: Swift.Int? = nil,
+                titleText: Swift.String,
+                trackKey: Swift.String
+            ) {
+                self.artistText = artistText
+                self.endMs = endMs
+                self.offsetIsEstimate = offsetIsEstimate
+                self.position = position
+                self.startMs = startMs
+                self.titleText = titleText
+                self.trackKey = trackKey
+            }
+            public enum CodingKeys: String, CodingKey {
+                case artistText = "artist_text"
+                case endMs = "end_ms"
+                case offsetIsEstimate = "offset_is_estimate"
+                case position
+                case startMs = "start_ms"
+                case titleText = "title_text"
+                case trackKey = "track_key"
             }
         }
         /// - Remark: Generated from `#/components/schemas/IncomingRadioShow`.
@@ -3020,42 +3021,42 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/PlayabilityRead`.
         public struct PlayabilityRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlayabilityRead/episode_track`.
+            public var episodeTrack: Components.Schemas.RadioEpisodeTrackRefRead?
             /// - Remark: Generated from `#/components/schemas/PlayabilityRead/link`.
             public var link: Components.Schemas.LinkRead?
             /// - Remark: Generated from `#/components/schemas/PlayabilityRead/missing_file_source_id`.
             public var missingFileSourceId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/PlayabilityRead/playback`.
             public var playback: Components.Schemas.PlaybackRead?
-            /// - Remark: Generated from `#/components/schemas/PlayabilityRead/radio_entry`.
-            public var radioEntry: Components.Schemas.RadioEntryRefRead?
             /// - Remark: Generated from `#/components/schemas/PlayabilityRead/state`.
             public var state: Components.Schemas.PlayState
             /// Creates a new `PlayabilityRead`.
             ///
             /// - Parameters:
+            ///   - episodeTrack:
             ///   - link:
             ///   - missingFileSourceId:
             ///   - playback:
-            ///   - radioEntry:
             ///   - state:
             public init(
+                episodeTrack: Components.Schemas.RadioEpisodeTrackRefRead? = nil,
                 link: Components.Schemas.LinkRead? = nil,
                 missingFileSourceId: Swift.String? = nil,
                 playback: Components.Schemas.PlaybackRead? = nil,
-                radioEntry: Components.Schemas.RadioEntryRefRead? = nil,
                 state: Components.Schemas.PlayState
             ) {
+                self.episodeTrack = episodeTrack
                 self.link = link
                 self.missingFileSourceId = missingFileSourceId
                 self.playback = playback
-                self.radioEntry = radioEntry
                 self.state = state
             }
             public enum CodingKeys: String, CodingKey {
+                case episodeTrack = "episode_track"
                 case link
                 case missingFileSourceId = "missing_file_source_id"
                 case playback
-                case radioEntry = "radio_entry"
                 case state
             }
         }
@@ -3272,14 +3273,14 @@ extension Components {
         }
         /// An item: a recording (``recording_id`` and/or ``track_id``, the track of it on
         /// an album, whose recording it is when ``recording_id`` is omitted), or a radio
-        /// tracklist entry (``radio_entry_id``).
+        /// episode track (``episode_track_id``).
         ///
         /// - Remark: Generated from `#/components/schemas/PlaylistItemCreate`.
         public struct PlaylistItemCreate: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemCreate/episode_track_id`.
+            public var episodeTrackId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/PlaylistItemCreate/position`.
             public var position: Swift.Int?
-            /// - Remark: Generated from `#/components/schemas/PlaylistItemCreate/radio_entry_id`.
-            public var radioEntryId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/PlaylistItemCreate/recording_id`.
             public var recordingId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/PlaylistItemCreate/track_id`.
@@ -3287,24 +3288,24 @@ extension Components {
             /// Creates a new `PlaylistItemCreate`.
             ///
             /// - Parameters:
+            ///   - episodeTrackId:
             ///   - position:
-            ///   - radioEntryId:
             ///   - recordingId:
             ///   - trackId:
             public init(
+                episodeTrackId: Swift.String? = nil,
                 position: Swift.Int? = nil,
-                radioEntryId: Swift.String? = nil,
                 recordingId: Swift.String? = nil,
                 trackId: Swift.String? = nil
             ) {
+                self.episodeTrackId = episodeTrackId
                 self.position = position
-                self.radioEntryId = radioEntryId
                 self.recordingId = recordingId
                 self.trackId = trackId
             }
             public enum CodingKeys: String, CodingKey {
+                case episodeTrackId = "episode_track_id"
                 case position
-                case radioEntryId = "radio_entry_id"
                 case recordingId = "recording_id"
                 case trackId = "track_id"
             }
@@ -3312,7 +3313,7 @@ extension Components {
         /// - Remark: Generated from `#/components/schemas/PlaylistItemKind`.
         @frozen public enum PlaylistItemKind: String, Codable, Hashable, Sendable, CaseIterable {
             case recording = "recording"
-            case radioEntry = "radio_entry"
+            case episodeTrack = "episode_track"
         }
         /// - Remark: Generated from `#/components/schemas/PlaylistItemRead`.
         public struct PlaylistItemRead: Codable, Hashable, Sendable {
@@ -3320,6 +3321,8 @@ extension Components {
             public var artist: Swift.String
             /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/created_at`.
             public var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/episode_track`.
+            public var episodeTrack: Components.Schemas.PlaylistRadioEpisodeTrackRead?
             /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/id`.
             public var id: Swift.String
             /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/kind`.
@@ -3330,8 +3333,6 @@ extension Components {
             public var playback: Components.Schemas.PlaybackRead?
             /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/position`.
             public var position: Swift.Int
-            /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/radio_entry`.
-            public var radioEntry: Components.Schemas.PlaylistRadioEntryRead?
             /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/recording`.
             public var recording: Components.Schemas.PlayableRecordingRead?
             /// - Remark: Generated from `#/components/schemas/PlaylistItemRead/release_group`.
@@ -3347,12 +3348,12 @@ extension Components {
             /// - Parameters:
             ///   - artist:
             ///   - createdAt:
+            ///   - episodeTrack:
             ///   - id:
             ///   - kind:
             ///   - lengthMs:
             ///   - playback:
             ///   - position:
-            ///   - radioEntry:
             ///   - recording:
             ///   - releaseGroup:
             ///   - title:
@@ -3361,12 +3362,12 @@ extension Components {
             public init(
                 artist: Swift.String,
                 createdAt: Foundation.Date,
+                episodeTrack: Components.Schemas.PlaylistRadioEpisodeTrackRead? = nil,
                 id: Swift.String,
                 kind: Components.Schemas.PlaylistItemKind,
                 lengthMs: Swift.Int? = nil,
                 playback: Components.Schemas.PlaybackRead? = nil,
                 position: Swift.Int,
-                radioEntry: Components.Schemas.PlaylistRadioEntryRead? = nil,
                 recording: Components.Schemas.PlayableRecordingRead? = nil,
                 releaseGroup: Components.Schemas.ReleaseGroupRead? = nil,
                 title: Swift.String,
@@ -3375,12 +3376,12 @@ extension Components {
             ) {
                 self.artist = artist
                 self.createdAt = createdAt
+                self.episodeTrack = episodeTrack
                 self.id = id
                 self.kind = kind
                 self.lengthMs = lengthMs
                 self.playback = playback
                 self.position = position
-                self.radioEntry = radioEntry
                 self.recording = recording
                 self.releaseGroup = releaseGroup
                 self.title = title
@@ -3390,12 +3391,12 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case artist
                 case createdAt = "created_at"
+                case episodeTrack = "episode_track"
                 case id
                 case kind
                 case lengthMs = "length_ms"
                 case playback
                 case position
-                case radioEntry = "radio_entry"
                 case recording
                 case releaseGroup = "release_group"
                 case title
@@ -3420,35 +3421,35 @@ extension Components {
                 case itemIds = "item_ids"
             }
         }
-        /// A radio tracklist entry in a playlist, with its episode and show.
+        /// A radio episode track in a playlist, with its episode and show.
         ///
-        /// - Remark: Generated from `#/components/schemas/PlaylistRadioEntryRead`.
-        public struct PlaylistRadioEntryRead: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/PlaylistRadioEntryRead/entry`.
-            public var entry: Components.Schemas.RadioEpisodeTrackRead
-            /// - Remark: Generated from `#/components/schemas/PlaylistRadioEntryRead/episode`.
+        /// - Remark: Generated from `#/components/schemas/PlaylistRadioEpisodeTrackRead`.
+        public struct PlaylistRadioEpisodeTrackRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlaylistRadioEpisodeTrackRead/episode`.
             public var episode: Components.Schemas.RadioEpisodeRead
-            /// - Remark: Generated from `#/components/schemas/PlaylistRadioEntryRead/show`.
+            /// - Remark: Generated from `#/components/schemas/PlaylistRadioEpisodeTrackRead/show`.
             public var show: Components.Schemas.RadioShowRead
-            /// Creates a new `PlaylistRadioEntryRead`.
+            /// - Remark: Generated from `#/components/schemas/PlaylistRadioEpisodeTrackRead/track`.
+            public var track: Components.Schemas.RadioEpisodeTrackRead
+            /// Creates a new `PlaylistRadioEpisodeTrackRead`.
             ///
             /// - Parameters:
-            ///   - entry:
             ///   - episode:
             ///   - show:
+            ///   - track:
             public init(
-                entry: Components.Schemas.RadioEpisodeTrackRead,
                 episode: Components.Schemas.RadioEpisodeRead,
-                show: Components.Schemas.RadioShowRead
+                show: Components.Schemas.RadioShowRead,
+                track: Components.Schemas.RadioEpisodeTrackRead
             ) {
-                self.entry = entry
                 self.episode = episode
                 self.show = show
+                self.track = track
             }
             public enum CodingKeys: String, CodingKey {
-                case entry
                 case episode
                 case show
+                case track
             }
         }
         /// - Remark: Generated from `#/components/schemas/PlaylistRead`.
@@ -3695,6 +3696,8 @@ extension Components {
             public var endMs: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/RadioAppearanceRead/episode`.
             public var episode: Components.Schemas.RadioEpisodeRead
+            /// - Remark: Generated from `#/components/schemas/RadioAppearanceRead/episode_track_id`.
+            public var episodeTrackId: Swift.String
             /// - Remark: Generated from `#/components/schemas/RadioAppearanceRead/offset_is_estimate`.
             public var offsetIsEstimate: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/RadioAppearanceRead/playback`.
@@ -3707,83 +3710,50 @@ extension Components {
             public var show: Components.Schemas.RadioShowRead
             /// - Remark: Generated from `#/components/schemas/RadioAppearanceRead/start_ms`.
             public var startMs: Swift.Int?
-            /// - Remark: Generated from `#/components/schemas/RadioAppearanceRead/track_id`.
-            public var trackId: Swift.String
             /// Creates a new `RadioAppearanceRead`.
             ///
             /// - Parameters:
             ///   - endMs:
             ///   - episode:
+            ///   - episodeTrackId:
             ///   - offsetIsEstimate:
             ///   - playback:
             ///   - position:
             ///   - recording:
             ///   - show:
             ///   - startMs:
-            ///   - trackId:
             public init(
                 endMs: Swift.Int? = nil,
                 episode: Components.Schemas.RadioEpisodeRead,
+                episodeTrackId: Swift.String,
                 offsetIsEstimate: Swift.Bool,
                 playback: Components.Schemas.PlaybackRead? = nil,
                 position: Swift.Int,
                 recording: Components.Schemas.RecordingRead,
                 show: Components.Schemas.RadioShowRead,
-                startMs: Swift.Int? = nil,
-                trackId: Swift.String
+                startMs: Swift.Int? = nil
             ) {
                 self.endMs = endMs
                 self.episode = episode
+                self.episodeTrackId = episodeTrackId
                 self.offsetIsEstimate = offsetIsEstimate
                 self.playback = playback
                 self.position = position
                 self.recording = recording
                 self.show = show
                 self.startMs = startMs
-                self.trackId = trackId
             }
             public enum CodingKeys: String, CodingKey {
                 case endMs = "end_ms"
                 case episode
+                case episodeTrackId = "episode_track_id"
                 case offsetIsEstimate = "offset_is_estimate"
                 case playback
                 case position
                 case recording
                 case show
                 case startMs = "start_ms"
-                case trackId = "track_id"
             }
-        }
-        /// A radio tracklist entry (``GET /radio/episodes/{episode_id}`` has it).
-        ///
-        /// - Remark: Generated from `#/components/schemas/RadioEntryRefRead`.
-        public struct RadioEntryRefRead: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/RadioEntryRefRead/episode_id`.
-            public var episodeId: Swift.String
-            /// - Remark: Generated from `#/components/schemas/RadioEntryRefRead/track_id`.
-            public var trackId: Swift.String
-            /// Creates a new `RadioEntryRefRead`.
-            ///
-            /// - Parameters:
-            ///   - episodeId:
-            ///   - trackId:
-            public init(
-                episodeId: Swift.String,
-                trackId: Swift.String
-            ) {
-                self.episodeId = episodeId
-                self.trackId = trackId
-            }
-            public enum CodingKeys: String, CodingKey {
-                case episodeId = "episode_id"
-                case trackId = "track_id"
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/RadioEntryState`.
-        @frozen public enum RadioEntryState: String, Codable, Hashable, Sendable, CaseIterable {
-            case inLibrary = "in_library"
-            case excerptOnly = "excerpt_only"
-            case notMatched = "not_matched"
         }
         /// - Remark: Generated from `#/components/schemas/RadioEpisodeDetail`.
         public struct RadioEpisodeDetail: Codable, Hashable, Sendable {
@@ -3997,8 +3967,8 @@ extension Components {
                 case url
             }
         }
-        /// A tracklist entry: the station's text, the time range within the episode, and the
-        /// recording it was matched to.
+        /// A radio episode track (a tracklist row): the station's text, the time range
+        /// within the episode, and the recording it was matched to.
         ///
         /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead`.
         public struct RadioEpisodeTrackRead: Codable, Hashable, Sendable {
@@ -4029,7 +3999,7 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/start_ms`.
             public var startMs: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/state`.
-            public var state: Components.Schemas.RadioEntryState
+            public var state: Components.Schemas.RadioEpisodeTrackState
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/title_text`.
             public var titleText: Swift.String
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/updated_at`.
@@ -4067,7 +4037,7 @@ extension Components {
                 recording: Components.Schemas.RecordingRead? = nil,
                 sourceId: Swift.String? = nil,
                 startMs: Swift.Int? = nil,
-                state: Components.Schemas.RadioEntryState,
+                state: Components.Schemas.RadioEpisodeTrackState,
                 titleText: Swift.String,
                 updatedAt: Foundation.Date
             ) {
@@ -4106,6 +4076,37 @@ extension Components {
                 case titleText = "title_text"
                 case updatedAt = "updated_at"
             }
+        }
+        /// A radio episode track (``GET /radio/episodes/{episode_id}`` has it).
+        ///
+        /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRefRead`.
+        public struct RadioEpisodeTrackRefRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRefRead/episode_id`.
+            public var episodeId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRefRead/episode_track_id`.
+            public var episodeTrackId: Swift.String
+            /// Creates a new `RadioEpisodeTrackRefRead`.
+            ///
+            /// - Parameters:
+            ///   - episodeId:
+            ///   - episodeTrackId:
+            public init(
+                episodeId: Swift.String,
+                episodeTrackId: Swift.String
+            ) {
+                self.episodeId = episodeId
+                self.episodeTrackId = episodeTrackId
+            }
+            public enum CodingKeys: String, CodingKey {
+                case episodeId = "episode_id"
+                case episodeTrackId = "episode_track_id"
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackState`.
+        @frozen public enum RadioEpisodeTrackState: String, Codable, Hashable, Sendable, CaseIterable {
+            case inLibrary = "in_library"
+            case excerptOnly = "excerpt_only"
+            case notMatched = "not_matched"
         }
         /// Changes (PATCH): omitted fields stay as they are; ``null`` clears a nullable field.
         ///
@@ -4185,37 +4186,37 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/RadioMatchRead`.
         public struct RadioMatchRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RadioMatchRead/episode_track_id`.
+            public var episodeTrackId: Swift.String
             /// - Remark: Generated from `#/components/schemas/RadioMatchRead/offset_is_estimate`.
             public var offsetIsEstimate: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/RadioMatchRead/recording`.
             public var recording: Components.Schemas.EntityRead
             /// - Remark: Generated from `#/components/schemas/RadioMatchRead/start_ms`.
             public var startMs: Swift.Int?
-            /// - Remark: Generated from `#/components/schemas/RadioMatchRead/track_id`.
-            public var trackId: Swift.String
             /// Creates a new `RadioMatchRead`.
             ///
             /// - Parameters:
+            ///   - episodeTrackId:
             ///   - offsetIsEstimate:
             ///   - recording:
             ///   - startMs:
-            ///   - trackId:
             public init(
+                episodeTrackId: Swift.String,
                 offsetIsEstimate: Swift.Bool,
                 recording: Components.Schemas.EntityRead,
-                startMs: Swift.Int? = nil,
-                trackId: Swift.String
+                startMs: Swift.Int? = nil
             ) {
+                self.episodeTrackId = episodeTrackId
                 self.offsetIsEstimate = offsetIsEstimate
                 self.recording = recording
                 self.startMs = startMs
-                self.trackId = trackId
             }
             public enum CodingKeys: String, CodingKey {
+                case episodeTrackId = "episode_track_id"
                 case offsetIsEstimate = "offset_is_estimate"
                 case recording
                 case startMs = "start_ms"
-                case trackId = "track_id"
             }
         }
         /// - Remark: Generated from `#/components/schemas/RadioShowDetail`.
@@ -4387,41 +4388,41 @@ extension Components {
                 case name
             }
         }
-        /// The radio entry a slice plays.
+        /// The radio episode track a slice plays.
         ///
         /// - Remark: Generated from `#/components/schemas/RadioSliceRead`.
         public struct RadioSliceRead: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/RadioSliceRead/episode`.
             public var episode: Components.Schemas.RadioEpisodeRead
+            /// - Remark: Generated from `#/components/schemas/RadioSliceRead/episode_track_id`.
+            public var episodeTrackId: Swift.String
             /// - Remark: Generated from `#/components/schemas/RadioSliceRead/offset_is_estimate`.
             public var offsetIsEstimate: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/RadioSliceRead/show`.
             public var show: Components.Schemas.RadioShowRead
-            /// - Remark: Generated from `#/components/schemas/RadioSliceRead/track_id`.
-            public var trackId: Swift.String
             /// Creates a new `RadioSliceRead`.
             ///
             /// - Parameters:
             ///   - episode:
+            ///   - episodeTrackId:
             ///   - offsetIsEstimate:
             ///   - show:
-            ///   - trackId:
             public init(
                 episode: Components.Schemas.RadioEpisodeRead,
+                episodeTrackId: Swift.String,
                 offsetIsEstimate: Swift.Bool,
-                show: Components.Schemas.RadioShowRead,
-                trackId: Swift.String
+                show: Components.Schemas.RadioShowRead
             ) {
                 self.episode = episode
+                self.episodeTrackId = episodeTrackId
                 self.offsetIsEstimate = offsetIsEstimate
                 self.show = show
-                self.trackId = trackId
             }
             public enum CodingKeys: String, CodingKey {
                 case episode
+                case episodeTrackId = "episode_track_id"
                 case offsetIsEstimate = "offset_is_estimate"
                 case show
-                case trackId = "track_id"
             }
         }
         /// - Remark: Generated from `#/components/schemas/RadioStation`.

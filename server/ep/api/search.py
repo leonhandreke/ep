@@ -113,7 +113,7 @@ def search_library(
             _, entry = radio[hit.entity.id]
             if entry.recording is not None:
                 match = RadioMatchRead(
-                    track_id=entry.id,
+                    episode_track_id=entry.id,
                     recording=entity_read(entry.recording, albums),
                     start_ms=entry.source.start_ms if entry.source is not None else None,
                     offset_is_estimate=entry.offset_is_estimate,

@@ -403,9 +403,10 @@ class IncomingRadioEpisode(Model):
     moods: list[str] = Field(default_factory=list)
 
 
-class IncomingRadioEntry(Model):
-    """A tracklist entry: the station's text, and the loose track (``track_key``) that
-    maps it to a recording and, with a time range, to a slice of the episode file."""
+class IncomingRadioEpisodeTrack(Model):
+    """A radio episode track (a tracklist row): the station's text, and the loose
+    track (``track_key``) that maps it to a recording and, with a time range, to a
+    slice of the episode file."""
 
     position: int
     track_key: str
@@ -422,7 +423,7 @@ class IncomingRadio(Model):
     episode: IncomingRadioEpisode
     # The episode's audio (``Proposal.media``).
     medium_key: str
-    entries: list[IncomingRadioEntry] = Field(default_factory=list)
+    entries: list[IncomingRadioEpisodeTrack] = Field(default_factory=list)
 
 
 class Proposal(Model):

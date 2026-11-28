@@ -115,8 +115,8 @@ def test_play_states(
     states = [t["playability"]["state"] for t in tracks]
     assert states == ["file", "slice", "radio_excerpt", "file_missing", "link_only", "no_source"]
     by_title = {t["recording"]["title"]: t["playability"] for t in tracks}
-    assert by_title["Excerpt"]["radio_entry"] == {
-        "track_id": str(entry.id),
+    assert by_title["Excerpt"]["episode_track"] == {
+        "episode_track_id": str(entry.id),
         "episode_id": str(entry.episode_id),
     }
     assert by_title["Missing"]["playback"] is None
@@ -350,7 +350,7 @@ def test_search_groups_counts_radio_and_tags(
     [album] = [h for h in hits if h["type"] == "release_group"]
     assert (album["track_count"], album["release_group_type"]) == (1, "album")
     [episode] = [h for h in hits if h["type"] == "radio_episode"]
-    assert episode["radio_match"]["track_id"] == str(entry.id)
+    assert episode["radio_match"]["episode_track_id"] == str(entry.id)
     assert episode["radio_match"]["recording"]["title"] == "Cocoon"
     assert episode["radio_match"]["start_ms"] == 2000
     [artist] = client.get("/search", params={"q": "bjork", "types": "artist"}).json()

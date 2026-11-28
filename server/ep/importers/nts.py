@@ -64,8 +64,8 @@ from ep.importers.proposal import (
     IncomingImage,
     IncomingMedium,
     IncomingRadio,
-    IncomingRadioEntry,
     IncomingRadioEpisode,
+    IncomingRadioEpisodeTrack,
     IncomingRadioShow,
     IncomingTrack,
     Issue,
@@ -295,7 +295,7 @@ class NtsImporter(Importer):
                     start, end = track.start_ms, track.end_ms
             proposal.loose_tracks.append(track)
             proposal.radio.entries.append(
-                IncomingRadioEntry(
+                IncomingRadioEpisodeTrack(
                     position=position,
                     track_key=track.key,
                     artist_text=artist,

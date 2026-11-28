@@ -19,10 +19,10 @@ from ep.api.deps import PAGED, PageDep, SessionDep, SettingsDep, get_or_404, get
 from ep.api.errors import CONFLICT, NOT_FOUND, unprocessable
 from ep.api.schemas import (
     RadioAppearanceRead,
-    RadioEntryState,
     RadioEpisodeDetail,
     RadioEpisodeRead,
     RadioEpisodeTrackRead,
+    RadioEpisodeTrackState,
     RadioEpisodeTrackUpdate,
     RadioEpisodeUpdate,
     RadioShowDetail,
@@ -194,11 +194,11 @@ class EntryPlaybacks:
         source = track.source
         library = self.library.get(track.recording_id) if track.recording_id else None
         if library is not None:
-            state = RadioEntryState.in_library
+            state = RadioEpisodeTrackState.in_library
         elif track.recording_id is not None:
-            state = RadioEntryState.excerpt_only
+            state = RadioEpisodeTrackState.excerpt_only
         else:
-            state = RadioEntryState.not_matched
+            state = RadioEpisodeTrackState.not_matched
         return RadioEpisodeTrackRead(
             state=state,
             id=track.id,
@@ -386,7 +386,7 @@ def _appearances(session: Session, recordings: ColumnElement[bool]) -> list[Radi
         source = track.source
         reads.append(
             RadioAppearanceRead(
-                track_id=track.id,
+                episode_track_id=track.id,
                 position=track.position,
                 start_ms=source.start_ms if source is not None else None,
                 end_ms=source.end_ms if source is not None else None,

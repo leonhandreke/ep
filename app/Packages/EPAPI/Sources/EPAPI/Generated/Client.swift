@@ -4837,9 +4837,9 @@ public struct Client: APIProtocol {
     /// List Playlists
     ///
     /// All playlists, by name (not paged). With ``recording_id`` and/or
-    /// ``radio_entry_id``, only those that contain the recording (as a recording item, not
-    /// as a radio entry matched to it) or the radio entry, each with the ids of the items
-    /// that are it (``matching_item_ids``).
+    /// ``episode_track_id``, only those that contain the recording (as a recording item,
+    /// not as a radio episode track matched to it) or the radio episode track, each with
+    /// the ids of the items that are it (``matching_item_ids``).
     ///
     /// - Remark: HTTP `GET /playlists`.
     /// - Remark: Generated from `#/paths//playlists/get(list_playlists)`.
@@ -4868,8 +4868,8 @@ public struct Client: APIProtocol {
                     in: &request,
                     style: .form,
                     explode: true,
-                    name: "radio_entry_id",
-                    value: input.query.radioEntryId
+                    name: "episode_track_id",
+                    value: input.query.episodeTrackId
                 )
                 converter.setAcceptHeader(
                     in: &request.headerFields,
@@ -5339,10 +5339,11 @@ public struct Client: APIProtocol {
     }
     /// Add Playlist Item
     ///
-    /// Add a recording (from an album: with its ``track_id``) or a radio entry, before
-    /// the item at ``position`` (default: at the end). The same thing may be in a playlist
-    /// more than once. 422 for an unknown recording, track or entry, a track of another
-    /// recording, or an entry without a time range (no slice: it could not play).
+    /// Add a recording (from an album: with its ``track_id``) or a radio episode track,
+    /// before the item at ``position`` (default: at the end). The same thing may be in a
+    /// playlist more than once. 422 for an unknown recording, track or episode track, a
+    /// track of another recording, or an episode track without a time range (no slice: it
+    /// could not play).
     ///
     /// - Remark: HTTP `POST /playlists/{id}/items`.
     /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)`.

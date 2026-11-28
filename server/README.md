@@ -606,9 +606,9 @@ docker rm -f ep-harness-db && rm -rf "$D"     # tear down
   (`ep.radio.delete_unused_recordings`, like an annotated one); an episode re-imported
   keeps its entries (by position) and so their items, an entry NTS dropped goes.
 - Endpoints (`ep.api.playlists`, not paged): `GET /playlists` (by name ignoring case;
-  `recording_id`/`radio_entry_id` filter to the playlists containing it, with
+  `recording_id`/`episode_track_id` filter to the playlists containing it, with
   `matching_item_ids`), `POST`, `GET/PATCH/DELETE /playlists/{id}`,
-  `POST /playlists/{id}/items` (`recording_id` and/or `track_id`, or `radio_entry_id`;
+  `POST /playlists/{id}/items` (`recording_id` and/or `track_id`, or `episode_track_id`;
   `position`: insert before, default and past the end append; an entry without a
   slice, which could never play, is a 422), `DELETE /playlists/{id}/items?item_id=…`
   (repeated, at least one: removes them all or, if any is not an item of the playlist,

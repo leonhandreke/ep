@@ -445,7 +445,7 @@ def test_radio_endpoints(
     assert appearance["show"]["id"] == show["id"]
     assert (appearance["position"], appearance["start_ms"]) == (5, 1044000)
     by_artist = client.get(f"/artists/{library['kozelek']['id']}/radio-appearances").json()
-    assert [a["track_id"] for a in by_artist] == [appearance["track_id"]]
+    assert [a["episode_track_id"] for a in by_artist] == [appearance["episode_track_id"]]
     assert client.get(f"/recordings/{uuid.uuid4()}/radio-appearances").status_code == 404
 
     # Search and resolve.

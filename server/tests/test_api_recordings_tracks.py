@@ -20,7 +20,7 @@ def test_create_and_get_recording(client: TestClient) -> None:
     no_source = {
         "state": "no_source",
         "playback": None,
-        "radio_entry": None,
+        "episode_track": None,
         "link": None,
         "missing_file_source_id": None,
     }

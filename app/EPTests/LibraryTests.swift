@@ -74,7 +74,7 @@ nonisolated enum LibraryFixtures {
     static func playability(_ state: String, link: String? = nil) -> String {
         let linkJSON = link.map { #"{"source_id": "s", "kind": "\#($0)", "url": "https://x"}"# } ?? "null"
         return
-            #"{"state": "\#(state)", "playback": null, "radio_entry": null, "link": \#(linkJSON), "missing_file_source_id": null}"#
+            #"{"state": "\#(state)", "playback": null, "episode_track": null, "link": \#(linkJSON), "missing_file_source_id": null}"#
     }
 
     static func recording(_ id: String, _ title: String, credit: String) -> String {

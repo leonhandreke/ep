@@ -206,6 +206,6 @@ extension Components.Schemas.PlaylistItemCreate {
 
     /// A radio tracklist entry: only its part of the episode plays.
     init(radioEntry id: String) {
-        self.init(radioEntryId: id)
+        self.init(episodeTrackId: id)
     }
 }
