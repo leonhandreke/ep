@@ -13,6 +13,7 @@ from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND
 from ep.api.external_ids import add_external_id_routes
 from ep.api.reads.orders import release_group_order
 from ep.api.reads.playback import playability_read
+from ep.api.reads.radio import artist_appearances
 from ep.api.schemas import (
     ArtistCountsRead,
     ArtistCreate,
@@ -21,6 +22,7 @@ from ep.api.schemas import (
     ArtistRead,
     ArtistUpdate,
     PlayableRecordingRead,
+    RadioAppearanceRead,
     RecordingRead,
     ReleaseGroupRead,
     ServiceLinkRead,
@@ -48,6 +50,9 @@ from ep.radio import (
 from ep.service_links import artist_links
 
 router = APIRouter(prefix="/artists", tags=["artists"])
+# The radio appearances, under the radio tag and listed after the radio routes (the
+# order of the OpenAPI document): included in ``ep.api`` after ``radio.router``.
+radio_router = APIRouter(tags=["radio"])
 
 
 def _credit_ids(artist_id: uuid.UUID):
@@ -336,3 +341,10 @@ def list_artist_links(
     except MusicBrainzError as e:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(e)) from e
     return [ServiceLinkRead.model_validate(link, from_attributes=True) for link in links]
+
+
+@radio_router.get("/artists/{id}/radio-appearances", responses=NOT_FOUND)
+def list_artist_radio_appearances(id: uuid.UUID, session: SessionDep) -> list[RadioAppearanceRead]:
+    """The radio episodes that played recordings credited to this artist, newest first."""
+    get_or_404(session, Artist, id)
+    return artist_appearances(session, id)

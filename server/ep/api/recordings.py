@@ -11,9 +11,11 @@ from ep.api.errors import CONFLICT, NOT_FOUND, unprocessable
 from ep.api.external_ids import add_external_id_routes
 from ep.api.reads.orders import release_group_order
 from ep.api.reads.playback import playability_read
+from ep.api.reads.radio import recording_appearances
 from ep.api.schemas import (
     FileRead,
     PreferredSourceWrite,
+    RadioAppearanceRead,
     RadioEpisodeRead,
     RadioShowRead,
     RadioSliceRead,
@@ -57,6 +59,9 @@ from ep.playback import (
 from ep.settings import Settings
 
 router = APIRouter(prefix="/recordings", tags=["recordings"])
+# The radio appearances, under the radio tag and listed after the radio routes (the
+# order of the OpenAPI document): included in ``ep.api`` after ``radio.router``.
+radio_router = APIRouter(tags=["radio"])
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, responses=CONFLICT)
@@ -345,3 +350,12 @@ def _recording_source_read(
 
 
 add_external_id_routes(router, Recording, EntityType.recording, "")
+
+
+@radio_router.get("/recordings/{id}/radio-appearances", responses=NOT_FOUND)
+def list_recording_radio_appearances(
+    id: uuid.UUID, session: SessionDep
+) -> list[RadioAppearanceRead]:
+    """The radio episodes that played this recording, newest first, with the time."""
+    get_or_404(session, Recording, id)
+    return recording_appearances(session, id)

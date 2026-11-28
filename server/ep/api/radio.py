@@ -19,9 +19,8 @@ from ep.api.deps import PAGED, PageDep, SessionDep, SettingsDep, get_or_404, get
 from ep.api.errors import CONFLICT, NOT_FOUND, unprocessable
 from ep.api.reads.orders import episode_order
 from ep.api.reads.playback import playback_read
-from ep.api.reads.radio import EpisodeTrackPlaybacks, artist_appearances, recording_appearances
+from ep.api.reads.radio import EpisodeTrackPlaybacks
 from ep.api.schemas import (
-    RadioAppearanceRead,
     RadioEpisodeDetail,
     RadioEpisodeRead,
     RadioEpisodeTrackRead,
@@ -32,7 +31,6 @@ from ep.api.schemas import (
     RadioShowUpdate,
 )
 from ep.models import (
-    Artist,
     ArtistCredit,
     RadioEpisode,
     RadioEpisodeTrack,
@@ -47,8 +45,6 @@ from ep.radio import delete_episode, delete_show, delete_unused_recordings, radi
 from ep.settings import Settings
 
 router = APIRouter(prefix="/radio", tags=["radio"])
-# ``/recordings/{id}/radio-appearances`` and ``/artists/{id}/radio-appearances``.
-appearances_router = APIRouter(tags=["radio"])
 
 
 def _remove_files(files: Sequence[Path]) -> None:
@@ -251,22 +247,3 @@ def _new_slice(session: Session, track: RadioEpisodeTrack, start_ms: int | objec
     session.add(source)
     track.source = source
     return source
-
-
-# Appearances
-
-
-@appearances_router.get("/recordings/{id}/radio-appearances", responses=NOT_FOUND)
-def list_recording_radio_appearances(
-    id: uuid.UUID, session: SessionDep
-) -> list[RadioAppearanceRead]:
-    """The radio episodes that played this recording, newest first, with the time."""
-    get_or_404(session, Recording, id)
-    return recording_appearances(session, id)
-
-
-@appearances_router.get("/artists/{id}/radio-appearances", responses=NOT_FOUND)
-def list_artist_radio_appearances(id: uuid.UUID, session: SessionDep) -> list[RadioAppearanceRead]:
-    """The radio episodes that played recordings credited to this artist, newest first."""
-    get_or_404(session, Artist, id)
-    return artist_appearances(session, id)
