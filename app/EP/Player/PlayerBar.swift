@@ -155,8 +155,8 @@ private struct Transport: View {
             } label: {
                 Image(systemName: "backward.end.fill").font(.system(size: 13))
             }
-            .accessibilityLabel(hasEntries ? "Previous entry" : "Previous")
-            .help(hasEntries ? "Previous entry" : "Previous")
+            .accessibilityLabel(hasEntries ? "Previous track" : "Previous")
+            .help(hasEntries ? "Previous track" : "Previous")
             .accessibilityIdentifier("player.previous")
 
             Button {
@@ -177,8 +177,8 @@ private struct Transport: View {
             } label: {
                 Image(systemName: "forward.end.fill").font(.system(size: 13))
             }
-            .accessibilityLabel(hasEntries ? "Next entry" : "Next")
-            .help(hasEntries ? "Next entry" : "Next")
+            .accessibilityLabel(hasEntries ? "Next track" : "Next")
+            .help(hasEntries ? "Next track" : "Next")
             .accessibilityIdentifier("player.next")
         }
         .buttonStyle(.plain)

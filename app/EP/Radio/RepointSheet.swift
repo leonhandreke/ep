@@ -18,7 +18,7 @@ struct RepointSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Match “\(track.artistText) — \(track.titleText)”")
                 .font(Typography.panelTitle)
-            Text("Choose the library recording this entry played. The entry’s excerpt moves with it.")
+            Text("Choose the library recording this track played. The track’s excerpt moves with it.")
                 .font(Typography.secondary)
                 .foregroundStyle(Palette.text2)
             TextField("Search recordings", text: $text)

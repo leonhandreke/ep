@@ -256,7 +256,7 @@ private struct EpisodeRow: View {
 
 // MARK: - Tracklist
 
-/// Header "14 Mar 2025 — Homage to the night shift" / "31 entries · 2:00:00 · 22 matched";
+/// Header "14 Mar 2025 — Homage to the night shift" / "31 tracks · 2:00:00 · 22 matched";
 /// 26 pt rows on the grid `64 1fr 1.3fr 120`: time, artist, title, state. Matched tracks'
 /// artist and title have a link icon each that shows them in the Library. Double-click or Return plays the episode
 /// from the track; the track playing now shows the bars.

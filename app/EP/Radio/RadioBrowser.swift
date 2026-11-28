@@ -153,7 +153,7 @@ final class RadioBrowser: HistoryNavigating {
                 await episodeTask?.value
             } catch {
                 guard !ServerConnection.isCancellation(error) else { return }
-                trackError = String(localized: "Couldn’t change the entry.")
+                trackError = String(localized: "Couldn’t change the track.")
                 connection.reportFailure(error)
             }
         }
@@ -281,12 +281,12 @@ enum RadioFormat {
             .joined(separator: " · ")
     }
 
-    /// "31 entries · 2:00:00 · 22 matched".
+    /// "31 tracks · 2:00:00 · 22 matched".
     static func tracklistMeta(_ episode: Components.Schemas.RadioEpisodeDetail) -> String {
         let count = episode.tracks.count
         let matched = episode.tracks.filter { $0.recording != nil }.count
         return [
-            count == 1 ? String(localized: "1 entry") : String(localized: "\(count) entries"),
+            count == 1 ? String(localized: "1 track") : String(localized: "\(count) tracks"),
             LibraryFormat.duration(ms: episode.durationMs),
             String(localized: "\(matched) matched"),
         ]

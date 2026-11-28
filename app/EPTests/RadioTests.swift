@@ -81,7 +81,7 @@ struct RadioBrowserTests {
         await radio.settle()
         try #require(radio.tracks.count == 2)
         #expect(radio.tracks.map(\.id) == ["t1", "t2"])
-        #expect(RadioFormat.tracklistMeta(try #require(radio.episode)) == "2 entries · 1:00 · 1 matched")
+        #expect(RadioFormat.tracklistMeta(try #require(radio.episode)) == "2 tracks · 1:00 · 1 matched")
         #expect(RadioFormat.time(radio.tracks[1]) == "~0:15")
         #expect(RadioFormat.state(radio.tracks[1]) == "not matched · est. time")
         #expect(RadioFormat.state(radio.tracks[0]) == "in library, no file")

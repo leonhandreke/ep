@@ -45,7 +45,7 @@ final class ReviewModel {
         var options: [Option] = []
         /// What the item is matched to, for one without a question.
         var outcome: String?
-        /// "ENTRY 4 OF 31 · 10:02".
+        /// "TRACK 4 OF 31 · 10:02".
         var eyebrow: String
         /// The incoming side of the comparison: label → value.
         var incoming: [(String, String)] = []
@@ -135,7 +135,7 @@ final class ReviewModel {
         return row.options.first { $0.id == id }
     }
 
-    /// "31 entries · 26 matched confidently · 5 need a decision".
+    /// "31 tracks · 26 matched confidently · 5 need a decision".
     var headline: (items: String, decisions: String?) {
         guard let job else { return ("", nil) }
         let proposal = job.proposal
@@ -147,7 +147,7 @@ final class ReviewModel {
                 !questioned.contains($0.key) && Self.isMatched($0.target)
             }.count
             items = String(
-                localized: "\(radio.entries.count) entries · \(confident) matched confidently")
+                localized: "\(radio.entries.count) tracks · \(confident) matched confidently")
         } else {
             let count = Self.tracks(of: proposal).count
             items = count == 1 ? String(localized: "1 track") : String(localized: "\(count) tracks")
@@ -473,7 +473,7 @@ final class ReviewModel {
             let estimate = entry?.offsetIsEstimate ?? false
             let eyebrow =
                 radio
-                ? String(localized: "Entry \(position) of \(tracks.count)")
+                ? String(localized: "Track \(position) of \(tracks.count)")
                     + (time.map { " · \(estimate ? "~" : "")\($0)" } ?? "")
                 : String(localized: "Track \(position) of \(tracks.count)")
             return (title, time, estimate, eyebrow.uppercased())

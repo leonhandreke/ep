@@ -427,7 +427,7 @@ struct ReviewModelTests {
         #expect(model.pick(for: answered)?.choice == .createNew && answered.timeIsEstimate)
         let matched = try #require(model.rows.last)
         #expect(matched.issue == nil && matched.outcome == "In library — Jóga")
-        #expect(model.headline.items == "5 entries · 1 matched confidently")
+        #expect(model.headline.items == "5 tracks · 1 matched confidently")
         #expect(model.headline.decisions == "3 need a decision")
     }
 
