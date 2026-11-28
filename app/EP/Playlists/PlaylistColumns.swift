@@ -154,7 +154,7 @@ private struct PlaylistRow: View {
 
 private struct PlaylistItemsColumn: View {
     @Environment(PlaylistBrowser.self) private var browser
-    @Environment(\.openEntity) private var openEntity
+    @Environment(WindowModel.self) private var window: WindowModel?
     @FocusState private var focused: Bool
 
     private var store: PlaylistStore { browser.store }
@@ -247,7 +247,7 @@ private struct PlaylistItemsColumn: View {
                     .disabled(item.playback == nil)
                 if let target = Self.target(of: item) {
                     Button(item.episodeTrack == nil ? "Show in Library" : "Show in Radio") {
-                        openEntity?(target, newWindow: false)
+                        window?.open(target, newWindow: false)
                     }
                 }
                 Divider()

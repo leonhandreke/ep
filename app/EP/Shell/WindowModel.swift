@@ -1,6 +1,6 @@
 import EPAPI
-import Foundation
 import Observation
+import SwiftUI
 
 /// One main window's state (decision 13: each window has its own): its navigation
 /// history, the Library, Radio and Playlists browsers, the detail panels and the search
@@ -25,11 +25,24 @@ final class WindowModel {
 
     /// The edit, create, MusicBrainz, import or review sheet over this window.
     var sheet: WindowSheet?
+    /// Whether the search palette is open.
+    var searchOpen = false
+    /// What this window was opened to show (⌥⌘-click), shown once connected.
+    @ObservationIgnored private var pendingTarget: OpenTarget?
+    /// Opens another main window (⌥⌘-click); set by `MainWindow`, which has it from the
+    /// environment.
+    @ObservationIgnored var openWindow: OpenWindowAction?
 
+    @ObservationIgnored private let player: Player
     @ObservationIgnored private let imports: ImportStore
 
-    init(connection: ServerConnection, player: Player, playlists: PlaylistStore, imports: ImportStore) {
+    init(
+        connection: ServerConnection, player: Player, playlists: PlaylistStore, imports: ImportStore,
+        initialTarget: OpenTarget? = nil
+    ) {
+        self.player = player
         self.imports = imports
+        pendingTarget = initialTarget
         let navigation = WindowNavigation()
         self.navigation = navigation
         let artists = ArtistList(connection: connection)
@@ -53,6 +66,62 @@ final class WindowModel {
 
     /// The view shown: part of the window's location.
     var section: AppSection { navigation.location.section }
+
+    // MARK: - Opening
+
+    /// Opens a link, backlink, search result, radio appearance or the player's title: here
+    /// (the view switches with the navigation, one entry of the window's history), or in a
+    /// new main window with its own history (⌥⌘-click, decision 13).
+    func open(_ target: OpenTarget, newWindow: Bool = false) {
+        if newWindow {
+            openWindow?(id: "main", value: WindowTarget(target: target))
+        } else if let entity = target.entity.libraryEntity {
+            browser.navigate(to: entity)
+        } else {
+            radio.navigate(to: target)
+        }
+    }
+
+    /// What the window was opened to show (⌥⌘-click), once: after the first connect.
+    func openPendingTarget() {
+        guard let target = pendingTarget else { return }
+        pendingTarget = nil
+        open(target)
+    }
+
+    /// Something just created: shown in the Library.
+    func show(_ created: CreatedEntity) {
+        open(OpenTarget(entity: created.ref))
+    }
+
+    /// "Show playing" (⌘L, the player's title): an episode played from the Radio view in
+    /// the Radio view at the entry playing; anything else in the Library. The view switches
+    /// with the navigation, as one history entry.
+    func showPlaying() {
+        if let target = player.radioTarget {
+            radio.navigate(to: target)
+        } else if let target = player.libraryTarget {
+            browser.navigate(to: target)
+        }
+    }
+
+    // MARK: - Search
+
+    /// Opens the search palette (⌘K, ⌘F, the toolbar's field).
+    func openSearch() {
+        if !searchOpen {
+            search.filter(by: nil)
+        }
+        searchOpen = true
+    }
+
+    /// A click on a tag chip: the palette filtered to the tag, with nothing typed
+    /// (decision 7).
+    func showTag(_ tag: Components.Schemas.TagRead) {
+        search.update("")
+        search.filter(by: tag)
+        searchOpen = true
+    }
 
     // MARK: - Sheets
 

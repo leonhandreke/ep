@@ -43,10 +43,6 @@ struct MainWindow: View {
     @State private var model: WindowModel
     /// The playlist name prompt over this window.
     @State private var playlistNamePrompt: PlaylistNamePrompt?
-    /// The search palette (⌘K, ⌘F) while open.
-    @State private var searchOpen = false
-    /// What this window was opened to show (⌥⌘-click), shown once connected.
-    @State private var pendingTarget: OpenTarget?
     /// Tells this window apart for the import toast, which shows in the active window only.
     @State private var windowID = UUID()
     @Environment(\.openWindow) private var openWindow
@@ -56,9 +52,8 @@ struct MainWindow: View {
     /// Detail panel height in points; 0 until first laid out (then half the space).
     @SceneStorage("detailPanelsHeight") private var detailPanelsHeight: Double = 0
 
-    init(model: WindowModel, initialTarget: OpenTarget? = nil) {
+    init(model: WindowModel) {
         _model = State(initialValue: model)
-        _pendingTarget = State(initialValue: initialTarget)
     }
 
     private var navigation: WindowNavigation { model.navigation }
@@ -84,8 +79,8 @@ struct MainWindow: View {
             .overlay(alignment: .bottomTrailing) { toast }
             .animation(.easeOut(duration: 0.2), value: imports.toast)
             .overlay {
-                if searchOpen {
-                    SearchPalette(store: model.search) { searchOpen = false }
+                if model.searchOpen {
+                    SearchPalette(store: model.search) { model.searchOpen = false }
                 }
             }
             .background { PasteLinkMonitor { link in model.openImport(link: link) } }
@@ -99,7 +94,10 @@ struct MainWindow: View {
             .frame(minWidth: WindowMetrics.minimumWidth, minHeight: WindowMetrics.minimumHeight)
             .navigationTitle("EP")
             // The restored window's view; afterwards the history's view is the one kept.
-            .onAppear { navigation.restore(section: storedSection) }
+            .onAppear {
+                navigation.restore(section: storedSection)
+                model.openWindow = openWindow
+            }
             .onChange(of: navigation.location.section) { _, section in storedSection = section }
     }
 
@@ -125,7 +123,7 @@ struct MainWindow: View {
                     // §11.2: what was last loaded stays visible, at 55 % opacity.
                     .opacity(connection.isOffline ? 0.55 : 1)
             }
-            PlayerBar(showPlaying: showPlaying)
+            PlayerBar(showPlaying: model.showPlaying)
         }
     }
 
@@ -149,23 +147,25 @@ struct MainWindow: View {
 
     private var listsAndDetailPanels: some View {
         GeometryReader { geometry in
-                let available = geometry.size.height - Metrics.dividerHeight
-                let panels = clampedPanelsHeight(available: available)
-                VStack(spacing: 0) {
-                    ListColumns(section: section)
-                        .frame(maxHeight: .infinity)
-                    if detailPanelsCollapsed {
-                        DetailPanels(
-                            section: section, collapsed: $detailPanelsCollapsed, details: details)
-                        .frame(height: Metrics.panelHeaderHeight)
-                    } else {
-                        DetailDivider(height: panels, available: available) { detailPanelsHeight = $0 }
-                        DetailPanels(
-                            section: section, collapsed: $detailPanelsCollapsed, details: details)
-                        .frame(height: panels)
-                    }
+            let available = geometry.size.height - Metrics.dividerHeight
+            let panels = clampedPanelsHeight(available: available)
+            VStack(spacing: 0) {
+                ListColumns(section: section)
+                    .frame(maxHeight: .infinity)
+                if detailPanelsCollapsed {
+                    DetailPanels(
+                        section: section, collapsed: $detailPanelsCollapsed, details: details
+                    )
+                    .frame(height: Metrics.panelHeaderHeight)
+                } else {
+                    DetailDivider(height: panels, available: available) { detailPanelsHeight = $0 }
+                    DetailPanels(
+                        section: section, collapsed: $detailPanelsCollapsed, details: details
+                    )
+                    .frame(height: panels)
                 }
             }
+        }
     }
 
     /// Environment, sheets, toolbar, focused values and reloads.
@@ -178,21 +178,19 @@ struct MainWindow: View {
             .environment(model)
             .environment(\.askPlaylistName) { playlistNamePrompt = $0 }
             .environment(\.openPlaylist) { playlistBrowser.navigate(to: $0) }
-            .environment(\.openEntity, OpenEntityAction(handler: open))
-            .environment(\.showTag) { tag in openSearch(tag: tag) }
             .sheet(item: $model.sheet) { sheet in
                 sheetView(sheet)
             }
             .toolbar {
                 MainToolbar(
-                    section: sectionBinding, history: navigation, search: { openSearch(tag: nil) },
+                    section: sectionBinding, history: navigation, search: model.openSearch,
                     importer: { model.openImport(link: nil) })
             }
             .toolbarBackground(Palette.bar, for: .windowToolbar)
             .focusedSceneValue(\.detailPanelsCollapsed, $detailPanelsCollapsed)
             .focusedSceneValue(\.history, navigation)
-            .focusedSceneValue(\.showPlaying, showPlaying)
-            .focusedSceneValue(\.openSearch) { openSearch(tag: nil) }
+            .focusedSceneValue(\.showPlaying, model.showPlaying)
+            .focusedSceneValue(\.openSearch, model.openSearch)
             .focusedSceneValue(\.newEntity) { kind in model.newEntity(kind) }
             .focusedSceneValue(\.section, sectionBinding)
             .focusedSceneValue(\.importClipboardLink) {
@@ -205,10 +203,7 @@ struct MainWindow: View {
                 guard connected else { return }
                 reloadLibrary()
                 imports.refresh()
-                if let target = pendingTarget {
-                    pendingTarget = nil
-                    open(target, newWindow: false)
-                }
+                model.openPendingTarget()
             }
             // The panels follow the selection; a track's note and tags are its recording's.
             .onChange(of: browser.location.artistID, initial: true) { _, id in details.show(artistID: id) }
@@ -238,7 +233,7 @@ struct MainWindow: View {
     }
 
     @ViewBuilder private func sheetView(_ sheet: WindowSheet) -> some View {
-        let done = sheet.done ?? { created in show(created) }
+        let done = sheet.done ?? model.show
         switch sheet.kind {
         case .edit(let target):
             EditSheet(target: target) { reloadLibrary() }
@@ -258,38 +253,10 @@ struct MainWindow: View {
                 review: { id in model.present(WindowSheet(kind: .review(jobID: id))) },
                 showExisting: { ref in
                     model.sheet = nil
-                    open(OpenTarget(entity: ref), newWindow: false)
+                    model.open(OpenTarget(entity: ref))
                 })
         case .review(let jobID):
             ReviewSheet(jobID: jobID) { job in imports.started(job) }
-        }
-    }
-
-    /// Something just created: shown in the Library.
-    private func show(_ created: CreatedEntity) {
-        open(OpenTarget(entity: created.ref), newWindow: false)
-    }
-
-    /// Opens the search palette; a tag click opens it filtered to the tag, with nothing
-    /// typed (decision 7).
-    private func openSearch(tag: Components.Schemas.TagRead?) {
-        if let tag {
-            model.search.update("")
-            model.search.filter(by: tag)
-        } else if !searchOpen {
-            model.search.filter(by: nil)
-        }
-        searchOpen = true
-    }
-
-    /// "Show playing" (⌘L, the player's title): an episode played from the Radio view in
-    /// the Radio view at the entry playing; anything else in the Library. The view switches
-    /// with the navigation, as one history entry.
-    private func showPlaying() {
-        if let target = player.radioTarget {
-            radio.navigate(to: target)
-        } else if let target = player.libraryTarget {
-            browser.navigate(to: target)
         }
     }
 
@@ -315,19 +282,6 @@ struct MainWindow: View {
             }
         case .rename(let id):
             Task { await store.rename(id, to: name) }
-        }
-    }
-
-    /// Opens a link, backlink or radio appearance target (`OpenEntityAction`): here (the
-    /// view switches with the navigation, one entry of the window's history), or in a new
-    /// main window with its own history (⌥⌘-click, decision 13).
-    private func open(_ target: OpenTarget, newWindow: Bool) {
-        if newWindow {
-            openWindow(id: "main", value: WindowTarget(target: target))
-        } else if let entity = target.entity.libraryEntity {
-            browser.navigate(to: entity)
-        } else {
-            radio.navigate(to: target)
         }
     }
 

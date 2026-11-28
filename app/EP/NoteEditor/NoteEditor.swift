@@ -12,14 +12,13 @@ struct NoteEditor: View {
 
     @Environment(ServerConnection.self) private var connection
     @Environment(CoverImages.self) private var covers
-    @Environment(\.openEntity) private var openEntity
     @Environment(WindowModel.self) private var window: WindowModel?
     @State private var height: CGFloat = 24
 
     var body: some View {
         NoteTextRepresentable(
             document: document, id: id, editable: connection.isConnected, connection: connection, covers: covers,
-            openEntity: openEntity, window: window, height: $height
+            window: window, height: $height
         )
         .frame(height: height)
         .frame(maxWidth: 720, alignment: .leading)
@@ -32,7 +31,6 @@ private struct NoteTextRepresentable: NSViewRepresentable {
     let editable: Bool
     let connection: ServerConnection
     let covers: CoverImages
-    let openEntity: OpenEntityAction?
     let window: WindowModel?
     @Binding var height: CGFloat
 
@@ -60,7 +58,6 @@ private struct NoteTextRepresentable: NSViewRepresentable {
     func updateNSView(_ view: NoteTextView, context: Context) {
         let coordinator = context.coordinator
         coordinator.heightBinding = $height
-        coordinator.openEntity = openEntity
         coordinator.windowModel = window
         coordinator.covers = covers
         view.isEditable = editable
@@ -77,8 +74,7 @@ private struct NoteTextRepresentable: NSViewRepresentable {
 final class NoteEditorCoordinator: NSObject, NSTextViewDelegate {
     weak var textView: NoteTextView?
     var heightBinding: Binding<CGFloat>?
-    var openEntity: OpenEntityAction?
-    /// The window the editor is in: its sheets.
+    /// The window the editor is in: opening links, its sheets.
     weak var windowModel: WindowModel?
     var covers: CoverImages?
     let autocomplete: LinkAutocomplete
@@ -343,7 +339,7 @@ final class NoteEditorCoordinator: NSObject, NSTextViewDelegate {
         case .broken:
             showBrokenLinkMenu(link, event: event)
         case .resolved(let target):
-            openEntity?(OpenTarget(entity: target.ref), newWindow: newWindow)
+            windowModel?.open(OpenTarget(entity: target.ref), newWindow: newWindow)
         case .unknown:
             let client = connection.client
             Task {
@@ -351,7 +347,8 @@ final class NoteEditorCoordinator: NSObject, NSTextViewDelegate {
                     let resolved = try? await client.resolveEntity(path: .init(_type: link.type, id: link.ref)).ok.body
                         .json
                 else { return NSSound.beep() }
-                openEntity?(OpenTarget(entity: EntityRef(type: resolved._type, id: resolved.id)), newWindow: newWindow)
+                self.windowModel?.open(
+                    OpenTarget(entity: EntityRef(type: resolved._type, id: resolved.id)), newWindow: newWindow)
             }
         }
     }

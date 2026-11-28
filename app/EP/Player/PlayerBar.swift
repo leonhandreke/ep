@@ -119,14 +119,14 @@ private struct NowPlayingInfo: View {
 private struct SubtitleLink: View {
     let link: PlayerLink
     let id: String
-    @Environment(\.openEntity) private var openEntity
+    @Environment(WindowModel.self) private var window: WindowModel?
     @State private var hovering = false
 
     var body: some View {
-        let navigable = link.target != nil && openEntity != nil
+        let navigable = link.target != nil && window != nil
         Button {
             guard let target = link.target else { return }
-            openEntity?(target, newWindow: NSEvent.modifierFlags.contains([.command, .option]))
+            window?.open(target, newWindow: NSEvent.modifierFlags.contains([.command, .option]))
         } label: {
             Text(link.text)
                 .foregroundStyle(Palette.text2)

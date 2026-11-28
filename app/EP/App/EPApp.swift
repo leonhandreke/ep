@@ -69,15 +69,17 @@ struct EPApp: App {
     var body: some Scene {
         WindowGroup("EP", id: "main", for: WindowTarget.self) { $target in
             MainWindow(
-                model: WindowModel(connection: connection, player: player, playlists: playlists, imports: imports),
-                initialTarget: target?.target)
-                .environment(settings)
-                .environment(connection)
-                .environment(covers)
-                .environment(player)
-                .environment(imports)
-                .environment(watchFolders)
-                .environment(playlists)
+                model: WindowModel(
+                    connection: connection, player: player, playlists: playlists, imports: imports,
+                    initialTarget: target?.target)
+            )
+            .environment(settings)
+            .environment(connection)
+            .environment(covers)
+            .environment(player)
+            .environment(imports)
+            .environment(watchFolders)
+            .environment(playlists)
         }
         .defaultSize(LaunchOptions.windowSize)
         .windowToolbarStyle(.unified(showsTitle: false))

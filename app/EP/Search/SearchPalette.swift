@@ -11,7 +11,7 @@ struct SearchPalette: View {
     let store: SearchStore
     let close: () -> Void
 
-    @Environment(\.openEntity) private var openEntity
+    @Environment(WindowModel.self) private var window: WindowModel?
     @Environment(Player.self) private var player
     @State private var text = ""
 
@@ -203,7 +203,7 @@ struct SearchPalette: View {
 
     private func open(_ hit: EntitySummary) {
         close()
-        openEntity?(
+        window?.open(
             OpenTarget(entity: hit.ref, episodeTrackID: hit.episodeTrackID),
             newWindow: NSEvent.modifierFlags.contains([.command, .option]))
     }

@@ -390,7 +390,7 @@ private struct TracklistRow: View {
     let emphasized: Bool
     let isPlaying: Bool
 
-    @Environment(\.openEntity) private var openEntity
+    @Environment(WindowModel.self) private var window: WindowModel?
 
     /// Artist and title share the row as `minmax(0, 1fr) minmax(0, 1.3fr)`, 8 apart.
     private static let textColumns = ColumnSpec(fractions: [1, 1.3], minimums: [0, 0], gap: 8)
@@ -452,7 +452,7 @@ private struct TracklistRow: View {
     }
 
     private func open(_ ref: EntityRef) {
-        openEntity?(OpenTarget(entity: ref), newWindow: false)
+        window?.open(OpenTarget(entity: ref), newWindow: false)
     }
 
     /// An episode track's artist or title, as text; a matched one is followed by a small link icon
@@ -467,7 +467,7 @@ private struct TracklistRow: View {
                 .lineLimit(1)
             if let ref {
                 Button {
-                    openEntity?(
+                    window?.open(
                         OpenTarget(entity: ref), newWindow: NSEvent.modifierFlags.contains([.command, .option]))
                 } label: {
                     Image(systemName: "link")

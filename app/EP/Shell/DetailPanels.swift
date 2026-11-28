@@ -17,7 +17,8 @@ struct DetailPanels: View {
         case .library:
             ColumnGrid(spec: .library) {
                 DetailPanel(id: "artist", badge: "Artist", title: browser.artist?.name, collapsed: $collapsed) {
-                    DetailPanelBody(details: details.artist, id: "detail.artist", kind: .artist(name: browser.artist?.name))
+                    DetailPanelBody(
+                        details: details.artist, id: "detail.artist", kind: .artist(name: browser.artist?.name))
                 }
                 DetailPanel(id: "album", badge: "Album", title: albumTitle, collapsed: $collapsed) {
                     if browser.location.album == .looseTracks {

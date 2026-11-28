@@ -149,13 +149,13 @@ struct TagsSection: View {
     let details: EntityDetails
     let id: String
 
-    @Environment(\.showTag) private var showTag
+    @Environment(WindowModel.self) private var window: WindowModel?
 
     var body: some View {
         DetailSection(title: String(localized: "Tags · \(details.tags.count)"), id: "\(id).tags") {
             FlowLayout(spacing: 6) {
                 ForEach(details.tags, id: \.id) { tag in
-                    TagChip(tag: tag, id: "\(id).tag.\(tag.id)", show: showTag) { details.removeTag(tag) }
+                    TagChip(tag: tag, id: "\(id).tag.\(tag.id)", show: window?.showTag) { details.removeTag(tag) }
                 }
                 AddTagField(details: details, id: "\(id).addTag")
             }
@@ -424,11 +424,11 @@ private struct BacklinkRow: View {
     /// Type and name in a 200 pt column, the snippets beside them (the Radio panel).
     var wide = false
 
-    @Environment(\.openEntity) private var openEntity
+    @Environment(WindowModel.self) private var window: WindowModel?
 
     var body: some View {
         Button {
-            openEntity?(
+            window?.open(
                 OpenTarget(entity: backlink.source), newWindow: NSEvent.modifierFlags.contains([.command, .option]))
         } label: {
             Group {
@@ -498,7 +498,7 @@ private struct RadioAppearanceRow: View {
     let details: EntityDetails
     let id: String
 
-    @Environment(\.openEntity) private var openEntity
+    @Environment(WindowModel.self) private var window: WindowModel?
     @Environment(Player.self) private var player
 
     var body: some View {
@@ -554,7 +554,7 @@ private struct RadioAppearanceRow: View {
     }
 
     private func open() {
-        openEntity?(
+        window?.open(
             OpenTarget(entity: EntityRef(type: .radioEpisode, id: appearance.episodeID), episodeTrackID: appearance.id),
             newWindow: NSEvent.modifierFlags.contains([.command, .option]))
     }
