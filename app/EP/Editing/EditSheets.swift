@@ -25,7 +25,7 @@ struct EditSheet: View {
 struct SheetChrome<Content: View>: View {
     let title: String
     let id: String
-    let phase: EditorPhase
+    let phase: SheetPhase
     var error: String?
     var saveTitle: LocalizedStringKey = "Save"
     var canSave: Bool

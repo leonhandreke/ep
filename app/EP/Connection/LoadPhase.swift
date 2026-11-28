@@ -8,6 +8,15 @@ enum LoadPhase: Equatable {
     case failed(String)
 }
 
+/// Where a sheet that loads what it works on once, as it opens, is (the edit sheets, the
+/// import review): loading, ready to work with, or failed with the message it shows. Not
+/// `LoadPhase`: a sheet always has something to load, and it awaits that one load in its
+/// `.task` instead of running loads of its own that replace each other.
+enum SheetPhase: Equatable {
+    case loading, ready
+    case failed(String)
+}
+
 extension ServerConnection {
     /// Runs a store's load in `task`, cancelling the load before it.
     ///

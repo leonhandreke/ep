@@ -14,12 +14,6 @@ nonisolated enum EditTarget: Hashable, Sendable {
     case recording(String)
 }
 
-/// Loading and saving shared by the edit sheets' stores.
-enum EditorPhase: Equatable {
-    case loading, ready
-    case failed(String)
-}
-
 /// A new cover picked or dropped in the album sheet, uploaded on Save.
 struct NewCover: Equatable {
     var data: Data
@@ -32,7 +26,7 @@ struct NewCover: Equatable {
 @Observable
 final class AlbumEditor {
     let id: String
-    private(set) var phase = EditorPhase.loading
+    private(set) var phase = SheetPhase.loading
     var form: AlbumForm?
     var tracks: [TrackEditRow] = []
     private(set) var coverURL: String?
@@ -150,7 +144,7 @@ final class AlbumEditor {
 @Observable
 final class ArtistEditor {
     let id: String
-    private(set) var phase = EditorPhase.loading
+    private(set) var phase = SheetPhase.loading
     var form: ArtistForm?
     private(set) var isSaving = false
     private(set) var error: String?
@@ -206,7 +200,7 @@ final class ArtistEditor {
 @Observable
 final class RecordingEditor {
     let id: String
-    private(set) var phase = EditorPhase.loading
+    private(set) var phase = SheetPhase.loading
     var form: RecordingForm?
     private(set) var isSaving = false
     private(set) var error: String?
