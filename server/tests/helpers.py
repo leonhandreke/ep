@@ -1,6 +1,7 @@
 """Create catalogue entities through the API (radio episodes in the database), for
 tests."""
 
+import re
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -111,3 +112,47 @@ def radio_episode(
         tracks.append(track)
     session.commit()
     return tracks
+
+
+TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
+
+
+def make_source(client: TestClient, kind: str, **fields: Any) -> dict[str, Any]:
+    return post(client, "/sources", {"kind": kind, **fields})
+
+
+def make_episode_track(
+    session: Session, episode_file: dict[str, Any], recording_id: str | None, start: int
+) -> RadioEpisodeTrack:
+    show = session.exec(select(RadioShow)).first() or RadioShow(
+        station=RadioStation.nts, slug="late-night", name="Late Night Tapes"
+    )
+    episode = RadioEpisode(
+        show=show,
+        show_id=show.id,
+        slug=f"ep-{start}",
+        name=f"Episode {start}",
+        url=f"https://www.nts.live/shows/late-night/episodes/ep-{start}",
+        broadcast_at=datetime(2025, 3, 14, tzinfo=UTC),
+        source_id=uuid.UUID(episode_file["id"]),
+    )
+    slice_ = Source(
+        kind=SourceKind.slice,
+        parent_id=uuid.UUID(episode_file["id"]),
+        start_ms=start,
+        end_ms=start + 1000,
+        recording_id=uuid.UUID(recording_id) if recording_id else None,
+    )
+    episode_track = RadioEpisodeTrack(
+        episode=episode,
+        episode_id=episode.id,
+        position=1,
+        artist_text="Nina Simone",
+        title_text="Sinnerman",
+        recording_id=slice_.recording_id,
+        source=slice_,
+        offset_is_estimate=True,
+    )
+    session.add_all([show, episode, slice_, episode_track])
+    session.commit()
+    return episode_track

@@ -1,16 +1,13 @@
 """What the app shows that the server knows: play states, counts, details, search
 groups, import progress and cancelling, host paths, server info."""
 
-import re
 import shutil
 import uuid
-from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlmodel import Session, select
+from sqlmodel import Session
 
 from ep.importers.framework import JobCancelled, JobContext
 from ep.importers.proposal import (
@@ -35,58 +32,18 @@ from ep.models import (
     ImportKind,
     JobStage,
     JobState,
-    RadioEpisode,
-    RadioEpisodeTrack,
-    RadioShow,
-    RadioStation,
-    Source,
-    SourceKind,
 )
 from ep.settings import Settings
-from tests.helpers import make_artist, make_recording, make_release_group, make_track, post
-
-TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
-
-
-def source(client: TestClient, kind: str, **fields: Any) -> dict[str, Any]:
-    return post(client, "/sources", {"kind": kind, **fields})
-
-
-def make_episode_track(
-    session: Session, episode_file: dict[str, Any], recording_id: str | None, start: int
-) -> RadioEpisodeTrack:
-    show = session.exec(select(RadioShow)).first() or RadioShow(
-        station=RadioStation.nts, slug="late-night", name="Late Night Tapes"
-    )
-    episode = RadioEpisode(
-        show=show,
-        show_id=show.id,
-        slug=f"ep-{start}",
-        name=f"Episode {start}",
-        url=f"https://www.nts.live/shows/late-night/episodes/ep-{start}",
-        broadcast_at=datetime(2025, 3, 14, tzinfo=UTC),
-        source_id=uuid.UUID(episode_file["id"]),
-    )
-    slice_ = Source(
-        kind=SourceKind.slice,
-        parent_id=uuid.UUID(episode_file["id"]),
-        start_ms=start,
-        end_ms=start + 1000,
-        recording_id=uuid.UUID(recording_id) if recording_id else None,
-    )
-    episode_track = RadioEpisodeTrack(
-        episode=episode,
-        episode_id=episode.id,
-        position=1,
-        artist_text="Nina Simone",
-        title_text="Sinnerman",
-        recording_id=slice_.recording_id,
-        source=slice_,
-        offset_is_estimate=True,
-    )
-    session.add_all([show, episode, slice_, episode_track])
-    session.commit()
-    return episode_track
+from tests.helpers import (
+    TIMESTAMP,
+    make_artist,
+    make_episode_track,
+    make_recording,
+    make_release_group,
+    make_source,
+    make_track,
+    post,
+)
 
 
 def test_play_states(
@@ -100,16 +57,20 @@ def test_play_states(
     )
     for position, recording in enumerate([own, ranged, excerpt, missing, link_only, nothing], 1):
         make_track(client, album, recording, position)
-    source(client, "file", uri=str(audio_dir / "song.mp3"), recording_id=own["id"])
-    album_file = source(client, "file", uri=str(audio_dir / "album.flac"))
-    source(client, "slice", parent_id=album_file["id"], start_ms=1000, recording_id=ranged["id"])
-    episode_file = source(client, "file", uri=str(audio_dir / "song.m4a"))
+    make_source(client, "file", uri=str(audio_dir / "song.mp3"), recording_id=own["id"])
+    album_file = make_source(client, "file", uri=str(audio_dir / "album.flac"))
+    make_source(
+        client, "slice", parent_id=album_file["id"], start_ms=1000, recording_id=ranged["id"]
+    )
+    episode_file = make_source(client, "file", uri=str(audio_dir / "song.m4a"))
     episode_track = make_episode_track(session, episode_file, excerpt["id"], 0)
     gone = settings.media_roots[2] / "gone.mp3"
     shutil.copyfile(audio_dir / "song.mp3", gone)
-    lost = source(client, "file", uri=str(gone), recording_id=missing["id"])
+    lost = make_source(client, "file", uri=str(gone), recording_id=missing["id"])
     gone.unlink()
-    source(client, "spotify", uri="https://open.spotify.com/track/x", recording_id=link_only["id"])
+    make_source(
+        client, "spotify", uri="https://open.spotify.com/track/x", recording_id=link_only["id"]
+    )
 
     tracks = client.get(f"/release-groups/{album['id']}/tracks").json()
     states = [t["playability"]["state"] for t in tracks]
@@ -155,7 +116,7 @@ def test_play_states(
     # Known only from an episode whose audio went missing: file missing, not no source.
     gone_episode = settings.media_roots[2] / "episode.m4a"
     shutil.copyfile(audio_dir / "song.m4a", gone_episode)
-    lost_episode = source(client, "file", uri=str(gone_episode))
+    lost_episode = make_source(client, "file", uri=str(gone_episode))
     make_episode_track(session, lost_episode, nothing["id"], 5000)
     gone_episode.unlink()
     playability = client.get(f"/recordings/{nothing['id']}").json()["playability"]
@@ -169,14 +130,16 @@ def test_preferred_source(client: TestClient, audio_dir: Path) -> None:
     recording = make_recording(client, make_artist(client))
     url = f"/recordings/{recording['id']}"
     # Adding a source answers with the recording's sources.
-    first = source(client, "file", uri=str(audio_dir / "song.mp3"), recording_id=recording["id"])
+    first = make_source(
+        client, "file", uri=str(audio_dir / "song.mp3"), recording_id=recording["id"]
+    )
     response = client.post(
         f"{url}/sources", json={"kind": "file", "uri": str(audio_dir / "song.m4a")}
     )
     assert response.status_code == 201, response.text
     second = response.json()[1]["source"]
     assert second["recording_id"] == recording["id"]
-    link = source(client, "youtube", uri="https://youtu.be/x", recording_id=recording["id"])
+    link = make_source(client, "youtube", uri="https://youtu.be/x", recording_id=recording["id"])
     flags = [
         (s["playable"], s["preferred"], s["will_play"]) for s in client.get(f"{url}/sources").json()
     ]
@@ -219,7 +182,7 @@ def test_artist_detail_filter_and_server_counts(
     radio = make_artist(client, "Laurel Halo")
     heard = make_recording(client, radio, "Heard")
     episode_track = make_episode_track(
-        session, source(client, "file", uri=str(audio_dir / "song.m4a")), heard["id"], 0
+        session, make_source(client, "file", uri=str(audio_dir / "song.m4a")), heard["id"], 0
     )
     detail = client.get(f"/artists/{bjork['id']}").json()
     assert detail["counts"] == {
@@ -258,7 +221,7 @@ def test_artist_detail_filter_and_server_counts(
 def test_host_paths(client: TestClient, settings: Settings, audio_dir: Path) -> None:
     host = Path("/Users/someone/Music/audio")
     settings.host_paths = {audio_dir: host}
-    file = source(client, "file", uri=str(host / "song.mp3"))  # a host path is mapped
+    file = make_source(client, "file", uri=str(host / "song.mp3"))  # a host path is mapped
     assert file["uri"] == str(audio_dir / "song.mp3")
     assert file["host_path"] == str(host / "song.mp3")
     server = client.get("/server").json()
@@ -344,7 +307,7 @@ def test_search_groups_counts_radio_and_tags(
     make_track(client, vespertine, cocoon)
     make_recording(client, bjork, "Loose")
     episode_track = make_episode_track(
-        session, source(client, "file", uri=str(audio_dir / "song.m4a")), cocoon["id"], 2000
+        session, make_source(client, "file", uri=str(audio_dir / "song.m4a")), cocoon["id"], 2000
     )
     hits = client.get("/search", params={"q": "bjork vesp"}).json()
     [album] = [h for h in hits if h["type"] == "release_group"]
@@ -522,7 +485,7 @@ def test_stream_types_and_ranges(
 ) -> None:
     """What a player needs: the format before fetching (playback info), the same type on
     the stream, and a 206 with the total for AVPlayer's first two-byte probe."""
-    file = source(client, "file", uri=str(audio_dir / name))
+    file = make_source(client, "file", uri=str(audio_dir / name))
     assert (file["playback"]["media_type"], file["playback"]["codec"]) == (media_type, codec)
     size = (audio_dir / name).stat().st_size
     response = client.get(f"/sources/{file['id']}/stream", headers={"Range": "bytes=0-1"})

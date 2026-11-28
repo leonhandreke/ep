@@ -10,11 +10,13 @@ from ep.media_roots import is_within_media_roots
 from ep.models import Source, SourceKind
 from ep.playback import NotPlayable, resolve, resolve_where_flagged
 from ep.settings import Settings
-from tests.helpers import make_artist, make_recording, make_release_group, make_track, post
-
-
-def make_source(client: TestClient, kind: str, **fields: Any) -> dict[str, Any]:
-    return post(client, "/sources", {"kind": kind, **fields})
+from tests.helpers import (
+    make_artist,
+    make_recording,
+    make_release_group,
+    make_source,
+    make_track,
+)
 
 
 def test_create_file_source_reads_facts_from_the_file(client: TestClient, audio_dir: Path) -> None:
