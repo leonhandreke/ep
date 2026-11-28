@@ -29,7 +29,7 @@ from ep.models import (
     Track,
     rel,
 )
-from ep.playback import Playback, Resolved, resolve_where, resolve_where_flagged
+from ep.playback import Playback, Resolved, resolve_where_flagged
 
 
 class EpisodeTrackPlaybacks:
@@ -141,9 +141,9 @@ def _appearances(session: Session, recordings: ColumnElement[bool]) -> list[Radi
     )
     slice_ids = [track.source_id for track in tracks if track.source_id is not None]
     playbacks = {
-        source.id: playback
-        for source, playback in (
-            resolve_where(session, col(Source.id).in_(slice_ids)) if slice_ids else []
+        found.source.id: found.playback
+        for found in (
+            resolve_where_flagged(session, col(Source.id).in_(slice_ids)) if slice_ids else []
         )
     }
     reads = []

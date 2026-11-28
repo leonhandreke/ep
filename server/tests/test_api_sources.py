@@ -8,7 +8,7 @@ from sqlmodel import Session, col
 
 from ep.media_roots import is_within_media_roots
 from ep.models import Source, SourceKind
-from ep.playback import NotPlayable, resolve, resolve_where
+from ep.playback import NotPlayable, resolve, resolve_where_flagged
 from ep.settings import Settings
 from tests.helpers import make_artist, make_recording, make_release_group, make_track, post
 
@@ -36,6 +36,7 @@ def test_create_file_source_reads_facts_from_the_file(client: TestClient, audio_
         "file_duration_ms": source["duration_ms"],
         "media_type": "audio/flac",
         "codec": "flac",
+        "stream_url": f"/sources/{source['id']}/stream",
     }
     assert client.get(f"/sources/{source['id']}").json() == source
 
@@ -137,7 +138,8 @@ def test_resolve_guards_against_cycles(session: Session) -> None:
     with pytest.raises(NotPlayable, match="cycle"):
         resolve(a)
     # The recursive query that loads ancestors for lists stops at the cycle too.
-    assert resolve_where(session, col(Source.id) == a.id) == [(a, None)]
+    [found] = resolve_where_flagged(session, col(Source.id) == a.id)
+    assert found.source is a and found.playback is None
 
 
 def test_update_source(client: TestClient, audio_dir: Path) -> None:
@@ -215,6 +217,7 @@ def test_recording_sources_and_track_playback(client: TestClient, audio_dir: Pat
             "file_duration_ms": duration,
             "media_type": "audio/flac",
             "codec": "flac",
+            "stream_url": f"/sources/{album['id']}/stream",
         },
         None,
     ]

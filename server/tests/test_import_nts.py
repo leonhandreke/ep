@@ -27,7 +27,7 @@ from ep.models import (
     Source,
     SourceKind,
 )
-from ep.playback import recording_playbacks
+from ep.playback import playabilities
 from ep.radio import _deletable_audio, radio_only_ids
 from ep.settings import Settings
 from tests.fakes import (
@@ -414,7 +414,9 @@ def test_radio_only_filtering_and_playback(
         "/sources",
         {"kind": "file", "uri": str(audio_dir / "song.m4a"), "recording_id": str(peake_id)},
     )
-    playback = recording_playbacks(session, [peake_id])[peake_id]
+    peake = session.get_one(Recording, peake_id)
+    playback = playabilities(session, [peake])[peake_id].playback
+    assert playback is not None
     assert str(playback.source_id) == file["id"] and playback.source_id != entry.source_id
     names = {a["name"] for a in client.get("/artists").json()}
     assert "Nigel Peake" in names

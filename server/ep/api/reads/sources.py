@@ -8,7 +8,7 @@ from ep.settings import Settings
 
 
 def source_read(source: Source, playback: Playback | None, settings: Settings) -> SourceRead:
-    """A source with how to play it (``try_resolve``, or ``resolve_where`` for lists)."""
+    """A source with how to play it (``try_resolve``, or ``resolve_where_flagged`` for lists)."""
     host_path = to_host(source.uri, settings) if source.kind is SourceKind.file else None
     return SourceRead.model_validate(source).model_copy(
         update={

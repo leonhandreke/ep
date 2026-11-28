@@ -285,7 +285,7 @@ docker rm -f ep-harness-db && rm -rf "$D"     # tear down
   (nested slices are clipped to their parent). `playback` on `SourceRead` (and in
   `TrackRead.playability`) is the result: stream `GET /sources/{id}/stream` (whole file, HTTP Range) and play
   `start_ms`..`end_ms`. Remote-only sources have `playback: null` and stream as a 409.
-  For lists, `ep.playback.resolve_where` / `recording_playbacks` load the sources and
+  For lists, `ep.playback.resolve_where_flagged` loads the sources and
   all their ancestors in one recursive-CTE query and resolve them in memory.
 - `ep.probe.probe(path)` reads container (as a media type), codec and duration
   (`ffprobe`, in the image) and tags plus the embedded cover (`mutagen`). It never
@@ -524,7 +524,7 @@ docker rm -f ep-harness-db && rm -rf "$D"     # tear down
   one) recordings are all radio-only. Correlated `EXISTS` in the query
   (`visible_artists`, `visible_recordings`); `GET /artists`, `/artists/{id}/recordings`
   and `/search` hide them unless `include_radio_only=true`. Playback
-  (`recording_playbacks`) prefers a library source to a radio slice.
+  (`ep.playback.playabilities`) prefers a library source to a radio slice.
 - Endpoints: `GET /radio/shows`, `/radio/shows/{id}`, `/radio/shows/{id}/episodes`,
   `/radio/episodes/{id}` (tracklist with raw text, range, estimate flag, recording,
   `in_library`/`library_playback`, the slice's and the episode's `playback`), `PATCH`

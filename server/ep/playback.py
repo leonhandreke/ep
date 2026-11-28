@@ -2,7 +2,7 @@
 recording plays (``playability``)."""
 
 import uuid
-from collections.abc import Collection, Iterable
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -42,7 +42,7 @@ def resolve(source: Source) -> Playback:
     """Walk ``parent_id`` up to the nearest ``file`` source, summing slice offsets.
 
     Nested slices are relative to their parent and cannot extend beyond it. Loads each
-    parent that is not in the session yet (``resolve_where`` loads them up front).
+    parent that is not in the session yet (``resolve_where_flagged`` loads them up front).
     """
     slices: list[Source] = []
     seen: set[uuid.UUID] = set()
@@ -82,19 +82,6 @@ def resolve(source: Source) -> Playback:
     )
 
 
-def resolve_where(
-    session: Session, where: ColumnElement[bool]
-) -> list[tuple[Source, Playback | None]]:
-    """The sources matching ``where``, oldest first, each resolved (None if not playable).
-
-    Loads the sources and all their ancestors in one query (a recursive CTE over
-    ``parent_id``; ``UNION`` stops at cycles), so that ``resolve`` finds every parent in
-    the session instead of loading them one at a time. The ancestors are held until all
-    are resolved: the session only keeps weak references.
-    """
-    return [(r.source, r.playback) for r in resolve_where_flagged(session, where)]
-
-
 @dataclass(frozen=True)
 class RadioEpisodeTrackRef:
     """The radio episode track a slice plays."""
@@ -114,8 +101,14 @@ class Resolved:
 
 
 def resolve_where_flagged(session: Session, where: ColumnElement[bool]) -> list[Resolved]:
-    """``resolve_where``, each source also with the radio episode track it is the slice of and
-    its ancestors."""
+    """The sources matching ``where``, oldest first, each resolved (``playback`` None if not
+    playable), also with the radio episode track it is the slice of and its ancestors.
+
+    Loads the sources and all their ancestors in one query (a recursive CTE over
+    ``parent_id``; ``UNION`` stops at cycles), so that ``resolve`` finds every parent in
+    the session instead of loading them one at a time. The ancestors are held until all
+    are resolved: the session only keeps weak references.
+    """
     chain = select(col(Source.id), col(Source.parent_id)).where(where).cte(recursive=True)
     chain = chain.union(
         select(col(Source.id), col(Source.parent_id)).join(
@@ -258,23 +251,3 @@ def _playability(sources: list[Resolved], preferred: uuid.UUID | None) -> Playab
         )
     state = PlayState.link_only if link is not None else PlayState.no_source
     return Playability(state, None, None, link, None)
-
-
-def recording_playbacks(
-    session: Session, recording_ids: Collection[uuid.UUID]
-) -> dict[uuid.UUID, Playback]:
-    """How to play each recording: its oldest source that resolves to a file, preferring
-    the library proper to radio slices. Recordings without a playable source are left
-    out. (No file system check: ``playabilities`` for that.)"""
-    if not recording_ids:
-        return {}
-    found: dict[uuid.UUID, tuple[bool, Playback]] = {}
-    where = col(Source.recording_id).in_(recording_ids)
-    for resolved in resolve_where_flagged(session, where):
-        recording_id = resolved.source.recording_id
-        if resolved.playback is None or recording_id is None:
-            continue
-        is_radio = resolved.radio is not None
-        if recording_id not in found or (found[recording_id][0] and not is_radio):
-            found[recording_id] = (is_radio, resolved.playback)
-    return {id: playback for id, (_, playback) in found.items()}
