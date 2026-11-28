@@ -243,17 +243,10 @@ final class LibraryBrowser: HistoryNavigating {
         connection.load(&albumTask) { [self] in
             switch album {
             case .releaseGroup(let id):
-                async let detail = client.getReleaseGroup(path: .init(id: id)).ok.body.json
-                let list = try await allPages { limit, offset in
-                    let ok = try await client.listReleaseGroupTracks(
-                        path: .init(id: id), query: .init(limit: limit, offset: offset)
-                    ).ok
-                    return (try ok.body.json, ok.headers.xTotalCount)
-                }
-                let group = try await detail
+                let loaded = try await client.loadAlbum(id)
                 guard !Task.isCancelled, album == location.album else { return }
-                releaseGroup = group
-                self.tracks = list.map { TrackRow(track: $0, albumCreditID: group.artistCredit.id) }
+                releaseGroup = loaded.group
+                self.tracks = loaded.rows
             case .looseTracks:
                 let list = try await client.allArtistLooseRecordings(artistID)
                 guard !Task.isCancelled, album == location.album, artistID == location.artistID else { return }

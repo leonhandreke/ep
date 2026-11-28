@@ -50,16 +50,10 @@ final class AlbumEditor {
     }
 
     func load() async {
-        let client = connection.client
         do {
-            async let detail = client.getReleaseGroup(path: .init(id: id)).ok.body.json
-            let list = try await allPages { limit, offset in
-                let ok = try await client.listReleaseGroupTracks(
-                    path: .init(id: id), query: .init(limit: limit, offset: offset)
-                ).ok
-                return (try ok.body.json, ok.headers.xTotalCount)
-            }
-            let group = try await detail
+            let album = try await connection.client.loadAlbum(id)
+            let group = album.group
+            let list = album.tracks
             let form = AlbumForm(group)
             self.form = form
             original = form

@@ -66,3 +66,22 @@ extension Client {
         }
     }
 }
+
+/// A release group with all its tracks.
+struct LoadedAlbum {
+    var group: Components.Schemas.ReleaseGroupDetail
+    var tracks: [Components.Schemas.TrackRead]
+
+    /// The tracks as rows, credited against the album's artist.
+    var rows: [TrackRow] { tracks.map { TrackRow(track: $0, albumCreditID: group.artistCredit.id) } }
+}
+
+extension Client {
+    /// A release group and all its tracks (`GET /release-groups/{id}` alongside its
+    /// track pages).
+    nonisolated func loadAlbum(_ id: String) async throws -> LoadedAlbum {
+        async let detail = getReleaseGroup(path: .init(id: id)).ok.body.json
+        let tracks = try await allReleaseGroupTracks(id)
+        return LoadedAlbum(group: try await detail, tracks: tracks)
+    }
+}

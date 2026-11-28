@@ -94,16 +94,8 @@ final class Player {
             let items: [PlayItem]
             switch ref.type {
             case .releaseGroup:
-                async let detail = client.getReleaseGroup(path: .init(id: ref.id)).ok.body.json
-                let tracks = try await allPages { limit, offset in
-                    let ok = try await client.listReleaseGroupTracks(
-                        path: .init(id: ref.id), query: .init(limit: limit, offset: offset)
-                    ).ok
-                    return (try ok.body.json, ok.headers.xTotalCount)
-                }
-                let group = try await detail
-                let rows = tracks.map { TrackRow(track: $0, albumCreditID: group.artistCredit.id) }
-                items = PlayItem.queue(from: rows, startingAt: 0, album: group)
+                let album = try await client.loadAlbum(ref.id)
+                items = PlayItem.queue(from: album.rows, startingAt: 0, album: album.group)
             case .recording:
                 let row = TrackRow(recording: try await client.getRecording(path: .init(id: ref.id)).ok.body.json)
                 guard !Task.isCancelled else { return }
