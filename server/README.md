@@ -232,7 +232,7 @@ probed at import (`source.media_type`: `audio/mpeg`, `audio/mp4`, `audio/flac`,
 `PlaybackRead.media_type`, which comes with `codec` (ffprobe's name: `mp3`, `aac`,
 `flac`, `opus`, `vorbis`, ...: a container does not say its codec), `Content-Length`,
 `Accept-Ranges: bytes`, and `206` with `Content-Range` for ranges, including AVPlayer's
-first `bytes=0-1` probe (`tests/test_app_fit.py`); AVPlayer sends no `HEAD`.
+first `bytes=0-1` probe (`tests/test_api_sources.py`); AVPlayer sends no `HEAD`.
 AVFoundation plays MP3, AAC/ALAC in MP4/M4A, FLAC, WAV and AIFF. It does **not** play
 Ogg (Opus or Vorbis) or WebM: that is what yt-dlp keeps from YouTube (`-x` keeps the
 original codec), and SoundCloud/NTS downloads may be Opus too. EP does not transcode.

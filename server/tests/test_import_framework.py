@@ -21,6 +21,7 @@ from ep.importers.framework import (
     DownloadError,
     Importer,
     ImportFailed,
+    JobCancelled,
     JobContext,
     discard_stale_work,
     job_work_dir,
@@ -39,7 +40,7 @@ from ep.importers.proposal import (
 )
 from ep.jobs.queue import create_import, defer_app
 from ep.jobs.tasks import recover_interrupted_jobs
-from ep.metadata.musicbrainz import MBRelease, MusicBrainzError
+from ep.metadata.musicbrainz import MBRelease, MusicBrainz, MusicBrainzError
 from ep.models import (
     Artist,
     ImportJob,
@@ -625,3 +626,20 @@ def test_close_name_offers_new_first(
     assert issue["kind"] == "uncertain_artist"
     assert issue["choices"] == ["create_new", "pick_candidate"]
     assert issue["candidates"][0]["score"] < 85
+
+
+def test_running_job_notices_cancel(session: Session, settings: Settings) -> None:
+    job = create_import(session, ImportKind.youtube, "https://youtu.be/x")
+    job.state = JobState.running
+    session.commit()
+    with MusicBrainz() as musicbrainz:
+        ctx = JobContext(session, job, musicbrainz, settings)
+        ctx.log("working")
+        session.get_one(ImportJob, job.id).state = JobState.dismissed  # the API's cancel
+        session.commit()
+        with pytest.raises(JobCancelled):
+            ctx.advance()
+        # The worker's own state change (here: stopping for review) does not win.
+        with pytest.raises(JobCancelled):
+            ctx.set_state(JobState.needs_review)
+        assert session.get_one(ImportJob, job.id).state is JobState.dismissed

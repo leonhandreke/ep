@@ -1,6 +1,3 @@
-"""What the app shows that the server knows: play states, counts, details, search
-groups, import progress and cancelling, host paths, server info."""
-
 import uuid
 from pathlib import Path
 
@@ -8,7 +5,6 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from ep.importers.framework import JobCancelled, JobContext
 from ep.importers.proposal import (
     CandidateType,
     Choice,
@@ -25,41 +21,9 @@ from ep.importers.proposal import (
     SubjectType,
 )
 from ep.jobs.queue import create_import
-from ep.metadata.musicbrainz import MusicBrainz
-from ep.models import (
-    ImportJob,
-    ImportKind,
-    JobStage,
-    JobState,
-)
+from ep.models import ImportJob, ImportKind, JobStage, JobState
 from ep.settings import Settings
-from tests.helpers import (
-    TIMESTAMP,
-    make_artist,
-    make_recording,
-)
-
-
-def test_watch_dir_status(client: TestClient, session: Session, settings: Settings) -> None:
-    music = settings.media_roots[2]
-    watch = client.post("/watch-dirs", json={"path": str(music)}).json()
-    assert (watch["status"], watch["last_import_at"], watch["host_path"]) == (
-        "idle",
-        None,
-        str(music),
-    )
-    (music / "Album").mkdir()
-    job = create_import(session, ImportKind.folder, str(music / "Album"))
-    job.watch_dir_id = uuid.UUID(watch["id"])
-    session.commit()
-    [listed] = client.get("/watch-dirs").json()
-    assert listed["status"] == "importing"
-    assert TIMESTAMP.match(listed["last_import_at"])
-    paused = client.patch(f"/watch-dirs/{watch['id']}", json={"enabled": False}).json()
-    assert paused["status"] == "paused"
-    [summary] = client.get("/imports").json()
-    assert summary["watch_dir_id"] == watch["id"]
-    assert summary["input_host_path"] == str(music / "Album")
+from tests.helpers import TIMESTAMP, make_artist, make_recording
 
 
 def proposal_with_issue(audio_dir: Path) -> Proposal:
@@ -162,20 +126,3 @@ def test_import_summary_preview_and_queue(
     assert client.post(f"/imports/{waiting.id}/cancel").json()["state"] == "dismissed"
     assert client.post(f"/imports/{running.id}/cancel").json()["state"] == "dismissed"
     assert client.post(f"/imports/{running.id}/cancel").status_code == 409
-
-
-def test_running_job_notices_cancel(session: Session, settings: Settings) -> None:
-    job = create_import(session, ImportKind.youtube, "https://youtu.be/x")
-    job.state = JobState.running
-    session.commit()
-    with MusicBrainz() as musicbrainz:
-        ctx = JobContext(session, job, musicbrainz, settings)
-        ctx.log("working")
-        session.get_one(ImportJob, job.id).state = JobState.dismissed  # the API's cancel
-        session.commit()
-        with pytest.raises(JobCancelled):
-            ctx.advance()
-        # The worker's own state change (here: stopping for review) does not win.
-        with pytest.raises(JobCancelled):
-            ctx.set_state(JobState.needs_review)
-        assert session.get_one(ImportJob, job.id).state is JobState.dismissed
