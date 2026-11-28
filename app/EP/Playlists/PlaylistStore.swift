@@ -36,41 +36,31 @@ final class PlaylistStore {
     // MARK: - Loading
 
     func reload() {
-        listTask?.cancel()
         if playlists.isEmpty { phase = .loading }
         let client = connection.client
-        listTask = Task {
-            do {
-                let list = try await client.listPlaylists(query: .init()).ok.body.json
-                guard !Task.isCancelled else { return }
-                playlists = list
-                phase = .loaded
-                // Loaded playlists that went away elsewhere.
-                let ids = Set(list.map(\.id))
-                details = details.filter { ids.contains($0.key) }
-            } catch {
-                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
-                phase = .failed(String(localized: "Couldn’t load playlists."))
-                connection.reportFailure(error)
-            }
+        connection.load(&listTask) { [self] in
+            let list = try await client.listPlaylists(query: .init()).ok.body.json
+            guard !Task.isCancelled else { return }
+            playlists = list
+            phase = .loaded
+            // Loaded playlists that went away elsewhere.
+            let ids = Set(list.map(\.id))
+            details = details.filter { ids.contains($0.key) }
+        } failed: { [self] _ in
+            phase = .failed(String(localized: "Couldn’t load playlists."))
         }
     }
 
     /// Loads a playlist with its items (again, if loaded: content stays meanwhile).
     func load(_ id: String) {
-        detailTasks[id]?.cancel()
         let client = connection.client
-        detailTasks[id] = Task {
-            do {
-                let detail = try await client.getPlaylist(path: .init(id: id)).ok.body.json
-                guard !Task.isCancelled else { return }
-                detailErrors[id] = nil
-                show(detail)
-            } catch {
-                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
-                detailErrors[id] = String(localized: "Couldn’t load this playlist.")
-                connection.reportFailure(error)
-            }
+        connection.load(&detailTasks[id]) { [self] in
+            let detail = try await client.getPlaylist(path: .init(id: id)).ok.body.json
+            guard !Task.isCancelled else { return }
+            detailErrors[id] = nil
+            show(detail)
+        } failed: { [self] _ in
+            detailErrors[id] = String(localized: "Couldn’t load this playlist.")
         }
     }
 
