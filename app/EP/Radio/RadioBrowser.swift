@@ -202,10 +202,7 @@ final class RadioBrowser: HistoryNavigating {
         if shows.isEmpty { showsPhase = .loading }
         let client = connection.client
         connection.load(&showsTask) { [self] in
-            let shows = try await allPages { limit, offset in
-                let ok = try await client.listRadioShows(query: .init(limit: limit, offset: offset)).ok
-                return (try ok.body.json, ok.headers.xTotalCount)
-            }
+            let shows = try await client.allRadioShows()
             guard !Task.isCancelled else { return }
             self.shows = shows
             showsPhase = .loaded
@@ -224,12 +221,7 @@ final class RadioBrowser: HistoryNavigating {
         let client = connection.client
         connection.load(&showTask) { [self] in
             async let detail = client.getRadioShow(path: .init(id: id)).ok.body.json
-            let episodes = try await allPages { limit, offset in
-                let ok = try await client.listRadioShowEpisodes(
-                    path: .init(id: id), query: .init(limit: limit, offset: offset)
-                ).ok
-                return (try ok.body.json, ok.headers.xTotalCount)
-            }
+            let episodes = try await client.allRadioShowEpisodes(id)
             let show = try await detail
             guard !Task.isCancelled, id == location.showID else { return }
             self.show = show

@@ -216,21 +216,11 @@ final class LibraryBrowser: HistoryNavigating {
         let client = connection.client
         connection.load(&artistTask) { [self] in
             async let detail = client.getArtist(path: .init(id: id)).ok.body.json
-            let releaseGroups = try await allPages { limit, offset in
-                let ok = try await client.listArtistReleaseGroups(
-                    path: .init(id: id), query: .init(limit: limit, offset: offset)
-                ).ok
-                return (try ok.body.json, ok.headers.xTotalCount)
-            }
+            let releaseGroups = try await client.allArtistReleaseGroups(id)
             let artist = try await detail
             var appearances: [Components.Schemas.ReleaseGroupRead] = []
             if artist.counts.appearances > 0 {
-                appearances = try await allPages { limit, offset in
-                    let ok = try await client.listArtistAppearances(
-                        path: .init(id: id), query: .init(limit: limit, offset: offset)
-                    ).ok
-                    return (try ok.body.json, ok.headers.xTotalCount)
-                }
+                appearances = try await client.allArtistAppearances(id)
             }
             guard !Task.isCancelled, id == location.artistID else { return }
             self.artist = artist
@@ -265,12 +255,7 @@ final class LibraryBrowser: HistoryNavigating {
                 releaseGroup = group
                 self.tracks = list.map { TrackRow(track: $0, albumCreditID: group.artistCredit.id) }
             case .looseTracks:
-                let list = try await allPages { limit, offset in
-                    let ok = try await client.listArtistRecordings(
-                        path: .init(id: artistID), query: .init(standalone: true, limit: limit, offset: offset)
-                    ).ok
-                    return (try ok.body.json, ok.headers.xTotalCount)
-                }
+                let list = try await client.allArtistLooseRecordings(artistID)
                 guard !Task.isCancelled, album == location.album, artistID == location.artistID else { return }
                 releaseGroup = nil
                 tracks = list.map { TrackRow(looseRecording: $0, artistID: artistID) }
