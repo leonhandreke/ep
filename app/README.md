@@ -15,7 +15,9 @@ EP/                   the app target
   App/                EPApp (scenes, menu commands, focused values)
   Connection/         ServerConnection (app-wide API client + connected/unreachable, retries
                       by itself while unreachable: 5, 10, 20, then 30 s), the banner,
-                      ConnectionStatusText
+                      ConnectionStatusText; LoadPhase (a store's load state), SheetPhase
+                      (a sheet's) and ServerConnection.load (cancel the load before, run,
+                      drop stale failures, report)
   Design/             Tokens.swift (all colours, fonts, sizes), ColumnGrid layout, RowAlignment
     Components/       what several features share: ColumnHeader, ColumnMessage, DelayedSkeleton,
                       RowForeground, ListSelection (shownSelection, softSelection), HoverRowStyle,
