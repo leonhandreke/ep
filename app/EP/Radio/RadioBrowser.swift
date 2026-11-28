@@ -17,7 +17,7 @@ nonisolated struct RadioLocation: NavigationLocation {
 /// episode or an episode track from anywhere else (links, backlinks, search, "Show playing").
 @Observable
 final class RadioBrowser: HistoryNavigating {
-    typealias Phase = LibraryBrowser.Phase
+    typealias Phase = LoadPhase
 
     /// The window's history, which holds where the Radio view is.
     let navigation: WindowNavigation

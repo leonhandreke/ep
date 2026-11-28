@@ -15,7 +15,7 @@ final class PlaylistStore {
 
     /// By name.
     private(set) var playlists: [Playlist] = []
-    private(set) var phase = LibraryBrowser.Phase.idle
+    private(set) var phase = LoadPhase.idle
     /// Playlists loaded with their items, by ID.
     private(set) var details: [String: Detail] = [:]
     /// Playlists whose items could not be loaded.

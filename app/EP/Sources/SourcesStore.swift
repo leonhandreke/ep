@@ -10,7 +10,7 @@ import Observation
 /// play states.
 @Observable
 final class SourcesStore {
-    typealias Phase = LibraryBrowser.Phase
+    typealias Phase = LoadPhase
 
     let recordingID: String
     private(set) var sources: [Components.Schemas.RecordingSourceRead] = []

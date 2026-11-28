@@ -13,11 +13,6 @@ import Observation
 /// show an entity (back/forward, links, search, "Show playing").
 @Observable
 final class LibraryBrowser: HistoryNavigating {
-    enum Phase: Equatable {
-        case idle, loading, loaded
-        case failed(String)
-    }
-
     /// What double-click / Return / Play album asks the player for: a track with the list
     /// it is in (the rest of it is queued) and its album, if any; or a whole album by ID.
     enum PlayRequest: Equatable {
@@ -33,11 +28,11 @@ final class LibraryBrowser: HistoryNavigating {
     private(set) var releaseGroups: [Components.Schemas.ReleaseGroupRead] = []
     /// Albums by others with a track crediting the artist ("Appears on").
     private(set) var appearances: [Components.Schemas.ReleaseGroupRead] = []
-    private(set) var releaseGroupsPhase = Phase.idle
+    private(set) var releaseGroupsPhase = LoadPhase.idle
 
     private(set) var releaseGroup: Components.Schemas.ReleaseGroupDetail?
     private(set) var tracks: [TrackRow] = []
-    private(set) var tracksPhase = Phase.idle
+    private(set) var tracksPhase = LoadPhase.idle
 
     /// The selected track's row, for the track panel's header.
     var selectedTrack: TrackRow? {
@@ -212,85 +207,77 @@ final class LibraryBrowser: HistoryNavigating {
     }
 
     private func loadArtist() {
-        artistTask?.cancel()
         guard let id = location.artistID else {
+            artistTask?.cancel()
             releaseGroupsPhase = .idle
             return
         }
         releaseGroupsPhase = .loading
         let client = connection.client
-        artistTask = Task {
-            do {
-                async let detail = client.getArtist(path: .init(id: id)).ok.body.json
-                let releaseGroups = try await allPages { limit, offset in
-                    let ok = try await client.listArtistReleaseGroups(
+        connection.load(&artistTask) { [self] in
+            async let detail = client.getArtist(path: .init(id: id)).ok.body.json
+            let releaseGroups = try await allPages { limit, offset in
+                let ok = try await client.listArtistReleaseGroups(
+                    path: .init(id: id), query: .init(limit: limit, offset: offset)
+                ).ok
+                return (try ok.body.json, ok.headers.xTotalCount)
+            }
+            let artist = try await detail
+            var appearances: [Components.Schemas.ReleaseGroupRead] = []
+            if artist.counts.appearances > 0 {
+                appearances = try await allPages { limit, offset in
+                    let ok = try await client.listArtistAppearances(
                         path: .init(id: id), query: .init(limit: limit, offset: offset)
                     ).ok
                     return (try ok.body.json, ok.headers.xTotalCount)
                 }
-                let artist = try await detail
-                var appearances: [Components.Schemas.ReleaseGroupRead] = []
-                if artist.counts.appearances > 0 {
-                    appearances = try await allPages { limit, offset in
-                        let ok = try await client.listArtistAppearances(
-                            path: .init(id: id), query: .init(limit: limit, offset: offset)
-                        ).ok
-                        return (try ok.body.json, ok.headers.xTotalCount)
-                    }
-                }
-                guard !Task.isCancelled, id == location.artistID else { return }
-                self.artist = artist
-                self.releaseGroups = releaseGroups
-                self.appearances = appearances
-                releaseGroupsPhase = .loaded
-            } catch {
-                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
-                releaseGroupsPhase = .failed(String(localized: "Couldn’t load albums."))
-                connection.reportFailure(error)
             }
+            guard !Task.isCancelled, id == location.artistID else { return }
+            self.artist = artist
+            self.releaseGroups = releaseGroups
+            self.appearances = appearances
+            releaseGroupsPhase = .loaded
+        } failed: { [self] _ in
+            releaseGroupsPhase = .failed(String(localized: "Couldn’t load albums."))
         }
     }
 
     private func loadAlbum() {
-        albumTask?.cancel()
         guard let artistID = location.artistID, let album = location.album else {
+            albumTask?.cancel()
             tracksPhase = .idle
             return
         }
         tracksPhase = .loading
         let client = connection.client
-        albumTask = Task {
-            do {
-                switch album {
-                case .releaseGroup(let id):
-                    async let detail = client.getReleaseGroup(path: .init(id: id)).ok.body.json
-                    let list = try await allPages { limit, offset in
-                        let ok = try await client.listReleaseGroupTracks(
-                            path: .init(id: id), query: .init(limit: limit, offset: offset)
-                        ).ok
-                        return (try ok.body.json, ok.headers.xTotalCount)
-                    }
-                    let group = try await detail
-                    guard !Task.isCancelled, album == location.album else { return }
-                    releaseGroup = group
-                    self.tracks = list.map { TrackRow(track: $0, albumCreditID: group.artistCredit.id) }
-                case .looseTracks:
-                    let list = try await allPages { limit, offset in
-                        let ok = try await client.listArtistRecordings(
-                            path: .init(id: artistID), query: .init(standalone: true, limit: limit, offset: offset)
-                        ).ok
-                        return (try ok.body.json, ok.headers.xTotalCount)
-                    }
-                    guard !Task.isCancelled, album == location.album, artistID == location.artistID else { return }
-                    releaseGroup = nil
-                    tracks = list.map { TrackRow(looseRecording: $0, artistID: artistID) }
+        connection.load(&albumTask) { [self] in
+            switch album {
+            case .releaseGroup(let id):
+                async let detail = client.getReleaseGroup(path: .init(id: id)).ok.body.json
+                let list = try await allPages { limit, offset in
+                    let ok = try await client.listReleaseGroupTracks(
+                        path: .init(id: id), query: .init(limit: limit, offset: offset)
+                    ).ok
+                    return (try ok.body.json, ok.headers.xTotalCount)
                 }
-                tracksPhase = .loaded
-            } catch {
-                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
-                tracksPhase = .failed(String(localized: "Couldn’t load tracks."))
-                connection.reportFailure(error)
+                let group = try await detail
+                guard !Task.isCancelled, album == location.album else { return }
+                releaseGroup = group
+                self.tracks = list.map { TrackRow(track: $0, albumCreditID: group.artistCredit.id) }
+            case .looseTracks:
+                let list = try await allPages { limit, offset in
+                    let ok = try await client.listArtistRecordings(
+                        path: .init(id: artistID), query: .init(standalone: true, limit: limit, offset: offset)
+                    ).ok
+                    return (try ok.body.json, ok.headers.xTotalCount)
+                }
+                guard !Task.isCancelled, album == location.album, artistID == location.artistID else { return }
+                releaseGroup = nil
+                tracks = list.map { TrackRow(looseRecording: $0, artistID: artistID) }
             }
+            tracksPhase = .loaded
+        } failed: { [self] _ in
+            tracksPhase = .failed(String(localized: "Couldn’t load tracks."))
         }
     }
 }
