@@ -10,11 +10,9 @@ import Observation
 /// play states.
 @Observable
 final class SourcesStore {
-    typealias Phase = LoadPhase
-
     let recordingID: String
     private(set) var sources: [Components.Schemas.RecordingSourceRead] = []
-    private(set) var phase = Phase.idle
+    private(set) var phase = LoadPhase.idle
     /// The last change failed (shown in the popover until the next one).
     private(set) var error: String?
 
