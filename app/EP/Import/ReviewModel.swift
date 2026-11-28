@@ -19,12 +19,6 @@ final class ReviewModel {
 
     enum Filter: Hashable { case uncertain, all }
 
-    enum Phase: Equatable {
-        case loading
-        case failed(String)
-        case ready
-    }
-
     /// One answer a question offers: a candidate, or a choice without one.
     struct Option: Identifiable, Hashable {
         var choice: Choice
@@ -73,7 +67,7 @@ final class ReviewModel {
         var endMS: Int?
     }
 
-    private(set) var phase = Phase.loading
+    private(set) var phase = SheetPhase.loading
     private(set) var job: Components.Schemas.ImportJobRead?
     private(set) var rows: [Row] = []
     var filter = Filter.uncertain {
