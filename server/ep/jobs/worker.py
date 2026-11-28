@@ -51,4 +51,6 @@ async def run(*, install_signal_handlers: bool = True) -> None:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    # No line per HTTP request (retried MusicBrainz 503s included); callers log failures.
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
     asyncio.run(run())

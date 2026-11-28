@@ -45,6 +45,8 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
 
     # Uvicorn configures only its own loggers; the worker's and the watcher's log too.
     logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s %(message)s")
+    # No line per HTTP request (retried MusicBrainz 503s included); callers log failures.
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
     logger.info("running the import worker and the watcher in this process")
     task = asyncio.create_task(worker.run(install_signal_handlers=False), name="ep-worker")
     task.add_done_callback(_worker_stopped)
