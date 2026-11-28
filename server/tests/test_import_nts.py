@@ -330,7 +330,7 @@ def test_entry_answer_and_manual_edits_survive_reimport(
         {
             "type": "not_found",
             "loc": ["body", "start_ms"],
-            "msg": "required for an entry without a range",
+            "msg": "required for a track without a range",
             "input": None,
         }
     ]

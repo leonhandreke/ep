@@ -197,7 +197,7 @@ def _new_slice(session: Session, track: RadioEpisodeTrack, start_ms: int | MISSI
     if episode.source_id is None:
         raise RangeError("start_ms", "the episode has no audio file to slice", None, "value_error")
     if start_ms is MISSING:
-        raise RangeError("start_ms", "required for an entry without a range", None, "not_found")
+        raise RangeError("start_ms", "required for a track without a range", None, "not_found")
     source = Source(
         kind=SourceKind.slice,
         parent_id=episode.source_id,
