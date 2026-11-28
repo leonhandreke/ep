@@ -41,8 +41,6 @@ struct MainWindow: View {
     @Environment(\.appearsActive) private var appearsActive
     /// This window's state: its history, browsers, detail panels and search.
     @State private var model: WindowModel
-    /// The playlist name prompt over this window.
-    @State private var playlistNamePrompt: PlaylistNamePrompt?
     /// Tells this window apart for the import toast, which shows in the active window only.
     @State private var windowID = UUID()
     @Environment(\.openWindow) private var openWindow
@@ -84,11 +82,8 @@ struct MainWindow: View {
                 }
             }
             .background { PasteLinkMonitor { link in model.openImport(link: link) } }
-            .sheet(item: $playlistNamePrompt) { prompt in
-                PlaylistNameSheet(prompt: prompt) { name in
-                    playlistNamePrompt = nil
-                    if let name { named(prompt, name) }
-                }
+            .sheet(item: $model.playlistNamePrompt) { prompt in
+                PlaylistNameSheet(prompt: prompt) { name in model.answer(prompt, name: name) }
             }
             .background(Palette.bg)
             .frame(minWidth: WindowMetrics.minimumWidth, minHeight: WindowMetrics.minimumHeight)
@@ -176,8 +171,6 @@ struct MainWindow: View {
             .environment(radio)
             .environment(playlistBrowser)
             .environment(model)
-            .environment(\.askPlaylistName) { playlistNamePrompt = $0 }
-            .environment(\.openPlaylist) { playlistBrowser.navigate(to: $0) }
             .sheet(item: $model.sheet) { sheet in
                 sheetView(sheet)
             }
@@ -267,22 +260,6 @@ struct MainWindow: View {
         radio.reload()
         details.reload()
         playlistBrowser.reload()
-    }
-
-    /// The name prompt answered: a playlist created (shown when made in the Playlists
-    /// view, else what was to be added goes in) or renamed.
-    private func named(_ prompt: PlaylistNamePrompt, _ name: String) {
-        let store = playlistBrowser.store
-        switch prompt.purpose {
-        case .create(let item?):
-            Task { await store.create(name: name, adding: item) }
-        case .create(nil):
-            Task {
-                if let playlist = await store.create(name: name) { playlistBrowser.navigate(to: playlist.id) }
-            }
-        case .rename(let id):
-            Task { await store.rename(id, to: name) }
-        }
     }
 
     private func clampedPanelsHeight(available: CGFloat) -> CGFloat {

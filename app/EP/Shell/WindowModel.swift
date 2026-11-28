@@ -27,6 +27,8 @@ final class WindowModel {
     var sheet: WindowSheet?
     /// Whether the search palette is open.
     var searchOpen = false
+    /// The playlist name prompt over this window.
+    var playlistNamePrompt: PlaylistNamePrompt?
     /// What this window was opened to show (⌥⌘-click), shown once connected.
     @ObservationIgnored private var pendingTarget: OpenTarget?
     /// Opens another main window (⌥⌘-click); set by `MainWindow`, which has it from the
@@ -121,6 +123,37 @@ final class WindowModel {
         search.update("")
         search.filter(by: tag)
         searchOpen = true
+    }
+
+    // MARK: - Playlists
+
+    /// Shows the playlist name prompt (the Playlists view's "+", Rename…, "New Playlist…").
+    func askPlaylistName(_ prompt: PlaylistNamePrompt) {
+        playlistNamePrompt = prompt
+    }
+
+    /// Shows a playlist in the Playlists view (the track panel's playlist chips).
+    func openPlaylist(_ id: String) {
+        playlistBrowser.navigate(to: id)
+    }
+
+    /// The name prompt answered (nil: cancelled): a playlist created (shown when made in
+    /// the Playlists view, else what was to be added goes in) or renamed.
+    func answer(_ prompt: PlaylistNamePrompt, name: String?) {
+        playlistNamePrompt = nil
+        guard let name else { return }
+        let browser = playlistBrowser
+        let store = browser.store
+        switch prompt.purpose {
+        case .create(let item?):
+            Task { await store.create(name: name, adding: item) }
+        case .create(nil):
+            Task {
+                if let playlist = await store.create(name: name) { browser.navigate(to: playlist.id) }
+            }
+        case .rename(let id):
+            Task { await store.rename(id, to: name) }
+        }
     }
 
     // MARK: - Sheets

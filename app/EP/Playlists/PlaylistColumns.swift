@@ -21,7 +21,7 @@ struct PlaylistColumns: View {
 
 private struct PlaylistsColumn: View {
     @Environment(PlaylistBrowser.self) private var browser
-    @Environment(\.askPlaylistName) private var askName
+    @Environment(WindowModel.self) private var window: WindowModel?
     @State private var deleting: Components.Schemas.PlaylistRead?
     @FocusState private var focused: Bool
 
@@ -31,7 +31,7 @@ private struct PlaylistsColumn: View {
         VStack(spacing: 0) {
             ColumnHeader(id: "playlists", title: String(localized: "Playlists"), meta: nil) {
                 Button {
-                    askName?(PlaylistNamePrompt(purpose: .create(adding: nil)))
+                    window?.askPlaylistName(PlaylistNamePrompt(purpose: .create(adding: nil)))
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 12, weight: .medium))
@@ -95,7 +95,7 @@ private struct PlaylistsColumn: View {
                     .disabled(playlist.itemCount == 0)
                 Divider()
                 Button("Rename…") {
-                    askName?(PlaylistNamePrompt(purpose: .rename(id: playlist.id), name: playlist.name))
+                    window?.askPlaylistName(PlaylistNamePrompt(purpose: .rename(id: playlist.id), name: playlist.name))
                 }
                 Button("Delete…") { deleting = playlist }
             }

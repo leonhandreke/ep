@@ -15,23 +15,16 @@ struct PlaylistNamePrompt: Identifiable {
     var name = ""
 }
 
-extension EnvironmentValues {
-    /// Set by the main window: shows the playlist name prompt.
-    @Entry var askPlaylistName: ((PlaylistNamePrompt) -> Void)?
-    /// Set by the main window: shows a playlist in the Playlists view.
-    @Entry var openPlaylist: ((String) -> Void)?
-}
-
 /// "Add to Playlist ▸": the playlists by name, then "New Playlist…". For context menus.
 struct AddToPlaylistMenu: View {
     let item: Components.Schemas.PlaylistItemCreate
 
     @Environment(PlaylistStore.self) private var store
-    @Environment(\.askPlaylistName) private var askName
+    @Environment(WindowModel.self) private var window: WindowModel?
 
     var body: some View {
         Menu("Add to Playlist") {
-            PlaylistChoices(item: item, store: store, askName: askName)
+            PlaylistChoices(item: item, store: store, askName: window?.askPlaylistName)
         }
     }
 }
@@ -105,8 +98,7 @@ struct PlaylistsSection: View {
 
     @Environment(PlaylistStore.self) private var store
     @Environment(LibraryBrowser.self) private var browser
-    @Environment(\.askPlaylistName) private var askName
-    @Environment(\.openPlaylist) private var openPlaylist
+    @Environment(WindowModel.self) private var window: WindowModel?
     @State private var containing: [Components.Schemas.PlaylistRead] = []
 
     /// The selected track (its album comes along), else the recording on its own.
@@ -121,11 +113,11 @@ struct PlaylistsSection: View {
                 ForEach(containing, id: \.id) { playlist in
                     PlaylistChip(
                         playlist: playlist, id: "\(id).playlists.playlist.\(playlist.id)",
-                        open: { openPlaylist?(playlist.id) },
+                        open: { window?.openPlaylist(playlist.id) },
                         remove: { Task { await store.remove(playlist.matchingItemIds, from: playlist.id) } })
                 }
                 Menu {
-                    PlaylistChoices(item: item, store: store, askName: askName)
+                    PlaylistChoices(item: item, store: store, askName: window?.askPlaylistName)
                 } label: {
                     Text("+ Add to playlist")
                         .font(Typography.body)
