@@ -181,15 +181,7 @@ struct MainWindow: View {
             }
             .toolbarBackground(Palette.bar, for: .windowToolbar)
             .focusedSceneValue(\.detailPanelsCollapsed, $detailPanelsCollapsed)
-            .focusedSceneValue(\.history, navigation)
-            .focusedSceneValue(\.showPlaying, model.showPlaying)
-            .focusedSceneValue(\.openSearch, model.openSearch)
-            .focusedSceneValue(\.newEntity) { kind in model.newEntity(kind) }
-            .focusedSceneValue(\.section, sectionBinding)
-            .focusedSceneValue(\.importClipboardLink) {
-                if let link = PasteLinkMonitor.MonitorView.link(on: .general) { model.openImport(link: link) }
-            }
-            .focusedSceneValue(\.openImports) { model.openImports() }
+            .focusedSceneValue(\.window, model)
             // The server is the only source of truth and does not push: load once connected
             // (again after being unreachable), and reload when the window becomes active.
             .onChange(of: connection.isConnected, initial: true) { _, connected in

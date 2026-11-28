@@ -169,6 +169,12 @@ final class WindowModel {
         sheet = WindowSheet(kind: .importer(link: link))
     }
 
+    /// File ▸ Import Link from Clipboard: the import sheet with the pasteboard's link, if
+    /// it has one.
+    func importClipboardLink() {
+        if let link = PasteLinkMonitor.MonitorView.link(on: .general) { openImport(link: link) }
+    }
+
     /// The import sheet opened for its jobs (⇧⌘I): the link field does not take the keyboard.
     func openImports() {
         sheet = WindowSheet(kind: .importer(link: nil, focusLink: false))

@@ -94,45 +94,40 @@ struct EPApp: App {
     }
 }
 
-/// Menu bar additions. Commands act on the focused main window through focused values.
+/// Menu bar additions. Commands act on the focused main window through focused values:
+/// its `WindowModel` (nil while no main window is focused, which disables them).
 struct AppCommands: Commands {
     let player: Player
+    @FocusedValue(\.window) private var window
     @FocusedValue(\.detailPanelsCollapsed) private var detailPanelsCollapsed
-    @FocusedValue(\.history) private var history
-    @FocusedValue(\.showPlaying) private var showPlaying
-    @FocusedValue(\.openSearch) private var openSearch
     @FocusedValue(\.editSelection) private var editSelection
-    @FocusedValue(\.newEntity) private var newEntity
-    @FocusedValue(\.openImports) private var openImports
-    @FocusedValue(\.section) private var section
-    @FocusedValue(\.importClipboardLink) private var importClipboardLink
 
     var body: some Commands {
         CommandMenu("Go") {
-            Button("Back") { history?.goBack() }
+            Button("Back") { window?.navigation.goBack() }
                 .keyboardShortcut("[", modifiers: .command)
-                .disabled(history?.canGoBack != true)
-            Button("Forward") { history?.goForward() }
+                .disabled(window?.navigation.canGoBack != true)
+            Button("Forward") { window?.navigation.goForward() }
                 .keyboardShortcut("]", modifiers: .command)
-                .disabled(history?.canGoForward != true)
+                .disabled(window?.navigation.canGoForward != true)
         }
         CommandGroup(after: .newItem) {
             Divider()
-            Button("New Artist…") { newEntity?(.artist) }
-                .disabled(newEntity == nil)
-            Button("New Album…") { newEntity?(.album) }
-                .disabled(newEntity == nil)
-            Button("New Recording…") { newEntity?(.recording) }
-                .disabled(newEntity == nil)
+            Button("New Artist…") { window?.newEntity(.artist) }
+                .disabled(window == nil)
+            Button("New Album…") { window?.newEntity(.album) }
+                .disabled(window == nil)
+            Button("New Recording…") { window?.newEntity(.recording) }
+                .disabled(window == nil)
             Divider()
             // ⇧⌘I: the import sheet with its jobs; Return then reviews the newest job
             // waiting for a decision.
-            Button("Import…") { openImports?() }
+            Button("Import…") { window?.openImports() }
                 .keyboardShortcut("i", modifiers: [.command, .shift])
-                .disabled(openImports == nil)
+                .disabled(window == nil)
             // ⌘V outside text fields does this (`PasteLinkMonitor`); Edit ▸ Paste keeps ⌘V.
-            Button("Import Link from Clipboard") { importClipboardLink?() }
-                .disabled(importClipboardLink == nil)
+            Button("Import Link from Clipboard") { window?.importClipboardLink() }
+                .disabled(window == nil)
         }
         // Decision 6: ⌘E edits the selection of the focused list.
         CommandGroup(after: .pasteboard) {
@@ -144,23 +139,23 @@ struct AppCommands: Commands {
         // Decision 9: ⌘K and ⌘F both open the search palette (in place of the text
         // Find commands, which no view here uses).
         CommandGroup(replacing: .textEditing) {
-            Button("Search…") { openSearch?() }
+            Button("Search…") { window?.openSearch() }
                 .keyboardShortcut("k", modifiers: .command)
-                .disabled(openSearch == nil)
-            Button("Find…") { openSearch?() }
+                .disabled(window == nil)
+            Button("Find…") { window?.openSearch() }
                 .keyboardShortcut("f", modifiers: .command)
-                .disabled(openSearch == nil)
+                .disabled(window == nil)
         }
         CommandGroup(before: .toolbar) {
-            Button("Library") { section?.wrappedValue = .library }
+            Button("Library") { window?.navigation.show(section: .library) }
                 .keyboardShortcut("1", modifiers: .command)
-                .disabled(section == nil || section?.wrappedValue == .library)
-            Button("Radio") { section?.wrappedValue = .radio }
+                .disabled(window == nil || window?.section == .library)
+            Button("Radio") { window?.navigation.show(section: .radio) }
                 .keyboardShortcut("2", modifiers: .command)
-                .disabled(section == nil || section?.wrappedValue == .radio)
-            Button("Playlists") { section?.wrappedValue = .playlists }
+                .disabled(window == nil || window?.section == .radio)
+            Button("Playlists") { window?.navigation.show(section: .playlists) }
                 .keyboardShortcut("3", modifiers: .command)
-                .disabled(section == nil || section?.wrappedValue == .playlists)
+                .disabled(window == nil || window?.section == .playlists)
             Divider()
         }
         CommandGroup(after: .toolbar) {
@@ -181,30 +176,20 @@ struct AppCommands: Commands {
             Button("Previous") { player.previous() }
                 .disabled(player.current == nil)
             Divider()
-            Button("Show Playing") { showPlaying?() }
+            Button("Show Playing") { window?.showPlaying() }
                 .keyboardShortcut("l", modifiers: .command)
-                .disabled(showPlaying == nil || !player.canShowPlaying)
+                .disabled(window == nil || !player.canShowPlaying)
         }
     }
 }
 
 extension FocusedValues {
-    /// Whether the focused main window's detail panels are collapsed (⌥⌘D).
+    /// The focused main window: its history (Back / Forward), view switch (⌘1, ⌘2, ⌘3),
+    /// search palette (⌘K, ⌘F), Show playing (⌘L), import sheet (⇧⌘I) and New… sheets.
+    @Entry var window: WindowModel?
+    /// Whether the focused main window's detail panels are collapsed (⌥⌘D); scene storage
+    /// of the window's view, so a binding of its own.
     @Entry var detailPanelsCollapsed: Binding<Bool>?
-    /// The focused main window's shown history: Library or Radio (Back / Forward).
-    @Entry var history: (any HistoryNavigating)?
-    /// Shows what plays in the focused main window (⌘L).
-    @Entry var showPlaying: (() -> Void)?
-    /// Opens the focused main window's search palette (⌘K, ⌘F).
-    @Entry var openSearch: (() -> Void)?
     /// Edits what is selected in the focused list (⌘E); set by the list while it has focus.
     @Entry var editSelection: (() -> Void)?
-    /// Creates an artist, album or recording by hand in the focused main window.
-    @Entry var newEntity: ((Creator.Kind) -> Void)?
-    /// Opens the focused main window's import sheet (⇧⌘I).
-    @Entry var openImports: (() -> Void)?
-    /// The focused main window's Library | Radio | Playlists switch (⌘1, ⌘2, ⌘3).
-    @Entry var section: Binding<AppSection>?
-    /// Starts an import from a link on the pasteboard; nil without one.
-    @Entry var importClipboardLink: (() -> Void)?
 }
