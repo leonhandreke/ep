@@ -1023,7 +1023,7 @@ class Seeder:
             Issue(
                 id=f"metadata_not_found:{tracks[1].key}",
                 kind=IssueKind.metadata_not_found,
-                message="The station gave no title for this entry.",
+                message="The station gave no title for this track.",
                 subject=subject(tracks[1]),
                 choices=[Choice.keep_as_entered, Choice.skip],
                 blocking=False,
