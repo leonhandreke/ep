@@ -9,9 +9,11 @@ from sqlmodel import Session, col, select
 from ep.api.deps import SessionDep, SettingsDep, artist_credit_from_input, get_or_404, get_or_422
 from ep.api.errors import CONFLICT, NOT_FOUND, unprocessable
 from ep.api.external_ids import add_external_id_routes
+from ep.api.inputs import add_source, change_source
 from ep.api.reads.orders import release_group_order
 from ep.api.reads.playback import playability_read
 from ep.api.reads.radio import recording_appearances
+from ep.api.reads.sources import source_read
 from ep.api.schemas import (
     FileRead,
     PreferredSourceWrite,
@@ -29,7 +31,6 @@ from ep.api.schemas import (
     SourceRole,
     SourceUpdate,
 )
-from ep.api.sources import add_source, change_source, source_read
 from ep.credits import delete_artist_credit_if_unused, with_credit
 from ep.external_ids import delete_external_ids
 from ep.host_paths import to_host
