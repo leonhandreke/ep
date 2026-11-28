@@ -66,6 +66,7 @@ final class ImportDraft {
     func settle() async { await classifyTask?.value }
 
     private func classify() {
+        // Every change stops the classification in flight, also one that needs none.
         classifyTask?.cancel()
         generation += 1
         let current = generation
@@ -87,21 +88,17 @@ final class ImportDraft {
         detected = .checking
         let client = connection.client
         let debounce = debounce
-        classifyTask = Task {
-            do {
-                if debounce > .zero { try await Task.sleep(for: debounce) }
-                let info = try await client.classifyLink(query: .init(url: value)).ok.body.json
-                guard !Task.isCancelled, current == generation else { return }
-                if let kind = info.importKind {
-                    detected = .link(name: info.linkKind?.displayName ?? kind.displayName, kind: kind)
-                } else {
-                    detected = .notImportable(name: info.linkKind?.displayName)
-                }
-            } catch {
-                guard !Task.isCancelled, current == generation, !ServerConnection.isCancellation(error) else { return }
-                detected = .notImportable(name: nil)
-                connection.reportFailure(error)
+        connection.load(&classifyTask, isCurrent: { [self] in current == generation }) { [self] in
+            if debounce > .zero { try await Task.sleep(for: debounce) }
+            let info = try await client.classifyLink(query: .init(url: value)).ok.body.json
+            guard !Task.isCancelled, current == generation else { return }
+            if let kind = info.importKind {
+                detected = .link(name: info.linkKind?.displayName ?? kind.displayName, kind: kind)
+            } else {
+                detected = .notImportable(name: info.linkKind?.displayName)
             }
+        } failed: { [self] _ in
+            detected = .notImportable(name: nil)
         }
     }
 
