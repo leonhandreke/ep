@@ -374,7 +374,9 @@ docker rm -f ep-harness-db && rm -rf "$D"     # tear down
 - The worker runs one job at a time (MusicBrainz is called only there, at 1 request/s),
   and the watcher in the same event loop. On start it re-queues jobs left `running` or
   `applying`, and queues `queued` jobs whose queue entry is missing.
-- Import pipeline (`ep.importers.framework`): an importer's `build` fetches and resolves
+- Import pipeline (`ep.importers.framework`, a package: `job` runs a job, `context` is
+  `JobContext` and `Importer`, `match`, `issues`, `downloads` and `apply` are its stages;
+  `__init__` re-exports what the importers use): an importer's `build` fetches and resolves
   metadata into an `ep.importers.proposal.Proposal`; the framework matches it against the
   library (releases resolved to MusicBrainz and their artists too: by MBID, else against
   rows without MBID, which gain it), stops at `needs_review` when any issue is open,
