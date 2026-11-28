@@ -47,7 +47,6 @@ makes the job ``failed`` with the error and a traceback in its log.
 
 import hashlib
 import os
-import re
 import shutil
 import traceback
 import uuid
@@ -64,6 +63,23 @@ from sqlmodel import Session, col, select
 from ep import covers
 from ep.credits import CreditPart, get_or_create_artist_credit
 from ep.importers.artist_lookup import find_mb_artist
+from ep.importers.framework._common import (
+    _add_mb_artist,
+    _artist_names,
+    credit_name,
+    mb_artist_key,
+    mb_credit,
+    mb_release_artists,
+    release_label,
+    track_label,
+)
+from ep.importers.framework.paths import (
+    default_library_path,
+    discard_stale_work,
+    discard_work,
+    job_work_dir,
+    safe_name,
+)
 from ep.importers.musicbrainz import (
     ArtistNames,
     add_isrcs,
@@ -117,7 +133,6 @@ from ep.media_roots import is_within_media_roots
 from ep.metadata import web
 from ep.metadata.musicbrainz import (
     MBArtist,
-    MBArtistCreditPart,
     MBRelease,
     MusicBrainz,
     MusicBrainzError,
@@ -167,44 +182,6 @@ DISMISSABLE = frozenset({JobState.needs_review, JobState.failed})
 CANCELLABLE = frozenset({JobState.queued, JobState.running})
 # Jobs that wait for the user (a decision, or a retry or dismiss): the inbox.
 ATTENTION = frozenset({JobState.needs_review, JobState.failed})
-
-
-def job_work_dir(library_dir: Path, job_id: uuid.UUID) -> Path:
-    """Where a job keeps its downloads until it is done or dismissed (hidden, so that a
-    folder import of the library never picks up a partial download)."""
-    return _downloads_dir(library_dir) / str(job_id)
-
-
-def _downloads_dir(library_dir: Path) -> Path:
-    return library_dir / ".downloads"
-
-
-def discard_work(library_dir: Path, job_id: uuid.UUID) -> None:
-    """Remove a job's work directory (downloads not applied); for done or dismissed jobs."""
-    shutil.rmtree(job_work_dir(library_dir, job_id), ignore_errors=True)
-
-
-def discard_stale_work(session: Session, library_dir: Path) -> list[uuid.UUID]:
-    """Remove the work directories that ``discard_work`` should have removed (a worker
-    stopped first): those of done or dismissed jobs and of jobs that no longer exist.
-    For worker start-up. Returns the jobs whose directory was removed."""
-    root = _downloads_dir(library_dir)
-    found: dict[uuid.UUID, Path] = {}
-    for path in root.iterdir() if root.is_dir() else ():
-        try:
-            found[uuid.UUID(path.name)] = path
-        except ValueError:
-            continue  # not a job's
-    live = session.exec(
-        select(ImportJob.id).where(
-            col(ImportJob.id).in_(found),
-            col(ImportJob.state).not_in([JobState.done, JobState.dismissed]),
-        )
-    ).all()
-    stale = sorted(set(found) - set(live), key=str)
-    for job_id in stale:
-        discard_work(library_dir, job_id)
-    return stale
 
 
 class JobContext:
@@ -644,38 +621,6 @@ def _skip_medium(proposal: Proposal, key: str) -> None:
             track.target = SKIP
 
 
-_UNSAFE = re.compile(r"[\x00-\x1f/\\]")
-MAX_NAME_BYTES = 180
-
-
-def safe_name(text: str) -> str:
-    """A file or directory name from metadata: no separators or control characters, no
-    leading dot, at most ``MAX_NAME_BYTES`` bytes of UTF-8."""
-    name = _UNSAFE.sub("_", text).strip().lstrip(".").strip()
-    while len(name.encode()) > MAX_NAME_BYTES:
-        name = name[:-1]
-    return name.rstrip() or "_"
-
-
-def default_library_path(proposal: Proposal, medium: IncomingMedium) -> PurePath:
-    for release in proposal.releases:
-        tracks = [t for t in release.tracks if t.medium_key == medium.key]
-        if not tracks:
-            continue
-        folder = PurePath(safe_name(credit_name(release.credit)), safe_name(release.title))
-        if len(tracks) > 1 or tracks[0].start_ms or tracks[0].end_ms:
-            return folder / safe_name(release.title)
-        [track] = tracks
-        number = f"{track.position:02d}"
-        if len({t.disc for t in release.tracks}) > 1:
-            number = f"{track.disc}-{number}"
-        return folder / safe_name(f"{number} {track.title}")
-    for track in proposal.loose_tracks:
-        if track.medium_key == medium.key:
-            return PurePath(safe_name(credit_name(track.credit)), safe_name(track.title))
-    return PurePath("_unsorted", safe_name(medium.key))
-
-
 # Review
 
 
@@ -829,62 +774,6 @@ def issue_choices[T: Base](result: MatchResult[T]) -> list[Choice]:
     if likely(result.candidates):
         return [Choice.pick_candidate, Choice.create_new]
     return [Choice.create_new, Choice.pick_candidate]
-
-
-def credit_name(parts: Sequence[IncomingCreditPart]) -> str:
-    return "".join(part.credited_name + part.join_phrase for part in parts)
-
-
-def _artist_names(proposal: Proposal, parts: Sequence[IncomingCreditPart]) -> list[str]:
-    return [name for p in parts for name in (p.credited_name, proposal.artist(p.artist_key).name)]
-
-
-def mb_artist_key(mbid: uuid.UUID) -> str:
-    return f"mbid:{mbid}"
-
-
-def mb_credit(proposal: Proposal, parts: Iterable[MBArtistCreditPart]) -> list[IncomingCreditPart]:
-    """Incoming credit parts for a MusicBrainz artist credit, adding its artists to the
-    proposal (key ``mbid:<MBID>``, matched like any incoming artist)."""
-    credit = []
-    for part in parts:
-        _add_mb_artist(proposal, part.artist)
-        credit.append(
-            IncomingCreditPart(
-                artist_key=mb_artist_key(part.artist.id),
-                credited_name=part.name,
-                join_phrase=part.joinphrase,
-            )
-        )
-    return credit
-
-
-def _add_mb_artist(proposal: Proposal, artist: MBArtist) -> None:
-    key = mb_artist_key(artist.id)
-    if not any(incoming.key == key for incoming in proposal.artists):
-        proposal.artists.append(
-            IncomingArtist(
-                key=key,
-                name=artist.name,
-                sort_name=artist.sort_name,
-                disambiguation=artist.disambiguation,
-                type=artist_type(artist),
-                mbid=artist.id,
-            )
-        )
-
-
-def mb_release_artists(release: MBRelease) -> list[MBArtist]:
-    """Every artist ``import_release`` may credit for a release: the release group's
-    credit (else the release's) and each recording's (else its track's). A release
-    credited otherwise than its release group (a reissue under another name) leaves its
-    own credit out."""
-    group_credit = release.release_group.artist_credit if release.release_group else []
-    parts = [*(group_credit or release.artist_credit)]
-    for medium in release.media:
-        for track in medium.tracks:
-            parts += track.recording.artist_credit or track.artist_credit
-    return list({part.artist.id: part.artist for part in parts}.values())
 
 
 def match_proposal(ctx: JobContext, proposal: Proposal) -> None:
@@ -1043,14 +932,6 @@ def _identify_artist(ctx: JobContext, proposal: Proposal, artist: IncomingArtist
 
 def _mb_or_new(mbid: uuid.UUID | None, label: str | None = None) -> Target:
     return MusicBrainzTarget(mbid=mbid, label=label) if mbid else NEW
-
-
-def release_label(release: IncomingRelease) -> str:
-    return f"{release.title} — {credit_name(release.credit)}"
-
-
-def track_label(track: IncomingTrack) -> str:
-    return f"{track.position}. {track.title} — {credit_name(track.credit)}"
 
 
 def _match_mb_release(
@@ -1767,6 +1648,7 @@ __all__ = [
     "ATTENTION",
     "CANCELLABLE",
     "DISMISSABLE",
+    "PICK_ANY",
     "RETRYABLE",
     "REVIEWABLE",
     "Applied",
@@ -1778,14 +1660,20 @@ __all__ = [
     "JobContext",
     "answer_fits",
     "apply_proposal",
+    "credit_name",
+    "discard_stale_work",
     "discard_work",
+    "existing",
     "fetch_image",
     "fetch_incoming_image",
     "job_work_dir",
     "match_proposal",
     "mb_credit",
     "record_answers",
+    "release_label",
     "requeue",
     "run_job",
+    "safe_name",
     "sha256_file",
+    "track_label",
 ]
