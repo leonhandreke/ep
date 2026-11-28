@@ -40,7 +40,7 @@ nonisolated enum PlayerFixtures {
     static func playback(
         file: String, start: Int = 0, end: Int? = nil, duration: Int? = 4000, mediaType: String = "audio/flac"
     ) -> String {
-        #"{"source_id": "s-\#(file)-\#(start)", "file_source_id": "\#(file)", "start_ms": \#(start), "end_ms": \#(end.map(String.init) ?? "null"), "file_duration_ms": \#(duration.map(String.init) ?? "null"), "media_type": "\#(mediaType)", "codec": null}"#
+        #"{"source_id": "s-\#(file)-\#(start)", "file_source_id": "\#(file)", "start_ms": \#(start), "end_ms": \#(end.map(String.init) ?? "null"), "file_duration_ms": \#(duration.map(String.init) ?? "null"), "media_type": "\#(mediaType)", "codec": null, "stream_url": "/sources/\#(file)/stream"}"#
     }
 
     static func playability(_ state: String, playback: String? = nil, episode: String? = nil, link: String? = nil)

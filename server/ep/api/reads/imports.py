@@ -3,6 +3,7 @@ issue, what the user can do), the full job with its log and proposal."""
 
 import uuid
 from collections.abc import Sequence
+from urllib.parse import urlencode
 
 from sqlmodel import Session, col, select
 
@@ -201,8 +202,14 @@ def _summary_fields(job: ImportJob, proposal: Proposal | None, settings: Setting
 
 def job_read(session: Session, settings: Settings, job: ImportJob) -> ImportJobRead:
     [summary] = job_summaries(session, settings, [job])
+    proposal = job_proposal(job)
     return ImportJobRead(
         **summary.model_dump(),
         log=[LogEntry.model_validate(entry) for entry in job.log],
-        proposal=job_proposal(job),
+        proposal=proposal,
+        stream_urls={
+            track.key: f"/imports/{job.id}/stream?{urlencode({'track_key': track.key})}"
+            for track in (proposal.all_tracks() if proposal else [])
+            if track.medium_key is not None
+        },
     )

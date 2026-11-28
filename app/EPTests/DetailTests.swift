@@ -39,7 +39,7 @@ nonisolated enum DetailFixtures {
         let playback =
             startMS == nil
             ? "null"
-            : #"{"source_id": "x", "file_source_id": "f", "start_ms": \#(start), "end_ms": null, "file_duration_ms": null, "media_type": "audio/ogg", "codec": "opus"}"#
+            : #"{"source_id": "x", "file_source_id": "f", "start_ms": \#(start), "end_ms": null, "file_duration_ms": null, "media_type": "audio/ogg", "codec": "opus", "stream_url": "/sources/f/stream"}"#
         return
             #"{"episode_track_id": "rt1", "position": 7, "start_ms": \#(start), "end_ms": null, "offset_is_estimate": \#(estimated), "recording": \#(recording), "episode": \#(episode), "show": \#(show), "playback": \#(playback)}"#
     }

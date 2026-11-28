@@ -22,7 +22,7 @@ nonisolated enum RadioFixtures {
     }
 
     static let playback =
-        #"{"source_id": "f1", "file_source_id": "f1", "start_ms": 0, "end_ms": null, "file_duration_ms": 60000, "media_type": "audio/ogg", "codec": "opus"}"#
+        #"{"source_id": "f1", "file_source_id": "f1", "start_ms": 0, "end_ms": null, "file_duration_ms": 60000, "media_type": "audio/ogg", "codec": "opus", "stream_url": "/sources/f1/stream"}"#
 
     static func episodeTrack(
         _ id: String, position: Int, start: Int?, recording: String? = nil, state: String = "not_matched",

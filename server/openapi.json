@@ -7833,6 +7833,13 @@
                 "type": "null"
               }
             ]
+          },
+          "stream_urls": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Stream Urls"
           }
         },
         "type": "object",
@@ -7859,7 +7866,8 @@
           "waiting_for",
           "actions",
           "log",
-          "proposal"
+          "proposal",
+          "stream_urls"
         ],
         "title": "ImportJobRead"
       },
@@ -9995,6 +10003,12 @@
               }
             ],
             "title": "Codec"
+          },
+          "stream_url": {
+            "type": "string",
+            "title": "Stream Url",
+            "description": "Path of the file's audio (``GET /sources/{file_source_id}/stream``).",
+            "readOnly": true
           }
         },
         "type": "object",
@@ -10005,10 +10019,11 @@
           "end_ms",
           "file_duration_ms",
           "media_type",
-          "codec"
+          "codec",
+          "stream_url"
         ],
         "title": "PlaybackRead",
-        "description": "How to play a source: stream ``file_source_id`` and play ``start_ms`` to ``end_ms``.\n\n``GET /sources/{id}/stream`` serves the whole file for any source that resolves to\nit; the client seeks. ``end_ms`` null means to the end of the file."
+        "description": "How to play a source: stream ``file_source_id`` (``stream_url``) and play\n``start_ms`` to ``end_ms``.\n\n``GET /sources/{id}/stream`` serves the whole file for any source that resolves to\nit; the client seeks. ``end_ms`` null means to the end of the file."
       },
       "PlaylistCreate": {
         "properties": {

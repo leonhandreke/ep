@@ -31,8 +31,10 @@ nonisolated enum ImportFixtures {
         "{\(fields(id, state: state, actions: actions, created: created))}"
     }
 
-    static func read(_ id: String, state: String, proposal: String = "null", actions: [String] = []) -> String {
-        #"{\#(fields(id, state: state, actions: actions)), "log": [{"at": "2026-11-17T20:00:01.000Z", "level": "info", "message": "started"}], "proposal": \#(proposal)}"#
+    static func read(
+        _ id: String, state: String, proposal: String = "null", actions: [String] = [], streamURLs: String = "{}"
+    ) -> String {
+        #"{\#(fields(id, state: state, actions: actions)), "log": [{"at": "2026-11-17T20:00:01.000Z", "level": "info", "message": "started"}], "proposal": \#(proposal), "stream_urls": \#(streamURLs)}"#
     }
 
     static func track(_ key: String, _ artist: String, _ title: String, start: Int) -> String {

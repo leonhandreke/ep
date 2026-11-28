@@ -462,7 +462,9 @@ def test_import_summary_preview_and_queue(
     assert TIMESTAMP.match(job["created_at"])
 
     # Preview the incoming track's audio.
-    stream = client.get(f"/imports/{review.id}/stream", params={"track_key": "t"})
+    stream_url = client.get(f"/imports/{review.id}").json()["stream_urls"]["t"]
+    assert stream_url == f"/imports/{review.id}/stream?track_key=t"
+    stream = client.get(stream_url)
     assert stream.status_code == 200
     assert stream.content == (audio_dir / "song.mp3").read_bytes()
     assert client.get(f"/imports/{review.id}/stream", params={"track_key": "x"}).status_code == 404

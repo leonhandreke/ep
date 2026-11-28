@@ -1123,6 +1123,26 @@ extension Components {
             public var proposal: Components.Schemas.Proposal?
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/state`.
             public var state: Components.Schemas.JobState
+            /// - Remark: Generated from `#/components/schemas/ImportJobRead/stream_urls`.
+            public struct StreamUrlsPayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                public var additionalProperties: [String: Swift.String]
+                /// Creates a new `StreamUrlsPayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                public init(additionalProperties: [String: Swift.String] = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                public init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                public func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/ImportJobRead/stream_urls`.
+            public var streamUrls: Components.Schemas.ImportJobRead.StreamUrlsPayload
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/subtitle`.
             public var subtitle: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/title`.
@@ -1154,6 +1174,7 @@ extension Components {
             ///   - progress:
             ///   - proposal:
             ///   - state:
+            ///   - streamUrls:
             ///   - subtitle:
             ///   - title:
             ///   - updatedAt:
@@ -1178,6 +1199,7 @@ extension Components {
                 progress: Components.Schemas.ProgressRead,
                 proposal: Components.Schemas.Proposal? = nil,
                 state: Components.Schemas.JobState,
+                streamUrls: Components.Schemas.ImportJobRead.StreamUrlsPayload,
                 subtitle: Swift.String? = nil,
                 title: Swift.String? = nil,
                 updatedAt: Foundation.Date,
@@ -1202,6 +1224,7 @@ extension Components {
                 self.progress = progress
                 self.proposal = proposal
                 self.state = state
+                self.streamUrls = streamUrls
                 self.subtitle = subtitle
                 self.title = title
                 self.updatedAt = updatedAt
@@ -1227,6 +1250,7 @@ extension Components {
                 case progress
                 case proposal
                 case state
+                case streamUrls = "stream_urls"
                 case subtitle
                 case title
                 case updatedAt = "updated_at"
@@ -3139,7 +3163,8 @@ extension Components {
                 case updatedAt = "updated_at"
             }
         }
-        /// How to play a source: stream ``file_source_id`` and play ``start_ms`` to ``end_ms``.
+        /// How to play a source: stream ``file_source_id`` (``stream_url``) and play
+        /// ``start_ms`` to ``end_ms``.
         ///
         /// ``GET /sources/{id}/stream`` serves the whole file for any source that resolves to
         /// it; the client seeks. ``end_ms`` null means to the end of the file.
@@ -3160,6 +3185,10 @@ extension Components {
             public var sourceId: Swift.String
             /// - Remark: Generated from `#/components/schemas/PlaybackRead/start_ms`.
             public var startMs: Swift.Int
+            /// Path of the file's audio (``GET /sources/{file_source_id}/stream``).
+            ///
+            /// - Remark: Generated from `#/components/schemas/PlaybackRead/stream_url`.
+            public var streamUrl: Swift.String
             /// Creates a new `PlaybackRead`.
             ///
             /// - Parameters:
@@ -3170,6 +3199,7 @@ extension Components {
             ///   - mediaType:
             ///   - sourceId:
             ///   - startMs:
+            ///   - streamUrl: Path of the file's audio (``GET /sources/{file_source_id}/stream``).
             public init(
                 codec: Swift.String? = nil,
                 endMs: Swift.Int? = nil,
@@ -3177,7 +3207,8 @@ extension Components {
                 fileSourceId: Swift.String,
                 mediaType: Swift.String,
                 sourceId: Swift.String,
-                startMs: Swift.Int
+                startMs: Swift.Int,
+                streamUrl: Swift.String
             ) {
                 self.codec = codec
                 self.endMs = endMs
@@ -3186,6 +3217,7 @@ extension Components {
                 self.mediaType = mediaType
                 self.sourceId = sourceId
                 self.startMs = startMs
+                self.streamUrl = streamUrl
             }
             public enum CodingKeys: String, CodingKey {
                 case codec
@@ -3195,6 +3227,7 @@ extension Components {
                 case mediaType = "media_type"
                 case sourceId = "source_id"
                 case startMs = "start_ms"
+                case streamUrl = "stream_url"
             }
         }
         /// - Remark: Generated from `#/components/schemas/PlaylistCreate`.

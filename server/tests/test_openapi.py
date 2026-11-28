@@ -111,6 +111,8 @@ def test_response_fields_with_defaults_are_required(client: TestClient) -> None:
     assert "playability" in schemas["TrackRead"]["required"]
     assert "host_path" in schemas["SourceRead"]["required"]
     assert "cover_url" in schemas["ReleaseGroupRead"]["required"]
+    assert "stream_url" in schemas["PlaybackRead"]["required"]
+    assert "stream_urls" in schemas["ImportJobRead"]["required"]
 
 
 def test_import_schemas_describe_issues_and_choices(client: TestClient) -> None:

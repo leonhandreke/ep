@@ -342,7 +342,8 @@ class RecordingTrackRead(Read):
 
 
 class PlaybackRead(BaseModel):
-    """How to play a source: stream ``file_source_id`` and play ``start_ms`` to ``end_ms``.
+    """How to play a source: stream ``file_source_id`` (``stream_url``) and play
+    ``start_ms`` to ``end_ms``.
 
     ``GET /sources/{id}/stream`` serves the whole file for any source that resolves to
     it; the client seeks. ``end_ms`` null means to the end of the file.
@@ -362,6 +363,12 @@ class PlaybackRead(BaseModel):
     # not known). Enough to choose a decoder before fetching any of the file.
     media_type: str
     codec: str | None
+
+    @computed_field
+    @property
+    def stream_url(self) -> str:
+        """Path of the file's audio (``GET /sources/{file_source_id}/stream``)."""
+        return f"/sources/{self.file_source_id}/stream"
 
 
 class LinkRead(BaseModel):
@@ -1237,6 +1244,9 @@ class ImportJobRead(ImportJobSummary):
     # What applying will do (or did), with every issue raised and its answer; null
     # before the job has run (or if it failed before building one).
     proposal: Proposal | None
+    # Path of the audio of each incoming track that has a medium, by track key
+    # (``GET /imports/{id}/stream?track_key=``, to preview it in review).
+    stream_urls: dict[str, str]
 
 
 class IssueAnswer(BaseModel):
