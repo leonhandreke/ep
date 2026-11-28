@@ -24,7 +24,9 @@ EP/                   the app target
                       SmallBorderedButtonStyle, FlowLayout
   Settings/           AppSettings (UserDefaults + launch overrides), Settings window,
                       WatchFolders (/watch-dirs) and the "Watch a folder…" panel
-  Shell/              main window frame: toolbar, list columns, detail panels, player bar;
+  Shell/              main window: WindowModel (per window: its stores, sheet, prompt, search
+                      and actions), DetailPanelsModel (the four EntityDetails, cross-reloads),
+                      MainWindow (layout only), toolbar, list columns, detail panels;
                       WindowSheet (the sheet a window presents), Navigation (NavigationHistory
                       and its location types), WindowNavigation (the window's history)
   Library/            artists / albums / tracks columns (LibraryColumns): ArtistList and
@@ -35,7 +37,7 @@ EP/                   the app target
   Details/            detail panels: EntityDetails (one entity's note, tags, backlinks, radio
                       appearances from GET /entity-details), the Note / Tags / Linked from
                       sections (the Radio view hosts them in tabs; Links: ServiceLinks), tag suggestions,
-                      FloatingPopup (suggestion lists over the window), OpenEntityAction
+                      FloatingPopup (suggestion lists over the window), OpenTarget
   NoteEditor/         the note editor: NoteLinks, NoteStyling, LinkQuery (pure, UTF-16
                       NSRange), NoteDocument (autosave, 409), LinkAutocomplete, NoteTextView
                       (TextKit 2) and its SwiftUI wrapper
@@ -194,16 +196,27 @@ the review sheet `review` (`.sheet`, `.title`, `.headline`, `.filter`, `.questio
   panels, banner, player bar) use `.accessibilityElement(children: .contain)` plus an
   identifier, so their controls stay reachable. Identifiers are API for the harness; do
   not rename them casually.
-- **State**: `@Observable` stores, injected with `.environment(...)`; per-window UI
-  state in `@SceneStorage`; menu commands reach the focused window via `@FocusedValue`.
-  Per-window stores (`ArtistList`, `LibraryBrowser`) are created by `MainWindow`.
+- **State**: `@Observable` stores, injected with `.environment(...)`. App-wide stores
+  (`ServerConnection`, `Player`, `PlaylistStore`, `ImportStore`, …) are made by `EPApp`.
+  Everything of one main window is its `WindowModel` (`Shell/`), made by `EPApp` per
+  window and kept by `MainWindow` as `@State`: the window's stores (`WindowNavigation`,
+  `ArtistList`, `LibraryBrowser`, `RadioBrowser`, `PlaylistBrowser`, `SearchStore`, the
+  detail panels' `DetailPanelsModel`), the sheet, the playlist name prompt, whether search
+  is open, and the window's actions. `MainWindow` is layout: it puts the model and its
+  stores into the environment, calls the model on connect, activation and selection
+  changes, and keeps in `@SceneStorage` what window restoration needs (section, panel
+  height, collapsed). Views read the stores they show, and `@Environment(WindowModel.self)
+  private var window: WindowModel?` for actions (nil outside a main window: disabled).
+  Menu commands reach the key window's model through `@FocusedValue(\.window)`
+  (`focusedSceneValue`); ⌥⌘D's binding and ⌘E's `editSelection` are focused values of
+  their own (scene storage of the view; the focused list).
 - **Opening things**: note links, backlinks, radio appearances, tracklist links and
-  search results call the window's `OpenEntityAction` (environment `openEntity`):
-  Library entities through `LibraryBrowser.navigate(to:)`, radio shows, episodes and
-  entries through `RadioBrowser.navigate(to:)`, or a new main window (⌥⌘-click;
-  `WindowGroup(for: WindowTarget.self)`). A tag click calls the environment's `showTag`:
-  the search palette filtered to the tag (decision 7). Sheets (edit, create by hand,
-  MusicBrainz) go through the environment's `presentSheet` (`WindowSheet`); ⌘E edits
+  search results call `WindowModel.open(_:newWindow:)`: Library entities through
+  `LibraryBrowser.navigate(to:)`, radio shows, episodes and entries through
+  `RadioBrowser.navigate(to:)`, or a new main window (⌥⌘-click;
+  `WindowGroup(for: WindowTarget.self)`). A tag click calls `showTag(_:)`: the search
+  palette filtered to the tag (decision 7). Sheets (edit, create by hand, MusicBrainz,
+  import, review) go through `present(_:)` / `openImport(link:)` (`WindowSheet`); ⌘E edits
   the focused list's selection (`editSelection`), the track's state icon or
   "Sources…" opens the sources popover (decision 6).
 - **Edits**: forms (`EditForms.swift`) compare with what was loaded and send only what
@@ -222,7 +235,7 @@ the review sheet `review` (`.sheet`, `.title`, `.headline`, `.filter`, `.questio
   records it; radio shows, episodes and entries go through `RadioBrowser.navigate(to:)`.
   The player's title (and ⌘L) shows an episode played from the Radio view there, at the
   entry playing, and anything else in the Library. Playing goes
-  through `LibraryBrowser.play(_:)` (`onPlay`, set by the player).
+  through `LibraryBrowser.play(_:)` (`onPlay`, wired to the player by `WindowModel`).
 - **Imports**: `ImportStore` polls `GET /imports/summary` only while a job is queued or
   running (and once on connect, window activation and after a start, review or action),
   reloads `GET /imports` when the summary changes, toasts a job that reached done, failed

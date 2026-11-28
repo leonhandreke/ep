@@ -1,8 +1,8 @@
 import EPAPI
 import SwiftUI
 
-/// A sheet over a main window: editing, creating by hand, or adding from MusicBrainz.
-/// `done` gets what was created (the note editor links to it; elsewhere the window shows
+/// A sheet over a main window (`WindowModel.present(_:)`): editing, creating by hand,
+/// adding from MusicBrainz, importing or reviewing an import. `done` gets what was created (the note editor links to it; elsewhere the window shows
 /// it).
 struct WindowSheet: Identifiable {
     enum Kind {

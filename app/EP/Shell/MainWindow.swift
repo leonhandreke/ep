@@ -32,14 +32,17 @@ nonisolated struct WindowTarget: Hashable, Codable, Sendable {
 }
 
 /// The main window (design §3): toolbar, the unreachable banner, three list columns, the
-/// divider, the detail panels and the player bar. Each window keeps its own section,
-/// panel height and collapsed state.
+/// divider, the detail panels and the player bar. Layout only: the window's state and
+/// actions are its `WindowModel`, which this view puts into the environment (and into the
+/// focused scene values for the menu commands) and calls on connect, activation and
+/// selection changes. What only the view can keep stays here: the section, panel height
+/// and collapsed state as scene storage (window restoration).
 struct MainWindow: View {
+    /// This window's state and actions; one per window (`EPApp` makes it).
+    @State private var model: WindowModel
     @Environment(ServerConnection.self) private var connection
     @Environment(ImportStore.self) private var imports
     @Environment(\.appearsActive) private var appearsActive
-    /// This window's state: its history, browsers, detail panels and search.
-    @State private var model: WindowModel
     @Environment(\.openWindow) private var openWindow
     /// The view shown, kept for window restoration (the history holds it while open).
     @SceneStorage("section") private var storedSection = AppSection.library
@@ -52,15 +55,9 @@ struct MainWindow: View {
     }
 
     private var navigation: WindowNavigation { model.navigation }
-    private var browser: LibraryBrowser { model.browser }
-    private var radio: RadioBrowser { model.radio }
-    private var playlistBrowser: PlaylistBrowser { model.playlistBrowser }
-    private var details: DetailPanelsModel { model.details }
+    private var section: AppSection { model.section }
 
-    /// The view shown: part of the window's location.
-    private var section: AppSection { navigation.location.section }
-
-    /// The toolbar's and the View menu's view switch: a navigation of its own.
+    /// The toolbar's view switch: a navigation of its own.
     private var sectionBinding: Binding<AppSection> {
         Binding(get: { navigation.location.section }, set: { navigation.show(section: $0) })
     }
@@ -146,13 +143,13 @@ struct MainWindow: View {
                     .frame(maxHeight: .infinity)
                 if detailPanelsCollapsed {
                     DetailPanels(
-                        section: section, collapsed: $detailPanelsCollapsed, details: details
+                        section: section, collapsed: $detailPanelsCollapsed, details: model.details
                     )
                     .frame(height: Metrics.panelHeaderHeight)
                 } else {
                     DetailDivider(height: panels, available: available) { detailPanelsHeight = $0 }
                     DetailPanels(
-                        section: section, collapsed: $detailPanelsCollapsed, details: details
+                        section: section, collapsed: $detailPanelsCollapsed, details: model.details
                     )
                     .frame(height: panels)
                 }
@@ -163,10 +160,12 @@ struct MainWindow: View {
     /// Environment, sheets, toolbar, focused values and reloads.
     private func applyModifiers(_ content: some View) -> some View {
         content
+            // The window's stores for the views that read one of them, and the model for
+            // its actions.
             .environment(model.artists)
-            .environment(browser)
-            .environment(radio)
-            .environment(playlistBrowser)
+            .environment(model.browser)
+            .environment(model.radio)
+            .environment(model.playlistBrowser)
             .environment(model)
             .sheet(item: $model.sheet) { sheet in
                 sheetView(sheet)
@@ -185,10 +184,14 @@ struct MainWindow: View {
                 if connected { model.connected() }
             }
             // The panels follow the selection; a track's note and tags are its recording's.
-            .onChange(of: browser.location.artistID, initial: true) { _, id in details.show(artistID: id) }
-            .onChange(of: browser.location.album, initial: true) { _, album in details.show(album: album) }
-            .onChange(of: browser.selectedTrack?.recordingID, initial: true) { _, id in details.show(recordingID: id) }
-            .onChange(of: radio.location, initial: true) { _, location in details.show(radio: location) }
+            .onChange(of: model.browser.location.artistID, initial: true) { _, id in
+                model.details.show(artistID: id)
+            }
+            .onChange(of: model.browser.location.album, initial: true) { _, album in model.details.show(album: album) }
+            .onChange(of: model.browser.selectedTrack?.recordingID, initial: true) { _, id in
+                model.details.show(recordingID: id)
+            }
+            .onChange(of: model.radio.location, initial: true) { _, location in model.details.show(radio: location) }
             .onChange(of: appearsActive, initial: true) { _, active in
                 if active { model.claimToast() }
             }

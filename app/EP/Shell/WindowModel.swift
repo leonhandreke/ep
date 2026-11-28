@@ -2,12 +2,18 @@ import EPAPI
 import Observation
 import SwiftUI
 
-/// One main window's state (decision 13: each window has its own): its navigation
-/// history, the Library, Radio and Playlists browsers, the detail panels and the search
-/// palette. `EPApp` makes one per window; `MainWindow` keeps it and lays it out. The
+/// One main window's state and actions (decision 13: each window has its own): its
+/// navigation history, the Library, Radio and Playlists browsers, the detail panels, the
+/// search palette, the sheet and the playlist name prompt over it, and what the window
+/// does (open a target here or in a new window, show playing, search, present sheets,
+/// import, reload). `EPApp` makes one per window and `MainWindow` keeps it and lays it out;
+/// views inside the window read it from the environment (optional: nil outside a main
+/// window, e.g. in previews), the menu commands as the focused scene value `window`. The
 /// app-wide stores (connection, player, playlists, imports) are shared by all windows.
 @Observable
 final class WindowModel {
+    /// Tells this window apart for the import toast, which shows in the active window only.
+    let id = UUID()
     /// The window's one navigation history, across the Library and the Radio view: the
     /// view shown and where each is.
     let navigation: WindowNavigation
@@ -34,9 +40,6 @@ final class WindowModel {
     /// Opens another main window (⌥⌘-click); set by `MainWindow`, which has it from the
     /// environment.
     @ObservationIgnored var openWindow: OpenWindowAction?
-
-    /// Tells this window apart for the import toast, which shows in the active window only.
-    let id = UUID()
 
     @ObservationIgnored private let connection: ServerConnection
     @ObservationIgnored private let player: Player
