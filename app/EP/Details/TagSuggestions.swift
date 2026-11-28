@@ -87,31 +87,27 @@ final class TagSuggestions {
     func settle() async { await task?.value }
 
     private func search() {
-        task?.cancel()
         let prefix = trimmed
         let text = text
         guard !prefix.isEmpty else {
+            task?.cancel()
             tags = []
             resultsText = nil
             return
         }
         let client = connection.client
         let debounce = debounce
-        task = Task {
-            do {
-                if debounce > .zero { try await Task.sleep(for: debounce) }
-                let query = Operations.ListTags.Input.Query(prefix: prefix, sort: .count, limit: Self.limit)
-                let found = try await client.listTags(query: query).ok.body.json
-                guard !Task.isCancelled, text == self.text else { return }
-                tags = found
-                resultsText = text
-                selection = 0
-            } catch {
-                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
-                tags = []
-                resultsText = text
-                connection.reportFailure(error)
-            }
+        connection.load(&task) { [self] in
+            if debounce > .zero { try await Task.sleep(for: debounce) }
+            let query = Operations.ListTags.Input.Query(prefix: prefix, sort: .count, limit: Self.limit)
+            let found = try await client.listTags(query: query).ok.body.json
+            guard !Task.isCancelled, text == self.text else { return }
+            tags = found
+            resultsText = text
+            selection = 0
+        } failed: { [self] _ in
+            tags = []
+            resultsText = text
         }
     }
 }
