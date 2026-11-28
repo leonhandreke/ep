@@ -89,51 +89,45 @@ final class Player {
     /// next in the queue (⌥↩; with nothing playing, it plays). An episode found by what it
     /// played starts at that episode track. Artists and shows do not play.
     func play(_ ref: EntityRef, from episodeTrackID: String? = nil, next: Bool = false) {
-        requestTask?.cancel()
         let client = connection.client
-        requestTask = Task {
-            do {
-                let items: [PlayItem]
-                switch ref.type {
-                case .releaseGroup:
-                    async let detail = client.getReleaseGroup(path: .init(id: ref.id)).ok.body.json
-                    let tracks = try await allPages { limit, offset in
-                        let ok = try await client.listReleaseGroupTracks(
-                            path: .init(id: ref.id), query: .init(limit: limit, offset: offset)
-                        ).ok
-                        return (try ok.body.json, ok.headers.xTotalCount)
-                    }
-                    let group = try await detail
-                    let rows = tracks.map { TrackRow(track: $0, albumCreditID: group.artistCredit.id) }
-                    items = PlayItem.queue(from: rows, startingAt: 0, album: group)
-                case .recording:
-                    let row = TrackRow(recording: try await client.getRecording(path: .init(id: ref.id)).ok.body.json)
-                    guard !Task.isCancelled else { return }
-                    guard row.playability.playback != nil else {
-                        if !next { refuse(row) }
-                        return
-                    }
-                    items = PlayItem.queue(from: [row], startingAt: 0, album: nil)
-                case .radioEpisode:
-                    let episode = try await client.getRadioEpisode(path: .init(id: ref.id)).ok.body.json
-                    guard !Task.isCancelled else { return }
-                    guard let item = PlayItem(episode: episode, from: episodeTrackID) else {
-                        if !next { show(.noSource(title: episode.name)) }
-                        return
-                    }
-                    items = [item]
-                case .artist, .radioShow:
+        connection.load(&requestTask) { [self] in
+            let items: [PlayItem]
+            switch ref.type {
+            case .releaseGroup:
+                async let detail = client.getReleaseGroup(path: .init(id: ref.id)).ok.body.json
+                let tracks = try await allPages { limit, offset in
+                    let ok = try await client.listReleaseGroupTracks(
+                        path: .init(id: ref.id), query: .init(limit: limit, offset: offset)
+                    ).ok
+                    return (try ok.body.json, ok.headers.xTotalCount)
+                }
+                let group = try await detail
+                let rows = tracks.map { TrackRow(track: $0, albumCreditID: group.artistCredit.id) }
+                items = PlayItem.queue(from: rows, startingAt: 0, album: group)
+            case .recording:
+                let row = TrackRow(recording: try await client.getRecording(path: .init(id: ref.id)).ok.body.json)
+                guard !Task.isCancelled else { return }
+                guard row.playability.playback != nil else {
+                    if !next { refuse(row) }
                     return
                 }
-                guard !Task.isCancelled, !items.isEmpty else { return }
-                if next, current != nil {
-                    queue.insert(contentsOf: items, at: 0)
-                } else {
-                    start(items)
+                items = PlayItem.queue(from: [row], startingAt: 0, album: nil)
+            case .radioEpisode:
+                let episode = try await client.getRadioEpisode(path: .init(id: ref.id)).ok.body.json
+                guard !Task.isCancelled else { return }
+                guard let item = PlayItem(episode: episode, from: episodeTrackID) else {
+                    if !next { show(.noSource(title: episode.name)) }
+                    return
                 }
-            } catch {
-                guard !Task.isCancelled, !ServerConnection.isCancellation(error) else { return }
-                connection.reportFailure(error)
+                items = [item]
+            case .artist, .radioShow:
+                return
+            }
+            guard !Task.isCancelled, !items.isEmpty else { return }
+            if next, current != nil {
+                queue.insert(contentsOf: items, at: 0)
+            } else {
+                start(items)
             }
         }
     }
