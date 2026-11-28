@@ -15,6 +15,7 @@ from ep.api.deps import (
     SettingsDep,
     WikidataDep,
     artist_credit_from_input,
+    found_or_404,
     get_or_404,
 )
 from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND, unprocessable
@@ -65,8 +66,7 @@ def get_release_group(id: uuid.UUID, session: SessionDep) -> ReleaseGroupDetail:
             selectinload(rel(ReleaseGroup.tracks)).joinedload(rel(Track.recording)),
         )
     ).one_or_none()
-    if release_group is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"release_group {id} not found")
+    release_group = found_or_404(release_group, ReleaseGroup, id)
     tracks = release_group.tracks
     found = playabilities(session, {t.recording.id: t.recording for t in tracks}.values())
     states = Counter(found[t.recording_id].state for t in tracks)

@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from typing import Any
 
-from fastapi import Request, status
+from fastapi import HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg.errors import IntegrityError as PsycopgIntegrityError
@@ -50,6 +50,11 @@ def data_error_handler(request: Request, exc: Exception) -> JSONResponse:
     message = str(exc.orig).splitlines()[0] if exc.orig is not None else "invalid value"
     error = {"type": "invalid_value", "loc": ["body"], "msg": message, "input": None}
     return JSONResponse({"detail": [error]}, status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)
+
+
+def not_found(detail: str) -> HTTPException:
+    """A 404 with this ``detail`` (``ErrorRead``)."""
+    return HTTPException(status.HTTP_404_NOT_FOUND, detail)
 
 
 def unprocessable(

@@ -16,7 +16,7 @@ from sqlalchemy import select as sa_select
 from sqlmodel import Session, col, func, select
 
 from ep.api.deps import PAGED, PageDep, SessionDep, SettingsDep, get_or_404
-from ep.api.errors import CONFLICT, NOT_FOUND, ErrorRead, unprocessable
+from ep.api.errors import CONFLICT, NOT_FOUND, ErrorRead, not_found, unprocessable
 from ep.api.inputs import check_folder_input
 from ep.api.reads.imports import job_proposal, job_read, job_summaries, progress_read
 from ep.api.schemas import (
@@ -185,9 +185,7 @@ def get_import_job(id: uuid.UUID, session: SessionDep, settings: SettingsDep) ->
 def _job_in(session: Session, id: uuid.UUID, states: frozenset[JobState], action: str) -> ImportJob:
     """The job, locked for this transaction (the worker claims a queued job with a
     conditional update, which waits for the lock and then sees the new state)."""
-    job = session.get(ImportJob, id, with_for_update=True)
-    if job is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"import_job {id} not found")
+    job = get_or_404(session, ImportJob, id, lock=True)
     if job.state not in states:
         raise HTTPException(status.HTTP_409_CONFLICT, f"a {job.state} job cannot be {action}")
     return job
@@ -301,9 +299,7 @@ def stream_import_track(
     proposal = job_proposal(job) or Proposal()
     track = next((t for t in proposal.all_tracks() if t.key == track_key), None)
     if track is None:
-        raise HTTPException(
-            status.HTTP_404_NOT_FOUND, f"import_job {id} has no track {track_key!r}"
-        )
+        raise not_found(f"import_job {id} has no track {track_key!r}")
     medium = next((m for m in proposal.media if m.key == track.medium_key), None)
     if medium is None or medium.path is None or medium.download:
         raise HTTPException(status.HTTP_409_CONFLICT, "the track's audio is not available")

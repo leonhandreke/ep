@@ -10,12 +10,20 @@ import uuid
 from collections.abc import Sequence
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 from pydantic import MISSING
 from sqlalchemy.orm import joinedload, selectinload
 from sqlmodel import Session, col, func, select
 
-from ep.api.deps import PAGED, PageDep, SessionDep, SettingsDep, get_or_404, get_or_422
+from ep.api.deps import (
+    PAGED,
+    PageDep,
+    SessionDep,
+    SettingsDep,
+    found_or_404,
+    get_or_404,
+    get_or_422,
+)
 from ep.api.errors import CONFLICT, NOT_FOUND, unprocessable
 from ep.api.reads.orders import episode_order
 from ep.api.reads.playback import playback_read
@@ -75,9 +83,7 @@ def get_radio_show(id: uuid.UUID, session: SessionDep) -> RadioShowDetail:
     """A show with its number of episodes."""
     count = select(func.count(col(RadioEpisode.id))).where(RadioEpisode.show_id == id)
     row = session.exec(select(RadioShow, count.scalar_subquery()).where(RadioShow.id == id)).first()
-    if row is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"radio_show {id} not found")
-    show, episode_count = row
+    show, episode_count = found_or_404(row, RadioShow, id)
     return RadioShowDetail.from_row(show, episode_count=episode_count)
 
 
@@ -134,9 +140,7 @@ def _load_episode(session: Session, id: uuid.UUID) -> RadioEpisode:
         .unique()
         .one_or_none()
     )
-    if episode is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"radio_episode {id} not found")
-    return episode
+    return found_or_404(episode, RadioEpisode, id)
 
 
 @router.get("/episodes/{id}", responses=NOT_FOUND)
@@ -189,9 +193,7 @@ def update_radio_episode_track(
     recording, and its range is the track's. A track without a slice gets one when a
     range is given (if the episode has a file). The previous recording is deleted if it
     was only known from radio and no episode track plays it any more."""
-    track = session.get(RadioEpisodeTrack, id)
-    if track is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"radio_episode_track {id} not found")
+    track = get_or_404(session, RadioEpisodeTrack, id)
     if body.recording_id is not MISSING and body.recording_id is not None:
         get_or_422(session, Recording, body.recording_id, ("recording_id",))
     try:

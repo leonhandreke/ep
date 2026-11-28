@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 
 from ep.api.deps import MusicBrainzDep, SessionDep
 from ep.api.entities import entity_reads
-from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND
+from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND, not_found
 from ep.api.schemas import (
     EntityRead,
     MusicBrainzHitRead,
@@ -114,7 +114,7 @@ def import_from_musicbrainz(
                 except ReleaseConflict as e:
                     raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
     except MusicBrainzNotFound as e:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, str(e)) from e
+        raise not_found(str(e)) from e
     except MusicBrainzError as e:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(e)) from e
     session.commit()

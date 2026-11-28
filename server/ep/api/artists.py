@@ -9,7 +9,7 @@ from sqlalchemy.orm import aliased
 from sqlmodel import col, func, select
 
 from ep.api.deps import PAGED, MusicBrainzDep, PageDep, SessionDep, WikidataDep, get_or_404
-from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND
+from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND, not_found
 from ep.api.external_ids import add_external_id_routes
 from ep.api.reads.orders import release_group_order
 from ep.api.reads.playback import playability_read
@@ -155,7 +155,7 @@ def get_artist_position(
             select(Artist.sort_name, Artist.name).where(Artist.id == id, *where)
         ).first()
         if found is None:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, f"artist {id} is not in this list")
+            raise not_found(f"artist {id} is not in this list")
         before = tuple_(*_ARTIST_ORDER) < tuple_(literal(found[0]), literal(found[1]), literal(id))
         offset = session.exec(select(func.count()).where(before, *where)).one()
         return ArtistPositionRead(offset=offset, id=id)

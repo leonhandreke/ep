@@ -6,8 +6,15 @@ from sqlalchemy import select as sa_select
 from sqlalchemy.orm import contains_eager, joinedload
 from sqlmodel import Session, col, select
 
-from ep.api.deps import SessionDep, SettingsDep, artist_credit_from_input, get_or_404, get_or_422
-from ep.api.errors import CONFLICT, NOT_FOUND, unprocessable
+from ep.api.deps import (
+    SessionDep,
+    SettingsDep,
+    artist_credit_from_input,
+    found_or_404,
+    get_or_404,
+    get_or_422,
+)
+from ep.api.errors import CONFLICT, NOT_FOUND, not_found, unprocessable
 from ep.api.external_ids import add_external_id_routes
 from ep.api.inputs import add_source, change_source
 from ep.api.reads.orders import release_group_order
@@ -100,8 +107,7 @@ def get_recording(id: uuid.UUID, session: SessionDep) -> RecordingDetail:
         .unique()
         .one_or_none()
     )
-    if recording is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"recording {id} not found")
+    recording = found_or_404(recording, Recording, id)
     playability = playabilities(session, [recording])[recording.id]
     return RecordingDetail.from_row(recording, playability=playability_read(playability))
 
@@ -177,9 +183,7 @@ def update_recording_source(
     recording = get_or_404(session, Recording, id)
     resolved = resolve_where_flagged(session, col(Source.recording_id) == id)
     if source_id not in {s.id for r in resolved for s in (r.source, *r.ancestors)}:
-        raise HTTPException(
-            status.HTTP_404_NOT_FOUND, f"recording {id} plays from no source {source_id}"
-        )
+        raise not_found(f"recording {id} plays from no source {source_id}")
     change_source(session, get_or_404(session, Source, source_id), body, settings)
     session.commit()
     return _recording_source_reads(session, recording, settings)

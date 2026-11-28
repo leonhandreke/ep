@@ -10,7 +10,7 @@ from sqlmodel import Session
 
 from ep import covers
 from ep.api.deps import SessionDep, SettingsDep, get_or_404
-from ep.api.errors import NOT_FOUND, ErrorRead
+from ep.api.errors import NOT_FOUND, ErrorRead, not_found
 from ep.api.schemas import ReleaseGroupRead
 from ep.models import RadioEpisode, RadioShow, ReleaseGroup
 from ep.settings import Settings
@@ -37,7 +37,7 @@ def _image(
     what: str, id: uuid.UUID, path_text: str | None, v: str | None, request: Request
 ) -> Response:
     if not path_text or not Path(path_text).is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"{what} {id} has no image")
+        raise not_found(f"{what} {id} has no image")
     version = covers.image_version(path_text)
     headers = {
         "ETag": f'"{version}"',

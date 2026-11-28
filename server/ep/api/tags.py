@@ -5,12 +5,12 @@ Entities are named in paths by MBID or internal ID. Everything with a tag:
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Query, status
 from sqlmodel import func, select
 
 from ep.api.deps import PAGED, PageDep, SessionDep, get_or_404
 from ep.api.entities import get_entity_or_404
-from ep.api.errors import CONFLICT, NOT_FOUND
+from ep.api.errors import CONFLICT, NOT_FOUND, not_found
 from ep.api.reads.tags import TagSort, entity_tag_reads, tag_read, tag_reads
 from ep.api.schemas import TagAdd, TagRead, TagUpdate
 from ep.models import EntityTag, EntityType, Tag
@@ -95,7 +95,7 @@ def remove_entity_tag(
         )
     ).first()
     if row is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"{type} {id} has no tag {tag_id}")
+        raise not_found(f"{type} {id} has no tag {tag_id}")
     session.delete(row)
     session.commit()
     return entity_tag_reads(session, type, entity.id)

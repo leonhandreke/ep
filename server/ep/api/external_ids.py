@@ -2,11 +2,11 @@
 
 import uuid
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 from sqlmodel import SQLModel, col, select
 
 from ep.api.deps import SessionDep, get_or_404
-from ep.api.errors import CONFLICT, NOT_FOUND
+from ep.api.errors import CONFLICT, NOT_FOUND, not_found
 from ep.api.schemas import ExternalIdCreate, ExternalIdRead
 from ep.models import EntityType, ExternalId
 
@@ -37,7 +37,7 @@ def add_external_id_routes(
     def remove_external_id(id: uuid.UUID, external_id: uuid.UUID, session: SessionDep) -> None:
         row = session.get(ExternalId, external_id)
         if row is None or row.entity_type != entity_type or row.entity_id != id:
-            raise HTTPException(status.HTTP_404_NOT_FOUND, f"external_id {external_id} not found")
+            raise not_found(f"external_id {external_id} not found")
         session.delete(row)
         session.commit()
 

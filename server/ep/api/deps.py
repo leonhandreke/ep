@@ -5,11 +5,11 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Annotated, Any
 
-from fastapi import Depends, HTTPException, Query, Response, status
+from fastapi import Depends, Query, Response, status
 from sqlalchemy.sql.selectable import GenerativeSelect
 from sqlmodel import Session, SQLModel, func, select
 
-from ep.api.errors import unprocessable
+from ep.api.errors import not_found, unprocessable
 from ep.api.schemas import ArtistCreditNameIn, Page
 from ep.credits import CreditPart, get_or_create_artist_credit
 from ep.db import get_session
@@ -76,10 +76,18 @@ def _paging(page: Annotated[Page, Query()], response: Response) -> Paging:
 PageDep = Annotated[Paging, Depends(_paging)]
 
 
-def get_or_404[T: SQLModel](session: Session, model: type[T], id: uuid.UUID) -> T:
-    if (row := session.get(model, id)) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"{model.__tablename__} {id} not found")
+def found_or_404[T](row: T | None, model: type[SQLModel], id: uuid.UUID) -> T:
+    """``row``, which a query loaded as the ``model`` row ``id``; 404 if there is none."""
+    if row is None:
+        raise not_found(f"{model.__tablename__} {id} not found")
     return row
+
+
+def get_or_404[T: SQLModel](
+    session: Session, model: type[T], id: uuid.UUID, *, lock: bool = False
+) -> T:
+    """The ``model`` row ``id`` (``lock``: locked for this transaction); 404 if none."""
+    return found_or_404(session.get(model, id, with_for_update=lock), model, id)
 
 
 def get_or_422[T: SQLModel](

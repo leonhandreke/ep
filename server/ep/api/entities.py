@@ -5,10 +5,10 @@ import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from fastapi import HTTPException, status
 from sqlmodel import Session, col, select
 
 from ep import covers
+from ep.api.errors import not_found
 from ep.api.schemas import EntityRead
 from ep.entities import entity_type_of, link_ref, mbid_of, resolve_ref
 from ep.models import (
@@ -27,7 +27,7 @@ from ep.notes.links import format_link
 def get_entity_or_404(session: Session, entity_type: EntityType, ref: uuid.UUID) -> Base:
     """The entity a path names by MBID or internal ID (``/notes/{type}/{id}``, ...)."""
     if (entity := resolve_ref(session, entity_type, ref, summary=True)) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"{entity_type} {ref} not found")
+        raise not_found(f"{entity_type} {ref} not found")
     return entity
 
 

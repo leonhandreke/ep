@@ -9,14 +9,14 @@ Item writes answer with the whole playlist (``PlaylistDetail``), renumber the po
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Query, status
 from sqlalchemy import ColumnElement, case, null, or_
 from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.orm import aliased, selectinload
 from sqlmodel import Session, col, func, select
 
-from ep.api.deps import SessionDep, get_or_404, get_or_422
-from ep.api.errors import CONFLICT, NOT_FOUND, unprocessable
+from ep.api.deps import SessionDep, found_or_404, get_or_404, get_or_422
+from ep.api.errors import CONFLICT, NOT_FOUND, not_found, unprocessable
 from ep.api.reads.playback import playability_read, playback_read
 from ep.api.reads.radio import EpisodeTrackPlaybacks, episode_track_sources
 from ep.api.schemas import (
@@ -155,9 +155,7 @@ def _load(session: Session, id: uuid.UUID) -> Playlist:
         .unique()
         .one_or_none()
     )
-    if playlist is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"playlist {id} not found")
-    return playlist
+    return found_or_404(playlist, Playlist, id)
 
 
 def _item_length(item: PlaylistItem) -> int | None:
@@ -362,9 +360,7 @@ def remove_playlist_items(
     playlist = get_or_404(session, Playlist, id)
     items = {item.id: item for item in playlist.items}
     if missing := [str(gone) for gone in dict.fromkeys(item_id) if gone not in items]:
-        raise HTTPException(
-            status.HTTP_404_NOT_FOUND, f"playlist_item {', '.join(missing)} not found"
-        )
+        raise not_found(f"playlist_item {', '.join(missing)} not found")
     remove_items(session, playlist, item_id)
     session.commit()
     return _detail(session, id)

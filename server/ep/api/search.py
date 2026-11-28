@@ -5,7 +5,7 @@ from collections import Counter
 from collections.abc import Sequence
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, Query, Response
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy import exists
 from sqlalchemy.orm import joinedload
@@ -13,7 +13,7 @@ from sqlmodel import Session, col, func, select
 
 from ep.api.deps import PAGED, TOTAL_COUNT, SessionDep
 from ep.api.entities import entity_read, recording_albums
-from ep.api.errors import NOT_FOUND
+from ep.api.errors import NOT_FOUND, not_found
 from ep.api.schemas import RadioMatchRead, ResolvedRead, SearchHitRead
 from ep.credits import with_credit
 from ep.entities import resolve_ref
@@ -251,5 +251,5 @@ def resolve_entity(type: EntityType, id: uuid.UUID, session: SessionDep) -> Reso
     have internal IDs only.
     """
     if (entity := resolve_ref(session, type, id)) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"{type} {id} not found")
+        raise not_found(f"{type} {id} not found")
     return ResolvedRead(type=type, id=entity.id)

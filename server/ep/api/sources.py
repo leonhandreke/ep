@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, status
 from fastapi.responses import FileResponse
 
 from ep.api.deps import SessionDep, SettingsDep, get_or_404
-from ep.api.errors import CONFLICT, NOT_FOUND, ErrorRead
+from ep.api.errors import CONFLICT, NOT_FOUND, ErrorRead, not_found
 from ep.api.inputs import add_source, change_source
 from ep.api.reads.sources import source_read
 from ep.api.schemas import SourceCreate, SourceRead, SourceUpdate
@@ -101,5 +101,5 @@ def stream_source(id: uuid.UUID, session: SessionDep, settings: SettingsDep) -> 
     if not is_within_media_roots(playback.path, settings.media_roots):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "file is outside the media roots")
     if not playback.path.is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"file not found: {playback.path}")
+        raise not_found(f"file not found: {playback.path}")
     return FileResponse(playback.path, media_type=playback.media_type)
