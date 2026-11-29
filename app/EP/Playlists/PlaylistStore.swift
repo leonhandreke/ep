@@ -130,9 +130,12 @@ final class PlaylistStore {
         }
     }
 
-    /// Moves items like `List.onMove`: shown at once, then sent; a refusal reloads.
+    /// Moves items like `List.onMove`: shown at once, then sent; if that fails, the order
+    /// from before comes back (unless something else showed the playlist meanwhile), and a
+    /// reload asks for the server's.
     func move(in id: String, from source: IndexSet, to destination: Int) async {
         guard var detail = details[id] else { return }
+        let before = detail.items
         detail.items.move(fromOffsets: source, toOffset: destination)
         details[id] = detail
         let order = detail.items.map(\.id)
@@ -141,7 +144,9 @@ final class PlaylistStore {
                 try await client.setPlaylistItemOrder(path: .init(id: id), body: .json(.init(itemIds: order)))
                     .ok.body.json)
         }
-        if error != nil { load(id) }
+        guard error != nil else { return }
+        if details[id]?.items.map(\.id) == order { details[id]?.items = before }
+        load(id)
     }
 
     func dismissError() { error = nil }

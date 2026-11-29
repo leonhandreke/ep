@@ -410,6 +410,24 @@ struct PlaylistStoreTests {
         #expect(server.stub.count("/playlists/:id") == 2)  // read again
     }
 
+    /// Unreachable: the reload cannot help, the order from before the move comes back.
+    @Test func aMoveThatCannotBeSentShowsTheOrderFromBeforeAgain() async throws {
+        let server = playlistServer()
+        let connection = await stubConnection(server.stub)
+        let store = PlaylistStore(connection: connection)
+        store.load("p1")
+        await store.settle()
+        server.stub.on("PUT /playlists/:id/items/order") { _ in throw URLError(.cannotConnectToHost) }
+        server.stub.on("/playlists/:id") { _ in throw URLError(.cannotConnectToHost) }
+
+        await store.move(in: "p1", from: [2], to: 0)
+        #expect(store.error == String(localized: "Couldn’t reorder the playlist."))
+        await store.settle()
+        #expect(store.details["p1"]?.items.map(\.id) == ["i1", "i2", "i3"])
+        #expect(server.playlists.first?.items.map(\.id) == ["i1", "i2", "i3"])
+        #expect(!connection.isConnected)
+    }
+
     @Test func movingInAPlaylistNotLoadedDoesNothing() async throws {
         let server = playlistServer()
         let store = await loadedStore(server)
