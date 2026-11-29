@@ -59,17 +59,12 @@ private struct PlaylistsColumn: View {
         }
     }
 
-    @ViewBuilder private var content: some View {
-        if store.playlists.isEmpty {
-            switch store.phase {
-            case .loading, .idle: DelayedSkeleton(rowHeight: RowHeight.artist)
-            case .failed(let message): ColumnMessage(id: "playlists", text: message) { store.reload() }
-            case .loaded:
-                ColumnMessage(
-                    id: "playlists",
-                    text: String(localized: "No playlists yet. Add tracks with “Add to Playlist” in their context menu."))
-            }
-        } else {
+    private var content: some View {
+        ColumnContent(
+            id: "playlists", phase: store.phase, isEmpty: store.playlists.isEmpty,
+            emptyText: String(localized: "No playlists yet. Add tracks with “Add to Playlist” in their context menu."),
+            rowHeight: RowHeight.artist, retry: { store.reload() }
+        ) {
             list
         }
     }
@@ -81,14 +76,10 @@ private struct PlaylistsColumn: View {
                 PlaylistRow(playlist: playlist, emphasized: focused && selected)
                     .tag(playlist.id)
                     .softSelection(!focused && selected)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                    .listRowSeparator(.hidden)
+                    .columnRow()
             }
         }
-        .listStyle(.inset)
-        .scrollContentBackground(.hidden)
-        .environment(\.defaultMinListRowHeight, RowHeight.playlist)
-        .focused($focused)
+        .columnList(rowHeight: RowHeight.playlist, focused: $focused)
         .contextMenu(forSelectionType: String.self) { ids in
             if let playlist = ids.first.flatMap({ id in store.playlists.first { $0.id == id } }) {
                 Button("Play") { play(playlist.id) }
@@ -230,17 +221,13 @@ private struct PlaylistItemsColumn: View {
                 PlaylistItemRow(item: item, number: index + 1, emphasized: focused && selected)
                     .tag(item.id)
                     .softSelection(!focused && selected)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                    .listRowSeparator(.hidden)
+                    .columnRow()
             }
             .onMove { source, destination in
                 Task { await store.move(in: playlist.id, from: source, to: destination) }
             }
         }
-        .listStyle(.inset)
-        .scrollContentBackground(.hidden)
-        .environment(\.defaultMinListRowHeight, RowHeight.track)
-        .focused($focused)
+        .columnList(rowHeight: RowHeight.track, focused: $focused)
         .contextMenu(forSelectionType: String.self) { ids in
             if let item = ids.first.flatMap({ id in playlist.items.first { $0.id == id } }) {
                 Button("Play from Here") { browser.play(from: item.id) }
