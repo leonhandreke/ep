@@ -562,6 +562,42 @@ struct PlaylistBrowserTests {
         #expect(f.store.playlists.map(\.id) == ["p2"])
     }
 
+    /// Another window showing the playlist lets it go when the list changes (what the
+    /// window does on a change of the app's list), staying in the view it shows.
+    @Test func aPlaylistDeletedInAnotherWindowIsLetGoThere() async throws {
+        let f = await Fixture()
+        let other = PlaylistBrowser(store: f.store, navigation: WindowNavigation())
+        other.select(playlist: "p1")
+        await f.store.settle()
+        other.select(item: "i2")
+        other.navigation.show(section: .library)
+
+        f.browser.select(playlist: "p1")
+        f.later()
+        f.browser.select(playlist: nil)
+        await f.store.delete("p1")
+        other.listChanged()
+        #expect(other.location == PlaylistLocation() && other.playlist == nil)
+        #expect(other.navigation.location.section == .library)
+
+        // A playlist still in the list stays selected.
+        other.select(playlist: "p2")
+        other.listChanged()
+        #expect(other.location.playlistID == "p2")
+    }
+
+    /// One gone on the server (another app) is let go once a reload lists it no more.
+    @Test func aPlaylistGoneOnTheServerIsLetGoAfterAReload() async throws {
+        let f = await Fixture()
+        f.browser.select(playlist: "p1")
+        await f.store.settle()
+        f.server.edit { $0.removeAll { $0.id == "p1" } }
+        f.store.reload()
+        await f.store.settle()
+        f.browser.listChanged()
+        #expect(f.browser.location.playlistID == nil)
+    }
+
     /// What the view does on Remove from Playlist: the item selection goes, the playlist stays.
     @Test func removingTheSelectedItemKeepsThePlaylistSelected() async throws {
         let f = await Fixture()

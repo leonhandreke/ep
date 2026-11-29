@@ -200,6 +200,8 @@ struct MainWindow: View {
             }
             .onDisappear { model.releaseToast() }
             .onChange(of: imports.libraryChanges) { model.libraryChanged() }
+            // The playlists are the app's: one deleted in another window, or gone at a reload.
+            .onChange(of: model.playlistBrowser.store.playlists.map(\.id)) { model.playlistBrowser.listChanged() }
     }
 
     @ViewBuilder private func sheetView(_ sheet: WindowSheet) -> some View {

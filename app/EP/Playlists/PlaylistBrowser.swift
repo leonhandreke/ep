@@ -59,6 +59,14 @@ final class PlaylistBrowser {
         if let id = location.playlistID { store.load(id) }
     }
 
+    /// The app's list changed (a playlist deleted in another window, or gone on the server
+    /// at a reload): a selected playlist no longer in it is let go, in place (no history
+    /// entry, the window stays in the view it shows), as the window deleting it does.
+    func listChanged() {
+        guard let id = location.playlistID, !store.playlists.contains(where: { $0.id == id }) else { return }
+        navigation.replaceCurrent { $0.playlists = PlaylistLocation() }
+    }
+
     func showChanges(from before: PlaylistLocation) {
         if let id = location.playlistID, id != before.playlistID { store.load(id) }
     }
