@@ -61,14 +61,11 @@ private struct ShowsColumn: View {
                 .padding(.bottom, 4)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("shows.header")
-            if radio.shows.isEmpty {
-                switch radio.showsPhase {
-                case .failed(let message): ColumnMessage(id: "shows", text: message) { radio.reload() }
-                case .loaded: ColumnMessage(id: "shows", text: String(localized: "No radio shows yet."))
-                case .idle: ConnectionStatusText()
-                case .loading: DelayedSkeleton(rowHeight: RowHeight.show, cover: true)
-                }
-            } else {
+            ColumnContent(
+                id: "shows", phase: radio.showsPhase, isEmpty: radio.shows.isEmpty,
+                emptyText: String(localized: "No radio shows yet."), rowHeight: RowHeight.show, cover: true,
+                idleShowsConnection: true, retry: { radio.reload() }
+            ) {
                 list
             }
         }
@@ -86,18 +83,10 @@ private struct ShowsColumn: View {
                         .tag(show.id)
                         .softSelection(
                             focus.wrappedValue != .shows && show.id == radio.location.showID, radius: Radius.rowLarge)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))
-                        .listRowSeparator(.hidden)
+                        .columnRow(leading: 6, trailing: 6)
                 }
             }
-            .listStyle(.inset)
-            .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, RowHeight.show)
-            .focused(focus, equals: .shows)
-            .onKeyPress(.rightArrow) {
-                moveRight()
-                return .handled
-            }
+            .columnList(rowHeight: RowHeight.show, focus: focus, equals: .shows, moveRight: moveRight)
             .contextMenu(forSelectionType: String.self) { ids in
                 if let show = ids.first.flatMap({ id in radio.shows.first { $0.id == id } }) {
                     Button("Copy Link") { copyNoteLink(show.link) }
@@ -162,14 +151,14 @@ private struct EpisodesColumn: View {
     @ViewBuilder private var content: some View {
         if radio.location.showID == nil {
             Color.clear
-        } else if radio.episodes.isEmpty {
-            switch radio.episodesPhase {
-            case .failed(let message): ColumnMessage(id: "episodes", text: message) { radio.reload() }
-            case .loaded: ColumnMessage(id: "episodes", text: String(localized: "No episodes."))
-            case .loading, .idle: DelayedSkeleton(rowHeight: RowHeight.episode, cover: true)
-            }
         } else {
-            list
+            ColumnContent(
+                id: "episodes", phase: radio.episodesPhase, isEmpty: radio.episodes.isEmpty,
+                emptyText: String(localized: "No episodes."), rowHeight: RowHeight.episode, cover: true,
+                retry: { radio.reload() }
+            ) {
+                list
+            }
         }
     }
 
@@ -189,22 +178,13 @@ private struct EpisodesColumn: View {
                     .softSelection(
                         focus.wrappedValue != .episodes && episode.id == radio.location.episodeID,
                         radius: Radius.rowLarge)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))
-                    .listRowSeparator(.hidden)
+                    .columnRow(leading: 6, trailing: 6)
                 }
             }
-            .listStyle(.inset)
-            .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, RowHeight.episode)
-            .focused(focus, equals: .episodes)
-            .onKeyPress(.leftArrow) {
-                moveLeft()
-                return .handled
-            }
-            .onKeyPress(.rightArrow) {
-                moveRight()
-                return .handled
-            }
+            .columnList(
+                rowHeight: RowHeight.episode, focus: focus, equals: .episodes, moveLeft: moveLeft,
+                moveRight: moveRight
+            )
             .contextMenu(forSelectionType: String.self) { ids in
                 if let episode = ids.first.flatMap({ id in radio.episodes.first { $0.id == id } }) {
                     Button("Play Episode") {
@@ -332,18 +312,10 @@ private struct TracklistColumn: View {
                     )
                     .tag(track.id)
                     .softSelection(focus.wrappedValue != .tracklist && track.id == radio.location.trackID)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                    .listRowSeparator(.hidden)
+                    .columnRow()
                 }
             }
-            .listStyle(.inset)
-            .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, RowHeight.episodeTrack)
-            .focused(focus, equals: .tracklist)
-            .onKeyPress(.leftArrow) {
-                moveLeft()
-                return .handled
-            }
+            .columnList(rowHeight: RowHeight.episodeTrack, focus: focus, equals: .tracklist, moveLeft: moveLeft)
             .contextMenu(forSelectionType: String.self) { ids in
                 if let track = ids.first.flatMap({ id in episode.tracks.first { $0.id == id } }) {
                     menu(for: track)
