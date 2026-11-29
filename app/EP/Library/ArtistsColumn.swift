@@ -106,19 +106,13 @@ struct ArtistsColumn: View {
 
     // MARK: - List
 
-    @ViewBuilder private var content: some View {
-        if list.total == 0 {
-            switch list.phase {
-            case .loading: DelayedSkeleton(rowHeight: RowHeight.artist)
-            case .failed(let message): ColumnMessage(id: "artists", text: message) { list.reload() }
-            case .loaded:
-                ColumnMessage(
-                    id: "artists",
-                    text: list.query.map { String(localized: "No artists match “\($0)”.") }
-                        ?? String(localized: "No artists yet."))
-            case .idle: ConnectionStatusText()
-            }
-        } else {
+    private var content: some View {
+        ColumnContent(
+            id: "artists", phase: list.phase, isEmpty: list.total == 0,
+            emptyText: list.query.map { String(localized: "No artists match “\($0)”.") }
+                ?? String(localized: "No artists yet."),
+            rowHeight: RowHeight.artist, idleShowsConnection: true, retry: { list.reload() }
+        ) {
             artistList
         }
     }
@@ -145,18 +139,10 @@ struct ArtistsColumn: View {
                                 .onAppear { list.loadPage(containing: index) }
                         }
                     }
-                    .listRowInsets(EdgeInsets(top: 0, leading: Metrics.rowPadding, bottom: 0, trailing: 0))
-                    .listRowSeparator(.hidden)
+                    .columnRow(leading: Metrics.rowPadding)
                 }
             }
-            .listStyle(.inset)
-            .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, RowHeight.artist)
-            .focused(focus, equals: .artists)
-            .onKeyPress(.rightArrow) {
-                moveRight()
-                return .handled
-            }
+            .columnList(rowHeight: RowHeight.artist, focus: focus, equals: .artists, moveRight: moveRight)
             .onKeyPress(phases: .down) { press in typeSelect(press) }
             .contextMenu(forSelectionType: String.self) { ids in
                 if let id = ids.first, let artist = list.index(of: id).flatMap(list.artist(at:)) {
