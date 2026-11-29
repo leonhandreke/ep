@@ -52,7 +52,9 @@ nonisolated final class RangeFileServer: URLProtocol, @unchecked Sendable {
 }
 
 /// Test audio made with ffmpeg in a temporary directory: 3 s of silence, then 3 s of a
-/// 440 Hz tone, so where a seek lands can be heard in the samples.
+/// 440 Hz tone, so where a seek lands can be heard in the samples. Made off the main actor
+/// (`@concurrent`): ffmpeg takes seconds, and waiting for it there would hold up every
+/// main-actor test running in parallel.
 nonisolated enum AudioFixtures {
     static let ffmpeg = ["/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg"].first {
         FileManager.default.isExecutableFile(atPath: $0)
@@ -60,7 +62,9 @@ nonisolated enum AudioFixtures {
 
     static let silenceThenTone = "sine=frequency=440:duration=6,volume='if(lt(t,3),0,1)':eval=frame"
 
-    static func make(_ name: String, _ arguments: [String], source: String = silenceThenTone) throws -> Data {
+    @concurrent static func make(
+        _ name: String, _ arguments: [String], source: String = silenceThenTone
+    ) async throws -> Data {
         let directory = FileManager.default.temporaryDirectory.appending(path: "ep-audio-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -87,13 +91,15 @@ nonisolated enum AudioFixtures {
     ]
 }
 
-private func peak(_ buffer: AVAudioPCMBuffer) -> Float {
+nonisolated private func peak(_ buffer: AVAudioPCMBuffer) -> Float {
     guard let samples = buffer.floatChannelData?[0] else { return 0 }
     return (0..<Int(buffer.frameLength)).reduce(Float(0)) { max($0, abs(samples[$1])) }
 }
 
+/// Not on the main actor: decoding reads over HTTP Range and waits for each answer on its
+/// thread (as the engine's decoding queue does), which must not hold up the main actor.
 @Suite(.timeLimit(.minutes(1)), .enabled(if: AudioFixtures.ffmpeg != nil, "needs ffmpeg"))
-struct AudioDecodingTests {
+nonisolated struct AudioDecodingTests {
     private func decoder(for data: Data, name: String) async throws -> (any PCMDecoder, HTTPRangeSource) {
         RangeFileServer.serve(data, at: "/\(name)")
         let source = try await HTTPRangeSource.open(
@@ -107,7 +113,7 @@ struct AudioDecodingTests {
     @Test(arguments: AudioFixtures.formats.map(\.name))
     func decodesAndSeeksOverHTTPRange(_ name: String) async throws {
         let arguments = AudioFixtures.formats.first { $0.name == name }!.arguments
-        let data = try AudioFixtures.make(name, arguments)
+        let data = try await AudioFixtures.make(name, arguments)
         let (decoder, _) = try await decoder(for: data, name: name)
         #expect(decoder.format.channelCount == 2)
         let buffer = try #require(AVAudioPCMBuffer(pcmFormat: decoder.format, frameCapacity: 4800))
@@ -138,7 +144,7 @@ struct AudioDecodingTests {
 
     @Test func aLongFileOpensAndSeeksWithFewRequests() async throws {
         // 10 minutes of Opus (~5 MB): reading it all would take ~10 sequential chunks.
-        let data = try AudioFixtures.make(
+        let data = try await AudioFixtures.make(
             "long.webm", ["-c:a", "libopus", "-b:a", "64k"], source: "sine=frequency=440:duration=600")
         let (decoder, source) = try await decoder(for: data, name: "long.webm")
         let buffer = try #require(AVAudioPCMBuffer(pcmFormat: decoder.format, frameCapacity: 4800))
@@ -173,7 +179,7 @@ struct DecodingEngineTests {
     @Test(arguments: ["opus.ogg", "opus.webm"])
     func playsSeeksAndEnds(_ name: String) async throws {
         let arguments = AudioFixtures.formats.first { $0.name == name }!.arguments
-        RangeFileServer.serve(try AudioFixtures.make(name, arguments), at: "/engine-\(name)")
+        RangeFileServer.serve(try await AudioFixtures.make(name, arguments), at: "/engine-\(name)")
         let source = try await HTTPRangeSource.open(
             URL(string: "http://files.test/engine-\(name)")!, session: RangeFileServer.session)
         let engine = DecodingEngine()
@@ -195,8 +201,9 @@ struct DecodingEngineTests {
 }
 
 /// Malformed Matroska must fail cleanly: an error or the end, never a crash or a spin.
+/// Not on the main actor, as `AudioDecodingTests`.
 @Suite(.timeLimit(.minutes(1)))
-struct WebMRobustnessTests {
+nonisolated struct WebMRobustnessTests {
     @Test func lacedBlocksWithHugeSizesAreRefused() {
         // Track 1, timecode 0, EBML lacing, 4 frames: sizes that would overflow a sum.
         let huge: [UInt8] = [0x81, 0x00, 0x00, 0x06, 0x03, 0x01, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]
@@ -220,7 +227,7 @@ struct WebMRobustnessTests {
 
     @Test(.enabled(if: AudioFixtures.ffmpeg != nil, "needs ffmpeg"))
     func corruptedFilesFailCleanly() async throws {
-        let original = try AudioFixtures.make("fuzz.webm", ["-c:a", "libopus", "-b:a", "32k"])
+        let original = try await AudioFixtures.make("fuzz.webm", ["-c:a", "libopus", "-b:a", "32k"])
         var random = SystemRandomNumberGenerator()
         for round in 0..<40 {
             var data = original
