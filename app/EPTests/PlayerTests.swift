@@ -155,7 +155,7 @@ nonisolated enum PlaylistFixtures {
 @MainActor
 private func makePlayer(routes: [String: String] = [:]) -> (Player, StubEngine) {
     let engine = StubEngine()
-    let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: routed(routes))
+    let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: StubServer(routes))
     // A long tick interval: tests drive time with `tick()`.
     return (Player(connection: connection, engine: engine, tickInterval: .seconds(3600)), engine)
 }
@@ -163,7 +163,7 @@ private func makePlayer(routes: [String: String] = [:]) -> (Player, StubEngine) 
 private func rows(_ tracks: [String]) async throws -> [TrackRow] {
     let client = Client.ep(
         serverURL: URL(string: "http://ep.test")!,
-        transport: routed(["/release-groups/x/tracks": "[\(tracks.joined(separator: ","))]"]))
+        transport: StubServer(["/release-groups/x/tracks": "[\(tracks.joined(separator: ","))]"]))
     let list = try await client.listReleaseGroupTracks(path: .init(id: "x"), query: .init()).ok.body.json
     return list.map { TrackRow(track: $0, albumCreditID: "c-a1") }
 }
