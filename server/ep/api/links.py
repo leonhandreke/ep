@@ -1,4 +1,8 @@
-"""Classifying URLs: what a pasted link is, before importing it or adding it as a source."""
+"""Classifying URLs: what a pasted link is, before importing it or adding it as a source.
+
+``GET /links/classify?url=`` says what a link is (kind, source kind, import kind,
+canonical URL) without fetching it.
+"""
 
 from typing import Annotated
 

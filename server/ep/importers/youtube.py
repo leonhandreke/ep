@@ -28,6 +28,10 @@ download is the framework's ``download_failed``. The rest of a playlist is kept.
 
 Sources: the video link (``youtube``) is the parent of the downloaded ``file``
 (``managed``). Covers: the largest thumbnail of the video (or the first entry).
+
+The title is cleaned of video noise by ``clean_title`` (for YouTube only, not used in
+matching); the artist of a playlist's entries falls back to the playlist's artist before
+the channel.
 """
 
 import re

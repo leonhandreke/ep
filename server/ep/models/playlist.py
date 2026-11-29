@@ -9,6 +9,12 @@ CASCADE``; a deleted track only clears ``track_id``), so no ORM relationship poi
 the catalogue or radio rows to the items. Positions are 0-based and unique per playlist,
 checked at commit (deferred) so reorders can swap; after a cascade they may have gaps,
 reads order by them and the next write renumbers.
+
+Tables (migrations 0014 and 0015): ``playlist_item`` has exactly one of ``recording_id``
+and ``episode_track_id`` (a check constraint), and ``track_id`` only with a recording. A
+recording in a playlist is never deleted as a side effect, like an annotated one; an
+episode re-imported keeps its episode tracks (by position) and so their items, a track
+NTS dropped goes.
 """
 
 import uuid

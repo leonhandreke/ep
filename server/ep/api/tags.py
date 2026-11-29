@@ -1,6 +1,13 @@
 """Tags: list (with usage counts), rename/merge, delete; the tags of an entity.
 Entities are named in paths by MBID or internal ID. Everything with a tag:
-``GET /search?tag_id=``."""
+``GET /search?tag_id=``.
+
+``GET /tags`` has counts, ``prefix`` and ``sort=name`` or ``count`` (most used first);
+``GET/PATCH/DELETE /tags/{id}`` (renaming onto an existing name merges);
+``GET/POST /entity-tags/{type}/{id}`` (add by name) and ``DELETE
+/entity-tags/{type}/{id}/{tag_id}``; adding and removing both answer with the entity's
+tags. Hashtags in note bodies are not parsed.
+"""
 
 import uuid
 from typing import Annotated

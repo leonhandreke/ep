@@ -10,6 +10,9 @@ and prints ``EXPLAIN (ANALYZE)`` of their SQL::
 
 ``load --revision 0003`` migrates to an older revision, to compare implementations.
 The data is random but seeded, so every load is the same.
+
+Timings (50k artists, 500k recordings): before stage 4b (no indexes) 0.8-11 s per call;
+after, 4-200 ms for the matcher and 8-150 ms for search (400 ms for a one-letter query).
 """
 
 import argparse

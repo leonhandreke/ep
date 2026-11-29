@@ -4,6 +4,26 @@ Episodes list their tracklist (their episode tracks) with the station's text, th
 range of each track within the episode, the recording it was matched to (if any), whether
 the library has that recording other than from radio, and how to play the track and the
 whole episode.
+
+Endpoints: shows (``GET /radio/shows``, ``/radio/shows/{id}``, ``.../episodes``), episodes
+(``GET /radio/episodes/{id}``: tracklist with raw text, range, estimate flag, recording,
+``in_library``/``library_playback``, the slice's and the episode's ``playback``, and
+``duration_ms`` of the file, the scrubber's scale; the last entry may be open-ended),
+``PATCH`` and ``DELETE`` on shows and episodes, ``PATCH /radio/episode-tracks/{id}``
+(re-point to a recording or ``null``, change the range; the slice follows; the previous
+recording is deleted if it was radio-only and no entry plays it any more),
+``GET /recordings/{id}/radio-appearances`` and ``/artists/{id}/radio-appearances``.
+Entries have ``state`` (``in_library``, ``excerpt_only``, ``not_matched``); appearances
+have ``playback``; ``GET /entity-details`` of a release group lists the radio entries
+that played its tracks.
+
+``DELETE`` of an episode removes its tracklist, slices, file source and link sources, and
+the recordings (and then uncredited artists) only it knew; the audio file only with
+``delete_audio=true``: a ``managed`` regular file whose real path (symlinks, ``..``
+resolved) is in the library and in no watched directory or other media root. The rule for
+recordings radio created (``ep.radio.delete_unused_recordings``): a radio-only recording
+lives as long as a tracklist entry points at it; a recording in no tracklist is never
+hidden.
 """
 
 import uuid

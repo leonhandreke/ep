@@ -6,6 +6,9 @@ time: MusicBrainz is rate limited per process, and imports are I/O on the same d
 and, in the same event loop, the watcher (``ep.jobs.watcher``). On start, jobs a
 previous worker left running are queued again, and the work directories of finished
 or dismissed jobs it did not get to remove are removed.
+
+The worker is the only process that calls MusicBrainz for imports (1 request/s). On start
+it also queues ``queued`` jobs whose queue entry is missing (``ep.jobs.tasks``).
 """
 
 import asyncio

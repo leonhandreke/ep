@@ -1,4 +1,9 @@
-"""What a client shows about the server: version, library counts, directories."""
+"""What a client shows about the server: version, library counts, directories.
+
+``GET /server``: version, library counts (artists shown by default and radio-only ones,
+release groups, recordings, tracks, shows, episodes), the library dir and media roots
+with their host paths.
+"""
 
 from importlib.metadata import version
 

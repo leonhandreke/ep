@@ -8,6 +8,12 @@ radio tracklists are hidden from browse lists by default (``ep.radio``).
 
 Show and episode names have generated ``*_normalized`` columns with trigram indexes,
 like the catalogue's titles, for ``/search``.
+
+Tables: ``radio_show`` (station + slug unique), ``radio_episode`` (URL unique;
+``source_id`` is the episode's audio file), ``radio_episode_track`` (position, the
+station's raw artist/title text, the matched ``recording_id`` or null, the ``slice``
+source that plays the entry or null, whether the time is an estimate). The entry's time
+range is its slice's ``start_ms``/``end_ms``.
 """
 
 import uuid

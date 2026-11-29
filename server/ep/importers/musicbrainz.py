@@ -27,6 +27,14 @@ for the artist's aliases (one request per such artist; a failure keeps the Music
 name). A library artist with the MBID that still has its MusicBrainz name in another
 script (imported before artists were named so) is renamed alike, like a missing cover
 filled in (``fill_latin_name``); one named otherwise in EP is left alone.
+
+``recordings`` raises ``RecordingConflict`` if an attached recording has another MBID.
+A re-import also renames library artists named by their MusicBrainz name in another
+script: ``import_release``/``import_artist`` for the release's artists found by MBID, the
+import framework for the proposal's (named while matching) and the folder importer for
+the albums imported from the folder before (``fill_latin_names_of``); existing credits
+keep their credited names. ``POST /musicbrainz/import`` wraps the import (metadata only,
+no cover), ``GET /musicbrainz/search`` searches MusicBrainz.
 """
 
 import logging

@@ -8,6 +8,13 @@ recordings are radio-only. (The "appears in one" and "at least one" conditions k
 hand-made rows without sources from counting as radio-only.) Browse lists and
 ``/search`` hide radio-only rows unless ``include_radio_only`` is set. Both are SQL
 expressions (correlated ``EXISTS``), computed in the query, never stored.
+
+Playback (``ep.playback.playabilities``) prefers a library source to a radio slice.
+``GET /artists``, ``/artists/{id}/recordings`` and ``/search`` use ``visible_artists`` and
+``visible_recordings``. Cost of the filter (synthetic 70k artists, 560k recordings, 110k
+tracklist entries): ``/artists`` first page 3 ms (index on the browse order), but ~1 s at
+offset 40000 (each skipped artist is tested); ``/search`` adds up to ~1 s when a query
+hits tens of thousands of rows.
 """
 
 import uuid

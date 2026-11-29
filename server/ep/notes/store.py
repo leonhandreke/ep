@@ -4,6 +4,12 @@ Links are resolved twice: on save, ``note_link.target_id`` is the entity the UUI
 then; on read (``GET /notes``, backlinks), the UUID is looked up again, so a link
 written before its target existed, or with an internal ID of an entity that gained an
 MBID since, still resolves. The user's text is never rewritten.
+
+Never deleted as a side effect (``annotated``): a recording radio created that has a note,
+a tag or an inbound link (or is in a playlist) outlives its tracklist entries
+(``ep.radio.delete_unused_recordings``), and so does an annotated artist left uncredited.
+No code path merges two entities (attaching an incoming track to a library recording
+moves nothing), so no note is ever merged.
 """
 
 import uuid

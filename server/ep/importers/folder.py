@@ -34,6 +34,9 @@ are not imported again):
   already plays; an album whose files no longer line up with its tracks, or whose
   release is in the library as another release group, is left as it is (logged);
 - one without a cover gets one, found the same way as for a new album.
+
+Files are indexed in place (``managed=false``, with ``sha256``); covers go through
+``ep.covers``.
 """
 
 import re

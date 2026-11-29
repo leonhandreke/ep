@@ -3,6 +3,9 @@
 Registering a directory records a baseline time; only folders that change after it are
 imported automatically. ``POST /watch-dirs/{id}/scan`` queues imports for the folders
 already there that are not imported or queued yet.
+
+Watch dirs have ``status`` (``paused``, ``importing``, ``idle``) and ``last_import_at``
+(jobs record the watch dir whose watcher queued them).
 """
 
 import uuid

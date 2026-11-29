@@ -20,6 +20,11 @@ The API is undocumented: responses are validated against the models here and any
 unexpected (a missing field, another type, a truncated tracklist) raises
 ``NtsUnexpectedResponse`` with the details, rather than importing half an episode.
 Requests send the generic ``ep.metadata.web`` User-Agent, nothing personal.
+
+Not in the data, so not modelled: the channel an episode aired on (NTS 1/2 is only in
+the live schedule, not in show or episode responses) and a kind of tracklist entry (talk,
+jingle: every entry is an artist and a title). A missing episode is ``metadata_not_found``
+in the importer, network and server errors ``fetch_failed``.
 """
 
 import re

@@ -43,6 +43,42 @@ State machine::
 
 Jobs leave the inbox only as ``done`` or ``dismissed``. Any exception while running
 makes the job ``failed`` with the error and a traceback in its log.
+
+Issues have stable ids (``<kind>:<subject key>``). ``POST /imports/{id}/review`` stores
+answers by id (and at once on the stored proposal's issues, ``Issue.answer``, so a job
+queued again reads with what was answered) and re-runs the job from the start, each stage
+applying the stored answer to the issue it would raise. An answer that no longer fits (its
+candidate is not offered any more) is ignored and the issue asked again. An item with an
+open issue is not matched further. The review, retry and dismiss endpoints lock the job
+row; the worker changes a job's state only with a conditional update
+(``JobContext.set_state``), so it never overwrites a cancel (``ep.api.imports``).
+
+Non-blocking issues (``Issue.blocking`` false): an issue about an ``optional`` track, or
+about an artist only optional tracks need, does not hold up the job: it applies without
+those tracks (a timed one still gets its slice, without a recording). Tracks that map to
+a library recording keep its credit: their incoming artists are not matched.
+``IncomingTrack.external_ids`` (Deezer, ACRCloud, NTS, ...) are matched like ISRCs and
+stored on the recording; ``min_length_ms`` (a radio play) drops shorter fuzzy candidates
+without being taken as the recording's length. Failed downloads do not hold up a job when
+something else was downloaded: the rest is applied and the job stays in ``needs_review``
+(a retry adds the others; their partial downloads are kept).
+
+Downloads: an importer only describes them (``IncomingMedium.download`` with an
+``origin``); the work directory is ``EP_LIBRARY_DIR/.downloads/<job id>/`` (per medium),
+the file's facts are read after downloading, and on apply it is linked (or moved) to
+``Importer.library_path`` (default ``Artist/Release Group/NN Title.ext``), undone if the
+transaction fails. At worker start the work directories of done, dismissed or deleted
+jobs a stopped worker left are removed (``discard_stale_work``). Cover URLs
+(``UrlCover``) are fetched before downloading, into the work directory; a cover that
+cannot be fetched is logged, not an issue.
+
+A new importer: subclass ``Importer``, register it in ``ep.jobs.tasks.IMPORTERS``,
+describe everything as ``Proposal`` items (single-file albums: tracks with
+``start_ms``/``end_ms`` on one medium; MusicBrainz credits through ``mb_credit``). Rows
+outside the catalogue (radio) go in further ``Proposal`` fields and ``Importer.apply``,
+which gets the recordings and sources the tracks became (``Applied``), in the apply
+transaction. The proposal is the API contract of the review UI: typed models only, no
+free-form JSON.
 """
 
 from ep.importers.framework._common import credit_name, mb_credit, release_label, track_label

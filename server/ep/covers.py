@@ -3,6 +3,12 @@
 An image's file name carries a hash of its content, so a new image is a new path; the
 version in an image's URL (``image_url``) is derived from the path, so the URL changes
 whenever the image does and clients can cache it for good.
+
+Covers are uploaded with ``PUT /covers/release-group/{id}`` (the image file as the body)
+and stored in ``EP_LIBRARY_DIR/_covers/``. ``GET /covers/...`` answers ``Cache-Control:
+immutable`` (a year) for the current version ``?v=``, else ``no-cache``, with the version
+as ``ETag`` (``If-None-Match`` gives 304). The URLs are ``cover_url``, ``image_url`` and
+``EntityRead.cover_url``.
 """
 
 import hashlib

@@ -9,6 +9,11 @@ Two Procrastinate apps share the database:
 - ``defer_app`` (sync, never opened) defers jobs on the caller's own connection, inside
   the SQLAlchemy transaction that creates or re-queues the ``import_job`` row: the row
   and its queue entry are committed together or not at all.
+
+The queue's schema is Alembic migration 0006, a frozen copy of the package's
+``schema.sql`` in ``alembic/procrastinate/``; ``alembic/env.py`` keeps its tables out of
+autogenerate. Upgrading Procrastinate: one revision per new script in ``procrastinate
+schema --migrations-path``. Deferring takes a queueing lock per job (``enqueue_import``).
 """
 
 import uuid

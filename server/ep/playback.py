@@ -1,5 +1,23 @@
 """Playback resolution: which file plays a source, and which part of it; and how a
-recording plays (``playability``)."""
+recording plays (``playability``).
+
+``resolve`` walks ``parent_id`` up to the nearest ``file``, summing slice offsets (nested
+slices are clipped to their parent). ``playback`` on ``SourceRead`` (and in
+``TrackRead.playability``) is the result: stream ``GET /sources/{id}/stream`` (whole
+file, HTTP Range) and play ``start_ms``..``end_ms``. Remote-only sources have
+``playback: null`` and stream as a 409. For lists, ``resolve_where_flagged`` loads the
+sources and all their ancestors in one recursive-CTE query and resolves them in memory.
+
+Play states (``playabilities``, ``PlayabilityRead`` on tracks and recordings): ``file``,
+``slice`` (range of a shared file), ``radio_excerpt``, ``file_missing`` (not at its path:
+``missing_file_source_id`` to locate, a radio excerpt as ``playback`` if there is one;
+also a radio-only recording whose episode file is gone), ``link_only`` (``link`` to open),
+``no_source``. What plays: the recording's ``preferred_source_id`` if it plays, else the
+oldest library source whose file is there, else the oldest radio excerpt. One query for a
+whole list, plus a ``stat`` per file tried. ``PlaybackRead.file_duration_ms`` is a
+scrubber's scale; ``media_type`` (the stream's ``Content-Type``) and ``codec`` say which
+decoder the file needs, before any of it is fetched.
+"""
 
 import uuid
 from collections.abc import Iterable

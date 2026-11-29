@@ -10,6 +10,12 @@ on releases). The MusicBrainz link is built from the MBID.
 
 Answers are cached in the process (``TTL``): MusicBrainz relationships per entity,
 Wikidata sitelinks per item. Failures are not cached.
+
+``GET /artists/{id}/links`` and ``GET /release-groups/{id}/links`` (``ServiceLinkRead``:
+``service``, ``url``, ``label``, the language for Wikipedia) list Wikipedia, Bandcamp,
+Spotify (both mostly on the release) and MusicBrainz, in that order. They are empty
+without an MBID, 502 when MusicBrainz cannot be asked, and without Wikipedia when only
+Wikidata cannot.
 """
 
 import logging

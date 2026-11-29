@@ -4,6 +4,19 @@ episode track (``ep.models.playlist``).
 Item writes answer with the whole playlist (``PlaylistDetail``), renumber the positions
 (0, 1, ...: a cascade may have left gaps) and bump the playlist's ``updated_at``
 (``ep.playlists``).
+
+``GET /playlists`` (not paged) is ordered by name ignoring case; ``recording_id`` or
+``episode_track_id`` filter to the playlists containing it, with ``matching_item_ids``.
+``POST /playlists/{id}/items`` takes ``recording_id`` and/or ``track_id``, or
+``episode_track_id``, and ``position`` (insert before; default and past the end append);
+an episode track without a slice, which could never play, is a 422. ``DELETE
+/playlists/{id}/items?item_id=...`` (repeated, at least one) removes them all or, if any
+is not an item of the playlist, none (404). ``PUT /playlists/{id}/items/order`` takes
+every item id once, else 422. A radio item plays the episode track's slice only
+(``playback``), a recording item the way the recording plays
+(``recording.playability``); ``length_ms`` is the recording's, for a radio item the
+slice's (else the matched recording's). ``GET /playlists/{id}`` is six statements,
+``GET /playlists`` one. A playlist's name is non-empty, not unique.
 """
 
 import uuid

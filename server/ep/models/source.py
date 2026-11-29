@@ -3,6 +3,11 @@
 A source may be derived from another (``parent_id``): a downloaded file from a
 YouTube link, a slice (time range) of a whole-album file. Playback walks up to the
 nearest ``file`` source (``ep.playback``).
+
+Kinds: ``file`` (absolute path as the server sees it, e.g. ``/library/...`` or
+``/watch/Library/...``), ``slice`` (parent + ``start_ms``/``end_ms``, relative to the
+parent) or a remote link. Deleting a source row never touches the file; a source with
+derived sources, or a recording with sources, is a 409.
 """
 
 import uuid

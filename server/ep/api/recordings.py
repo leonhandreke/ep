@@ -1,3 +1,21 @@
+"""Recordings: detail, sources, preferred source and radio appearances.
+
+``GET /recordings/{id}/sources`` (``RecordingSourceRead``): each source's role, its
+ancestors (where a file came from), the file it plays from (codec, sample rate, bit
+depth, bit rate, channels, duration, size, host path, whether it is there), the import
+that added that file (``imported_by``, from ``Source.meta.import_job_id``; null for one
+added by hand), the radio entry of an excerpt, whether it can be chosen (``playable``),
+whether it is preferred and whether it is the one that will play (``will_play``: the
+preferred source if its file is there, else the default choice). The changes made from
+that list answer with the whole list, so a client needs no second request: ``PUT
+/recordings/{id}/preferred-source`` ``{"source_id": ...}`` chooses (null: the default),
+``POST /recordings/{id}/sources`` adds a source, ``PATCH
+/recordings/{id}/sources/{source_id}`` changes one the recording plays from (also an
+ancestor: "Locate..." on a shared album or episode file). The generic ``/sources``
+endpoints answer with the one source. ``SourceRead`` has typed stream facts; the
+extractor leftovers (``source.meta``) are not in the API.
+"""
+
 import uuid
 
 from fastapi import APIRouter, HTTPException, status

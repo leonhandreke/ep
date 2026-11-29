@@ -37,6 +37,20 @@ importer
 
 NTS genres and moods (``radio.episode.genres``/``moods``) become tags of the episode
 when the import creates it; importing it again leaves its tags alone (``ep.notes.tags``).
+
+Details: entries are optional loose tracks matched by MBID, ISRC/Deezer/ACRCloud/NTS
+uid, then fuzzy artist + title. A track played twice is one recording (radio entries do
+not "take" library rows from each other; new ones are shared within the job by MBID,
+ISRC/external ID or normalised text). A library recording matched by text keeps its
+metadata, but gains NTS's recording MBID if it has none and nothing else has it
+(framework-wide, as artists and release groups do; not when two tracks of the job with
+different MBIDs matched it). Images go to ``_covers/radio-show/`` and
+``_covers/radio-episode/`` (``GET /covers/radio-show/{id}``, ``/covers/radio-episode/
+{id}``). The audio download has a 6 hour timeout. Not kept on a re-import: an entry
+un-matched by hand (``recording_id: null``) is matched again. Genres and moods stay in
+the proposal for tags. From the Docker image (2026-11) the NTS API and the SoundCloud
+download both work; a bot check would be a ``fetch_failed``/``download_failed`` issue
+with retry, never worked around.
 """
 
 from pathlib import Path, PurePath

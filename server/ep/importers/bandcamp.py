@@ -24,6 +24,12 @@ album page imports the release group); a standalone track page is a single.
 Matching (an album track already in the library as a loose recording, e.g. from
 YouTube, gains the track instead of a duplicate) and applying are the framework's. The
 cover is the page's artwork (``UrlCover``).
+
+Known limitation (2026-11): Bandcamp's CDN answers requests from the Docker image
+(Debian's OpenSSL) with a bot check instead of the page, and yt-dlp's Bandcamp extractor
+then wants browser impersonation (``curl_cffi``). From macOS both work. The job stops at
+``needs_review`` with a ``fetch_failed`` issue ("Bandcamp answered with a bot check",
+``BandcampBlocked``) whose only choice is retry; EP does not try to get around the check.
 """
 
 from pathlib import Path

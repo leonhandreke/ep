@@ -4,6 +4,27 @@ An entity is named in the path by its MBID or its internal ID. Every entity has 
 one never written reads as empty. Saves are checked against the ``updated_at`` the
 client loaded (several clients may edit the same note; there is no push): a stale save
 is a 409 with the current note.
+
+``GET /notes/{type}/{id}`` (no note reads as an empty one, 404 only for a missing
+entity): body, ``updated_at``, links with their range in UTF-16 code units (NSRange) and
+the target as ``EntityRead`` (title, subtitle, cover URL, MBID). ``PUT`` saves (a blank
+body deletes) with ``base_updated_at``, the ``updated_at`` the edit started from (omitted
+or null: from an empty note): if the note changed since and the body differs, 409
+``NoteConflictRead`` with the current note (the row is locked; of two concurrent first
+saves one wins, the other is a 409: ``tests/test_note_concurrency.py``). Resolution of
+links: on save into ``target_id``, and again on every read by the UUID written; backlinks
+match ``target_id`` or ``target_ref`` against the entity's ID, MBID and release MBID, so
+a link keeps working when its target gains an MBID and starts working when a target with
+its UUID is created later. Deleting a target nulls ``target_id``: the link reads as
+broken (``target: null``), the text stays.
+
+``GET /backlinks/{type}/{id}``: notes linking to exactly this entity, newest edit first,
+each with its entity and the line around each link (links shown as display text or
+title, long lines cut, highlight range). ``GET /notes/search?q=`` is Postgres full-text
+search (``websearch_to_tsquery`` on the expression GIN index over ``ep_note_text(body)``,
+migration 0010; code left as written is an approximation of the parser's CommonMark
+rules), snippets from ``ts_headline`` with highlight ranges; the query goes in as a bound
+parameter, so any text is a valid query.
 """
 
 import uuid

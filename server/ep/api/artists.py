@@ -1,3 +1,16 @@
+"""Artists: lists, details with counts, appearances and radio.
+
+``GET /artists/{id}`` has counts (release groups, loose recordings, release groups they
+appear on, radio episodes, radio-only). ``GET /artists/{id}/appearances``: release groups
+not credited to the artist with a track whose recording is ("Bonobo feat. Rhye" on
+Bonobo's album lists it for Rhye). ``GET /artists?q=`` filters by name (index-backed
+``LIKE`` on the normalised columns, in sort order; ``/search`` ranks). ``GET
+/artists/position`` (same ``include_radio_only`` and ``q``) gives the offset of a row in
+that list, for loading the page that has it: of an artist (``id``; navigate-to) or of the
+first artist sorting at or after a text (``sort_name``; type-to-select, in the database
+collation's order, the list's own).
+"""
+
 import uuid
 from typing import Annotated
 

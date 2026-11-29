@@ -8,6 +8,8 @@ Imported tags (Bandcamp tags and MusicBrainz genres on a release group, NTS genr
 moods on a radio episode) are attached only when the import creates the entity: an
 entity that is already in the library keeps the tags it has, so re-importing never
 brings back a tag the user removed, and never adds tags to rows the user already has.
+
+YouTube video tags are not imported (keyword noise).
 """
 
 import uuid

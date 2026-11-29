@@ -1,3 +1,10 @@
+"""Tracks: adding a track (and its recording) to a release group.
+
+``POST /tracks`` takes ``new_recording`` (credited like the release group unless given)
+and an optional position (default: last on its disc); credits may have ``new_artist``
+parts (an artist created with the credit).
+"""
+
 import uuid
 
 from fastapi import APIRouter, status

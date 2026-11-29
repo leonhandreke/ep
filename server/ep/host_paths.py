@@ -5,6 +5,11 @@ under ``/watch``; a client on the host needs the host's paths (to show a file in
 Finder) and gives host paths (a folder dropped on it). ``EP_HOST_PATHS`` maps the
 server's directories to the host's; without it the server runs on the host and the
 paths are the same.
+
+Responses carry ``host_path`` next to server paths (file sources, ``FileRead``, watch
+dirs, folder job inputs); inputs (folder imports, watch dirs and their scans, a file
+source's ``uri`` on create and patch: "Locate...") accept a host path in a mapped
+directory and store the server path.
 """
 
 from pathlib import Path, PurePath

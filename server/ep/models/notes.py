@@ -19,6 +19,9 @@ note is its recording's) are column properties: a correlated ``EXISTS`` on
 ``note(entity_type, entity_id)`` (its unique index) in the statement that loads the
 row, so lists get them without a query more. A saved note is never blank (an empty
 body deletes it, ``ep.notes.store.save_note``).
+
+The ``ep_notes`` configuration's ``unaccent`` is one migration 0004 had dropped for
+matching; migration 0010 brings it back for this dictionary only.
 """
 
 import uuid

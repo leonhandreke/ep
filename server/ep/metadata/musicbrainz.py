@@ -10,6 +10,13 @@ Usage::
     with MusicBrainz() as mb:
         release = mb.get_release(mbid)
         releases = mb.lookup_url("https://artist.bandcamp.com/album/title")
+
+``MusicBrainz``: lookups by MBID, URL (a Bandcamp page resolves to its release), barcode
+and ISRC, searches (Lucene syntax, ``lucene_query`` builds one) and Cover Art Archive
+front covers, as typed results. The limiter (``LIMITER``) is per process: the ``api`` and
+``worker`` processes each have one. The User-Agent is ``EP/<version> ( <contact email> )``
+(MusicBrainz asks for contact details). ``get_release`` fails rather than return a
+partial track list.
 """
 
 import re

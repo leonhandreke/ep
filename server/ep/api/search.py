@@ -1,4 +1,15 @@
-"""Fuzzy search (``[[`` autocomplete, the search palette) and resolving link targets."""
+"""Fuzzy search (``[[`` autocomplete, the search palette) and resolving link targets.
+
+Hits carry typed facts (release group type and date, recording length and release group,
+episode date) and counts (tracks of a release group; release groups and loose
+recordings of an artist); ``per_type`` caps each type (for results grouped by type),
+``tag_id`` keeps tagged entities, and without ``q`` lists everything with the tag (by
+type, then name; ``score`` null), paged with ``offset`` and ``X-Total-Count`` (a ranked
+search with ``q`` is not paged); episodes that played a recording hit (or a track of a
+release group hit) are hits with ``radio_match`` (entry, recording, time).
+``GET /resolve/{type}/{id}`` finds an entity by internal ID or MBID (or a release group
+by its release MBID).
+"""
 
 import uuid
 from collections import Counter

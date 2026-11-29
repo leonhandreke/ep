@@ -1,3 +1,10 @@
+"""Release groups: details, tracks and their order.
+
+``GET /release-groups/{id}`` has tracks, discs, length, tracks per play state and the
+kinds of link of link-only tracks. ``PUT /release-groups/{id}/track-order`` sets every
+track's disc and position in one request.
+"""
+
 import uuid
 from collections import Counter
 

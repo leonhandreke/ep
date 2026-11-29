@@ -4,6 +4,24 @@
 stops at ``needs_review`` with typed issues. The client answers them by issue id
 (``POST /imports/{id}/review``), which queues the job again; ``retry`` runs it again
 from the start (keeping the answers), ``dismiss`` takes it out of the inbox.
+
+Job summaries carry ``title`` and ``subtitle`` (what is imported and its credit or show),
+``cover_url``, ``link_kind``, ``watch_dir_id``, ``input_host_path``, ``first_issue`` (id,
+kind, message; a blocking one first), ``counts`` (tracks; failures a retry tries again),
+``created`` (rows the last apply created), ``existing`` (a release conflict's release
+group), ``waiting_for`` (the job ahead in the queue) and ``progress`` with the
+user-facing ``step`` (metadata, matching, downloading, applying) and ``fraction`` (a
+running download counted partly: ``import_job.progress_item``).
+
+``GET /imports?attention=true`` lists the jobs that wait for the user (``needs_review``,
+``failed``: ``ep.importers.framework.ATTENTION``), ``attention=false`` the others.
+``GET /imports/summary`` is the cheap poll (counts per state, running fraction, watched
+dirs, ``changed_at``). ``POST /imports/{id}/cancel`` stops a queued or running job (the
+worker checks on every commit of the job's progress, killing a running download; an
+``applying`` job finishes): it becomes ``dismissed``. ``GET /imports/{id}/stream?
+track_key=`` serves an incoming track's file, to preview it in review (once the file is
+there). An uncertain artist, release group or recording may be answered with any library
+row of that type (``pick_candidate``), not only a candidate.
 """
 
 import uuid

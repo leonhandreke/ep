@@ -15,6 +15,13 @@ with ``--ignore-config`` so that no user or system configuration changes what it
 ``youtube_url`` canonicalises YouTube URLs (youtu.be, shorts, music.youtube.com,
 tracking parameters) to ``https://www.youtube.com/watch?v=<id>`` or
 ``https://www.youtube.com/playlist?list=<id>``, so that a link is one ``source`` row.
+
+URLs are passed after ``--`` and must be ``http(s)`` (``YtDlp``); importers download only
+canonical YouTube video, Bandcamp track, SoundCloud track and NTS episode URLs
+(``ep.importers.download.is_downloadable``). Metadata calls time out after 5 minutes,
+downloads after 3 hours (a watchdog kills a silent yt-dlp); NTS episodes get 6 hours.
+``bandcamp.canonical_url`` canonicalises Bandcamp input URLs (the job input and the
+source ``uri``).
 """
 
 import json
