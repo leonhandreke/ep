@@ -84,33 +84,3 @@ private struct LinkItem: View {
         .accessibilityIdentifier(id)
     }
 }
-
-extension Components.Schemas.ServiceLinkRead {
-    /// "Wikipedia", "Wikipedia (de)" for another language than English, "Bandcamp".
-    var title: String {
-        let name = service.displayName
-        guard service == .wikipedia, let label, !label.isEmpty, label.lowercased() != "en" else { return name }
-        return "\(name) (\(label))"
-    }
-}
-
-extension Components.Schemas.LinkService {
-    var displayName: String {
-        switch self {
-        case .wikipedia: "Wikipedia"
-        case .bandcamp: "Bandcamp"
-        case .spotify: "Spotify"
-        case .musicbrainz: "MusicBrainz"
-        }
-    }
-
-    /// The service's logo (Simple Icons; a template image in the asset catalog).
-    var logo: ImageResource {
-        switch self {
-        case .wikipedia: .serviceWikipedia
-        case .bandcamp: .serviceBandcamp
-        case .spotify: .serviceSpotify
-        case .musicbrainz: .serviceMusicbrainz
-        }
-    }
-}

@@ -102,16 +102,3 @@ nonisolated struct EntityRef: Hashable, Codable, Sendable {
         }
     }
 }
-
-extension Components.Schemas.EntityType {
-    /// The user-facing kind (design §13.21): ARTIST, ALBUM, TRACK, SHOW, EPISODE (shown uppercase).
-    var kindLabel: String {
-        switch self {
-        case .artist: String(localized: "Artist")
-        case .releaseGroup: String(localized: "Album")
-        case .recording: String(localized: "Track")
-        case .radioShow: String(localized: "Show")
-        case .radioEpisode: String(localized: "Episode")
-        }
-    }
-}
