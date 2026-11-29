@@ -103,74 +103,38 @@ nonisolated enum ImportFixtures {
 
 private typealias F = ImportFixtures
 
-/// Answers in turn from a list per path (the last answer repeats), by method and path
-/// (GET: the path alone).
-nonisolated final class SequenceTransport: @unchecked Sendable {
-    private final class Answers: @unchecked Sendable {
-        let lock = NSLock()
-        var lists: [String: [(HTTPResponse.Status, String)]]
-        init(_ lists: [String: [(HTTPResponse.Status, String)]]) { self.lists = lists }
-
-        func next(_ key: String) -> (HTTPResponse.Status, String)? {
-            lock.withLock {
-                guard var list = lists[key], !list.isEmpty else { return nil }
-                let first = list[0]
-                if list.count > 1 { list.removeFirst() }
-                lists[key] = list
-                return first
-            }
+/// A server answering each route in turn from its list (the last answer repeats).
+/// `GET /imports` is asked twice per load (`attention=true`, then `false`): both read the
+/// "/imports" answers in turn, each keeping the jobs of its half.
+nonisolated func sequenced(_ answers: [String: [(HTTPResponse.Status, String)]]) -> StubServer {
+    let server = StubServer()
+    for (route, replies) in answers where route != "/imports" { server.on(route, replies: replies) }
+    guard let imports = answers["/imports"] else { return server }
+    let replies = imports.map { StubServer.Response.json($1, status: $0) }
+    let other = StubServer.Replies(replies), attentionHalf = StubServer.Replies(replies)
+    return server.on("/imports") { request in
+        let attention = request.query("attention").map { $0 == "true" }
+        guard var answer = (attention == true ? attentionHalf : other).next() else { return .notFound }
+        if let attention, let json = answer.json,
+            let jobs = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]]
+        {
+            let kept = jobs.filter { ["needs_review", "failed"].contains($0["state"] as? String) == attention }
+            answer.json = String(decoding: try JSONSerialization.data(withJSONObject: kept), as: UTF8.self)
         }
-    }
-
-    let stub: StubTransport
-
-    /// `GET /imports` is asked twice per load (`attention=true`, then `false`): both read
-    /// the "/imports" answers in turn, each keeping the jobs of its half.
-    init(_ answers: [String: [(HTTPResponse.Status, String)]]) {
-        var lists = answers
-        lists["/imports#attention"] = answers["/imports"]
-        let answers = Answers(lists)
-        stub = StubTransport { request in
-            let path = request.path?.split(separator: "?").first.map(String.init) ?? ""
-            let attention = request.path.flatMap { URLComponents(string: $0)?.queryItems }?
-                .first { $0.name == "attention" }?.value.map { $0 == "true" }
-            var key = request.method == .get ? path : "\(request.method.rawValue) \(path)"
-            if key == "/imports", attention == true { key = "/imports#attention" }
-            guard let (status, answer) = answers.next(key) else {
-                return (
-                    HTTPResponse(status: .notFound, headerFields: [.contentType: "application/json"]), Data("{}".utf8)
-                )
-            }
-            var json = answer
-            if path == "/imports", let attention,
-                let jobs = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]]
-            {
-                let kept = jobs.filter { ["needs_review", "failed"].contains($0["state"] as? String) == attention }
-                json = String(decoding: try JSONSerialization.data(withJSONObject: kept), as: UTF8.self)
-            }
-            var fields: HTTPFields = [.contentType: "application/json"]
-            if let list = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [Any] {
-                fields[HTTPField.Name("X-Total-Count")!] = String(list.count)
-            }
-            return (HTTPResponse(status: status, headerFields: fields), Data(json.utf8))
-        }
-    }
-
-    func count(_ path: String) -> Int {
-        stub.requests.filter { $0.request.path?.split(separator: "?").first.map(String.init) == path }.count
+        return answer
     }
 }
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
 struct ImportStoreTests {
-    private func store(_ transport: SequenceTransport) async -> ImportStore {
-        let connection = await stubConnection(transport.stub)
+    private func store(_ server: StubServer) async -> ImportStore {
+        let connection = await stubConnection(server)
         return ImportStore(connection: connection, interval: .milliseconds(10), toastDuration: .seconds(60))
     }
 
     @Test func pollsWhileAJobRunsAndStopsWhenIdle() async throws {
-        let transport = SequenceTransport([
+        let server = sequenced([
             "/server": [(.ok, Fixtures.server)],
             "/imports/summary": [
                 (.ok, F.summary(running: 1, fraction: "0.25")), (.ok, F.summary(running: 1, fraction: "0.5")),
@@ -178,40 +142,32 @@ struct ImportStoreTests {
             ],
             "/imports": [(.ok, "[\(F.job("j1", state: "running"))]")],
         ])
-        let store = await store(transport)
+        let store = await store(server)
         store.refresh()
         #expect(store.isPolling)
         await store.settle()
 
         #expect(!store.isPolling)
-        #expect(transport.count("/imports/summary") == 3)
+        #expect(server.count("* /imports/summary") == 3)
         #expect(store.badge == .review(1))
         #expect(store.progress == nil)
 
         // Idle: a refresh asks once and stops.
         store.refresh()
         await store.settle()
-        #expect(transport.count("/imports/summary") == 4)
+        #expect(server.count("* /imports/summary") == 4)
     }
 
     @Test func pollingStopsWhenTheServerIsUnreachable() async throws {
         let up = Mutex(true)
         let summaries = Mutex(0)
-        let transport = StubTransport { request in
-            let path = request.path?.split(separator: "?").first.map(String.init) ?? ""
-            if path == "/imports/summary" {
-                summaries.withLock { $0 += 1 }
-                guard up.withLock({ $0 }) else { throw URLError(.cannotConnectToHost) }
-            }
-            let json =
-                switch path {
-                case "/server": Fixtures.server
-                case "/imports/summary": F.summary(running: 1, fraction: "0.5")
-                default: "[]"
-                }
-            return (HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]), Data(json.utf8))
+        let server = StubServer(["/server": Fixtures.server]).on("/imports/summary") { _ in
+            summaries.withLock { $0 += 1 }
+            guard up.withLock({ $0 }) else { throw URLError(.cannotConnectToHost) }
+            return .json(F.summary(running: 1, fraction: "0.5"))
         }
-        let connection = await stubConnection(transport)
+        server.fallback = { _ in .json("[]") }
+        let connection = await stubConnection(server)
         let store = ImportStore(connection: connection, interval: .milliseconds(10), toastDuration: .seconds(60))
         store.refresh()
         while summaries.withLock({ $0 }) < 3 { try await Task.sleep(for: .milliseconds(10)) }
@@ -225,12 +181,12 @@ struct ImportStoreTests {
     }
 
     @Test func theBadgeAndRingFollowTheSummary() async throws {
-        let transport = SequenceTransport([
+        let server = sequenced([
             "/server": [(.ok, Fixtures.server)],
             "/imports/summary": [(.ok, F.summary(running: 1, review: 3, failed: 1, fraction: "0.62"))],
             "/imports": [(.ok, "[]")],
         ])
-        let store = await store(transport)
+        let store = await store(server)
         store.refresh()
         while store.summary == nil { try await Task.sleep(for: .milliseconds(10)) }
         store.stop()
@@ -240,7 +196,7 @@ struct ImportStoreTests {
     }
 
     @Test func aJobThatFinishesOrNeedsReviewShowsAToastAndReloadsTheLibrary() async throws {
-        let transport = SequenceTransport([
+        let server = sequenced([
             "/server": [(.ok, Fixtures.server)],
             "/imports/summary": [
                 (.ok, F.summary(running: 2)), (.ok, F.summary(running: 1)), (.ok, F.summary(review: 1)),
@@ -254,7 +210,7 @@ struct ImportStoreTests {
                 ),
             ],
         ])
-        let store = await store(transport)
+        let store = await store(server)
         store.refresh()
         await store.settle()
 
@@ -268,12 +224,12 @@ struct ImportStoreTests {
     }
 
     @Test func theFirstLoadIsNoChange() async throws {
-        let transport = SequenceTransport([
+        let server = sequenced([
             "/server": [(.ok, Fixtures.server)],
             "/imports/summary": [(.ok, F.summary(review: 1))],
             "/imports": [(.ok, "[\(F.job("j1", state: "needs_review"))]")],
         ])
-        let store = await store(transport)
+        let store = await store(server)
         store.refresh()
         await store.settle()
         #expect(store.jobs.count == 1)
@@ -282,7 +238,7 @@ struct ImportStoreTests {
 
     /// Jobs needing attention (`attention=true`) are listed apart from, and above, the others.
     @Test func jobsNeedingAttentionAreLoadedApart() async throws {
-        let transport = SequenceTransport([
+        let server = sequenced([
             "/server": [(.ok, Fixtures.server)],
             "/imports/summary": [(.ok, F.summary(review: 1))],
             "/imports": [
@@ -292,20 +248,20 @@ struct ImportStoreTests {
                 )
             ],
         ])
-        let store = await store(transport)
+        let store = await store(server)
         store.refresh()
         await store.settle()
         #expect(store.attentionJobs.map(\.id) == ["j2", "j3"])
         #expect(store.otherJobs.map(\.id) == ["j1"])
         #expect(store.jobs.map(\.id) == ["j2", "j3", "j1"])
         #expect(store.firstToReview?.id == "j2")
-        let queries = transport.stub.requests.compactMap { $0.request.path }.filter { $0.hasPrefix("/imports?") }
+        let queries = server.requests.map(\.target).filter { $0.hasPrefix("/imports?") }
         #expect(queries.contains { $0.contains("attention=true") })
         #expect(queries.contains { $0.contains("attention=false") && $0.contains("state=") })
     }
 
     @Test func retryDismissAndCancelCallTheirEndpoints() async throws {
-        let transport = SequenceTransport([
+        let server = sequenced([
             "/server": [(.ok, Fixtures.server)],
             "/imports/summary": [(.ok, F.summary(failed: 1))],
             "/imports": [
@@ -318,7 +274,7 @@ struct ImportStoreTests {
             "POST /imports/j1/dismiss": [(.conflict, #"{"detail": "a queued job cannot be dismissed"}"#)],
             "POST /imports/j2/cancel": [(.ok, F.read("j2", state: "dismissed"))],
         ])
-        let store = await store(transport)
+        let store = await store(server)
         store.refresh()
         await store.settle()
 
@@ -329,7 +285,7 @@ struct ImportStoreTests {
         store.stop()
         await store.perform(.cancel, on: "j2")
         #expect(store.job(id: "j2") == nil)
-        #expect(transport.count("/imports/j2/cancel") == 1)
+        #expect(server.count("* /imports/j2/cancel") == 1)
         store.stop()
     }
 }
@@ -338,7 +294,7 @@ struct ImportStoreTests {
 @Suite(.timeLimit(.minutes(1)))
 struct ImportDraftTests {
     @Test func aPastedLinkIsClassifiedByTheServerAndStarted() async throws {
-        let transport = SequenceTransport([
+        let server = sequenced([
             "/server": [(.ok, Fixtures.server)],
             "/links/classify": [
                 (
@@ -352,7 +308,7 @@ struct ImportDraftTests {
             ],
             "POST /imports": [(.created, F.read("j9", state: "queued"))],
         ])
-        let draft = ImportDraft(connection: await stubConnection(transport.stub), debounce: .zero)
+        let draft = ImportDraft(connection: await stubConnection(server), debounce: .zero)
         draft.update("https://x.bandcamp.com/album/y")
         #expect(draft.detected == .checking)
         await draft.settle()
@@ -361,7 +317,7 @@ struct ImportDraftTests {
         let job = try #require(await draft.start())
         #expect(job.id == "j9")
         #expect(draft.text.isEmpty)
-        let body = try #require(transport.stub.requests.last?.body)
+        let body = try #require(server.requests.last?.body)
         let sent = try #require(try JSONSerialization.jsonObject(with: body) as? [String: String])
         #expect(sent == ["kind": "bandcamp", "input": "https://x.bandcamp.com/album/y"])
 
@@ -375,17 +331,17 @@ struct ImportDraftTests {
     }
 
     @Test func aFolderOutsideTheMediaRootsNamesTheFoldersTheServerReads() async throws {
-        let server = Fixtures.server.replacingOccurrences(
+        let serverInfo = Fixtures.server.replacingOccurrences(
             of: #""media_roots": []"#,
             with:
                 #""media_roots": [{"path": "/library", "host_path": "/Users/x/Music/ep-Library"}, {"path": "/watch/Library", "host_path": "/Users/x/Music/Library"}]"#
         )
         let refused =
             #"{"detail": [{"loc": ["body", "input"], "msg": "must be under one of the media roots", "type": "value_error", "input": "/tmp/x"}]}"#
-        let transport = SequenceTransport([
-            "/server": [(.ok, server)], "POST /imports": [(.unprocessableContent, refused)],
+        let server = sequenced([
+            "/server": [(.ok, serverInfo)], "POST /imports": [(.unprocessableContent, refused)],
         ])
-        let draft = ImportDraft(connection: await stubConnection(transport.stub), debounce: .zero)
+        let draft = ImportDraft(connection: await stubConnection(server), debounce: .zero)
         #expect(await draft.startFolder(path: "/tmp/x") == nil)
         let error = try #require(draft.error)
         #expect(error.contains("can’t read this folder") && error.contains("/Users/x/Music/Library"))
@@ -396,11 +352,11 @@ struct ImportDraftTests {
 @Suite(.timeLimit(.minutes(1)))
 struct ReviewModelTests {
     private func model(_ proposal: String = F.radioProposal) async throws -> ReviewModel {
-        let transport = SequenceTransport([
+        let server = sequenced([
             "/server": [(.ok, Fixtures.server)],
             "/imports/j1": [(.ok, F.read("j1", state: "needs_review", proposal: proposal, actions: ["review"]))],
         ])
-        let model = ReviewModel(jobID: "j1", connection: await stubConnection(transport.stub))
+        let model = ReviewModel(jobID: "j1", connection: await stubConnection(server))
         await model.load()
         return model
     }
@@ -487,18 +443,18 @@ struct ReviewModelTests {
     }
 
     @Test func confirmSendsTheOpenQuestionsAndChangedAnswers() async throws {
-        let transport = SequenceTransport([
+        let server = sequenced([
             "/server": [(.ok, Fixtures.server)],
             "/imports/j1": [(.ok, F.read("j1", state: "needs_review", proposal: F.radioProposal))],
             "POST /imports/j1/review": [(.ok, F.read("j1", state: "queued"))],
         ])
-        let model = ReviewModel(jobID: "j1", connection: await stubConnection(transport.stub))
+        let model = ReviewModel(jobID: "j1", connection: await stubConnection(server))
         await model.load()
         model.press("u")
         let job = try #require(await model.confirm())
         #expect(job.state == .queued)
 
-        let body = try #require(transport.stub.requests.last?.body)
+        let body = try #require(server.requests.last?.body)
         let sent = try #require(try JSONSerialization.jsonObject(with: body) as? [String: [[String: Any]]])
         let answers = try #require(sent["answers"])
         #expect(answers.count == 3)  // the answered entry 4 is left as it is
@@ -523,11 +479,11 @@ struct ReviewModelTests {
     @Test func aKindNewerThanTheAppDecodesAndRendersGenerically() async throws {
         let proposal =
             #"{"media": [], "artists": [], "releases": [], "loose_tracks": [], "radio": null, "issues": [\#(F.issue("future_kind:x", kind: "future_kind", subject: "x", type: "medium", choices: ["skip", "future_choice"], message: "Something new happened."))]}"#
-        let transport = SequenceTransport([
+        let server = sequenced([
             "/server": [(.ok, Fixtures.server)],
             "/imports/j1": [(.ok, F.read("j1", state: "archived", proposal: proposal, actions: ["review"]))],
         ])
-        let model = ReviewModel(jobID: "j1", connection: await stubConnection(transport.stub))
+        let model = ReviewModel(jobID: "j1", connection: await stubConnection(server))
         await model.load()
         try #require(model.phase == .ready)
         #expect(model.job?.state.known == nil && model.job?.state.rawValue == "archived")
@@ -542,12 +498,12 @@ struct ReviewModelTests {
     /// A job queued again after review reads with its answers (`Issue.answer`); the
     /// queue keeps them for the expanded row.
     @Test func aQueuedJobShowsTheAnswersGiven() async throws {
-        let transport = SequenceTransport([
+        let server = sequenced([
             "/server": [(.ok, Fixtures.server)],
             "/imports/summary": [(.ok, F.summary())],
             "/imports": [(.ok, "[\(F.job("j1", state: "queued"))]")],
         ])
-        let store = ImportStore(connection: await stubConnection(transport.stub))
+        let store = ImportStore(connection: await stubConnection(server))
         let read = try JSONDecoder.iso8601Fractional.decode(
             Components.Schemas.ImportJobRead.self,
             from: Data(F.read("j1", state: "queued", proposal: F.radioProposal).utf8))
