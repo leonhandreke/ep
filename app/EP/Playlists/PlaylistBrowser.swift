@@ -32,11 +32,6 @@ final class PlaylistBrowser {
         location.playlistID.flatMap { store.details[$0] }
     }
 
-    var selectedItem: Components.Schemas.PlaylistItemRead? {
-        guard let id = location.itemID else { return nil }
-        return playlist?.items.first { $0.id == id }
-    }
-
     func select(playlist id: String?) {
         guard id != location.playlistID else { return }
         go(to: PlaylistLocation(playlistID: id), column: .first)

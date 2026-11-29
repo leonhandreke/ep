@@ -186,8 +186,6 @@ final class Player {
         nowPlaying?.update(self)
     }
 
-    func dismissNotice() { notice = nil }
-
     private func begin(_ item: PlayItem, at ms: Int? = nil) {
         stopEngine()
         current = item
