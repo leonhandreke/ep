@@ -28,9 +28,9 @@ from ep.importers.framework import (
     credit_name,
 )
 from ep.importers.proposal import IssueKind, LogEntry, Proposal, TargetKind, UrlCover
-from ep.links import classify
 from ep.models import EntityType, ImportJob, ImportKind, JobStage, JobState
 from ep.settings import Settings
+from ep.urls import classify
 
 
 def job_proposal(job: ImportJob) -> Proposal | None:

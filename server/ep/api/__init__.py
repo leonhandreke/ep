@@ -6,7 +6,6 @@ from ep.api import (
     details,
     health,
     imports,
-    links,
     musicbrainz,
     notes,
     playlists,
@@ -18,6 +17,7 @@ from ep.api import (
     sources,
     tags,
     tracks,
+    urls,
     watch_dirs,
 )
 
@@ -40,5 +40,5 @@ router.include_router(details.router)
 router.include_router(tags.router)
 router.include_router(musicbrainz.router)
 router.include_router(imports.router)
-router.include_router(links.router)
+router.include_router(urls.router)
 router.include_router(watch_dirs.router)

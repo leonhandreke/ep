@@ -28,7 +28,6 @@ from pydantic import (
 
 from ep import covers
 from ep.importers.proposal import Choice, IssueKind, LogEntry, Proposal
-from ep.links import LinkKind
 from ep.models import (
     ArtistType,
     EntityType,
@@ -43,6 +42,7 @@ from ep.models.base import Timestamp
 from ep.notes.links import format_link
 from ep.playback import PlayState
 from ep.service_links import LinkService
+from ep.urls import LinkKind
 
 NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 

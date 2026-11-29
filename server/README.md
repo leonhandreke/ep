@@ -168,7 +168,7 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 | `ep/main.py`, `settings.py`, `db.py` | app, settings, sessions (the database layer is synchronous) |
 | `ep/models/` | SQLModel tables: `catalogue` (simplified MusicBrainz), `source`, `radio`, `notes`, `playlist`, `operations` (import jobs, watch dirs) |
 | `ep/api/` | one router per resource; shared pieces in `deps`, `errors`, `inputs`, `entities`, `schemas` and `reads/` (response builders) |
-| `ep/playback.py`, `probe.py`, `media_roots.py`, `covers.py`, `host_paths.py` | how sources play, reading audio files, which files may be read, cover images, host paths for clients on the host |
+| `ep/urls.py`, `playback.py`, `probe.py`, `media_roots.py`, `covers.py`, `host_paths.py` | what a URL is (sites, kinds of page, the import for them), how sources play, reading audio files, which files may be read, cover images, host paths for clients on the host |
 | `ep/matching/` | normalisation (`normalize`, with its SQL twin), matching against the library (`match`), autocomplete search (`search`), trigram SQL (`sql`) |
 | `ep/metadata/` | clients: `musicbrainz`, `wikidata`, `bandcamp`, `nts`, `ytdlp`, `web` |
 | `ep/importers/` | import kinds (`folder`, `bandcamp`, `youtube`, `nts`, `musicbrainz`), `resolve` (release lookup), `proposal` (the review UI's contract) and `framework/` (the pipeline shared by all, its state machine) |

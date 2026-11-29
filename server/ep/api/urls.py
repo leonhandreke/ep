@@ -9,7 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from ep.api.schemas import LinkInfoRead
-from ep.links import classify
+from ep.urls import classify
 
 router = APIRouter(tags=["links"])
 
