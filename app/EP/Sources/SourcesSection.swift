@@ -64,7 +64,7 @@ private struct SourceTree: View {
         VStack(alignment: .leading, spacing: 3) {
             TextRow(spacing: 6) {
                 Image(systemName: source.symbol)
-                    .font(.system(size: 11))
+                    .font(Typography.glyphMeta)
                     .foregroundStyle(source.isMissing ? Palette.danger : Palette.text2)
                     .frame(width: 14)
                     .centeredOnText()

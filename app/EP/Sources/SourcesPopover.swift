@@ -159,7 +159,7 @@ private struct SourceOption: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: chosen ? "largecircle.fill.circle" : "circle")
-                .font(.system(size: 13))
+                .font(Typography.glyph)
                 .foregroundStyle(chosen ? Palette.accent : Palette.text3)
                 .padding(.top, 1)
                 .accessibilityHidden(true)
