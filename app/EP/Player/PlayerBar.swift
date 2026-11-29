@@ -106,9 +106,9 @@ private struct NoticeView: View {
             Image(systemName: "arrow.up.right").font(.system(size: 15, weight: .semibold)).foregroundStyle(
                 Palette.text3)
         case .fileMissing, .failed:
-            Image(systemName: "exclamationmark.circle").font(.system(size: 18)).foregroundStyle(Palette.danger)
+            Image(systemName: "exclamationmark.circle").font(Typography.glyphLarge).foregroundStyle(Palette.danger)
         case .noSource:
-            Image(systemName: "circle.dashed").font(.system(size: 18)).foregroundStyle(Palette.text3)
+            Image(systemName: "circle.dashed").font(Typography.glyphLarge).foregroundStyle(Palette.text3)
         }
     }
 

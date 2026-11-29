@@ -12,7 +12,7 @@ struct PlayerControls: View {
                 showsQueue.toggle()
             } label: {
                 HStack(spacing: 3) {
-                    Image(systemName: "list.bullet").font(.system(size: 13))
+                    Image(systemName: "list.bullet").font(Typography.glyph)
                     if !player.queue.isEmpty {
                         Text(verbatim: "\(player.queue.count)").font(Typography.meta).monospacedDigit()
                     }
@@ -28,7 +28,7 @@ struct PlayerControls: View {
             .popover(isPresented: $showsQueue, arrowEdge: .top) { QueuePopover() }
             HStack(spacing: 6) {
                 Image(systemName: "speaker.wave.1")
-                    .font(.system(size: 12))
+                    .font(Typography.glyphSmall)
                     .foregroundStyle(Palette.text3)
                     .accessibilityHidden(true)
                 Slider(value: $player.volume, in: 0...1)
@@ -98,7 +98,7 @@ private struct QueuePopover: View {
             Button {
                 player.removeFromQueue(item.id)
             } label: {
-                Image(systemName: "xmark").font(.system(size: 9, weight: .semibold))
+                Image(systemName: "xmark").font(Typography.glyphMini)
                     .frame(width: 18, height: 18)
                     .contentShape(Circle())
             }

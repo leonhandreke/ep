@@ -9,7 +9,7 @@ struct Transport: View {
             Button {
                 player.previous()
             } label: {
-                Image(systemName: "backward.end.fill").font(.system(size: 13))
+                Image(systemName: "backward.end.fill").font(Typography.glyph)
             }
             .accessibilityLabel(hasEntries ? "Previous track" : "Previous")
             .help(hasEntries ? "Previous track" : "Previous")
@@ -19,7 +19,7 @@ struct Transport: View {
                 player.togglePlayPause()
             } label: {
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 12))
+                    .font(Typography.glyphSmall)
                     .foregroundStyle(Palette.bg)
                     .frame(width: 28, height: 28)
                     .background(Palette.text, in: Circle())
@@ -31,7 +31,7 @@ struct Transport: View {
             Button {
                 player.next()
             } label: {
-                Image(systemName: "forward.end.fill").font(.system(size: 13))
+                Image(systemName: "forward.end.fill").font(Typography.glyph)
             }
             .accessibilityLabel(hasEntries ? "Next track" : "Next")
             .help(hasEntries ? "Next track" : "Next")
