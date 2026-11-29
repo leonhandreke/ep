@@ -1,4 +1,4 @@
-"""Radio: shows, episodes and their tracklists (see plans/backend.md, "Radio").
+"""Radio: shows, episodes and their tracklists (see docs/history/backend.md, "Radio").
 
 Kept apart from the catalogue: a tracklist entry keeps the station's raw artist and
 title text, and points at the recording it was matched to (``recording_id``, null while

@@ -1,3 +1,5 @@
+> Historical: the plan this stage was built from (done 2026-11-15, see git log). The code and READMEs are the current reference.
+
 # EP — backend plan (draft 2)
 
 EP is a music library manager with Obsidian-style notes and links. This plan covers the
@@ -47,7 +49,7 @@ server/
     importers/   # one module per import kind
     jobs/        # Procrastinate tasks, watcher
   tests/
-plans/
+docs/history/
 ```
 
 ## Data model

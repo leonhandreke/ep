@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-// Design tokens from plans/frontend-design.md §2, in one place. Views use these, never
+// Design tokens from docs/history/frontend-design.md §2, in one place. Views use these, never
 // literal colours, sizes or fonts. Hex values are the design's CSS custom properties
 // (light / dark); selection and accent follow the system accent colour (plan decision 2),
 // with the design's blue as what the default accent looks like.

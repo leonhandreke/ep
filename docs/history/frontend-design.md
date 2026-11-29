@@ -1,7 +1,9 @@
+> Historical: the plan this stage was built from (done 2026-11-19, see git log). The code and READMEs are the current reference.
+
 # EP — macOS app design, distilled from the Claude Design artifact
 
 Source: https://claude.ai/artifact/C6tVMAHQfLeTh7ZF86c1Nf (artifact type "Design", version
-1794694954-2500, read 2026-11-15). Brief it was made from: `plans/frontend-design-handover.md`
+1794694954-2500, read 2026-11-15). Brief it was made from: `docs/history/frontend-design-handover.md`
 ("the brief" below). This file is for SwiftUI developers who will not see the artifact.
 
 The artifact is a canvas of 11 static HTML boards (`project/*.dc.html`, laid out by
@@ -903,7 +905,7 @@ layout-dependent coordinates, Finder drag-and-drop not covered.
 | RPC log (`TRG_CLIENT_DEBUG`) | **Concept transfers** | Debug-build env var (e.g. `EP_CLIENT_DEBUG=1`) that logs every HTTP request/response line to stderr. |
 | Offscreen snapshots (`debug-snapshot`, request file) | **Needs a macOS replacement** | In debug builds, with `EP_DEBUG_SNAPSHOT=<dir>`, poll `<dir>/request` (the same file protocol transfers directly); each line names an app command (navigate to an entity, switch Library/Radio, open search/import/settings, set appearance light/dark) dispatched through the app's own command layer; then render every `NSWindow`'s content view with `bitmapImageRepForCachingDisplay(in:)` + `cacheDisplay(in:to:)` to PNG (renders AppKit-backed SwiftUI controls, unlike `ImageRenderer`) and write `index.txt` last. Lets agents get light **and** dark screenshots without Screen Recording or an unlocked screen. |
 | `example-scenario.sh` | **Pattern transfers** | One EP scenario, e.g. select artist → album → track, play it, edit a note, check the note via the API, ⌘L, quit with ⌘Q, `PASS`. |
-| SKILL.md | **Transfers with edits** | `.claude/skills/macos-ui-debugging/SKILL.md` in the EP repo with the same sections and pitfalls (permissions, locked screen, user at the machine, US key codes, displays). Drop the GTK-specific notes (inspector, AX tree useless, GTK warnings); add how to find elements by identifier, and that per `plans/frontend.md` the harness is used sparingly and testing with it is done by Sonnet subagents. |
+| SKILL.md | **Transfers with edits** | `.claude/skills/macos-ui-debugging/SKILL.md` in the EP repo with the same sections and pitfalls (permissions, locked screen, user at the machine, US key codes, displays). Drop the GTK-specific notes (inspector, AX tree useless, GTK warnings); add how to find elements by identifier, and that per `docs/history/frontend.md` the harness is used sparingly and testing with it is done by Sonnet subagents. |
 | Linux container | **Not needed** | — |
 
 Media keys: the harness has no media-key events; if needed, they are `NSEvent.otherEvent` with

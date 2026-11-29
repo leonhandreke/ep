@@ -1,6 +1,6 @@
 # EP server
 
-FastAPI + SQLModel + Alembic on Postgres 18, Python 3.15. Design: [`../plans/backend.md`](../plans/backend.md).
+FastAPI + SQLModel + Alembic on Postgres 18, Python 3.15. Design: [`../docs/history/backend.md`](../docs/history/backend.md).
 
 The database layer is **synchronous** (SQLModel `Session`, psycopg 3, plain `def`
 endpoints run in FastAPI's thread pool). Keep it that way.
@@ -130,7 +130,7 @@ uv run alembic revision --autogenerate -m "add catalogue"
   `/entity-details`, `/resolve/{type}/{id}`) go through `ep.entities.resolve_ref`; mixed-type lists render entities
   with `ep.api.entities.entity_reads` (`EntityRead`: title, subtitle, cover, link).
 
-## What clients read (the app's stage 0, `plans/frontend.md`)
+## What clients read (the app's stage 0, `docs/history/frontend.md`)
 
 - `GET /server`: version, library counts (artists shown by default and radio-only ones,
   release groups, recordings, tracks, shows, episodes), the library dir and media roots

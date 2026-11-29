@@ -1,4 +1,4 @@
-"""Operations: import jobs and watched directories (see plans/backend.md, "Operations").
+"""Operations: import jobs and watched directories (see docs/history/backend.md, "Operations").
 
 An ``import_job`` is one run of an importer (``ep.importers``) over one input (a folder
 path, later a URL). It is also an entry of the user's decision inbox: a job with a

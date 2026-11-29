@@ -1,11 +1,13 @@
+> Historical: the plan this stage was built from (done 2026-11-17, see git log). The code and READMEs are the current reference.
+
 # EP — macOS app plan
 
 The app is a native macOS client for the EP backend (`server/`). Read these first:
 
-- `plans/frontend-design.md` — the design, distilled from the user's Claude Design
+- `docs/history/frontend-design.md` — the design, distilled from the user's Claude Design
   boards. It is the source of truth for layout, tokens, components, copy and shortcuts.
-- `plans/frontend-design-handover.md` — the original brief (intent and vocabulary).
-- `plans/backend.md` and `server/README.md` — the backend and its API conventions.
+- `docs/history/frontend-design-handover.md` — the original brief (intent and vocabulary).
+- `docs/history/backend.md` and `server/README.md` — the backend and its API conventions.
 - `server/openapi.json` — the API contract the client is generated from.
 
 ## Instructions from the user
@@ -14,7 +16,7 @@ The app is a native macOS client for the EP backend (`server/`). Read these firs
   followed by a separate reviewer subagent. Commit at reasonable intervals.
 - An early stage builds a harness to take screenshots of the app and test it, modelled
   on the one in `~/Development/transmission-remote-gtk` (see "Harness reference" in
-  `plans/frontend-design.md`). Use the harness very sparingly. Any testing with it is
+  `docs/history/frontend-design.md`). Use the harness very sparingly. Any testing with it is
   done by Sonnet subagents.
 - Use the latest versions and current conventions; no backward-compat.
 - Backend and app work in harmony. Neither side works around a shortcoming of the
@@ -135,7 +137,7 @@ Each stage: an implementer, then a reviewer. Every report includes a "Backend
 friction" section (may be empty). Harness checks are run by a Sonnet subagent, only at
 the points marked ⟡, and only for what unit tests cannot show.
 
-0. **Backend fit pass** (backend agent). Compare `plans/frontend-design.md` with the
+0. **Backend fit pass** (backend agent). Compare `docs/history/frontend-design.md` with the
    API and close the gaps before any Swift is written: whatever the designed screens
    need that the API does not offer or offers awkwardly (candidates: server version and
    library counts for Settings; file-missing state in playback info; cancelling a
@@ -202,7 +204,7 @@ How the remaining work is run (user's instructions, to limit usage):
   - 7+8 Radio view, search, sources, editing (done)
   - 9 Import (done)
   - 10 Settings, states, polish (done; final pass 5394f4c)
-- Every agent reads all of `plans/frontend-design.md` and this plan, so it understands
+- Every agent reads all of `docs/history/frontend-design.md` and this plan, so it understands
   the whole app; its brief names the sections its stage implements, to read closely.
 - Commits are authorised; co-author line names the model that did the work.
 

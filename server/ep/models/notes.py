@@ -1,4 +1,4 @@
-"""Notes, the links in them, and tags (see plans/backend.md, "Notes, links, tags").
+"""Notes, the links in them, and tags (see docs/history/backend.md, "Notes, links, tags").
 
 Notes and tags attach to an entity by ``entity_type`` + ``entity_id``, like external
 IDs: there is no foreign key, so every path that deletes an entity calls

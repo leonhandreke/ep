@@ -1,3 +1,5 @@
+> Historical: the plan this stage was built from (done 2026-11-14, see git log). The code and READMEs are the current reference.
+
 # EP — design handover for the macOS app (draft 1)
 
 ## What EP is

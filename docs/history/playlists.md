@@ -1,3 +1,5 @@
+> Historical: the plan this stage was built from (done 2026-11-28, see git log). The code and READMEs are the current reference.
+
 # Playlists
 
 Minimal playlists: a name and an ordered list of items. No images, descriptions, folders,

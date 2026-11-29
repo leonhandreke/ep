@@ -1,4 +1,4 @@
-"""Playlists: a name and an ordered list of items (see plans/playlists.md).
+"""Playlists: a name and an ordered list of items (see docs/history/playlists.md).
 
 An item is exactly one of a library recording (``recording_id``, with the track it was
 added from for its album, ``track_id``, optional) or a radio episode track

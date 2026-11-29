@@ -1,7 +1,7 @@
 # EP — macOS app
 
-SwiftUI client for the EP server (`../server`). Plan: [`../plans/frontend.md`](../plans/frontend.md);
-design: [`../plans/frontend-design.md`](../plans/frontend-design.md).
+SwiftUI client for the EP server (`../server`). Plan: [`../docs/history/frontend.md`](../docs/history/frontend.md);
+design: [`../docs/history/frontend-design.md`](../docs/history/frontend-design.md).
 
 Xcode 26.3, Swift 6.2, macOS 26.2 SDK, deployment target macOS 15. Swift 6 language
 mode, strict concurrency, main-actor isolation by default and approachable concurrency

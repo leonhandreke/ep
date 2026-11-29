@@ -1,4 +1,4 @@
-"""Catalogue tables: a simplified MusicBrainz model (see plans/backend.md).
+"""Catalogue tables: a simplified MusicBrainz model (see docs/history/backend.md).
 
 Enumerations are stored as plain ``VARCHAR`` (``native_enum=False``) so that adding
 a value does not need a migration of a Postgres enum type.

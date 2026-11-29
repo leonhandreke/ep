@@ -1,4 +1,4 @@
-"""Sources: anything that locates audio (see plans/backend.md, "Sources").
+"""Sources: anything that locates audio (see docs/history/backend.md, "Sources").
 
 A source may be derived from another (``parent_id``): a downloaded file from a
 YouTube link, a slice (time range) of a whole-album file. Playback walks up to the
