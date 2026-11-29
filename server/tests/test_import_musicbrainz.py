@@ -3,7 +3,7 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlmodel import Session, SQLModel, col, delete, func, select
+from sqlmodel import Session, col, delete, select
 
 from ep.api.deps import get_musicbrainz
 from ep.credits import CreditPart, get_or_create_artist_credit
@@ -31,6 +31,7 @@ from ep.models import (
     Track,
 )
 from tests.helpers import make_artist, make_release_group
+from tests.imports import count
 from tests.mock_musicbrainz import (
     BIG_FUN_RELEASE,
     FLOATING_POINTS,
@@ -51,10 +52,6 @@ def promises() -> MBRelease:
 
 def big_fun() -> MBRelease:
     return MBRelease.model_validate_json(fixture("release_big_fun"))
-
-
-def count(session: Session, model: type[SQLModel]) -> int:
-    return session.exec(select(func.count()).select_from(model)).one()
 
 
 def test_import_release(session: Session) -> None:

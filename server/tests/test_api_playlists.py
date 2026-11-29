@@ -18,7 +18,7 @@ from tests.helpers import (
 )
 
 
-def library(client: TestClient, audio_dir: Path) -> dict[str, Any]:
+def playlist_library(client: TestClient, audio_dir: Path) -> dict[str, Any]:
     """A recording on an album (playable from its own file), and a second album track."""
     nina = make_artist(client)
     album = make_release_group(client, nina)
@@ -71,7 +71,7 @@ def test_playlist_crud(client: TestClient) -> None:
 
 
 def test_items_of_both_kinds(client: TestClient, session: Session, audio_dir: Path) -> None:
-    lib = library(client, audio_dir)
+    lib = playlist_library(client, audio_dir)
     [matched, unmatched] = radio_episode(
         session,
         audio_dir / "album.flac",
@@ -131,7 +131,7 @@ def test_items_of_both_kinds(client: TestClient, session: Session, audio_dir: Pa
 
 
 def test_item_validation(client: TestClient, session: Session, audio_dir: Path) -> None:
-    lib = library(client, audio_dir)
+    lib = playlist_library(client, audio_dir)
     [episode_track, untimed] = radio_episode(
         session, audio_dir / "album.flac", [("A", "B", None, 0, 1000), ("C", "D", None, None, None)]
     )
@@ -160,7 +160,7 @@ def test_item_validation(client: TestClient, session: Session, audio_dir: Path) 
 
 
 def test_remove_and_reorder(client: TestClient, audio_dir: Path) -> None:
-    lib = library(client, audio_dir)
+    lib = playlist_library(client, audio_dir)
     night, other = playlist(client), playlist(client, "Other")
     for recording in ("song", "other", "song"):
         detail = add(client, night["id"], recording_id=lib[recording]["id"])
@@ -197,7 +197,7 @@ def test_remove_and_reorder(client: TestClient, audio_dir: Path) -> None:
 
 
 def test_filters(client: TestClient, session: Session, audio_dir: Path) -> None:
-    lib = library(client, audio_dir)
+    lib = playlist_library(client, audio_dir)
     [episode_track] = radio_episode(
         session, audio_dir / "album.flac", [("A", "B", uuid.UUID(lib["song"]["id"]), 0, 1000)]
     )
@@ -225,7 +225,7 @@ def test_filters(client: TestClient, session: Session, audio_dir: Path) -> None:
 def test_items_go_with_what_they_point_at(
     client: TestClient, session: Session, audio_dir: Path
 ) -> None:
-    lib = library(client, audio_dir)
+    lib = playlist_library(client, audio_dir)
     nina = lib["nina"]
     loose = make_recording(client, nina, "Loose")  # no track, no source: deletable
     radio_only = make_recording(client, nina, "Radio only")

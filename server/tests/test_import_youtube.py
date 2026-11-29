@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
-from sqlmodel import Session, SQLModel, func, select
+from sqlmodel import Session, select
 
 from ep.importers.framework import Importer, JobContext, match_proposal
 from ep.importers.youtube import (
@@ -39,7 +39,7 @@ from tests.fakes import (
     FakeYtDlp,
     web_transport,
 )
-from tests.imports import get_job, review, run_queued
+from tests.imports import count, get_job, review, run_queued
 from tests.mock_musicbrainz import NEIGHBORHOODS_RELEASE
 
 MOVEMENT_1_SEARCH_HIT = "4ecdd69e-a8bb-4b01-b510-809a1c3abc71"  # 6:00, in the search fixture
@@ -55,27 +55,18 @@ NEIGHBORHOODS = [
 ]
 
 
-def count(session: Session, model: type[SQLModel]) -> int:
-    return session.exec(select(func.count()).select_from(model)).one()
-
-
 @pytest.fixture
-def ytdlp() -> FakeYtDlp:
-    return FakeYtDlp()
-
-
-@pytest.fixture
-def run(
+def run_youtube(
     session: Session, job_queue: InMemoryConnector, settings: Settings, ytdlp: FakeYtDlp
 ) -> Any:
     importers: dict[ImportKind, Importer] = {
         ImportKind.youtube: YouTubeImporter(ytdlp, web_transport())
     }
 
-    def run() -> dict[uuid.UUID, JobState | None]:
+    def run_youtube() -> dict[uuid.UUID, JobState | None]:
         return run_queued(session, job_queue, settings, importers=importers)
 
-    return run
+    return run_youtube
 
 
 def post_video(client: TestClient, url: str) -> dict[str, Any]:
@@ -131,11 +122,11 @@ def test_chapter_titles() -> None:
 
 
 def test_single_video_is_a_loose_recording(
-    client: TestClient, session: Session, run: Any, settings: Settings, ytdlp: FakeYtDlp
+    client: TestClient, session: Session, run_youtube: Any, settings: Settings, ytdlp: FakeYtDlp
 ) -> None:
     job = post_video(client, "https://youtu.be/GSWtPDAN3PE?si=tracking")
     assert job["input"] == SINGLE_VIDEO
-    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.done}
     log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
     assert "YouTube: 'salt echoes' by aedis (from 'aedis - salt echoes [d2e006]')" in log
     assert any("not found in MusicBrainz; importing it as entered" in m for m in log)
@@ -157,7 +148,7 @@ def test_single_video_is_a_loose_recording(
 
     # The same video again, by another URL: nothing new.
     post_video(client, "https://www.youtube.com/watch?v=GSWtPDAN3PE&feature=share")
-    run()
+    run_youtube()
     assert count(session, Source) == 2 and count(session, Recording) == 1
     assert ytdlp.downloads == [SINGLE_VIDEO]
 
@@ -175,12 +166,12 @@ def movement_video(ytdlp: FakeYtDlp, seconds: float | None) -> str:
 
 
 def test_single_video_identified_in_musicbrainz(
-    client: TestClient, session: Session, run: Any, ytdlp: FakeYtDlp
+    client: TestClient, session: Session, run_youtube: Any, ytdlp: FakeYtDlp
 ) -> None:
     """One search hit with the same title, artist (featured artists aside) and length:
     its recording, with MusicBrainz's credit."""
     post_video(client, movement_video(ytdlp, 360))
-    run()
+    run_youtube()
     recording = session.exec(select(Recording)).one()
     assert recording.mbid == uuid.UUID(MOVEMENT_1_SEARCH_HIT)
     assert recording.artist_credit.name == (
@@ -191,11 +182,11 @@ def test_single_video_identified_in_musicbrainz(
 
 
 def test_single_video_uncertain_in_musicbrainz(
-    client: TestClient, session: Session, run: Any, ytdlp: FakeYtDlp
+    client: TestClient, session: Session, run_youtube: Any, ytdlp: FakeYtDlp
 ) -> None:
     """Without a length the hit is not certain: the inbox asks."""
     job = post_video(client, movement_video(ytdlp, None))
-    assert run() == {uuid.UUID(job["id"]): JobState.needs_review}
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.needs_review}
     [issue] = issues(client, job)
     assert issue["kind"] == "uncertain_metadata"
     assert issue["choices"] == ["pick_candidate", "keep_as_entered", "skip"]
@@ -203,17 +194,17 @@ def test_single_video_uncertain_in_musicbrainz(
     assert (candidate["type"], candidate["id"]) == ("musicbrainz_recording", MOVEMENT_1_SEARCH_HIT)
 
     review(client, job["id"], {"issue_id": issue["id"], "choice": "keep_as_entered"})
-    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.done}
     recording = session.exec(select(Recording)).one()
     assert (recording.title, recording.mbid) == ("Movement 1", None)
 
 
 def test_unavailable_video_is_an_issue(
-    client: TestClient, session: Session, run: Any, ytdlp: FakeYtDlp
+    client: TestClient, session: Session, run_youtube: Any, ytdlp: FakeYtDlp
 ) -> None:
     ytdlp.unavailable.add(SINGLE_VIDEO)
     job = post_video(client, SINGLE_VIDEO)
-    assert run() == {uuid.UUID(job["id"]): JobState.needs_review}
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.needs_review}
     [issue] = issues(client, job)
     assert issue["kind"] == "metadata_not_found"
     assert "This video has been removed" in issue["message"]
@@ -222,7 +213,7 @@ def test_unavailable_video_is_an_issue(
     # Retry once it is back.
     ytdlp.unavailable.clear()
     review(client, job["id"], {"issue_id": issue["id"], "choice": "retry"})
-    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.done}
     assert count(session, Recording) == 1
 
 
@@ -230,10 +221,10 @@ def test_unavailable_video_is_an_issue(
 
 
 def test_chaptered_video_is_a_single_file_album(
-    client: TestClient, session: Session, run: Any, settings: Settings
+    client: TestClient, session: Session, run_youtube: Any, settings: Settings
 ) -> None:
     job = post_video(client, CHAPTERED_VIDEO)
-    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.done}
     release_group = session.exec(select(ReleaseGroup)).one()
     assert (release_group.title, release_group.artist_credit.name) == (
         "The Toad Folk II",
@@ -263,11 +254,11 @@ def test_chaptered_video_is_a_single_file_album(
 
 
 def test_playlist_is_one_release_group(
-    client: TestClient, session: Session, run: Any, ytdlp: FakeYtDlp
+    client: TestClient, session: Session, run_youtube: Any, ytdlp: FakeYtDlp
 ) -> None:
     job = post_video(client, PLAYLIST)
     assert job["input"] == PLAYLIST_CANONICAL
-    assert run() == {uuid.UUID(job["id"]): JobState.needs_review}
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.needs_review}
     # Entry 3, "Unreleased" (another channel), is not on the release MusicBrainz has.
     [issue] = issues(client, job)
     assert issue["kind"] == "uncertain_metadata"
@@ -276,7 +267,7 @@ def test_playlist_is_one_release_group(
     assert ytdlp.downloads == []
 
     review(client, job["id"], {"issue_id": issue["id"], "choice": "keep_as_entered"})
-    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.done}
     release_group = session.exec(select(ReleaseGroup)).one()
     assert release_group.title == "Neighborhoods"
     assert release_group.release_mbid == uuid.UUID(NEIGHBORHOODS_RELEASE)
@@ -294,17 +285,17 @@ def test_playlist_is_one_release_group(
 
 
 def test_failed_playlist_entries_do_not_lose_the_rest(
-    client: TestClient, session: Session, run: Any, ytdlp: FakeYtDlp
+    client: TestClient, session: Session, run_youtube: Any, ytdlp: FakeYtDlp
 ) -> None:
     removed = "https://www.youtube.com/watch?v=YwNUiTGxqG4"  # 2. At the Store
     blocked = "https://www.youtube.com/watch?v=01rc740rdNY"  # 9. Night Games
     ytdlp.unavailable.add(removed)
     ytdlp.failing_downloads.add(blocked)
     job = post_video(client, PLAYLIST)
-    run()
+    run_youtube()
     unreleased = next(i for i in issues(client, job) if i["subject"]["key"] == UNRELEASED)
     review(client, job["id"], {"issue_id": unreleased["id"], "choice": "skip"})
-    assert run() == {uuid.UUID(job["id"]): JobState.needs_review}
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.needs_review}
     [gone] = [i for i in issues(client, job) if i["answer"] is None]
     assert (gone["kind"], gone["subject"]["key"]) == ("metadata_not_found", removed)
     assert "This video has been removed" in gone["message"]
@@ -312,7 +303,7 @@ def test_failed_playlist_entries_do_not_lose_the_rest(
 
     # Skipped: the others are downloaded and imported; one of them fails.
     review(client, job["id"], {"issue_id": gone["id"], "choice": "skip"})
-    assert run() == {uuid.UUID(job["id"]): JobState.needs_review}
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.needs_review}
     [failed] = [i for i in issues(client, job) if i["answer"] is None]
     assert (failed["kind"], failed["subject"]["key"]) == ("download_failed", blocked)
     assert "available in your country" in failed["message"]
@@ -320,7 +311,7 @@ def test_failed_playlist_entries_do_not_lose_the_rest(
     assert len(session.exec(select(Source).where(Source.kind == SourceKind.file)).all()) == 6
 
     review(client, job["id"], {"issue_id": failed["id"], "choice": "skip"})
-    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.done}
     files = session.exec(select(Source).where(Source.kind == SourceKind.file)).all()
     assert len(files) == 6
     # The entries downloaded before the failure were not downloaded again.

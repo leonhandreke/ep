@@ -41,14 +41,14 @@ from tests.imports import (
 def test_import_episode(
     client: TestClient,
     session: Session,
-    run: Any,
+    run_nts: Any,
     ytdlp: FakeYtDlp,
     library: dict[str, Any],
     settings: Settings,
 ) -> None:
     recordings_before, artists_before = count(session, Recording), count(session, Artist)
     job = start(client)
-    run()
+    run_nts()
     job = get_job(client, job["id"])
     proposal = job["proposal"]
 
@@ -153,7 +153,7 @@ def test_import_episode(
             "candidate_id": library["limbos"][1]["id"],
         },
     )
-    run()
+    run_nts()
     assert get_job(client, job["id"])["state"] == "done"
     assert ytdlp.downloads == [NTS_SOUNDCLOUD]
     session.expire_all()
@@ -167,7 +167,7 @@ def test_import_episode(
     # Importing the episode again updates it, never duplicates.
     counts[ExternalId] = count(session, ExternalId)
     start(client, NTS_EPISODE)
-    run()
+    run_nts()
     assert count(session, RadioEpisode) == count(session, RadioShow) == 1
     assert count(session, RadioEpisodeTrack) == ENTRIES
     for model, before in counts.items():
@@ -176,10 +176,10 @@ def test_import_episode(
 
 
 def test_entry_answer_and_manual_edits_survive_reimport(
-    client: TestClient, session: Session, run: Any, library: dict[str, Any]
+    client: TestClient, session: Session, run_nts: Any, library: dict[str, Any]
 ) -> None:
     start(client)
-    run()
+    run_nts()
     episode = session.exec(select(RadioEpisode)).one()
     tracks = episode_tracks(session)
     # Re-point an entry by hand and adjust its range.
@@ -197,7 +197,7 @@ def test_entry_answer_and_manual_edits_survive_reimport(
     assert body["playback"]["start_ms"] == 450000
     # Imported again: the edit stands.
     start(client, NTS_EPISODE)
-    run()
+    run_nts()
     session.expire_all()
     entry = episode_tracks(session)[3]
     assert str(entry.recording_id) == target["id"]
@@ -238,35 +238,35 @@ def test_entry_answer_and_manual_edits_survive_reimport(
 
 
 def test_fetch_failures_are_issues(
-    client: TestClient, session: Session, run: Any, responses: dict[str, httpx2.Response]
+    client: TestClient, session: Session, run_nts: Any, responses: dict[str, httpx2.Response]
 ) -> None:
     responses[NTS_EPISODE_API] = httpx2.Response(503, content=b"down")
     job = start(client)
-    run()
+    run_nts()
     job = get_job(client, job["id"])
     assert job["state"] == "needs_review"
     [issue] = job["proposal"]["issues"]
     assert (issue["kind"], issue["choices"], issue["blocking"]) == ("fetch_failed", ["retry"], True)
     responses[NTS_EPISODE_API] = httpx2.Response(200, content=b'{"name": "changed"}')
     review(client, job["id"], {"issue_id": issue["id"], "choice": "retry"})
-    run()
+    run_nts()
     [issue] = get_job(client, job["id"])["proposal"]["issues"]
     assert issue["kind"] == "unexpected_response"
     assert "embeds: Field required" in issue["message"]
     responses[NTS_EPISODE_API] = httpx2.Response(404, content=b"not found")
     client.post(f"/imports/{job['id']}/retry")
-    run()
+    run_nts()
     [issue] = get_job(client, job["id"])["proposal"]["issues"]
     assert issue["kind"] == "metadata_not_found"
     assert count(session, RadioEpisode) == 0
 
 
 def test_download_failure_is_an_issue(
-    client: TestClient, session: Session, run: Any, ytdlp: FakeYtDlp
+    client: TestClient, session: Session, run_nts: Any, ytdlp: FakeYtDlp
 ) -> None:
     ytdlp.failing_downloads.add(NTS_SOUNDCLOUD)
     job = start(client)
-    run()
+    run_nts()
     job = get_job(client, job["id"])
     assert job["state"] == "needs_review"
     [issue] = [i for i in job["proposal"]["issues"] if i["kind"] == "download_failed"]
@@ -274,6 +274,6 @@ def test_download_failure_is_an_issue(
     assert count(session, RadioEpisode) == 0
     ytdlp.failing_downloads.clear()
     review(client, job["id"], {"issue_id": issue["id"], "choice": "retry"})
-    run()
+    run_nts()
     assert get_job(client, job["id"])["state"] == "done"
     assert count(session, RadioEpisodeTrack) == ENTRIES

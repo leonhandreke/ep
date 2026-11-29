@@ -34,10 +34,10 @@ from tests.test_query_counts import count_selects
 
 
 def test_radio_only_filtering_and_playback(
-    client: TestClient, session: Session, run: Any, library: dict[str, Any], audio_dir: Path
+    client: TestClient, session: Session, run_nts: Any, library: dict[str, Any], audio_dir: Path
 ) -> None:
     start(client)
-    run()
+    run_nts()
     names = {a["name"] for a in client.get("/artists").json()}
     assert {"Cocteau Twins", "Mark Kozelek", "YMO"} <= names
     assert "Nigel Peake" not in names
@@ -86,10 +86,10 @@ def _release_group_of(client: TestClient, library: dict[str, Any]) -> str:
 
 
 def test_radio_endpoints(
-    client: TestClient, session: Session, run: Any, library: dict[str, Any], settings: Settings
+    client: TestClient, session: Session, run_nts: Any, library: dict[str, Any], settings: Settings
 ) -> None:
     start(client)
-    run()
+    run_nts()
     [show] = client.get("/radio/shows").json()
     assert show["name"] == "The Early Bird Show w/ PAM"
     assert show["image_url"].startswith(f"/covers/radio-show/{show['id']}?v=")
@@ -173,10 +173,10 @@ def test_radio_endpoints(
 
 
 def test_radio_list_query_counts(
-    client: TestClient, session: Session, run: Any, library: dict[str, Any]
+    client: TestClient, session: Session, run_nts: Any, library: dict[str, Any]
 ) -> None:
     start(client)
-    run()
+    run_nts()
     show = session.exec(select(RadioShow)).one()
     episode = session.exec(select(RadioEpisode)).one()
     for path, expected in [
@@ -239,7 +239,7 @@ def entity_tags(client: TestClient, type: str, id: object) -> list[str]:
 def test_annotated_radio_recordings_are_kept(
     client: TestClient,
     session: Session,
-    run: Any,
+    run_nts: Any,
     library: dict[str, Any],
     responses: dict[str, httpx2.Response],
 ) -> None:
@@ -247,7 +247,7 @@ def test_annotated_radio_recordings_are_kept(
     recordings only radio knew, but never one with a note, a tag or a link to it (the
     user's writing is never deleted as a side effect); the episode's own note goes."""
     start(client)
-    run()
+    run_nts()
     tracks = episode_tracks(session)
     radio_only = radio_only_ids(
         session, (t.recording_id for t in tracks.values() if t.recording_id)
@@ -283,7 +283,7 @@ def test_annotated_radio_recordings_are_kept(
     del data["embeds"]["tracklist"]["results"][0]
     _serve(responses, data)
     start(client, NTS_EPISODE)
-    run()
+    run_nts()
     session.expire_all()
     assert session.get(Recording, noted.id) is not None
 
@@ -305,10 +305,10 @@ def test_annotated_radio_recordings_are_kept(
 
 
 def test_annotated_artist_of_a_deleted_radio_recording_is_kept(
-    client: TestClient, session: Session, run: Any, library: dict[str, Any]
+    client: TestClient, session: Session, run_nts: Any, library: dict[str, Any]
 ) -> None:
     start(client)
-    run()
+    run_nts()
     entry = episode_tracks(session)[1]
     recording = session.get_one(Recording, entry.recording_id)
     artist = recording.artist_credit.names[0].artist

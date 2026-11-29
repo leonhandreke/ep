@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from procrastinate import SyncPsycopgConnector
 from procrastinate.testing import InMemoryConnector
 from sqlalchemy import text
-from sqlmodel import Session, SQLModel, col, func, select
+from sqlmodel import Session, col, select
 
 from ep.importers.framework import (
     Applied,
@@ -53,12 +53,8 @@ from ep.models import (
 )
 from ep.settings import Settings
 from tests.helpers import make_artist
-from tests.imports import get_job, review, run_queued
+from tests.imports import count, get_job, review, run_queued
 from tests.mock_musicbrainz import MockMusicBrainz
-
-
-def count(session: Session, model: type[SQLModel]) -> int:
-    return session.exec(select(func.count()).select_from(model)).one()
 
 
 class FakeImporter(Importer):
@@ -146,13 +142,13 @@ def fake(audio_dir: Path) -> FakeImporter:
 
 
 @pytest.fixture
-def run(
+def run_fake(
     session: Session, job_queue: InMemoryConnector, settings: Settings, fake: FakeImporter
 ) -> Any:
-    def run() -> dict[uuid.UUID, JobState | None]:
+    def run_fake() -> dict[uuid.UUID, JobState | None]:
         return run_queued(session, job_queue, settings, importers={ImportKind.youtube: fake})
 
-    return run
+    return run_fake
 
 
 @pytest.fixture
@@ -163,10 +159,14 @@ def job(session: Session) -> ImportJob:
 
 
 def test_confident_job_applies_directly(
-    client: TestClient, session: Session, job: ImportJob, run: Any, job_queue: InMemoryConnector
+    client: TestClient,
+    session: Session,
+    job: ImportJob,
+    run_fake: Any,
+    job_queue: InMemoryConnector,
 ) -> None:
     assert [j["args"] for j in job_queue.jobs.values()] == [{"job_id": str(job.id)}]
-    assert run() == {job.id: JobState.done}
+    assert run_fake() == {job.id: JobState.done}
 
     read = get_job(client, str(job.id))
     assert read["state"] == "done"
@@ -201,11 +201,15 @@ def test_confident_job_applies_directly(
 
 
 def test_uncertain_match_review_round_trip(
-    client: TestClient, session: Session, job: ImportJob, run: Any, job_queue: InMemoryConnector
+    client: TestClient,
+    session: Session,
+    job: ImportJob,
+    run_fake: Any,
+    job_queue: InMemoryConnector,
 ) -> None:
     make_artist(client, disambiguation="singer")
     other = make_artist(client, disambiguation="someone else")
-    assert run() == {job.id: JobState.needs_review}
+    assert run_fake() == {job.id: JobState.needs_review}
 
     read = get_job(client, str(job.id))
     assert (read["state"], read["open_issues"]) == ("needs_review", 1)
@@ -227,7 +231,7 @@ def test_uncertain_match_review_round_trip(
     [issue] = get_job(client, str(job.id))["proposal"]["issues"]
     assert issue["answer"] == {"choice": "pick_candidate", "candidate_id": other["id"]}
     assert len(job_queue.jobs) == 1
-    assert run() == {job.id: JobState.done}
+    assert run_fake() == {job.id: JobState.done}
 
     read = get_job(client, str(job.id))
     [issue] = read["proposal"]["issues"]
@@ -239,11 +243,11 @@ def test_uncertain_match_review_round_trip(
 
 
 def test_review_answers_are_validated(
-    client: TestClient, session: Session, job: ImportJob, run: Any
+    client: TestClient, session: Session, job: ImportJob, run_fake: Any
 ) -> None:
     make_artist(client, disambiguation="a")
     make_artist(client, disambiguation="b")
-    run()
+    run_fake()
     path = f"/imports/{job.id}/review"
     cases = [
         ({"issue_id": "nope", "choice": "create_new"}, ["body", "answers", 0, "issue_id"]),
@@ -277,12 +281,12 @@ def test_download_failed_then_retried(
     client: TestClient,
     session: Session,
     job: ImportJob,
-    run: Any,
+    run_fake: Any,
     fake: FakeImporter,
     library_dir: Path,
 ) -> None:
     fake.pending_download, fake.download_failures = True, 1
-    assert run() == {job.id: JobState.needs_review}
+    assert run_fake() == {job.id: JobState.needs_review}
     [issue] = get_job(client, str(job.id))["proposal"]["issues"]
     assert issue["kind"] == "download_failed"
     assert issue["subject"]["type"] == "medium"
@@ -292,7 +296,7 @@ def test_download_failed_then_retried(
     assert [p.name for p in work.rglob("*") if p.is_file()] == ["song.mp3.part"]
 
     review(client, str(job.id), {"issue_id": issue["id"], "choice": "retry"})
-    assert run() == {job.id: JobState.done}
+    assert run_fake() == {job.id: JobState.done}
     assert fake.found_partial  # the second attempt got the first one's directory
     read = get_job(client, str(job.id))
     assert read["proposal"]["issues"] == []
@@ -313,12 +317,12 @@ def test_download_is_reused_after_a_failed_apply(
     client: TestClient,
     session: Session,
     job: ImportJob,
-    run: Any,
+    run_fake: Any,
     fake: FakeImporter,
     library_dir: Path,
 ) -> None:
     fake.pending_download, fake.fail_apply = True, True
-    assert run() == {job.id: JobState.failed}
+    assert run_fake() == {job.id: JobState.failed}
     assert get_job(client, str(job.id))["error"] == "RuntimeError: radio tables are full"
     work = job_work_dir(library_dir, job.id)
     assert [p.name for p in work.rglob("*") if p.is_file()] == ["song.mp3"]
@@ -328,7 +332,7 @@ def test_download_is_reused_after_a_failed_apply(
 
     fake.fail_apply = False
     client.post(f"/imports/{job.id}/retry")
-    assert run() == {job.id: JobState.done}
+    assert run_fake() == {job.id: JobState.done}
     assert fake.downloads == 1
     assert (library_dir / "Nina Simone" / "Pastel Blues" / "02 Feeling Good.mp3").is_file()
     assert not work.exists()
@@ -340,16 +344,16 @@ def test_download_is_reused_after_a_failed_apply(
     # Run again: the origin is a source already, so nothing is downloaded or created.
     sources = count(session, Source)
     client.post(f"/imports/{job.id}/retry")
-    assert run() == {job.id: JobState.done}
+    assert run_fake() == {job.id: JobState.done}
     assert (fake.downloads, count(session, Source)) == (1, sources)
     assert session.exec(select(ReleaseGroup)).one().cover_path is not None
 
 
 def test_dismiss_deletes_downloads(
-    client: TestClient, job: ImportJob, run: Any, fake: FakeImporter, library_dir: Path
+    client: TestClient, job: ImportJob, run_fake: Any, fake: FakeImporter, library_dir: Path
 ) -> None:
     fake.pending_download, fake.download_failures = True, 1
-    assert run() == {job.id: JobState.needs_review}
+    assert run_fake() == {job.id: JobState.needs_review}
     work = job_work_dir(library_dir, job.id)
     assert work.exists()
     assert client.post(f"/imports/{job.id}/dismiss").status_code == 200
@@ -357,10 +361,10 @@ def test_dismiss_deletes_downloads(
 
 
 def test_failed_job_stays_in_inbox_until_dismissed(
-    client: TestClient, job: ImportJob, run: Any, fake: FakeImporter
+    client: TestClient, job: ImportJob, run_fake: Any, fake: FakeImporter
 ) -> None:
     fake.fail = ImportFailed("the page is gone")
-    assert run() == {job.id: JobState.failed}
+    assert run_fake() == {job.id: JobState.failed}
     read = get_job(client, str(job.id))
     assert (read["error"], read["actions"]) == ("the page is gone", ["retry", "dismiss"])
     assert read["log"][-1]["level"] == "error"
@@ -373,14 +377,14 @@ def test_failed_job_stays_in_inbox_until_dismissed(
 
     fake.fail = None
     assert client.post(f"/imports/{job.id}/retry").json()["state"] == "queued"
-    assert run() == {job.id: JobState.done}
+    assert run_fake() == {job.id: JobState.done}
     assert get_job(client, str(job.id))["error"] is None
 
     other = client.post("/imports", json={"kind": "folder", "input": "/nope"})
     assert other.status_code == 422
     fake.fail = ImportFailed("again")
     client.post(f"/imports/{job.id}/retry")
-    run()
+    run_fake()
     assert client.post(f"/imports/{job.id}/dismiss").json()["state"] == "dismissed"
     assert client.post(f"/imports/{job.id}/dismiss").status_code == 409
     assert client.post(f"/imports/{job.id}/retry").status_code == 409
@@ -388,11 +392,11 @@ def test_failed_job_stays_in_inbox_until_dismissed(
 
 
 def test_error_while_applying_rolls_back(
-    client: TestClient, session: Session, job: ImportJob, run: Any, fake: FakeImporter
+    client: TestClient, session: Session, job: ImportJob, run_fake: Any, fake: FakeImporter
 ) -> None:
     # A recording that does not exist: applying fails after creating the artist.
     fake.recording_target = ExistingTarget(id=uuid.uuid4(), label="gone")
-    assert run() == {job.id: JobState.failed}
+    assert run_fake() == {job.id: JobState.failed}
     read = get_job(client, str(job.id))
     assert read["error"].startswith("NoResultFound")
     assert any("Traceback" in entry["message"] for entry in read["log"])
@@ -401,12 +405,12 @@ def test_error_while_applying_rolls_back(
 
 
 def test_retrying_a_done_job_creates_nothing_new(
-    client: TestClient, session: Session, job: ImportJob, run: Any
+    client: TestClient, session: Session, job: ImportJob, run_fake: Any
 ) -> None:
-    run()
+    run_fake()
     counts = [count(session, m) for m in (Artist, ReleaseGroup, Recording, Source)]
     client.post(f"/imports/{job.id}/retry")
-    assert run() == {job.id: JobState.done}
+    assert run_fake() == {job.id: JobState.done}
     assert [count(session, m) for m in (Artist, ReleaseGroup, Recording, Source)] == counts
     # The second run matched everything it had created the first time.
     proposal = get_job(client, str(job.id))["proposal"]
@@ -414,15 +418,17 @@ def test_retrying_a_done_job_creates_nothing_new(
 
 
 def test_only_queued_jobs_run(
-    client: TestClient, job: ImportJob, run: Any, fake: FakeImporter
+    client: TestClient, job: ImportJob, run_fake: Any, fake: FakeImporter
 ) -> None:
     assert client.post(f"/imports/{job.id}/dismiss").status_code == 409  # cancel it instead
     assert client.post(f"/imports/{job.id}/cancel").json()["state"] == "dismissed"
-    assert run() == {job.id: None}
+    assert run_fake() == {job.id: None}
     assert fake.builds == 0
 
 
-def test_list_import_jobs(client: TestClient, session: Session, job: ImportJob, run: Any) -> None:
+def test_list_import_jobs(
+    client: TestClient, session: Session, job: ImportJob, run_fake: Any
+) -> None:
     second = create_import(session, ImportKind.youtube, "https://example.com/second")
     session.commit()
     listed = client.get("/imports").json()
@@ -439,17 +445,17 @@ def test_list_import_jobs(client: TestClient, session: Session, job: ImportJob, 
     assert listed[0]["actions"] == ["cancel"]
     assert client.get("/imports", params={"kind": "folder"}).json() == []
     assert client.get("/imports", params={"state": "done"}).json() == []
-    run()
+    run_fake()
     assert len(client.get("/imports", params={"state": "done"}).json()) == 2
 
 
 def test_list_import_jobs_by_attention(
-    client: TestClient, session: Session, job: ImportJob, run: Any, fake: FakeImporter
+    client: TestClient, session: Session, job: ImportJob, run_fake: Any, fake: FakeImporter
 ) -> None:
     """``attention=true`` lists the inbox (``needs_review``, ``failed``),
     ``attention=false`` the others: the two never overlap and together are the list."""
     fake.fail = ImportFailed("the page is gone")
-    assert run() == {job.id: JobState.failed}
+    assert run_fake() == {job.id: JobState.failed}
     jobs = {}
     for name, state in [
         ("done", JobState.done),
@@ -476,18 +482,18 @@ def test_list_import_jobs_by_attention(
 
 
 def test_stale_answer_is_ignored_and_asked_again(
-    client: TestClient, session: Session, job: ImportJob, run: Any
+    client: TestClient, session: Session, job: ImportJob, run_fake: Any
 ) -> None:
     """An answer picking a candidate that a later run no longer offers (the library or
     MusicBrainz changed) does not apply: the issue is open again."""
     make_artist(client, disambiguation="a")
     gone = make_artist(client, disambiguation="b")
-    run()
+    run_fake()
     answer = {"issue_id": "uncertain_artist:nina", "choice": "pick_candidate"}
     review(client, str(job.id), {**answer, "candidate_id": gone["id"]})
     assert client.delete(f"/artists/{gone['id']}").status_code == 204
     make_artist(client, disambiguation="c")
-    assert run() == {job.id: JobState.needs_review}
+    assert run_fake() == {job.id: JobState.needs_review}
     read = get_job(client, str(job.id))
     [issue] = read["proposal"]["issues"]
     assert issue["answer"] is None
@@ -617,11 +623,11 @@ def test_musicbrainz_errors_fall_back_to_names(
 
 
 def test_close_name_offers_new_first(
-    client: TestClient, session: Session, job: ImportJob, run: Any
+    client: TestClient, session: Session, job: ImportJob, run_fake: Any
 ) -> None:
     """A name within the edit budget is asked, but "new" is the likelier answer: first."""
     make_artist(client, "Nina Simon")
-    assert run() == {job.id: JobState.needs_review}
+    assert run_fake() == {job.id: JobState.needs_review}
     [issue] = get_job(client, str(job.id))["proposal"]["issues"]
     assert issue["kind"] == "uncertain_artist"
     assert issue["choices"] == ["create_new", "pick_candidate"]

@@ -11,7 +11,7 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
-from sqlmodel import Session, SQLModel, func, select
+from sqlmodel import Session, select
 
 from ep.importers.bandcamp import BandcampImporter
 from ep.importers.folder import FolderImporter
@@ -30,7 +30,7 @@ from ep.models import (
 )
 from ep.settings import Settings
 from tests.fakes import BANDCAMP, KNOTWILG, PROMISES, FakeYtDlp, web_transport
-from tests.imports import get_job, review, run_queued
+from tests.imports import count, get_job, review, run_queued
 from tests.mock_musicbrainz import PROMISES_RELEASE
 
 KNOTWILG_TRACKS = [
@@ -40,15 +40,6 @@ KNOTWILG_TRACKS = [
     "They Wanna Live",
     "Stormbird And The Burning Star",
 ]
-
-
-def count(session: Session, model: type[SQLModel]) -> int:
-    return session.exec(select(func.count()).select_from(model)).one()
-
-
-@pytest.fixture
-def ytdlp() -> FakeYtDlp:
-    return FakeYtDlp()
 
 
 @pytest.fixture
@@ -62,16 +53,16 @@ def importers(ytdlp: FakeYtDlp) -> dict[ImportKind, Importer]:
 
 
 @pytest.fixture
-def run(
+def run_bandcamp(
     session: Session,
     job_queue: InMemoryConnector,
     settings: Settings,
     importers: dict[ImportKind, Importer],
 ) -> Any:
-    def run() -> dict[uuid.UUID, JobState | None]:
+    def run_bandcamp() -> dict[uuid.UUID, JobState | None]:
         return run_queued(session, job_queue, settings, importers=importers)
 
-    return run
+    return run_bandcamp
 
 
 def post_url(client: TestClient, kind: str, url: str) -> dict[str, Any]:
@@ -81,11 +72,11 @@ def post_url(client: TestClient, kind: str, url: str) -> dict[str, Any]:
 
 
 def test_label_page_album_not_in_musicbrainz(
-    client: TestClient, session: Session, run: Any, settings: Settings, ytdlp: FakeYtDlp
+    client: TestClient, session: Session, run_bandcamp: Any, settings: Settings, ytdlp: FakeYtDlp
 ) -> None:
     job = post_url(client, "bandcamp", KNOTWILG + "?from=discover_page")
     assert job["input"] == KNOTWILG
-    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    assert run_bandcamp() == {uuid.UUID(job["id"]): JobState.done}
 
     proposal = get_job(client, job["id"])["proposal"]
     [release] = proposal["releases"]
@@ -126,14 +117,19 @@ def test_label_page_album_not_in_musicbrainz(
 
     # Again: nothing new, nothing downloaded again, the removed tag stays removed.
     assert client.post(f"/imports/{job['id']}/retry").status_code == 200
-    run()
+    run_bandcamp()
     assert len(ytdlp.downloads) == 5
     assert count(session, Source) == 10
     assert len(client.get(tags_path).json()) == len(tags) - 1
 
 
 def loose_video(
-    client: TestClient, session: Session, run: Any, ytdlp: FakeYtDlp, title: str, seconds: float
+    client: TestClient,
+    session: Session,
+    run_bandcamp: Any,
+    ytdlp: FakeYtDlp,
+    title: str,
+    seconds: float,
 ) -> Recording:
     """Import a YouTube video as a loose recording."""
     video = "https://www.youtube.com/watch?v=aaaaaaaaaaa"
@@ -141,7 +137,7 @@ def loose_video(
         id="aaaaaaaaaaa", title=title, webpage_url=video, channel="someone", duration=seconds
     )
     post_url(client, "youtube", video)
-    run()
+    run_bandcamp()
     recording = session.exec(select(Recording)).one()
     assert recording.tracks == []
     return recording
@@ -155,15 +151,17 @@ def file_origins(session: Session, recording: Recording) -> list[SourceKind]:
 
 
 def test_album_track_attaches_to_a_loose_recording(
-    client: TestClient, session: Session, run: Any, ytdlp: FakeYtDlp
+    client: TestClient, session: Session, run_bandcamp: Any, ytdlp: FakeYtDlp
 ) -> None:
     """A loose YouTube recording exists; the Bandcamp album containing it is imported:
     the recording gains the track and a second file, no duplicate."""
-    loose = loose_video(client, session, run, ytdlp, "Maxine Funke - Trash (Official Audio)", 270)
+    loose = loose_video(
+        client, session, run_bandcamp, ytdlp, "Maxine Funke - Trash (Official Audio)", 270
+    )
     assert (loose.title, loose.artist_credit.name) == ("Trash", "Maxine Funke")
 
     job = post_url(client, "bandcamp", KNOTWILG)
-    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    assert run_bandcamp() == {uuid.UUID(job["id"]): JobState.done}
     assert count(session, Recording) == 5
     assert count(session, Artist) == 1
     [track] = session.exec(select(Track).where(Track.recording_id == loose.id)).all()
@@ -172,14 +170,14 @@ def test_album_track_attaches_to_a_loose_recording(
 
 
 def test_album_found_by_its_url_with_a_loose_recording_to_review(
-    client: TestClient, session: Session, run: Any, ytdlp: FakeYtDlp
+    client: TestClient, session: Session, run_bandcamp: Any, ytdlp: FakeYtDlp
 ) -> None:
     """Promises is in MusicBrainz (linked from its Bandcamp page). The loose "Movement
     1" by Floating Points alone is not certainly MusicBrainz's "Promises: Movement 1" by
     all three: the inbox asks; picking it attaches it."""
-    loose = loose_video(client, session, run, ytdlp, "Floating Points - Movement 1", 384)
+    loose = loose_video(client, session, run_bandcamp, ytdlp, "Floating Points - Movement 1", 384)
     job = post_url(client, "bandcamp", PROMISES)
-    assert run() == {uuid.UUID(job["id"]): JobState.needs_review}
+    assert run_bandcamp() == {uuid.UUID(job["id"]): JobState.needs_review}
     log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
     assert any(m.startswith("found in MusicBrainz by its Bandcamp URL") for m in log), log
     [issue] = get_job(client, job["id"])["proposal"]["issues"]
@@ -192,7 +190,7 @@ def test_album_found_by_its_url_with_a_loose_recording_to_review(
         job["id"],
         {"issue_id": issue["id"], "choice": "pick_candidate", "candidate_id": str(loose.id)},
     )
-    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    assert run_bandcamp() == {uuid.UUID(job["id"]): JobState.done}
     release_group = session.exec(select(ReleaseGroup)).one()
     assert release_group.release_mbid == uuid.UUID(PROMISES_RELEASE)
     assert count(session, Recording) == 9
@@ -210,13 +208,13 @@ def test_album_found_by_its_url_with_a_loose_recording_to_review(
 
 
 def test_failed_track_download_does_not_lose_the_rest(
-    client: TestClient, session: Session, run: Any, ytdlp: FakeYtDlp
+    client: TestClient, session: Session, run_bandcamp: Any, ytdlp: FakeYtDlp
 ) -> None:
     trash = "https://knotwilg.bandcamp.com/track/trash"
     ytdlp.failing_downloads.add(trash)
     job = post_url(client, "bandcamp", KNOTWILG)
     # The other four are imported; the job stays in the inbox for the failed one.
-    assert run() == {uuid.UUID(job["id"]): JobState.needs_review}
+    assert run_bandcamp() == {uuid.UUID(job["id"]): JobState.needs_review}
     read = get_job(client, job["id"])
     [issue] = read["proposal"]["issues"]
     assert issue["kind"] == "download_failed"
@@ -232,16 +230,16 @@ def test_failed_track_download_does_not_lose_the_rest(
     # Retried: the failed one is downloaded and added to the same release group.
     ytdlp.failing_downloads.clear()
     assert client.post(f"/imports/{job['id']}/retry").status_code == 200
-    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    assert run_bandcamp() == {uuid.UUID(job["id"]): JobState.done}
     assert len(ytdlp.downloads) == 6  # 5, then the retried one
     assert count(session, ReleaseGroup) == 1
     assert sorted(session.exec(select(Recording.title)).all()) == sorted(KNOTWILG_TRACKS)
     assert get_job(client, job["id"])["counts"]["failed"] == 0
 
 
-def test_page_gone_is_an_issue(client: TestClient, run: Any) -> None:
+def test_page_gone_is_an_issue(client: TestClient, run_bandcamp: Any) -> None:
     job = post_url(client, "bandcamp", "https://knotwilg.bandcamp.com/album/gone")
-    assert run() == {uuid.UUID(job["id"]): JobState.needs_review}
+    assert run_bandcamp() == {uuid.UUID(job["id"]): JobState.needs_review}
     [issue] = get_job(client, job["id"])["proposal"]["issues"]
     assert issue["kind"] == "metadata_not_found"
     assert issue["choices"] == ["retry"]

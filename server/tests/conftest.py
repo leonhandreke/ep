@@ -190,21 +190,33 @@ def responses() -> dict[str, httpx2.Response]:
 
 
 @pytest.fixture
-def run(
+def run(session: Session, job_queue: InMemoryConnector, settings: Settings) -> Any:
+    """Runs the queued import jobs with the test importers (``tests.imports.run_queued``)."""
+
+    def run() -> dict[uuid.UUID, JobState | None]:
+        return run_queued(session, job_queue, settings)
+
+    return run
+
+
+@pytest.fixture
+def run_nts(
     session: Session,
     job_queue: InMemoryConnector,
     settings: Settings,
     ytdlp: FakeYtDlp,
     responses: dict[str, httpx2.Response],
-):
+) -> Any:
+    """Runs the queued import jobs with the NTS importer on the saved NTS responses
+    (``responses`` replacing some) and fake downloads (``ytdlp``)."""
     importers: dict[ImportKind, Importer] = {
         ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
     }
 
-    def run() -> dict[uuid.UUID, JobState | None]:
+    def run_nts() -> dict[uuid.UUID, JobState | None]:
         return run_queued(session, job_queue, settings, importers=importers)
 
-    return run
+    return run_nts
 
 
 @pytest.fixture

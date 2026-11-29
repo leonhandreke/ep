@@ -12,7 +12,7 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
-from sqlmodel import Session, SQLModel, func, select
+from sqlmodel import Session, select
 
 from ep.importers import resolve
 from ep.importers.folder import FolderImporter, cover_art_url
@@ -35,6 +35,7 @@ from tests.fakes import png_bytes, web_transport
 from tests.helpers import make_artist, make_recording, make_release_group, post
 from tests.imports import (
     TEST_IMPORTERS,
+    count,
     get_job,
     post_import,
     review,
@@ -48,10 +49,6 @@ PROMISES_TRACKS = PROMISES.media[0].tracks
 PROMISES_ARTIST = "Floating Points, Pharoah Sanders & The London Symphony Orchestra"
 
 
-def count(session: Session, model: type[SQLModel]) -> int:
-    return session.exec(select(func.count()).select_from(model)).one()
-
-
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -60,14 +57,6 @@ def digest(path: Path) -> str:
 def music(settings: Settings) -> Path:
     """A media root for the test's folders."""
     return settings.media_roots[2]
-
-
-@pytest.fixture
-def run(session: Session, job_queue: InMemoryConnector, settings: Settings) -> Any:
-    def run() -> dict[uuid.UUID, JobState | None]:
-        return run_queued(session, job_queue, settings)
-
-    return run
 
 
 @pytest.fixture(scope="session")
