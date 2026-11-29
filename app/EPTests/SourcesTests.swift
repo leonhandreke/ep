@@ -38,21 +38,21 @@ private typealias SF = SourcesFixtures
 
 @Suite(.timeLimit(.minutes(1)))
 struct SourcesStoreTests {
-    private func store(_ extra: [String: (HTTPResponse.Status, String)] = [:]) async -> (SourcesStore, StubTransport) {
+    private func store(_ extra: [String: (HTTPResponse.Status, String)] = [:]) async -> (SourcesStore, StubServer) {
         var routes: [String: (HTTPResponse.Status, String)] = [
             "/server": (.ok, Fixtures.server),
             "/recordings/r1/sources": (.ok, SF.list()),
         ]
         routes.merge(extra) { $1 }
-        let transport = methodRouted(routes)
+        let server = StubServer(routes)
         return (
-            SourcesStore(recordingID: "r1", connection: await stubConnection(transport)),
-            transport
+            SourcesStore(recordingID: "r1", connection: await stubConnection(server)),
+            server
         )
     }
 
-    private func bodies(_ transport: StubTransport, _ method: HTTPRequest.Method) throws -> [NSDictionary?] {
-        try transport.requests.filter { $0.request.method == method }.map {
+    private func bodies(_ server: StubServer, _ method: HTTPRequest.Method) throws -> [NSDictionary?] {
+        try server.requests.filter { $0.method == method }.map {
             try JSONSerialization.jsonObject(with: #require($0.body)) as? NSDictionary
         }
     }
@@ -73,7 +73,7 @@ struct SourcesStoreTests {
     }
 
     @Test func choosingAndGoingBackToTheDefaultShowTheAnswer() async throws {
-        let (store, transport) = await store([
+        let (store, server) = await store([
             "PUT /recordings/r1/preferred-source": (.ok, SF.list(preferred: "f1"))
         ])
         var changes = 0
@@ -83,11 +83,11 @@ struct SourcesStoreTests {
         #expect(store.chosenID == "f1" && store.hasPreference)
         store.choose(nil)
         await store.settle()
-        #expect(try bodies(transport, .put) == [["source_id": "f1"], [:]])
+        #expect(try bodies(server, .put) == [["source_id": "f1"], [:]])
         #expect(changes == 2)
         #expect(store.error == nil)
         // Each answer is the list: nothing is read again.
-        #expect(transport.requests.filter { $0.request.path != "/server" }.allSatisfy { $0.request.method == .put })
+        #expect(server.requests.filter { $0.target != "/server" }.allSatisfy { $0.method == .put })
     }
 
     @Test func theOneThatWillPlayIsChosenWithoutAPreference() async throws {
@@ -98,7 +98,7 @@ struct SourcesStoreTests {
     }
 
     @Test func locateMovesTheFileAndAddingALinkAsksWhatItIs() async throws {
-        let (store, transport) = await store([
+        let (store, server) = await store([
             "PATCH /recordings/r1/sources/f2": (.ok, SF.list(willPlay: "f2")),
             "/links/classify": (
                 .ok,
@@ -110,18 +110,18 @@ struct SourcesStoreTests {
         await store.settle()
         store.addLink("  https://bjork.bandcamp.com/track/joga?from=x ")
         await store.settle()
-        #expect(try bodies(transport, .patch) == [["uri": "/Users/x/Music/found.mp3"]])
-        #expect(try bodies(transport, .post) == [["kind": "bandcamp", "uri": "https://bjork.bandcamp.com/track/joga"]])
+        #expect(try bodies(server, .patch) == [["uri": "/Users/x/Music/found.mp3"]])
+        #expect(try bodies(server, .post) == [["kind": "bandcamp", "uri": "https://bjork.bandcamp.com/track/joga"]])
         #expect(store.error == nil)
     }
 
     @Test func aLinkEPDoesNotKnowIsNotAdded() async throws {
-        let (store, transport) = await store([
+        let (store, server) = await store([
             "/links/classify": (.ok, #"{"link_kind": null, "source_kind": null, "import_kind": null, "url": null}"#)
         ])
         store.addLink("https://example.com/song")
         await store.settle()
         #expect(store.error == "EP doesn’t know this kind of link.")
-        #expect(transport.requests.allSatisfy { $0.request.method != .post })
+        #expect(server.requests.allSatisfy { $0.method != .post })
     }
 }
