@@ -96,7 +96,8 @@ enum Typography {
     /// 11 semibold uppercase, tracking `sectionLabelTracking`: NOTE, TAGS · 3, DISC 2.
     static let sectionLabel = Font.system(size: 11, weight: .semibold)
     static let sectionLabelTracking: CGFloat = 0.55
-    /// 10 bold uppercase, tracking `badgeTracking`: ARTIST, ALBUM, TRACK, EPISODE.
+    /// 10 bold: kind badges, uppercase with tracking `badgeTracking` (ARTIST, ALBUM, TRACK, EPISODE), and the
+    /// import count badge (as is).
     static let badge = Font.system(size: 10, weight: .bold)
     static let badgeTracking: CGFloat = 0.6
     /// 14 regular, line height 1.55: note body.
@@ -119,6 +120,25 @@ enum Typography {
     static let emptyHeading = Font.system(size: 17, weight: .semibold)
     /// 18 semibold: review question.
     static let question = Font.system(size: 18, weight: .semibold)
+    /// Symbol sizes (SF Symbols drawn as glyphs beside text), by size and weight.
+    /// 18 regular: search icon, the player's empty and notice marks.
+    static let glyphLarge = Font.system(size: 18)
+    /// 13 regular: transport skips, queue, radio buttons, link and cover placeholders.
+    static let glyph = Font.system(size: 13)
+    /// 12 regular: play/pause, volume, search field icon.
+    static let glyphSmall = Font.system(size: 12)
+    /// 12 medium: icon buttons ("+" new playlist, radio-only toggle).
+    static let glyphButton = Font.system(size: 12, weight: .medium)
+    /// 11 regular: note, playlist and source icons in rows.
+    static let glyphMeta = Font.system(size: 11)
+    /// 10 semibold: "+" in the import ring, the link button in radio rows.
+    static let glyphAction = Font.system(size: 10, weight: .semibold)
+    /// 10 medium: marks in small labels (filter, radio).
+    static let glyphLabel = Font.system(size: 10, weight: .medium)
+    /// 9 semibold: remove (xmark), disclosure chevron and open-link arrow.
+    static let glyphMini = Font.system(size: 9, weight: .semibold)
+    /// 9 regular: play, stop and now-playing marks.
+    static let glyphPlaying = Font.system(size: 9)
     /// SF Mono 11: paths, URLs, MBIDs, logs, server address. Numbers use `.monospacedDigit()`.
     static let mono = Font.system(size: 11, design: .monospaced)
 }
