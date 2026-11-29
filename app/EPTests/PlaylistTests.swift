@@ -197,6 +197,22 @@ struct PlaylistStoreTests {
         #expect(store.details["p1"] == nil && store.details["p2"] != nil)
     }
 
+    @Test func reloadForgetsTheLoadErrorsOfPlaylistsGoneElsewhere() async throws {
+        let server = playlistServer()
+        let store = await loadedStore(server)
+        server.refuse(.internalServerError)
+        store.load("p1")
+        store.load("p2")
+        await store.settle()
+        #expect(store.detailErrors.keys.sorted() == ["p1", "p2"])
+
+        server.refuse(nil)
+        server.edit { $0.removeAll { $0.id == "p1" } }
+        store.reload()
+        await store.settle()
+        #expect(store.detailErrors.keys.sorted() == ["p2"])  // still in the list: kept
+    }
+
     @Test func aFailedReloadSaysSo() async throws {
         let server = playlistServer()
         server.refuse(.internalServerError)

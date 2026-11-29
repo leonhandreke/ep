@@ -43,9 +43,14 @@ final class PlaylistStore {
             guard !Task.isCancelled else { return }
             playlists = list
             phase = .loaded
-            // Loaded playlists that went away elsewhere.
+            // Playlists that went away elsewhere: their items, load errors and loads.
             let ids = Set(list.map(\.id))
             details = details.filter { ids.contains($0.key) }
+            detailErrors = detailErrors.filter { ids.contains($0.key) }
+            for (id, task) in detailTasks where !ids.contains(id) {
+                task.cancel()
+                detailTasks[id] = nil
+            }
         } failed: { [self] _ in
             phase = .failed(String(localized: "Couldn’t load playlists."))
         }
