@@ -80,14 +80,13 @@ struct TracksColumn: View {
     @ViewBuilder private var content: some View {
         if browser.location.album == nil {
             Color.clear
-        } else if browser.tracks.isEmpty {
-            switch browser.tracksPhase {
-            case .loading, .idle: DelayedSkeleton(rowHeight: RowHeight.track)
-            case .failed(let message): ColumnMessage(id: "tracks", text: message) { browser.reload() }
-            case .loaded: ColumnMessage(id: "tracks", text: String(localized: "No tracks."))
-            }
         } else {
-            trackList
+            ColumnContent(
+                id: "tracks", phase: browser.tracksPhase, isEmpty: browser.tracks.isEmpty,
+                emptyText: String(localized: "No tracks."), rowHeight: RowHeight.track, retry: { browser.reload() }
+            ) {
+                trackList
+            }
         }
     }
 
@@ -120,14 +119,7 @@ struct TracksColumn: View {
                     rows(browser.tracks)
                 }
             }
-            .listStyle(.inset)
-            .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, RowHeight.track)
-            .focused(focus, equals: .tracks)
-            .onKeyPress(.leftArrow) {
-                moveLeft()
-                return .handled
-            }
+            .columnList(rowHeight: RowHeight.track, focus: focus, equals: .tracks, moveLeft: moveLeft)
             // ⌥↩ on a link-only track offers Import (§3.5): the import sheet with its link.
             .onKeyPress(.return, phases: .down) { press in
                 guard press.modifiers == .option, let row = browser.selectedTrack, row.playState == .linkOnly,
@@ -171,8 +163,7 @@ struct TracksColumn: View {
                 showsSources: Binding(
                     get: { sourcesRowID == row.id }, set: { sourcesRowID = $0 ? row.id : nil })
             )
-            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-            .listRowSeparator(.hidden)
+            .columnRow()
             .softSelection(focus.wrappedValue != .tracks && row.id == browser.location.trackID)
         }
     }
