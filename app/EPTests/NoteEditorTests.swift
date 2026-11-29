@@ -1,6 +1,7 @@
 import EPAPI
 import Foundation
 import HTTPTypes
+import Synchronization
 import Testing
 
 @testable import EP
@@ -131,25 +132,10 @@ struct LinkQueryTests {
     }
 }
 
-/// Answers `/server` and records the rest through `respond`.
-private func connected(_ respond: @escaping @Sendable (HTTPRequest, Data?) -> (HTTPResponse.Status, String)) async
-    -> (ServerConnection, StubTransport)
-{
-    let transport = StubTransport { request in
-        if request.path == "/server" {
-            return (HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]), Data(Fixtures.server.utf8))
-        }
-        let (status, json) = respond(request, nil)
-        var fields: HTTPFields = [.contentType: "application/json"]
-        // Lists carry their length, as the server's paged lists and `/search` do.
-        if let list = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [Any] {
-            fields[HTTPField.Name("X-Total-Count")!] = String(list.count)
-        }
-        return (HTTPResponse(status: status, headerFields: fields), Data(json.utf8))
-    }
-    let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: transport)
-    await connection.connect()
-    return (connection, transport)
+/// A connected server whose `/search` answers `json`.
+private func searching(_ json: String) async -> (ServerConnection, StubServer) {
+    let server = StubServer(["/server": Fixtures.server, "/search": json])
+    return (await stubConnection(server), server)
 }
 
 nonisolated private func hit(_ type: String, _ id: String, _ title: String, extra: String = "") -> String {
@@ -161,16 +147,15 @@ nonisolated private func hit(_ type: String, _ id: String, _ title: String, extr
 @Suite(.timeLimit(.minutes(1)))
 struct LinkAutocompleteTests {
     @Test func searchesTheLibraryAndChoosesWithReturnOrTab() async throws {
-        let (connection, transport) = await connected { _, _ in
-            (.ok, "[\(hit("release_group", "g1", "Homogenic")), \(hit("recording", "r1", "Hunter"))]")
-        }
+        let (connection, server) = await searching(
+            "[\(hit("release_group", "g1", "Homogenic")), \(hit("recording", "r1", "Hunter"))]")
         let model = LinkAutocomplete(connection: connection, debounce: .zero)
         model.update(LinkQuery(range: NSRange(location: 0, length: 8), text: "homgen"))
         await model.settle()
 
         #expect(model.rows.count == 2)
-        #expect(transport.requests.last?.request.path?.contains("q=homgen") == true)
-        #expect(transport.requests.last?.request.path?.contains("include_radio_only=true") == true)
+        #expect(server.requests.last?.target.contains("q=homgen") == true)
+        #expect(server.requests.last?.target.contains("include_radio_only=true") == true)
         model.move(1)
         guard case .insert(let summary, let keepTyping) = model.choice(for: .acceptAndContinue) else {
             Issue.record("expected an insert")
@@ -182,7 +167,7 @@ struct LinkAutocompleteTests {
     }
 
     @Test func withNoMatchTheActionsOfferANewArtistFirst() async throws {
-        let (connection, _) = await connected { _, _ in (.ok, "[]") }
+        let (connection, _) = await searching("[]")
         let model = LinkAutocomplete(connection: connection, debounce: .zero)
         model.update(LinkQuery(range: NSRange(location: 0, length: 13), text: "Laurel Halo"))
         await model.settle()
@@ -202,35 +187,24 @@ struct LinkAutocompleteTests {
 }
 
 /// A `PUT /notes` stub: answers each save from `answers` in turn and records the bodies.
+/// Answers a note's saves in turn (then 500), and keeps what they sent.
 nonisolated private final class NoteServer: @unchecked Sendable {
-    private let lock = NSLock()
-    private var answers: [(HTTPResponse.Status, String)]
-    private(set) var saved: [[String: Any]] = []
+    let stub = StubServer(["/server": Fixtures.server])
 
-    init(_ answers: [(HTTPResponse.Status, String)]) { self.answers = answers }
-
-    var savedBodies: [String] { lock.withLock { saved.compactMap { $0["body"] as? String } } }
-    var savedBases: [String?] { lock.withLock { saved.map { $0["base_updated_at"] as? String } } }
-
-    func transport() -> StubTransport {
-        StubTransport { [self] request in
-            if request.path == "/server" {
-                return (HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]), Data(Fixtures.server.utf8))
-            }
-            return lock.withLock {
-                let (status, json) = answers.isEmpty ? (.internalServerError, "{}") : answers.removeFirst()
-                return (HTTPResponse(status: status, headerFields: [.contentType: "application/json"]), Data(json.utf8))
+    init(_ answers: [(HTTPResponse.Status, String)]) {
+        let answers = Mutex(answers)
+        stub.on("PUT /notes/:type/:id") { _ in
+            answers.withLock { answers in
+                guard !answers.isEmpty else { return .json("{}", status: .internalServerError) }
+                let (status, json) = answers.removeFirst()
+                return .json(json, status: status)
             }
         }
     }
 
-    func record(_ transport: StubTransport) {
-        lock.withLock {
-            saved = transport.requests.filter { $0.request.method == .put }.compactMap {
-                try? JSONSerialization.jsonObject(with: $0.body ?? Data()) as? [String: Any]
-            }
-        }
-    }
+    private var saved: [NSDictionary] { stub.requests("PUT /notes/:type/:id").compactMap(\.json) }
+    var savedBodies: [String] { saved.compactMap { $0["body"] as? String } }
+    var savedBases: [String?] { saved.map { $0["base_updated_at"] as? String } }
 }
 
 @Suite(.timeLimit(.minutes(1)))
@@ -239,19 +213,17 @@ struct NoteDocumentTests {
     private static let t2 = "2026-11-02T12:00:00.000Z"
     private static let ref = EntityRef(type: .artist, id: "a1")
 
-    private func document(_ body: String, at stamp: String?, server: NoteServer) async throws -> (NoteDocument, StubTransport) {
-        let transport = server.transport()
-        let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: transport)
-        await connection.connect()
+    private func document(_ body: String, at stamp: String?, server: NoteServer) async throws -> NoteDocument {
+        let connection = await stubConnection(server.stub)
         let note = try JSONDecoder.ep.decode(
             Components.Schemas.NoteRead.self, from: Data(DetailFixtures.note("artist", "a1", body: body, updatedAt: stamp).utf8))
-        return (NoteDocument(note, ref: Self.ref, connection: connection, debounce: .milliseconds(20)), transport)
+        return NoteDocument(note, ref: Self.ref, connection: connection, debounce: .milliseconds(20))
     }
 
     @Test func editsAreSavedOnceAfterTheDebounceFromTheVersionTheyStartedFrom() async throws {
         let link = #"{"range": {"start": 4, "end": 10}, "raw": "x", "target_type": "artist", "ref": "\#(uuid)", "display_text": null, "target": null}"#
         let server = NoteServer([(.ok, DetailFixtures.note("artist", "a1", body: "Hi there", updatedAt: Self.t2, links: link))])
-        let (document, transport) = try await document("Hi", at: Self.t1, server: server)
+        let document = try await document("Hi", at: Self.t1, server: server)
 
         document.edit("Hi t")
         document.edit("Hi the")
@@ -259,7 +231,6 @@ struct NoteDocumentTests {
         #expect(document.status == .editing)
         await document.settle()
 
-        server.record(transport)
         #expect(server.savedBodies == ["Hi there"])
         #expect(server.savedBases == [Self.t1])
         #expect(document.status == .saved && !document.hasUnsavedChanges)
@@ -274,7 +245,7 @@ struct NoteDocumentTests {
             (.conflict, #"{"detail": "changed", "current": \#(theirs)}"#),
             (.ok, DetailFixtures.note("artist", "a1", body: "Mine", updatedAt: "2026-11-03T12:00:00.000Z")),
         ])
-        let (document, transport) = try await document("Old", at: Self.t1, server: server)
+        let document = try await document("Old", at: Self.t1, server: server)
 
         document.edit("Mine")
         await document.settle()
@@ -290,7 +261,6 @@ struct NoteDocumentTests {
 
         document.keepMine()
         await document.settle()
-        server.record(transport)
         #expect(server.savedBodies == ["Mine", "Mine"])
         #expect(server.savedBases == [Self.t1, Self.t2])  // saved over their version
         #expect(document.status == .saved)
@@ -299,7 +269,7 @@ struct NoteDocumentTests {
     @Test func takingTheirsReplacesTheTextAndAReloadNeverOverwritesAnEdit() async throws {
         let theirs = DetailFixtures.note("artist", "a1", body: "Theirs", updatedAt: Self.t2)
         let server = NoteServer([(.conflict, #"{"detail": "changed", "current": \#(theirs)}"#)])
-        let (document, _) = try await document("Old", at: Self.t1, server: server)
+        let document = try await document("Old", at: Self.t1, server: server)
         document.edit("Mine")
         await document.settle()
         let revision = document.revision
@@ -316,14 +286,9 @@ struct NoteDocumentTests {
     }
 
     @Test func aSaveThatCannotReachTheServerKeepsTheEdit() async throws {
-        let transport = StubTransport { request in
-            if request.path == "/server" {
-                return (HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]), Data(Fixtures.server.utf8))
-            }
-            throw URLError(.cannotConnectToHost)
-        }
-        let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: transport)
-        await connection.connect()
+        let server = StubServer(["/server": Fixtures.server])
+        server.fallback = { _ in throw URLError(.cannotConnectToHost) }
+        let connection = await stubConnection(server)
         let note = try JSONDecoder.ep.decode(
             Components.Schemas.NoteRead.self, from: Data(DetailFixtures.note("artist", "a1", body: "Old").utf8))
         let document = NoteDocument(note, ref: Self.ref, connection: connection, debounce: .zero)
@@ -339,7 +304,7 @@ struct NoteDocumentTests {
 
     @Test func aReloadReadBeforeOurOwnSaveNeverBringsBackTheOldText() async throws {
         let server = NoteServer([(.ok, DetailFixtures.note("artist", "a1", body: "New", updatedAt: Self.t2))])
-        let (document, _) = try await document("Old", at: Self.t1, server: server)
+        let document = try await document("Old", at: Self.t1, server: server)
         document.edit("New")
         await document.settle()
         #expect(document.status == .saved)
