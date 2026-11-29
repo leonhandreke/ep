@@ -14,7 +14,7 @@ struct ImportToolbarButton: View {
         ZStack {
             ring
             Image(systemName: "plus")
-                .font(.system(size: 10, weight: .semibold))
+                .font(Typography.glyphAction)
                 .foregroundStyle(Palette.text2)
         }
         .frame(width: 22, height: 22)
@@ -64,7 +64,7 @@ private struct BadgeView: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 10, weight: .bold))
+            .font(Typography.badge)
             .foregroundStyle(Palette.badgeText)
             .padding(.horizontal, 4)
             .frame(minWidth: 15, minHeight: 15)

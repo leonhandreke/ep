@@ -22,7 +22,7 @@ struct QuestionDetail: View {
                         let playing = preview.rowID == row.id
                         Button(action: togglePreview) {
                             HStack(spacing: 4) {
-                                Image(systemName: playing ? "stop.fill" : "play.fill").font(.system(size: 9))
+                                Image(systemName: playing ? "stop.fill" : "play.fill").font(Typography.glyphPlaying)
                                 Text(playing ? "Stop" : "Preview")
                                 KeyCap("space")
                             }

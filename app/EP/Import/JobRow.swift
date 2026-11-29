@@ -32,7 +32,7 @@ struct JobRow: View {
                                 .accessibilityIdentifier("import.job.\(job.id).detail")
                         }
                         Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-                            .font(.system(size: 9, weight: .semibold))
+                            .font(Typography.glyphMini)
                             .foregroundStyle(Palette.text3)
                             .centeredOnText()
                             .accessibilityHidden(true)
