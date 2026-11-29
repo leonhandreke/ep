@@ -25,34 +25,22 @@ nonisolated enum SearchFixtures {
 
 private typealias S = SearchFixtures
 
-/// A transport for `/search` answering per query text, and with `tagged` without one.
-nonisolated func searchTransport(
+/// A server whose `/search` answers per query text, and with `tagged` without one.
+nonisolated func searchServer(
     delay: [String: Double] = [:], tagged: String = "[]", results: @escaping @Sendable (String) -> String
-) -> StubTransport {
-    StubTransport { request in
-        let url = URLComponents(string: request.path ?? "")!
-        if url.path == "/server" {
-            return (jsonResponse(), Data(Fixtures.server.utf8))
-        }
-        guard let q = url.queryItems?.first(where: { $0.name == "q" })?.value else {
-            return (jsonResponse(total: count(of: tagged)), Data(tagged.utf8))
-        }
+) -> StubServer {
+    StubServer(["/server": Fixtures.server]).on("/search") { request in
+        guard let q = request.query("q") else { return .json(tagged) }
         if let seconds = delay[q] { Thread.sleep(forTimeInterval: seconds) }
-        let json = results(q)
-        return (jsonResponse(total: count(of: json)), Data(json.utf8))
+        return .json(results(q))
     }
-}
-
-/// How many items a JSON array has (`X-Total-Count`).
-private nonisolated func count(of json: String) -> Int {
-    ((try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [Any])?.count ?? 0
 }
 
 @Suite(.timeLimit(.minutes(1)))
 struct SearchStoreTests {
     @Test func groupsTheHitsUnderATopHit() async throws {
-        let transport = searchTransport { _ in S.results }
-        let store = SearchStore(connection: await stubConnection(transport), debounce: .zero)
+        let server = searchServer { _ in S.results }
+        let store = SearchStore(connection: await stubConnection(server), debounce: .zero)
         store.update("bjork vesp")
         await store.settle()
 
@@ -66,27 +54,27 @@ struct SearchStoreTests {
 
         store.move(10)
         #expect(store.selected?.title == "Strings only")
-        let query = try #require(transport.requests.last?.request.path)
+        let query = try #require(server.requests.last?.target)
         #expect(query.contains("per_type=6") && query.contains("include_radio_only=true"))
     }
 
     @Test func typingQuicklySearchesOnceForTheLastText() async throws {
-        let transport = searchTransport { _ in S.results }
-        let store = SearchStore(connection: await stubConnection(transport), debounce: .milliseconds(50))
+        let server = searchServer { _ in S.results }
+        let store = SearchStore(connection: await stubConnection(server), debounce: .milliseconds(50))
         store.update("b")
         store.update("bj")
         store.update("bjo")
         await store.settle()
-        let searches = transport.requests.filter { $0.request.path?.hasPrefix("/search") == true }
+        let searches = server.requests.filter { $0.path.hasPrefix("/search") }
         #expect(searches.count == 1)
-        #expect(searches.first?.request.path?.contains("q=bjo") == true)
+        #expect(searches.first?.target.contains("q=bjo") == true)
     }
 
     @Test func aSlowAnswerToAnOlderQueryIsDropped() async throws {
-        let transport = searchTransport(delay: ["old": 0.3]) { q in
+        let server = searchServer(delay: ["old": 0.3]) { q in
             q == "old" ? "[\(S.hit("artist", "a9", "Old"))]" : "[\(S.hit("artist", "a1", "New"))]"
         }
-        let store = SearchStore(connection: await stubConnection(transport), debounce: .zero)
+        let store = SearchStore(connection: await stubConnection(server), debounce: .zero)
         store.update("old")
         try await Task.sleep(for: .milliseconds(50))
         store.update("new")
@@ -97,8 +85,8 @@ struct SearchStoreTests {
 
     @Test func aTagFilterListsEverythingTaggedThenSearchesWithin() async throws {
         let tagged = "[\(S.hit("artist", "a1", "Björk")), \(S.hit("release_group", "g1", "Homogenic"))]"
-        let transport = searchTransport(tagged: tagged) { _ in "[\(S.hit("release_group", "g1", "Homogenic"))]" }
-        let store = SearchStore(connection: await stubConnection(transport), debounce: .zero)
+        let server = searchServer(tagged: tagged) { _ in "[\(S.hit("release_group", "g1", "Homogenic"))]" }
+        let store = SearchStore(connection: await stubConnection(server), debounce: .zero)
         let tag = try JSONDecoder().decode(
             Components.Schemas.TagRead.self, from: Data(DetailFixtures.tag("t1", "strings", count: 2).utf8))
 
@@ -106,12 +94,12 @@ struct SearchStoreTests {
         await store.settle()
         // Nothing typed: everything with the tag, grouped, no top hit.
         #expect(store.groups.map(\.kind) == [.albums, .artists])
-        let path = try #require(transport.requests.last?.request.path)
+        let path = try #require(server.requests.last?.target)
         #expect(path.hasPrefix("/search?") && path.contains("tag_id=t1") && !path.contains("q="))
 
         store.update("homo")
         await store.settle()
-        #expect(transport.requests.last?.request.path?.contains("tag_id=t1") == true)
+        #expect(server.requests.last?.target.contains("tag_id=t1") == true)
         #expect(store.hits.map(\.title) == ["Homogenic"])
 
         store.update("")
@@ -121,24 +109,20 @@ struct SearchStoreTests {
 
     @Test func aTagsListIsReadPageByPage() async throws {
         let all = (0..<250).map { S.hit("artist", "a\($0)", "Artist \($0)") }
-        let transport = StubTransport { request in
-            let url = URLComponents(string: request.path ?? "")!
-            if url.path == "/server" { return (jsonResponse(), Data(Fixtures.server.utf8)) }
-            func number(_ name: String) -> Int {
-                url.queryItems?.first { $0.name == name }?.value.flatMap(Int.init) ?? 0
-            }
+        let server = StubServer(["/server": Fixtures.server]).on("/search") { request in
+            func number(_ name: String) -> Int { request.query(name).flatMap(Int.init) ?? 0 }
             let page = all.dropFirst(number("offset")).prefix(number("limit"))
-            return (jsonResponse(total: all.count), Data(("[" + page.joined(separator: ",") + "]").utf8))
+            return .json("[" + page.joined(separator: ",") + "]", total: all.count)
         }
-        let store = SearchStore(connection: await stubConnection(transport), debounce: .zero)
+        let store = SearchStore(connection: await stubConnection(server), debounce: .zero)
         let tag = try JSONDecoder().decode(
             Components.Schemas.TagRead.self, from: Data(DetailFixtures.tag("t1", "ambient", count: 250).utf8))
         store.filter(by: tag)
         await store.settle()
         #expect(store.hits.count == 250)
         #expect(store.hits.last?.title == "Artist 249")
-        let searches = transport.requests.filter { $0.request.path?.hasPrefix("/search") == true }
-        #expect(searches.count == 3 && searches.allSatisfy { $0.request.path?.contains("limit=100") == true })
+        let searches = server.requests.filter { $0.path.hasPrefix("/search") }
+        #expect(searches.count == 3 && searches.allSatisfy { $0.target.contains("limit=100") })
     }
 }
 
@@ -152,7 +136,7 @@ struct SearchPlayTests {
             "/release-groups/g1": LibraryFixtures.releaseGroupDetail("g1", "Homogenic", artist: "a1"),
             "/release-groups/g1/tracks": "[\(PlayerFixtures.album.joined(separator: ","))]",
         ]
-        let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: routed(routes))
+        let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: StubServer(routes))
         let player = Player(connection: connection, engine: StubEngine(), tickInterval: .seconds(3600))
         let album = EntityRef(type: .releaseGroup, id: "g1")
 
