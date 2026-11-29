@@ -153,18 +153,16 @@ nonisolated final class StubServer: ClientTransport, @unchecked Sendable {
         var stubRequest = Request(
             method: request.method, target: target, path: components?.path ?? target,
             query: components?.queryItems ?? [], body: data)
-        let (handler, params) = lock.withLock { () -> (Handler, [String: String]) in
-            recorded.append(stubRequest)
+        let handler = lock.withLock { () -> Handler in
             let path = stubRequest.path.split(separator: "/")
             let matches = routes.enumerated().compactMap { index, route in
                 route.match(request.method, path).map { (index, route, $0) }
             }
-            guard let best = matches.max(by: { ($0.1.literals, $0.0) < ($1.1.literals, $1.0) }) else {
-                return (_fallback, [:])
-            }
-            return (best.1.handler, best.2)
+            let best = matches.max { ($0.1.literals, $0.0) < ($1.1.literals, $1.0) }
+            stubRequest.params = best?.2 ?? [:]
+            recorded.append(stubRequest)
+            return best?.1.handler ?? _fallback
         }
-        stubRequest.params = params
         let response = try handler(stubRequest)
         var fields: HTTPFields = [.contentType: "application/json"]
         let total =
