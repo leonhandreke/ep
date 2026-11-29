@@ -36,10 +36,7 @@ extension Components.Schemas.RecordingSourceRead {
         guard let file, let codec = file.codec ?? source.codec else { return nil }
         let name = codec.uppercased()
         if let depth = file.bitDepth, let rate = file.sampleRate {
-            // A technical figure, written the same everywhere: "44.1".
-            let kHz = (Double(rate) / 1000).formatted(
-                .number.precision(.fractionLength(0...1)).locale(Locale(identifier: "en_US_POSIX")))
-            return "\(name) \(depth)/\(kHz)"
+            return "\(name) \(depth)/\(SourcesFormat.kHz(rate))"
         }
         if let bitRate = file.bitRate { return "\(name) \(bitRate / 1000)" }
         return name
@@ -154,10 +151,14 @@ enum SourcesFormat {
         }
     }
 
+    /// "44.1", "48" (kHz, in the user's locale: "44,1"): the codec chip's figure.
+    static func kHz(_ hertz: Int) -> String {
+        (Double(hertz) / 1000).formatted(.number.precision(.fractionLength(0...1)))
+    }
+
     /// "44.1 kHz".
     static func sampleRate(_ hertz: Int) -> String {
-        let kHz = (Double(hertz) / 1000).formatted(.number.precision(.fractionLength(0...1)))
-        return String(localized: "\(kHz) kHz")
+        String(localized: "\(kHz(hertz)) kHz")
     }
 
     static func channels(_ count: Int) -> String {

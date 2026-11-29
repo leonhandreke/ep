@@ -64,7 +64,8 @@ struct SourcesStoreTests {
         try #require(store.sources.count == 3)
         #expect(store.chosenID == "f1" && !store.hasPreference)
         let file = store.sources[0]
-        #expect(file.codecChip == "FLAC 16/44.1")
+        // In the user's locale, like the section's "44.1 kHz": "FLAC 16/44,1" in German.
+        #expect(file.codecChip == "FLAC 16/\(44.1.formatted(.number.precision(.fractionLength(0...1))))")
         #expect(file.provenance.hasPrefix("from Bandcamp · "))
         #expect(file.location == "/Users/x/Music/EP/Björk/Homogenic/02 Jóga.flac")
         #expect(store.sources[1].isMissing)
