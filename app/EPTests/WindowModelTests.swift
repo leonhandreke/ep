@@ -15,7 +15,7 @@ struct WindowModelTests {
     }
 
     @Test func eachWindowKeepsItsOwnState() async {
-        let connection = await stubConnection(methodRouted([:]))
+        let connection = await stubConnection(StubServer())
         let one = makeWindow(connection)
         let two = makeWindow(connection)
         one.navigation.show(section: .radio)
@@ -30,7 +30,7 @@ struct WindowModelTests {
     }
 
     @Test func aTagOpensTheSearchFilteredToItWithNothingTyped() async {
-        let window = makeWindow(await stubConnection(methodRouted([:])))
+        let window = makeWindow(await stubConnection(StubServer()))
         window.search.update("bjork")
         window.showTag(Components.Schemas.TagRead(count: 2, id: "t1", name: "icelandic"))
         #expect(window.searchOpen && window.search.query.isEmpty && window.search.tag?.id == "t1")
@@ -43,7 +43,7 @@ struct WindowModelTests {
     }
 
     @Test func newEntityOutsideTheLibraryStartsWithoutACredit() async throws {
-        let window = makeWindow(await stubConnection(methodRouted([:])))
+        let window = makeWindow(await stubConnection(StubServer()))
         window.navigation.show(section: .radio)
         window.newEntity(.album)
         guard case .create(let kinds, let name, let credit)? = window.sheet?.kind else {
@@ -54,15 +54,15 @@ struct WindowModelTests {
     }
 
     @Test func aCancelledPlaylistPromptClosesWithoutAChange() async {
-        let transport = methodRouted([:])
-        let window = makeWindow(await stubConnection(transport))
+        let server = StubServer()
+        let window = makeWindow(await stubConnection(server))
         let prompt = PlaylistNamePrompt(purpose: .create(adding: nil))
         window.askPlaylistName(prompt)
         #expect(window.playlistNamePrompt?.id == prompt.id)
-        let before = transport.requests.count
+        let before = server.requests.count
 
         window.answer(prompt, name: nil)
         #expect(window.playlistNamePrompt == nil)
-        #expect(transport.requests.count == before)
+        #expect(server.requests.count == before)
     }
 }
