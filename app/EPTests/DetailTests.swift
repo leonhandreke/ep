@@ -58,12 +58,6 @@ nonisolated enum DetailFixtures {
 
 private typealias D = DetailFixtures
 
-func stubConnection(_ transport: StubTransport) async -> ServerConnection {
-    let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: transport)
-    await connection.connect()
-    return connection
-}
-
 /// A transport answering by method and path (without the query); 404 otherwise.
 nonisolated func methodRouted(_ routes: [String: (HTTPResponse.Status, String)]) -> StubTransport {
     StubTransport { request in

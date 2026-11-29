@@ -136,7 +136,7 @@ struct AlbumEditorTests {
     @Test func saveSendsThePatchTheChangedCreditAndTheNewOrder() async throws {
         let tracks = "[\(E.track("t1", "Pleasure Is All Mine", position: 1)), \(E.track("t2", "Where Is the Line", position: 2))]"
         let reordered = "[\(E.track("t2", "Where Is the Line", position: 1)), \(E.track("t1", "Pleasure Is All Mine", position: 2))]"
-        let transport = methodRouted([
+        let server = StubServer([
             "/server": (.ok, Fixtures.server),
             "/release-groups/g1": (.ok, E.group),
             "/release-groups/g1/tracks": (.ok, tracks),
@@ -144,7 +144,7 @@ struct AlbumEditorTests {
             "PATCH /recordings/r-t2": (.ok, LibraryFixtures.recording("r-t2", "Where Is the Line", credit: E.credit)),
             "PUT /release-groups/g1/track-order": (.ok, reordered),
         ])
-        let editor = AlbumEditor(id: "g1", connection: await stubConnection(transport))
+        let editor = AlbumEditor(id: "g1", connection: await stubConnection(server))
         await editor.load()
         #expect(editor.phase == .ready && !editor.hasChanges)
 
@@ -155,8 +155,8 @@ struct AlbumEditorTests {
         #expect(editor.hasChanges)
         #expect(await editor.save())
 
-        let sent = transport.requests.filter { $0.request.method != .get }
-        #expect(sent.map { "\($0.request.method.rawValue) \($0.request.path ?? "")" } == [
+        let sent = server.requests.filter { $0.method != .get }
+        #expect(sent.map { "\($0.method.rawValue) \($0.target)" } == [
             "PATCH /release-groups/g1", "PATCH /recordings/r-t2", "PUT /release-groups/g1/track-order",
         ])
         let bodies = try sent.map { try JSONSerialization.jsonObject(with: #require($0.body)) as? NSDictionary }
@@ -178,13 +178,13 @@ struct AlbumEditorTests {
     }
 
     @Test func aRefusedSaveSaysSoAndKeepsTheEdit() async throws {
-        let transport = methodRouted([
+        let server = StubServer([
             "/server": (.ok, Fixtures.server),
             "/release-groups/g1": (.ok, E.group),
             "/release-groups/g1/tracks": (.ok, "[]"),
             "PATCH /release-groups/g1": (.conflict, #"{"detail": "conflict"}"#),
         ])
-        let editor = AlbumEditor(id: "g1", connection: await stubConnection(transport))
+        let editor = AlbumEditor(id: "g1", connection: await stubConnection(server))
         await editor.load()
         editor.form?.title = "Other"
         #expect(await editor.save() == false)
@@ -196,20 +196,20 @@ struct AlbumEditorTests {
 @Suite(.timeLimit(.minutes(1)))
 struct CreatorTests {
     @Test func aRecordingByHandIsCreditedAndLinkable() async throws {
-        let transport = methodRouted([
+        let server = StubServer([
             "/server": (.ok, Fixtures.server),
             "POST /recordings": (
                 .created, LibraryFixtures.recording("r9", "Hour Logic", credit: LibraryFixtures.credit("c9", "Laurel Halo", artists: ["a9"]))
             ),
         ])
-        let creator = Creator(kind: .recording, name: " Hour Logic ", connection: await stubConnection(transport))
+        let creator = Creator(kind: .recording, name: " Hour Logic ", connection: await stubConnection(server))
         #expect(!creator.isValid)  // no credit yet
         creator.credit = [CreditPart(newArtistName: "Laurel Halo", name: "Laurel Halo", joinPhrase: "")]
         creator.length = "7:02"
         let created = try #require(await creator.create())
         #expect(created.ref == EntityRef(type: .recording, id: "r9"))
         #expect(created.linkKey == LinkKey(type: .recording, ref: "r9"))
-        let body = try JSONSerialization.jsonObject(with: #require(transport.requests.last?.body)) as? NSDictionary
+        let body = try JSONSerialization.jsonObject(with: #require(server.requests.last?.body)) as? NSDictionary
         #expect(
             body == [
                 "title": "Hour Logic", "length_ms": 422_000,
