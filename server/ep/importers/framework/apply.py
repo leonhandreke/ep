@@ -6,6 +6,7 @@ import os
 import uuid
 from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping, Sequence
+from functools import partial
 from pathlib import Path
 
 from sqlalchemy import event
@@ -27,7 +28,6 @@ from ep.importers.musicbrainz import (
     fill_latin_name,
     import_recording,
     import_release,
-    needs_latin_name,
 )
 from ep.importers.proposal import (
     EmbeddedCover,
@@ -125,14 +125,15 @@ class _Applier:
                 or incoming.original_name is None
                 or incoming.target.kind is TargetKind.skip
                 or (artist := self._artist_by_mbid(incoming.mbid)) is None
-                or not needs_latin_name(artist, incoming.original_name)
             ):
                 continue
-            names = ArtistNames(
-                incoming.name, incoming.sort_name or incoming.name, incoming.original_name
+            names = partial(
+                ArtistNames,
+                incoming.name,
+                incoming.sort_name or incoming.name,
+                incoming.original_name,
             )
-            if fill_latin_name(artist, names):
-                self.ctx.log(f"artist {incoming.original_name!r} renamed to {artist.name!r}")
+            fill_latin_name(artist, incoming.original_name, names, self.ctx.log)
 
     def _artist_by_mbid(self, mbid: uuid.UUID) -> Artist | None:
         return self.session.exec(select(Artist).where(Artist.mbid == mbid)).first()
