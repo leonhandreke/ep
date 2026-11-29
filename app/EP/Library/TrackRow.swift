@@ -113,18 +113,3 @@ extension Components.Schemas.PlayState {
     /// Whether a track in this state plays in the app.
     var plays: Bool { [.file, .slice, .radioExcerpt].contains(self) }
 }
-
-extension Components.Schemas.SourceKind {
-    var displayName: String {
-        switch self {
-        case .file: String(localized: "File")
-        case .slice: String(localized: "Range")
-        case .youtube: "YouTube"
-        case .bandcamp: "Bandcamp"
-        case .soundcloud: "SoundCloud"
-        case .nts: "NTS"
-        case .spotify: "Spotify"
-        case .torrent: String(localized: "Torrent")
-        }
-    }
-}
