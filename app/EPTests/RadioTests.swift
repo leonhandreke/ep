@@ -67,7 +67,7 @@ private typealias R = RadioFixtures
 @Suite(.timeLimit(.minutes(1)))
 struct RadioBrowserTests {
     @Test func selectingAShowAndEpisodeLoadsTheTracklistAndHistoryGoesBack() async throws {
-        let radio = RadioBrowser(connection: await stubConnection(methodRouted(R.routes)))
+        let radio = RadioBrowser(connection: await stubConnection(StubServer(R.routes)))
         radio.reload()
         await radio.settle()
         #expect(radio.shows.map(\.name) == ["Late Night Tapes"])
@@ -98,7 +98,7 @@ struct RadioBrowserTests {
     }
 
     @Test func navigateToAnEpisodeTrackAsksTheEpisodeForItsShow() async throws {
-        let radio = RadioBrowser(connection: await stubConnection(methodRouted(R.routes)))
+        let radio = RadioBrowser(connection: await stubConnection(StubServer(R.routes)))
         radio.navigate(to: OpenTarget(entity: EntityRef(type: .radioEpisode, id: "e1"), episodeTrackID: "t2"))
         await radio.settle()
         #expect(radio.location == RadioLocation(showID: "s1", episodeID: "e1", trackID: "t2"))
@@ -111,7 +111,7 @@ struct RadioBrowserTests {
     }
 
     @Test func playingFromAnEpisodeTrackHandsTheEpisodeToThePlayer() async throws {
-        let radio = RadioBrowser(connection: await stubConnection(methodRouted(R.routes)))
+        let radio = RadioBrowser(connection: await stubConnection(StubServer(R.routes)))
         var played: (String, String?)?
         radio.onPlay = { episode, trackID in played = (episode.id, trackID) }
         radio.navigate(to: OpenTarget(entity: EntityRef(type: .radioEpisode, id: "e1")))
@@ -123,27 +123,27 @@ struct RadioBrowserTests {
     @Test func repointingSendsTheRecordingAndUnmatchingSendsAnExplicitNull() async throws {
         var routes = R.routes
         routes["PATCH /radio/episode-tracks/t2"] = (.ok, R.episodeTrack("t2", position: 2, start: 15000))
-        let transport = methodRouted(routes)
-        let radio = RadioBrowser(connection: await stubConnection(transport))
+        let server = StubServer(routes)
+        let radio = RadioBrowser(connection: await stubConnection(server))
         radio.navigate(to: OpenTarget(entity: EntityRef(type: .radioEpisode, id: "e1")))
         await radio.settle()
-        let loads = transport.requests.filter { $0.request.path == "/radio/episodes/e1" }.count
+        let loads = server.requests.filter { $0.target == "/radio/episodes/e1" }.count
 
         radio.repoint(track: "t2", to: "r9")
         await radio.settle()
         radio.repoint(track: "t2", to: nil)
         await radio.settle()
 
-        let patches = transport.requests.filter { $0.request.method == .patch }
+        let patches = server.requests.filter { $0.method == .patch }
         let bodies = try patches.map { try JSONSerialization.jsonObject(with: #require($0.body)) as? NSDictionary }
         #expect(bodies == [["recording_id": "r9"], ["recording_id": NSNull()]])
         // The tracklist is read again after each change.
-        #expect(transport.requests.filter { $0.request.path == "/radio/episodes/e1" }.count == loads + 2)
+        #expect(server.requests.filter { $0.target == "/radio/episodes/e1" }.count == loads + 2)
         #expect(radio.trackError == nil)
     }
 
     @Test func aFailedRepointIsShown() async throws {
-        let radio = RadioBrowser(connection: await stubConnection(methodRouted(R.routes)))
+        let radio = RadioBrowser(connection: await stubConnection(StubServer(R.routes)))
         radio.navigate(to: OpenTarget(entity: EntityRef(type: .radioEpisode, id: "e1")))
         await radio.settle()
         radio.repoint(track: "t2", to: "r9")
@@ -158,7 +158,7 @@ struct RadioPlayingTests {
     /// An episode played from the Radio view is shown there at the entry playing; a
     /// track's radio excerpt played from the Library is shown in the Library.
     @Test func showPlayingGoesToTheEpisodeAtTheEntryPlaying() async throws {
-        let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: routed([:]))
+        let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: StubServer())
         let player = Player(connection: connection, engine: StubEngine(), tickInterval: .seconds(3600))
         let client = Client.ep(
             serverURL: URL(string: "http://ep.test")!, transport: StubTransport(json: PlayerFixtures.episode))
