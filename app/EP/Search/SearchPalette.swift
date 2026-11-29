@@ -51,7 +51,7 @@ struct SearchPalette: View {
     private var inputRow: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 18))
+                .font(Typography.glyphLarge)
                 .foregroundStyle(Palette.text3)
                 .accessibilityHidden(true)
             if let tag = store.tag {
@@ -60,7 +60,7 @@ struct SearchPalette: View {
                     Button {
                         store.filter(by: nil)
                     } label: {
-                        Image(systemName: "xmark").font(.system(size: 9, weight: .semibold))
+                        Image(systemName: "xmark").font(Typography.glyphMini)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Remove filter \(tag.name)")
