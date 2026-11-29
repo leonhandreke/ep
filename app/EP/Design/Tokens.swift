@@ -100,23 +100,17 @@ enum Typography {
     /// import count badge (as is).
     static let badge = Font.system(size: 10, weight: .bold)
     static let badgeTracking: CGFloat = 0.6
-    /// 14 regular, line height 1.55: note body.
-    static let noteBody = Font.system(size: 14)
+    /// Note body line height 1.55 (14 pt body).
     static let noteLineSpacing: CGFloat = 14 * 0.55
     /// 14 semibold: panel titles in the note editor and radio detail, popover titles.
     static let panelTitle = Font.system(size: 14, weight: .semibold)
-    /// Note headings (plan decision 4).
-    static let heading1 = Font.system(size: 22, weight: .semibold)
-    static let heading2 = Font.system(size: 18, weight: .semibold)
-    static let heading3 = Font.system(size: 15, weight: .semibold)
     /// The note editor's sizes (AppKit): body 14, headings 22 / 18 / 15, code 12.5.
     static let noteSizes = (body: 14.0, headings: [22.0, 18.0, 15.0], code: 12.5)
     /// 15 semibold: import review title.
     static let reviewTitle = Font.system(size: 15, weight: .semibold)
     /// 16 semibold: "Import" sheet heading.
     static let sheetHeading = Font.system(size: 16, weight: .semibold)
-    /// 17: search palette input (regular), empty-state heading (semibold).
-    static let paletteInput = Font.system(size: 17)
+    /// 17 semibold: empty-state heading.
     static let emptyHeading = Font.system(size: 17, weight: .semibold)
     /// 18 semibold: review question.
     static let question = Font.system(size: 18, weight: .semibold)
@@ -160,12 +154,7 @@ enum Radius {
     static let chip: CGFloat = 4
     /// Artist filter field.
     static let filterField: CGFloat = 6
-    /// Tag chips (height 26) and pills: fully round.
-    static let tagChip: CGFloat = 13
-    static let pill: CGFloat = 10
-    /// Segmented control track and search field.
-    static let segmentedTrack: CGFloat = 7
-    static let segment: CGFloat = 5
+    /// Search field.
     static let searchField: CGFloat = 7
     /// Cover thumbnails: 32 pt / 36–40 pt. Artist, show and episode images are circles.
     static let coverSmall: CGFloat = 3
@@ -177,7 +166,6 @@ enum RowHeight {
     static let releaseGroup: CGFloat = 42
     static let track: CGFloat = 26
     static let playlist: CGFloat = 26
-    static let discHeading: CGFloat = 24
     static let show: CGFloat = 40
     static let episode: CGFloat = 48
     static let episodeTrack: CGFloat = 26
@@ -188,29 +176,23 @@ enum RowHeight {
     static let jobMin: CGFloat = 48
     static let watchedFolder: CGFloat = 40
     static let editTrack: CGFloat = 34
-    static let reviewQuestion: CGFloat = 64
     static let linkedFromRadioMin: CGFloat = 34
 }
 
 enum Metrics {
     /// 1 pt separators everywhere.
     static let hairline: CGFloat = 1
-    static let toolbarHeight: CGFloat = 52
     /// One height for every player state (a radio episode's three lines fit too).
     static let playerBarHeight: CGFloat = 60
     static let columnHeaderHeight: CGFloat = 32
     static let panelHeaderHeight: CGFloat = 40
     static let dividerHeight: CGFloat = 7
     static let dividerGrabber = CGSize(width: 36, height: 3)
-    static let toolbarButton = CGSize(width: 30, height: 28)
     static let importButton = CGSize(width: 34, height: 28)
     static let searchField = CGSize(width: 280, height: 28)
-    static let segmentHeight: CGFloat = 24
     static let smallButtonHeight: CGFloat = 22
-    static let standardButtonHeight: CGFloat = 28
     static let largeButtonHeight: CGFloat = 40
     static let coverSmall: CGFloat = 32
-    static let cover: CGFloat = 40
     /// The player's cover fills the bar's left corner: square, the bar's full height.
     static let playerCover: CGFloat = playerBarHeight
     static let collapseButton: CGFloat = 24
