@@ -25,7 +25,7 @@ from collections.abc import Callable
 from sqlmodel import Session, col, select
 
 from ep.db import get_engine
-from ep.importers.musicbrainz import fill_latin_name_from_musicbrainz, may_need_latin_name
+from ep.importers.musicbrainz import fill_latin_name, may_need_latin_name
 from ep.metadata.musicbrainz import MusicBrainz
 from ep.models import Artist
 
@@ -45,7 +45,7 @@ def backfill(
     log(f"{len(candidates)} artists with an MBID named in another script")
     renamed = 0
     for artist in candidates:
-        if fill_latin_name_from_musicbrainz(artist, musicbrainz, log):
+        if fill_latin_name(artist, musicbrainz, log):
             renamed += 1
         if dry_run:
             session.rollback()

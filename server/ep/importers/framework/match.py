@@ -150,7 +150,6 @@ def _name_mb_artist(ctx: JobContext, artist: IncomingArtist) -> None:
     if artist.original_name is not None or is_latin(artist.name):
         return
     assert artist.mbid is not None
-    ctx.mb_aliases_read.add(artist.mbid)
     try:
         aliases = ctx.musicbrainz.get_artist(artist.mbid).aliases
     except (MusicBrainzError, ValidationError) as e:

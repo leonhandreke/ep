@@ -24,24 +24,19 @@ A new artist whose MusicBrainz name is not in Latin script ("跡部進一") is n
 Latin-script alias ("Shinichi Atobe", see ``artist_names``) and keeps the MusicBrainz
 name as ``original_name``; with a ``musicbrainz`` client given, that asks MusicBrainz
 for the artist's aliases (one request per such artist; a failure keeps the MusicBrainz
-name). A library artist with the MBID that still has its MusicBrainz name in another
-script (imported before artists were named so) is renamed alike, like a missing cover
-filled in (``fill_latin_name``); one named otherwise in EP is left alone.
+name). A library artist found by MBID keeps its names: those imported before artists
+were named so are renamed once by ``scripts/backfill_latin_artist_names.py``
+(``fill_latin_name``), not by imports.
 
 ``recordings`` raises ``RecordingConflict`` if an attached recording has another MBID.
-A re-import also renames library artists named by their MusicBrainz name in another
-script: ``import_release``/``import_artist`` for the release's artists found by MBID, the
-import framework for the proposal's (named while matching) and the folder importer for
-the albums imported from the folder before (``fill_latin_names_of``); existing credits
-keep their credited names. ``POST /musicbrainz/import`` wraps the import (metadata only,
-no cover), ``GET /musicbrainz/search`` searches MusicBrainz.
+``POST /musicbrainz/import`` wraps the import (metadata only, no cover),
+``GET /musicbrainz/search`` searches MusicBrainz.
 """
 
 import logging
 import uuid
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from functools import partial
 
 from pydantic import ValidationError
 from sqlmodel import Session, col, select
@@ -145,7 +140,6 @@ def import_release(
     release_group: ReleaseGroup | None = None,
     tags: Sequence[str] = (),
     musicbrainz: MusicBrainz | None = None,
-    log: Callable[[str], None] | None = None,
 ) -> ReleaseGroup:
     """Add a release (fetched with ``MusicBrainz.get_release``) to the catalogue.
 
@@ -165,8 +159,7 @@ def import_release(
     the tags it has (``ep.notes.tags``).
 
     ``musicbrainz``: asked for the aliases of a new artist not named in Latin script
-    (see ``artist_names``), and of a library artist of the release (not given in
-    ``artists``) still named so (``fill_latin_name``); ``log`` is told of a rename.
+    (see ``artist_names``).
 
     Flushes but does not commit. Returns the release group.
     """
@@ -174,8 +167,7 @@ def import_release(
         raise ValueError("release lookup without its release group (inc=release-groups)")
     recordings = recordings or {}
     _check_prematched(session, release, recordings)
-    resolver = _ArtistResolver(session, artists or {}, musicbrainz, log)
-    resolver.fill_latin_names(_release_artists(release))
+    resolver = _ArtistResolver(session, artists or {}, musicbrainz)
     release_group = _release_group(session, resolver, release, release.release_group, release_group)
     created = release_group in session.new
     session.flush()
@@ -366,13 +358,12 @@ def import_recording(
     mb_recording: MBRecording,
     artists: Mapping[uuid.UUID, Artist | None] | None = None,
     musicbrainz: MusicBrainz | None = None,
-    log: Callable[[str], None] | None = None,
 ) -> Recording:
     """The library recording for a MusicBrainz recording (fetched with ``get_recording``):
     the row with its MBID, or a new standalone recording (no track) with its artists
-    (``artists``, ``musicbrainz`` and ``log`` as for ``import_release``) and ISRCs.
+    (``artists`` and ``musicbrainz`` as for ``import_release``) and ISRCs.
     Flushes nothing."""
-    resolver = _ArtistResolver(session, artists or {}, musicbrainz, log)
+    resolver = _ArtistResolver(session, artists or {}, musicbrainz)
     return _recording(session, resolver, mb_recording, mb_recording.artist_credit, None)
 
 
@@ -404,17 +395,6 @@ def artist_type(mb_artist: MBArtist) -> ArtistType | None:
     return _ARTIST_TYPES.get(mb_artist.type, ArtistType.other) if mb_artist.type else None
 
 
-def _release_artists(release: MBRelease) -> list[MBArtist]:
-    """Every artist credited on the release, its release group, tracks or recordings."""
-    parts = [*release.artist_credit]
-    if release.release_group is not None:
-        parts += release.release_group.artist_credit
-    for medium in release.media:
-        for track in medium.tracks:
-            parts += [*track.artist_credit, *track.recording.artist_credit]
-    return list({part.artist.id: part.artist for part in parts}.values())
-
-
 def may_need_latin_name(artist: Artist) -> bool:
     """Whether a library artist could still be named as imported before artists were
     named by their Latin-script alias: an MBID, no original name and a name not in Latin
@@ -422,40 +402,17 @@ def may_need_latin_name(artist: Artist) -> bool:
     return artist.mbid is not None and artist.original_name is None and not is_latin(artist.name)
 
 
-def fill_latin_name(
-    artist: Artist,
-    mb_name: str,
-    names: Callable[[], ArtistNames],
-    log: Callable[[str], None],
-) -> bool:
-    """Give a library artist its Latin-script name, if it is named as imported before
-    artists were named by their Latin-script alias (``may_need_latin_name``) and still
-    has the name MusicBrainz gives it (``mb_name``): one renamed in EP is left alone.
-    ``names`` (called only then; it may ask MusicBrainz) are the names ``artist_names``
-    gives: the artist takes the Latin-script name, the old name becomes the original
-    name, and the sort name changes only if the old one is not in Latin script either.
-    No Latin-script name keeps the names. ``log`` is told of a rename ("artist '跡部進一'
-    renamed to 'Shinichi Atobe'"). Credits keep their credited names (they are never
-    edited in place, ``ep.credits``). Returns whether the artist was renamed."""
-    if not may_need_latin_name(artist) or artist.name != mb_name:
-        return False
-    found = names()
-    if found.original_name is None or found.original_name != artist.name:
-        return False
-    old = artist.name
-    artist.name, artist.original_name = found.name, found.original_name
-    if not is_latin(artist.sort_name):
-        artist.sort_name = found.sort_name
-    log(f"artist {old!r} renamed to {artist.name!r}")
-    return True
-
-
-def fill_latin_name_from_musicbrainz(
-    artist: Artist, musicbrainz: MusicBrainz, log: Callable[[str], None]
-) -> bool:
-    """``fill_latin_name`` for a library artist known only as a row: one lookup with
-    aliases if ``may_need_latin_name`` (a Latin-named one costs no request). A failure
-    keeps the names (logged)."""
+def fill_latin_name(artist: Artist, musicbrainz: MusicBrainz, log: Callable[[str], None]) -> bool:
+    """Give a library artist imported before artists were named by their Latin-script
+    alias that name (``scripts/backfill_latin_artist_names.py``): if it
+    ``may_need_latin_name`` (else no request), its MusicBrainz artist is looked up with
+    its aliases and, if the artist still has the MusicBrainz name (one renamed in EP is
+    left alone), it takes the names ``artist_names`` gives: the Latin-script name, the
+    old name as original name, and the sort name only if the old one is not in Latin
+    script either. No Latin-script alias, or a failed lookup (logged), keeps the names.
+    ``log`` is told of a rename ("artist '跡部進一' renamed to 'Shinichi Atobe'"). Credits
+    keep their credited names (they are never edited in place, ``ep.credits``). Returns
+    whether the artist was renamed."""
     if artist.mbid is None or not may_need_latin_name(artist):
         return False
     try:
@@ -463,23 +420,15 @@ def fill_latin_name_from_musicbrainz(
     except (MusicBrainzError, ValidationError) as e:
         log(f"aliases of artist {artist.name!r} not read, name kept: {e}")
         return False
-    return fill_latin_name(artist, mb_artist.name, partial(artist_names, mb_artist, None), log)
-
-
-def fill_latin_names_of(
-    artists: Iterable[Artist],
-    musicbrainz: MusicBrainz,
-    log: Callable[[str], None],
-    looked_up: set[uuid.UUID],
-) -> None:
-    """``fill_latin_name_from_musicbrainz`` for library artists known only as rows (an
-    album imported before, whose release is not looked up again). ``looked_up``: the
-    MBIDs whose aliases were read already (left out), updated."""
-    for artist in artists:
-        if artist.mbid is None or artist.mbid in looked_up or not may_need_latin_name(artist):
-            continue
-        looked_up.add(artist.mbid)
-        fill_latin_name_from_musicbrainz(artist, musicbrainz, log)
+    names = artist_names(mb_artist, None)
+    if artist.name != mb_artist.name or names.original_name != artist.name:
+        return False
+    old = artist.name
+    artist.name, artist.original_name = names.name, names.original_name
+    if not is_latin(artist.sort_name):
+        artist.sort_name = names.sort_name
+    log(f"artist {old!r} renamed to {artist.name!r}")
+    return True
 
 
 def credited_as(artist: Artist, credited_name: str) -> str:
@@ -528,14 +477,10 @@ class _ArtistResolver:
         session: Session,
         given: Mapping[uuid.UUID, Artist | None],
         musicbrainz: MusicBrainz | None = None,
-        log: Callable[[str], None] | None = None,
     ) -> None:
         self.session = session
         self.given = given
         self.musicbrainz = musicbrainz
-        self.log = log or (lambda message: logger.info("%s", message))
-        # Artists ``_fill_latin_name`` looked at (one aliases lookup each at most).
-        self.named: set[uuid.UUID] = set()
         self.resolved: dict[uuid.UUID, Artist] = {}
 
     def credit(self, parts: Sequence[MBArtistCreditPart]) -> ArtistCredit:
@@ -556,28 +501,8 @@ class _ArtistResolver:
             artist = self._match_or_create(mb_artist)
         elif artist.mbid is None:
             artist.mbid = mb_artist.id
-        elif mb_artist.id not in self.given:
-            self._fill_latin_name(artist, mb_artist)
         self.resolved[mb_artist.id] = artist
         return artist
-
-    def fill_latin_names(self, mb_artists: Iterable[MBArtist]) -> None:
-        """``fill_latin_name`` for the library artists with these MBIDs (not given: the
-        caller decides about those), whether the import credits them or not."""
-        wanted = {a.id: a for a in mb_artists if a.id not in self.given}
-        if not wanted:
-            return
-        rows = self.session.exec(select(Artist).where(col(Artist.mbid).in_(wanted)))
-        for artist in rows:
-            assert artist.mbid is not None
-            self._fill_latin_name(artist, wanted[artist.mbid])
-
-    def _fill_latin_name(self, artist: Artist, mb_artist: MBArtist) -> None:
-        if mb_artist.id in self.named:
-            return
-        self.named.add(mb_artist.id)
-        names = partial(artist_names, mb_artist, self.musicbrainz)
-        fill_latin_name(artist, mb_artist.name, names, self.log)
 
     def _match_or_create(self, mb_artist: MBArtist) -> Artist:
         """A confident match without MBID (which gains it; not for a given artist), else
@@ -615,6 +540,5 @@ def import_artist(
 ) -> Artist:
     """The library artist for a MusicBrainz artist: the row with its MBID, a confident
     match without MBID (which gains it), or a new artist (named as ``artist_names``
-    says); a library artist still named in another script by MusicBrainz is renamed
-    (``fill_latin_name``). Flushes nothing."""
+    says). Flushes nothing."""
     return _ArtistResolver(session, {}, musicbrainz).artist(mb_artist)

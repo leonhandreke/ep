@@ -83,8 +83,6 @@ class JobContext:
         # by normalised name (None: not found); no more lookups once one failed.
         self.mb_artists: dict[str, MBArtist | None] = {}
         self.mb_artist_lookups = True
-        # Artists whose aliases this run read (``_name_mb_artist``): not asked again.
-        self.mb_aliases_read: set[uuid.UUID] = set()
         self.in_transaction = False
         # Undo actions for files written in the apply transaction (run if it fails).
         self.rollback_actions: list[Callable[[], None]] = []
