@@ -21,8 +21,10 @@ EP/                   the app target
                       drop stale failures, report); allPages (every page of a paged list)
   Design/             Tokens.swift (all colours, fonts, sizes), ColumnGrid layout, RowAlignment
     Components/       what several features share: ColumnHeader, ColumnMessage, DelayedSkeleton,
+                      ColumnList (ColumnContent: skeleton / failure / empty text / list by load
+                      phase; columnList, columnRow: a list column's List and row setup),
                       RowForeground, ListSelection (shownSelection, softSelection), HoverRowStyle,
-                      SmallBorderedButtonStyle, FlowLayout
+                      SmallBorderedButtonStyle, FlowLayout, HairlineDivider
   Settings/           AppSettings (UserDefaults + launch overrides), Settings window,
                       WatchFolders (/watch-dirs) and the "Watch a folder…" panel
   Shell/              main window: WindowModel (per window: its stores, sheet, prompt, search
