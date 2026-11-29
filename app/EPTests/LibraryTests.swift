@@ -1,47 +1,25 @@
 import EPAPI
 import Foundation
 import HTTPTypes
+import OpenAPIRuntime
 import Testing
 
 @testable import EP
 
-/// Answers by path (without the query) from a table of JSON bodies; 404 otherwise. A
-/// JSON array is a whole list: its length is the `X-Total-Count`.
-nonisolated func routed(_ routes: [String: String]) -> StubTransport {
-    StubTransport { request in
-        let path = request.path?.split(separator: "?").first.map(String.init) ?? ""
-        guard let json = routes[path] else {
-            return (HTTPResponse(status: .notFound, headerFields: [.contentType: "application/json"]), nil)
-        }
-        let list = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [Any]
-        return (jsonResponse(total: list?.count), Data(json.utf8))
-    }
-}
-
-/// A 200 JSON response, with `X-Total-Count` for a page of a list.
-nonisolated func jsonResponse(total: Int? = nil) -> HTTPResponse {
-    var fields: HTTPFields = [.contentType: "application/json"]
-    if let total { fields[HTTPField.Name("X-Total-Count")!] = String(total) }
-    return HTTPResponse(status: .ok, headerFields: fields)
-}
-
 /// A paged list of artists: `names` in order, answered a page (`limit`/`offset` of the
 /// request) at a time; `/artists/position` from `position` (path query → JSON).
-nonisolated func pagedArtists(_ names: [String], position: [String: String] = [:]) -> StubTransport {
-    StubTransport { request in
-        let url = URLComponents(string: request.path ?? "")!
-        let query = Dictionary(uniqueKeysWithValues: (url.queryItems ?? []).map { ($0.name, $0.value ?? "") })
-        if url.path == "/artists/position" {
-            let key = url.query ?? ""
-            guard let json = position.first(where: { key.contains($0.key) })?.value else {
-                return (HTTPResponse(status: .notFound, headerFields: [.contentType: "application/json"]), nil)
-            }
-            return (jsonResponse(), Data(json.utf8))
+nonisolated func pagedArtists(_ names: [String], position: [String: String] = [:]) -> StubServer {
+    StubServer()
+        .on("/artists/position") { request in
+            let key = URLComponents(string: request.target)?.query ?? ""
+            guard let json = position.first(where: { key.contains($0.key) })?.value else { return .notFound }
+            return .json(json)
         }
-        let offset = Int(query["offset"] ?? "0")!, limit = Int(query["limit"] ?? "100")!
-        let page = names.enumerated().dropFirst(offset).prefix(limit).map { LibraryFixtures.artist("a\($0)", $1) }
-        return (jsonResponse(total: names.count), Data("[\(page.joined(separator: ","))]".utf8))
-    }
+        .on("/artists") { request in
+            let offset = Int(request.query("offset") ?? "0")!, limit = Int(request.query("limit") ?? "100")!
+            let page = names.enumerated().dropFirst(offset).prefix(limit).map { LibraryFixtures.artist("a\($0)", $1) }
+            return .json("[\(page.joined(separator: ","))]", total: names.count)
+        }
 }
 
 /// JSON for the generated types, with only the fields a test cares about varying.
@@ -93,26 +71,26 @@ nonisolated enum LibraryFixtures {
 
 private typealias F = LibraryFixtures
 
-private func connection(_ transport: StubTransport) -> ServerConnection {
+private func connection(_ transport: some ClientTransport) -> ServerConnection {
     ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: transport)
 }
 
-private func queries(_ transport: StubTransport, path: String) -> [String] {
-    transport.requests.compactMap(\.request.path).filter { $0.hasPrefix(path + "?") || $0 == path }
+private func queries(_ server: StubServer, path: String) -> [String] {
+    server.requests.map(\.target).filter { $0.hasPrefix(path + "?") || $0 == path }
 }
 
 @Suite(.timeLimit(.minutes(1)))
 struct ArtistListTests {
     @Test func filterIsDebouncedAndOnlyTheLastQueryRuns() async throws {
-        let transport = routed(["/artists": "[\(F.artist("a1", "Björk"))]"])
-        let list = ArtistList(connection: connection(transport), debounce: .milliseconds(50))
+        let server = StubServer(["/artists": "[\(F.artist("a1", "Björk"))]"])
+        let list = ArtistList(connection: connection(server), debounce: .milliseconds(50))
 
         list.setFilter("b")
         list.setFilter("bj")
         list.setFilter("bjo")
         await list.pendingLoad?.value
 
-        let sent = queries(transport, path: "/artists")
+        let sent = queries(server, path: "/artists")
         #expect(sent.count == 1)
         #expect(sent.first?.contains("q=bjo") == true)
         #expect(list.artist(at: 0)?.name == "Björk")
@@ -121,8 +99,8 @@ struct ArtistListTests {
     }
 
     @Test func theTotalGivesEveryRowAndARowLoadsItsPage() async throws {
-        let transport = pagedArtists(["A", "B", "C", "D", "E"])
-        let list = ArtistList(connection: connection(transport), pageSize: 2)
+        let server = pagedArtists(["A", "B", "C", "D", "E"])
+        let list = ArtistList(connection: connection(server), pageSize: 2)
         list.reload()
         await list.pendingLoad?.value
         #expect(list.total == 5)
@@ -133,12 +111,12 @@ struct ArtistListTests {
         await list.pendingLoad?.value
         #expect(list.artist(at: 4)?.name == "E")
         #expect(list.artist(at: 2) == nil)  // only the page that was needed
-        #expect(queries(transport, path: "/artists").count == 2)
+        #expect(queries(server, path: "/artists").count == 2)
     }
 
     @Test func aFailedReloadKeepsWhatIsShown() async throws {
-        let transport = routed(["/artists": "[\(F.artist("a1", "Björk"))]"])
-        let list = ArtistList(connection: connection(transport))
+        let server = StubServer(["/artists": "[\(F.artist("a1", "Björk"))]"])
+        let list = ArtistList(connection: connection(server))
         list.reload()
         await list.pendingLoad?.value
 
@@ -152,8 +130,8 @@ struct ArtistListTests {
 
     @Test func typeToSelectAsksTheServerAndLoadsThatPage() async throws {
         let names = ["Arca", "Autechre", "Beatles, The", "Björk", "Can"]
-        let transport = pagedArtists(names, position: ["sort_name=bjo": #"{"offset": 3, "id": "a3"}"#])
-        let list = ArtistList(connection: connection(transport), pageSize: 2)
+        let server = pagedArtists(names, position: ["sort_name=bjo": #"{"offset": 3, "id": "a3"}"#])
+        let list = ArtistList(connection: connection(server), pageSize: 2)
         list.reload()
         await list.pendingLoad?.value
 
@@ -164,8 +142,8 @@ struct ArtistListTests {
 
     @Test func revealLoadsThePageOfAnArtistBeyondTheLoadedOnes() async throws {
         let names = ["A", "B", "C", "D", "E"]
-        let transport = pagedArtists(names, position: ["id=a4": #"{"offset": 4, "id": "a4"}"#])
-        let list = ArtistList(connection: connection(transport), pageSize: 2)
+        let server = pagedArtists(names, position: ["id=a4": #"{"offset": 4, "id": "a4"}"#])
+        let list = ArtistList(connection: connection(server), pageSize: 2)
         list.setFilter("x")
         list.setIncludeRadioOnly(true)
         await list.pendingLoad?.value
@@ -173,7 +151,7 @@ struct ArtistListTests {
         #expect(await list.reveal("a1") == 1)  // loaded: no request
         #expect(await list.reveal("a4") == 4)
         #expect(list.artist(at: 4)?.id == "a4")
-        let lookups = queries(transport, path: "/artists/position")
+        let lookups = queries(server, path: "/artists/position")
         #expect(lookups.count == 1)
         // The same list as shown: filter and radio-only toggle.
         #expect(lookups.first?.contains("q=x") == true && lookups.first?.contains("include_radio_only=true") == true)
@@ -205,8 +183,8 @@ struct LibraryBrowserTests {
     ]
 
     @Test func selectionLoadsLeftToRight() async throws {
-        let transport = routed(Self.routes)
-        let browser = LibraryBrowser(connection: connection(transport))
+        let server = StubServer(Self.routes)
+        let browser = LibraryBrowser(connection: connection(server))
 
         browser.select(artist: "a1")
         await browser.settle()
@@ -230,14 +208,14 @@ struct LibraryBrowserTests {
     }
 
     @Test func aFeaturedArtistListsTheAlbumsItAppearsOn() async throws {
-        let transport = routed(
+        let server = StubServer(
             Self.routes.merging([
                 "/artists/a2": F.artistDetail("a2", "Rhye", releaseGroups: 0, appearances: 1),
                 "/artists/a2/release-groups": "[]",
                 "/artists/a2/appearances": "[\(F.releaseGroup("g1", "Homogenic", artist: "a1"))]",
             ]) { $1 }
         )
-        let browser = LibraryBrowser(connection: connection(transport))
+        let browser = LibraryBrowser(connection: connection(server))
 
         browser.select(artist: "a2")
         await browser.settle()
@@ -251,13 +229,13 @@ struct LibraryBrowserTests {
         browser.select(artist: "a1")
         await browser.settle()
         #expect(browser.appearances.isEmpty)
-        #expect(queries(transport, path: "/artists/a1/appearances").isEmpty)
+        #expect(queries(server, path: "/artists/a1/appearances").isEmpty)
     }
 
     @Test func historyGoesBackAndForwardAndForgetsForwardOnANewPath() async throws {
-        let transport = routed(Self.routes)
+        let server = StubServer(Self.routes)
         var now = ContinuousClock.now
-        let browser = LibraryBrowser(connection: connection(transport), clock: { now })
+        let browser = LibraryBrowser(connection: connection(server), clock: { now })
 
         browser.select(artist: "a1")
         now += .seconds(2)
@@ -283,12 +261,12 @@ struct LibraryBrowserTests {
 
     /// A note saved or deleted in a panel flips the icon of the rows that show it.
     @Test func aSavedNoteShowsOnItsRowsWithoutAReload() async throws {
-        let transport = routed(Self.routes)
-        let browser = LibraryBrowser(connection: connection(transport))
+        let server = StubServer(Self.routes)
+        let browser = LibraryBrowser(connection: connection(server))
         browser.select(artist: "a1")
         browser.select(album: .releaseGroup("g1"))
         await browser.settle()
-        let requests = transport.requests.count
+        let requests = server.requests.count
         let row = try #require(browser.tracks.first)
         #expect(!row.hasNote)
 
@@ -296,13 +274,13 @@ struct LibraryBrowserTests {
         browser.setHasNote(true, for: EntityRef(type: .releaseGroup, id: "g1"))
         #expect(browser.tracks.first?.hasNote == true)
         #expect(browser.releaseGroups.first { $0.id == "g1" }?.hasNote == true)
-        #expect(transport.requests.count == requests)
+        #expect(server.requests.count == requests)
     }
 
     /// One history per window across both views: Back from the Library after following a
     /// link out of the Radio view returns to the Radio view where it was.
     @Test func backReturnsToTheRadioViewALinkWasFollowedFrom() async throws {
-        let connection = connection(routed(Self.routes))
+        let connection = connection(StubServer(Self.routes))
         let navigation = WindowNavigation()
         let browser = LibraryBrowser(connection: connection, navigation: navigation)
         let radio = RadioBrowser(connection: connection, navigation: navigation)
@@ -350,7 +328,7 @@ struct LibraryBrowserTests {
         var routes = Self.routes
         routes["/recordings/r1"] = onAlbum
         routes["/recordings/r2"] = loose
-        let browser = LibraryBrowser(connection: connection(routed(routes)))
+        let browser = LibraryBrowser(connection: connection(StubServer(routes)))
 
         #expect(
             try await browser.resolve(.track("t1")) == .init(artistID: "a1", album: .releaseGroup("g1"), trackID: "t1"))
@@ -368,16 +346,9 @@ struct LibraryBrowserTests {
     }
 
     @Test func aFailedNavigationLeavesTheLocationAndReportsUnreachable() async throws {
-        let transport = StubTransport { request in
-            if request.path == "/server" {
-                return (
-                    HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]),
-                    Data(Fixtures.server.utf8)
-                )
-            }
-            throw URLError(.cannotConnectToHost)
-        }
-        let connection = connection(transport)
+        let server = StubServer(["/server": Fixtures.server])
+        server.fallback = { _ in throw URLError(.cannotConnectToHost) }
+        let connection = connection(server)
         await connection.connect()
         let browser = LibraryBrowser(connection: connection)
 
