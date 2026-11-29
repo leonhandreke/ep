@@ -34,7 +34,7 @@ private struct PlaylistsColumn: View {
                     window?.askPlaylistName(PlaylistNamePrompt(purpose: .create(adding: nil)))
                 } label: {
                     Image(systemName: "plus")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(Typography.glyphButton)
                         .foregroundStyle(Palette.text2)
                         .frame(width: 22, height: 22)
                         .contentShape(Rectangle())
@@ -119,7 +119,7 @@ private struct PlaylistRow: View {
         let colors = RowForeground(emphasized: emphasized)
         TextRow(spacing: 8) {
             Image(systemName: "music.note.list")
-                .font(.system(size: 11))
+                .font(Typography.glyphMeta)
                 .foregroundStyle(colors.tertiary)
                 .centeredOnText()
                 .accessibilityHidden(true)

@@ -161,7 +161,7 @@ private struct PlaylistChip: View {
             .accessibilityIdentifier(id)
             Button(action: remove) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(Typography.glyphMini)
                     .foregroundStyle(Palette.text3)
                     .frame(width: 18, height: 18)
                     .contentShape(Circle())
