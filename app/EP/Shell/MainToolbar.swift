@@ -57,7 +57,7 @@ private struct SearchFieldButton: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 12))
+                .font(Typography.glyphSmall)
                 .foregroundStyle(Palette.text3)
             Text("Search")
                 .font(Typography.body)
