@@ -70,16 +70,14 @@ struct ReleaseGroupsColumn: View {
                         .tag(AlbumSelection.releaseGroup(group.id))
                         .softSelection(soft(.releaseGroup(group.id)), radius: Radius.rowLarge)
                         .id(AlbumSelection.releaseGroup(group.id))
-                        .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))
-                        .listRowSeparator(.hidden)
+                        .columnRow(leading: 6, trailing: 6)
                 }
                 if artist.counts.looseRecordings > 0 {
                     LooseTracksRow(count: artist.counts.looseRecordings, emphasized: emphasized(.looseTracks))
                         .tag(AlbumSelection.looseTracks)
                         .softSelection(soft(.looseTracks), radius: Radius.rowLarge)
                         .id(AlbumSelection.looseTracks)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))
-                        .listRowSeparator(.hidden)
+                        .columnRow(leading: 6, trailing: 6)
                 }
                 if !browser.appearances.isEmpty {
                     Section {
@@ -88,8 +86,7 @@ struct ReleaseGroupsColumn: View {
                                 .tag(AlbumSelection.releaseGroup(group.id))
                                 .softSelection(soft(.releaseGroup(group.id)), radius: Radius.rowLarge)
                                 .id(AlbumSelection.releaseGroup(group.id))
-                                .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))
-                                .listRowSeparator(.hidden)
+                                .columnRow(leading: 6, trailing: 6)
                         }
                     } header: {
                         Text("Appears on")
@@ -101,18 +98,10 @@ struct ReleaseGroupsColumn: View {
                     }
                 }
             }
-            .listStyle(.inset)
-            .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, RowHeight.releaseGroup)
-            .focused(focus, equals: .releaseGroups)
-            .onKeyPress(.leftArrow) {
-                moveLeft()
-                return .handled
-            }
-            .onKeyPress(.rightArrow) {
-                moveRight()
-                return .handled
-            }
+            .columnList(
+                rowHeight: RowHeight.releaseGroup, focus: focus, equals: .releaseGroups, moveLeft: moveLeft,
+                moveRight: moveRight
+            )
             .contextMenu(forSelectionType: AlbumSelection.self) { selection in
                 if let id = selection.first?.releaseGroupID,
                     let group = (browser.releaseGroups + browser.appearances).first(where: { $0.id == id })
