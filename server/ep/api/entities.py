@@ -1,5 +1,8 @@
 """Entities of mixed types as ``EntityRead`` (search hits, link targets, backlinks,
-tagged entities), and finding an entity named in a path by MBID or ID."""
+tagged entities), and finding an entity named in a path by MBID or ID (404 if none).
+
+This is the API half: the lookups, type tables and link references themselves are in
+``ep.entities``, which knows nothing of responses."""
 
 import uuid
 from collections.abc import Iterable

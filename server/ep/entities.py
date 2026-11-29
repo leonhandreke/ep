@@ -4,6 +4,9 @@ A link (``[[type:uuid|...]]``, ``/resolve/{type}/{uuid}``, ``/notes/{type}/{uuid
 names an entity by its MBID if it has one, else by its internal ID; a release group
 is also found by the MBID of its release. Radio shows and episodes have internal IDs
 only.
+
+This is the domain half: the models, lookups and link references. ``ep.api.entities``
+is the API half, which turns the entities found here into ``EntityRead`` responses.
 """
 
 import uuid
