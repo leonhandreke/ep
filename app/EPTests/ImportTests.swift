@@ -288,6 +288,18 @@ struct ImportStoreTests {
         #expect(server.count("* /imports/j2/cancel") == 1)
         store.stop()
     }
+
+    @Test func jobTimesSayTodayAndYesterdayAsTheSystemDoes() throws {
+        let now = Date.now
+        let today = Format.time(now, now: now)
+        #expect(today.contains(now.formatted(date: .omitted, time: .shortened)))
+        let yesterday = try #require(Calendar.current.date(byAdding: .day, value: -1, to: now))
+        #expect(
+            Format.time(yesterday, now: now)
+                != Format.time(yesterday, now: now.addingTimeInterval(86_400 * 3)))
+        let older = try #require(Calendar.current.date(byAdding: .day, value: -10, to: now))
+        #expect(Format.time(older, now: now) == older.formatted(.dateTime.day().month(.abbreviated)))
+    }
 }
 
 @MainActor
@@ -512,5 +524,44 @@ struct ReviewModelTests {
         let answered = try #require(store.answered["j1"])
         #expect(answered.map(\.id) == ["uncertain_recording:ep#4"])
         #expect(ReviewModel.answerTitle(for: answered[0]) == "New recording")
+    }
+
+    @Test func anIncomingTrackWithItsFileThereCanBePreviewed() async throws {
+        let withMedium = ImportFixtures.radioProposal.replacingOccurrences(
+            of: #"{"media": []"#,
+            with:
+                #"{"media": [{"key": "ep", "path": "/library/_work/ep.opus", "managed": true, "origin": null, "download": true, "media_type": "audio/ogg", "codec": "opus", "duration_ms": 7200000, "size": null, "sha256": null, "sample_rate": null, "bit_depth": null, "bit_rate": null, "channels": null}]"#
+        )
+        let job = try JSONDecoder.iso8601Fractional.decode(
+            Components.Schemas.ImportJobRead.self,
+            from: Data(
+                ImportFixtures.read(
+                    "j1", state: "needs_review", proposal: withMedium,
+                    streamURLs: #"{"ep#1": "/imports/j1/stream?track_key=ep%231"}"#
+                ).utf8))
+        let rows = ReviewModel.rows(for: job)
+        let first = try #require(rows.first { $0.id == "uncertain_recording:ep#1" })
+        #expect(
+            first.preview
+                == .init(
+                    streamPath: "/imports/j1/stream?track_key=ep%231", mediaType: "audio/ogg", startMS: 602_000,
+                    endMS: nil))
+
+        let without = try JSONDecoder.iso8601Fractional.decode(
+            Components.Schemas.ImportJobRead.self,
+            from: Data(ImportFixtures.read("j1", state: "needs_review", proposal: ImportFixtures.radioProposal).utf8))
+        #expect(ReviewModel.rows(for: without).allSatisfy { $0.preview == nil })
+
+        let engine = StubEngine()
+        let preview = ReviewPreview { engine }
+        let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, retryDelays: [])
+        let firstPreview = try #require(first.preview)
+        let url = try #require(connection.url(firstPreview.streamPath))
+        #expect(url.absoluteString == "http://ep.test/imports/j1/stream?track_key=ep%231")
+        preview.toggle(try #require(first.preview), rowID: first.id, url: url)
+        for _ in 0..<50 where !engine.playing { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(engine.playing && engine.loads.first?.seconds == 602 && preview.rowID == first.id)
+        preview.toggle(try #require(first.preview), rowID: first.id, url: url)
+        #expect(!engine.playing && preview.rowID == nil)
     }
 }

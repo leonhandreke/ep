@@ -343,6 +343,18 @@ struct PlayerTests {
         #expect(player.subtitle == "Björk — Homogenic")
         #expect(player.queue.count == 2)
     }
+
+    @Test func theVolumeIsRememberedAcrossLaunches() throws {
+        let suite = "ep.tests.volume.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let connection = ServerConnection(
+            serverURL: URL(string: "http://ep.test")!, transport: StubTransport(json: "{}"))
+        Player(connection: connection, engine: StubEngine(), defaults: defaults).volume = 0.4
+        let engine = StubEngine()
+        let player = Player(connection: connection, engine: engine, defaults: defaults)
+        #expect(player.volume == 0.4 && engine.volume == 0.4)
+    }
 }
 
 @MainActor

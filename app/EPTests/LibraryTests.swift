@@ -399,3 +399,19 @@ struct TrackRowTests {
         #expect(Format.duration(ms: 3_723_000) == "1:02:03")
     }
 }
+
+/// The first launch: nothing in the library and no radio (the main window's empty state).
+@Suite(.timeLimit(.minutes(1)))
+struct EmptyLibraryTests {
+    @Test func anEmptyServerIsAnEmptyLibrary() throws {
+        let decode = { (json: String) in
+            try JSONDecoder().decode(Components.Schemas.LibraryCountsRead.self, from: Data(json.utf8))
+        }
+        let empty =
+            #"{"artists": 0, "radio_only_artists": 0, "release_groups": 0, "recordings": 0, "tracks": 0, "radio_shows": 0, "radio_episodes": 0}"#
+        #expect(try decode(empty).isEmptyLibrary)
+        #expect(
+            try !decode(empty.replacingOccurrences(of: #""radio_shows": 0"#, with: #""radio_shows": 1"#)).isEmptyLibrary
+        )
+    }
+}

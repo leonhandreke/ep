@@ -51,4 +51,30 @@ struct ServerConnectionTests {
         await connection.connect()
         #expect(!connection.isConnected)
     }
+
+    @Test func retriesWaitLongerUpToTheLastDelay() {
+        let delays: [Duration] = [.seconds(5), .seconds(10), .seconds(30)]
+        let waits = (0...5).map { ServerConnection.retryDelay(afterFailures: $0, delays: delays) }
+        #expect(waits == [nil, .seconds(5), .seconds(10), .seconds(30), .seconds(30), .seconds(30)])
+        #expect(ServerConnection.retryDelay(afterFailures: 1, delays: []) == nil)
+    }
+
+    @Test func anUnreachableServerIsTriedAgainUntilItAnswers() async throws {
+        let up = Mutex(false)
+        let transport = StubTransport { _ in
+            guard up.withLock({ $0 }) else { throw URLError(.cannotConnectToHost) }
+            return (
+                HTTPResponse(status: .ok, headerFields: [.contentType: "application/json"]), Data(Fixtures.server.utf8)
+            )
+        }
+        let connection = ServerConnection(
+            serverURL: URL(string: "http://ep.test")!, transport: transport, retryDelays: [.milliseconds(50)])
+
+        await connection.connect()
+        #expect(connection.isOffline && connection.retryAt != nil)
+        up.withLock { $0 = true }
+        for _ in 0..<100 where !connection.isConnected { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(connection.isConnected && !connection.isOffline && connection.retryAt == nil)
+        #expect(transport.requests.count >= 2)
+    }
 }
