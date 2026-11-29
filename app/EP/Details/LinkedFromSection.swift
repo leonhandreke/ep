@@ -146,7 +146,7 @@ private struct RadioAppearanceRow: View {
         HStack(spacing: 8) {
             Button(action: play) {
                 Image(systemName: "play.fill")
-                    .font(.system(size: 9))
+                    .font(Typography.glyphPlaying)
                     .foregroundStyle(Palette.text2)
                     .frame(width: 24, height: 24)
                     .overlay(Circle().strokeBorder(Palette.line))
