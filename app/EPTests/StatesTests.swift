@@ -44,14 +44,14 @@ struct StatesTests {
     @Test func watchedFoldersAreAddedChangedAndRemovedOnTheServer() async throws {
         let enabled = Self.folder.replacingOccurrences(of: #""enabled": true"#, with: #""enabled": false"#)
             .replacingOccurrences(of: #""idle""#, with: #""paused""#)
-        let transport = SequenceTransport([
-            "/server": [(.ok, Fixtures.server)],
-            "/watch-dirs": [(.ok, "[]")],
-            "POST /watch-dirs": [(.created, Self.folder), (.conflict, #"{"detail": "watched already"}"#)],
-            "PATCH /watch-dirs/w1": [(.ok, enabled)],
-            "DELETE /watch-dirs/w1": [(.noContent, "")],
+        let server = StubServer([
+            "/server": (.ok, Fixtures.server),
+            "/watch-dirs": (.ok, "[]"),
+            "PATCH /watch-dirs/w1": (.ok, enabled),
+            "DELETE /watch-dirs/w1": (.noContent, ""),
         ])
-        let folders = WatchFolders(connection: await stubConnection(transport.stub))
+        server.on("POST /watch-dirs", replies: [(.created, Self.folder), (.conflict, #"{"detail": "watched already"}"#)])
+        let folders = WatchFolders(connection: await stubConnection(server))
         await folders.load()
         #expect(folders.isLoaded && folders.folders.isEmpty)
 
@@ -65,7 +65,7 @@ struct StatesTests {
         #expect(!paused.enabled && paused.statusText() == "paused")
         await folders.remove("w1")
         #expect(folders.folders.isEmpty && folders.error == nil)
-        let body = try #require(transport.stub.requests.first { $0.request.method == .post }?.body)
+        let body = try #require(server.requests.first { $0.method == .post }?.body)
         #expect(try JSONSerialization.jsonObject(with: body) as? NSDictionary == ["path": "/Users/x/Music/Library"])
     }
 
