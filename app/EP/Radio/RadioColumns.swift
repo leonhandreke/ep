@@ -374,7 +374,7 @@ private struct TracklistRow: View {
             TextRow(spacing: 4) {
                 if isPlaying {
                     Image(systemName: "chart.bar.fill")
-                        .font(.system(size: 9))
+                        .font(Typography.glyphPlaying)
                         .centeredOnText()
                         .accessibilityHidden(true)
                 }
@@ -443,7 +443,7 @@ private struct TracklistRow: View {
                         OpenTarget(entity: ref), newWindow: NSEvent.modifierFlags.contains([.command, .option]))
                 } label: {
                     Image(systemName: "link")
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(Typography.glyphAction)
                         .foregroundStyle(emphasized ? Palette.selText : Palette.accent)
                         .frame(width: 16, height: 16)
                         .contentShape(Rectangle())
