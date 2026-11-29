@@ -42,9 +42,9 @@ struct PlayStateIcon: View {
             }
             .frame(width: 11, height: 5)
         case .radioExcerpt:
-            Image(systemName: "dot.radiowaves.left.and.right").font(.system(size: 10, weight: .medium))
+            Image(systemName: "dot.radiowaves.left.and.right").font(Typography.glyphLabel)
         case .linkOnly:
-            Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .semibold))
+            Image(systemName: "arrow.up.right").font(Typography.glyphMini)
         case .noSource:
             // Dashed circle, r4.
             Circle().stroke(style: StrokeStyle(lineWidth: 1.2, dash: [2, 2])).frame(width: 8, height: 8)

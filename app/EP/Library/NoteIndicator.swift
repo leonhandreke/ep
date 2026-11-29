@@ -8,7 +8,7 @@ struct NoteIndicator: View {
 
     var body: some View {
         Image(systemName: "note.text")
-            .font(.system(size: 11))
+            .font(Typography.glyphMeta)
             .foregroundStyle(RowForeground(emphasized: emphasized).tertiary)
             .help("Has a note")
             .accessibilityLabel("Has a note")

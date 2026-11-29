@@ -45,7 +45,7 @@ struct ArtistsColumn: View {
         HStack(spacing: 4) {
             HStack(spacing: 5) {
                 Image(systemName: "line.3.horizontal.decrease")
-                    .font(.system(size: 10, weight: .medium))
+                    .font(Typography.glyphLabel)
                     .foregroundStyle(Palette.text3)
                     .accessibilityHidden(true)
                 TextField(
@@ -91,7 +91,7 @@ struct ArtistsColumn: View {
             list.setIncludeRadioOnly(!on)
         } label: {
             Image(systemName: "dot.radiowaves.left.and.right")
-                .font(.system(size: 12, weight: .medium))
+                .font(Typography.glyphButton)
                 .foregroundStyle(on ? Palette.accent : Palette.text3)
                 .frame(width: Metrics.radioOnlyButton.width, height: Metrics.radioOnlyButton.height)
                 .background(on ? Palette.selSoft : .clear, in: RoundedRectangle(cornerRadius: Radius.filterField))

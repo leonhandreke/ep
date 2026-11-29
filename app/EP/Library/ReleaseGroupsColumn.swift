@@ -174,7 +174,7 @@ private struct LooseTracksRow: View {
                 .frame(width: Metrics.coverSmall, height: Metrics.coverSmall)
                 .overlay {
                     Image(systemName: "music.note.list")
-                        .font(.system(size: 13))
+                        .font(Typography.glyph)
                         .foregroundStyle(colors.tertiary)
                 }
                 .accessibilityHidden(true)

@@ -293,7 +293,7 @@ private struct NoPlayableBanner: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "link")
-                .font(.system(size: 13))
+                .font(Typography.glyph)
                 .foregroundStyle(Palette.text2)
                 .accessibilityHidden(true)
             Text(text)
