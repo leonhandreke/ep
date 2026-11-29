@@ -13,7 +13,8 @@ nonisolated struct LinkQuery: Equatable {
     static let maximumLength = 100
 
     static func find(in text: NSString, caret: Int, styling: NoteStyling) -> LinkQuery? {
-        guard caret <= text.length, !styling.code.contains(NSRange(location: max(caret - 1, 0), length: caret > 0 ? 1 : 0)),
+        guard caret <= text.length,
+            !styling.code.contains(NSRange(location: max(caret - 1, 0), length: caret > 0 ? 1 : 0)),
             !styling.links.contains(where: { $0.range.location < caret && caret < NSMaxRange($0.range) })
         else { return nil }
         let open = unichar(UInt8(ascii: "[")), close = unichar(UInt8(ascii: "]"))

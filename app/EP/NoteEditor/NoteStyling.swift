@@ -72,7 +72,8 @@ nonisolated struct NoteStyling: Equatable {
                 blocks.append(
                     Span(
                         kind: .heading(level: min(level, 3)),
-                        range: NSRange(location: NSMaxRange(marker), length: NSMaxRange(line.content) - NSMaxRange(marker))
+                        range: NSRange(
+                            location: NSMaxRange(marker), length: NSMaxRange(line.content) - NSMaxRange(marker))
                     ))
                 addSyntax(marker, revealedBy: line.content)
             } else if let match = Self.quote.firstMatch(in: content, range: local) {
@@ -81,7 +82,9 @@ nonisolated struct NoteStyling: Equatable {
             } else if let match = Self.listItem.firstMatch(in: content, range: local) {
                 blocks.append(Span(kind: .listItem, range: line.content))
                 let marker = shifted(match.range(at: 2))
-                if (text.substring(with: marker) as NSString).length == 1, !Self.isDigit(text.character(at: marker.location)) {
+                if (text.substring(with: marker) as NSString).length == 1,
+                    !Self.isDigit(text.character(at: marker.location))
+                {
                     syntax.append(Span(kind: .bullet, range: marker))
                 } else {
                     syntax.append(Span(kind: .marker, range: marker))
@@ -96,7 +99,8 @@ nonisolated struct NoteStyling: Equatable {
             let inner = NSRange(location: span.location + ticks, length: max(span.length - 2 * ticks, 0))
             inline.append(Span(kind: .inlineCode, range: inner))
             addSyntax(NSRange(location: span.location, length: ticks), revealedBy: span)
-            addSyntax(NSRange(location: NSMaxRange(inner), length: span.length - ticks - inner.length), revealedBy: span)
+            addSyntax(
+                NSRange(location: NSMaxRange(inner), length: span.length - ticks - inner.length), revealedBy: span)
             taken.append(span)
         }
 
@@ -123,12 +127,15 @@ nonisolated struct NoteStyling: Equatable {
             let label = match.range(at: 1)
             linkSpans.append(Span(kind: .webLink(url: text.substring(with: match.range(at: 2))), range: label))
             addSyntax(NSRange(location: range.location, length: 1), revealedBy: range)
-            addSyntax(NSRange(location: NSMaxRange(label), length: NSMaxRange(range) - NSMaxRange(label)), revealedBy: range)
+            addSyntax(
+                NSRange(location: NSMaxRange(label), length: NSMaxRange(range) - NSMaxRange(label)), revealedBy: range)
             taken.append(range)
         }
 
         // Emphasis: may contain links and code, but not start or end inside them.
-        for (pattern, kind, marker) in [(Self.bold, Kind.bold, 2), (Self.italicStar, .italic, 1), (Self.italicUnderscore, .italic, 1)] {
+        for (pattern, kind, marker) in [
+            (Self.bold, Kind.bold, 2), (Self.italicStar, .italic, 1), (Self.italicUnderscore, .italic, 1),
+        ] {
             for match in pattern.matches(in: text as String, range: whole) {
                 let range = match.range
                 guard !code.isInBlock(range.location), !NoteLinks.isEscaped(text, at: range.location),
@@ -168,8 +175,10 @@ nonisolated struct NoteStyling: Equatable {
     private static let listItem = try! NSRegularExpression(pattern: #"^([ \t]*)([-*+]|\d{1,9}[.)])[ \t]+"#)
     private static let webLink = try! NSRegularExpression(pattern: #"(?<!\[)\[([^\[\]\n]+)\]\(([^()\s]+)\)"#)
     private static let bold = try! NSRegularExpression(pattern: #"(\*\*|__)(?=\S)(.+?)(?<=\S)\1"#)
-    private static let italicStar = try! NSRegularExpression(pattern: #"(?<![*\\])\*(?=[^\s*])(.+?)(?<=[^\s*\\])\*(?!\*)"#)
-    private static let italicUnderscore = try! NSRegularExpression(pattern: #"(?<![\w\\])_(?=[^\s_])(.+?)(?<=[^\s_])_(?!\w)"#)
+    private static let italicStar = try! NSRegularExpression(
+        pattern: #"(?<![*\\])\*(?=[^\s*])(.+?)(?<=[^\s*\\])\*(?!\*)"#)
+    private static let italicUnderscore = try! NSRegularExpression(
+        pattern: #"(?<![\w\\])_(?=[^\s_])(.+?)(?<=[^\s_])_(?!\w)"#)
 
     private static func isDigit(_ char: unichar) -> Bool { char >= 48 && char <= 57 }
 

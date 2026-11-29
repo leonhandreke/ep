@@ -100,7 +100,8 @@ final class Creator {
                             sortName: sort.isEmpty ? nil : sort, _type: artistType))
                 ).created.body.json
                 return CreatedEntity(
-                    ref: EntityRef(type: .artist, id: artist.id), title: artist.name, link: artist.link, mbid: artist.mbid)
+                    ref: EntityRef(type: .artist, id: artist.id), title: artist.name, link: artist.link,
+                    mbid: artist.mbid)
             case .album:
                 let group = try await client.createReleaseGroup(
                     body: .json(

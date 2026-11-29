@@ -363,7 +363,8 @@ nonisolated enum EBML {
             let codec = fields[codecID].map { String(decoding: $0, as: UTF8.self) } ?? ""
             let channels = fields[audio].flatMap { children($0)[EBML.channels] }.map(uint) ?? 2
             return AudioTrack(
-                number: number, codec: codec.trimmingCharacters(in: .controlCharacters), channels: Int(min(channels, 64)))
+                number: number, codec: codec.trimmingCharacters(in: .controlCharacters),
+                channels: Int(min(channels, 64)))
         }
         return nil
     }

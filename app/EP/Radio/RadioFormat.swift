@@ -43,7 +43,8 @@ enum RadioFormat {
         let state: String =
             switch track.state {
             case .inLibrary:
-                track.libraryPlayback != nil ? String(localized: "in library") : String(localized: "in library, no file")
+                track.libraryPlayback != nil
+                    ? String(localized: "in library") : String(localized: "in library, no file")
             case .excerptOnly: String(localized: "only this excerpt")
             case .notMatched: String(localized: "not matched")
             }

@@ -100,7 +100,8 @@ nonisolated final class PlaylistServer: @unchecked Sendable {
     /// Changes the server's playlists behind the app's back (another window, another app).
     func edit(_ change: (inout [Playlist]) -> Void) { state.withLock { change(&$0.playlists) } }
 
-    private func route(_ route: String, _ answer: @escaping @Sendable (PlaylistServer, StubServer.Request) -> Response) {
+    private func route(_ route: String, _ answer: @escaping @Sendable (PlaylistServer, StubServer.Request) -> Response)
+    {
         stub.on(route) { [weak self] request in
             guard let self else { return .notFound }
             if let status = refusal.withLock({ $0 }) { return .json(#"{"detail": "refused"}"#, status: status) }
@@ -131,7 +132,8 @@ nonisolated final class PlaylistServer: @unchecked Sendable {
             .filter { playlist in recordingID.map { id in playlist.items.contains { $0.title == id } } ?? true }
             .sorted { $0.name.lowercased() < $1.name.lowercased() }
         let lines = playlists.map { playlist in
-            Self.summary(playlist, matching: recordingID.map { id in playlist.items.filter { $0.title == id }.map(\.id) })
+            Self.summary(
+                playlist, matching: recordingID.map { id in playlist.items.filter { $0.title == id }.map(\.id) })
         }
         return "[\(lines.joined(separator: ","))]"
     }

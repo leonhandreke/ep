@@ -8,12 +8,15 @@ import Testing
 nonisolated enum EditFixtures {
     typealias F = LibraryFixtures
 
-    static let credit = #"{"id": "c1", "name": "Björk feat. Robert Wyatt", "names": [{"artist_id": "a1", "credited_name": "Björk", "join_phrase": " feat. "}, {"artist_id": "a2", "credited_name": "Robert Wyatt", "join_phrase": ""}]}"#
+    static let credit =
+        #"{"id": "c1", "name": "Björk feat. Robert Wyatt", "names": [{"artist_id": "a1", "credited_name": "Björk", "join_phrase": " feat. "}, {"artist_id": "a2", "credited_name": "Robert Wyatt", "join_phrase": ""}]}"#
 
     static let group =
         #"{"id": "g1", \#(F.stamp), "mbid": "3c1c0000-0000-0000-0000-00000000a92e", "release_mbid": null, "title": "Medúlla", "artist_credit": \#(F.credit("c0", "Björk", artists: ["a1"])), "type": "album", "date": "2004-08-30", "barcode": null, "track_count": 2, "disc_count": 1, "length_ms": 8000, "play_states": {"file": 2, "slice": 0, "radio_excerpt": 0, "file_missing": 0, "link_only": 0, "no_source": 0}, "link_kinds": [], "cover_url": null, "has_note": false, "link": "l"}"#
 
-    static func track(_ id: String, _ title: String, position: Int, credit: String = F.credit("c0", "Björk", artists: ["a1"])) -> String {
+    static func track(
+        _ id: String, _ title: String, position: Int, credit: String = F.credit("c0", "Björk", artists: ["a1"])
+    ) -> String {
         #"{"id": "\#(id)", \#(F.stamp), "release_group_id": "g1", "disc": 1, "position": \#(position), "title": null, "recording": \#(F.recording("r-" + id, title, credit: credit)), "playability": \#(F.playability("file"))}"#
     }
 
@@ -33,7 +36,9 @@ extension JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let text = try decoder.singleValueContainer().decode(String.self)
-            guard let date = try? Date(text, strategy: .iso8601.year().month().day().time(includingFractionalSeconds: true))
+            guard
+                let date = try? Date(
+                    text, strategy: .iso8601.year().month().day().time(includingFractionalSeconds: true))
             else { throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: text)) }
             return date
         }
@@ -134,8 +139,10 @@ struct EditFormTests {
 @Suite(.timeLimit(.minutes(1)))
 struct AlbumEditorTests {
     @Test func saveSendsThePatchTheChangedCreditAndTheNewOrder() async throws {
-        let tracks = "[\(E.track("t1", "Pleasure Is All Mine", position: 1)), \(E.track("t2", "Where Is the Line", position: 2))]"
-        let reordered = "[\(E.track("t2", "Where Is the Line", position: 1)), \(E.track("t1", "Pleasure Is All Mine", position: 2))]"
+        let tracks =
+            "[\(E.track("t1", "Pleasure Is All Mine", position: 1)), \(E.track("t2", "Where Is the Line", position: 2))]"
+        let reordered =
+            "[\(E.track("t2", "Where Is the Line", position: 1)), \(E.track("t1", "Pleasure Is All Mine", position: 2))]"
         let server = StubServer([
             "/server": (.ok, Fixtures.server),
             "/release-groups/g1": (.ok, E.group),
@@ -156,9 +163,10 @@ struct AlbumEditorTests {
         #expect(await editor.save())
 
         let sent = server.requests.filter { $0.method != .get }
-        #expect(sent.map { "\($0.method.rawValue) \($0.target)" } == [
-            "PATCH /release-groups/g1", "PATCH /recordings/r-t2", "PUT /release-groups/g1/track-order",
-        ])
+        #expect(
+            sent.map { "\($0.method.rawValue) \($0.target)" } == [
+                "PATCH /release-groups/g1", "PATCH /recordings/r-t2", "PUT /release-groups/g1/track-order",
+            ])
         let bodies = try sent.map { try JSONSerialization.jsonObject(with: #require($0.body)) as? NSDictionary }
         try #require(bodies.count == 3)
         #expect(bodies[0] == ["title": "Medúlla!"])
@@ -199,7 +207,9 @@ struct CreatorTests {
         let server = StubServer([
             "/server": (.ok, Fixtures.server),
             "POST /recordings": (
-                .created, LibraryFixtures.recording("r9", "Hour Logic", credit: LibraryFixtures.credit("c9", "Laurel Halo", artists: ["a9"]))
+                .created,
+                LibraryFixtures.recording(
+                    "r9", "Hour Logic", credit: LibraryFixtures.credit("c9", "Laurel Halo", artists: ["a9"]))
             ),
         ])
         let creator = Creator(kind: .recording, name: " Hour Logic ", connection: await stubConnection(server))

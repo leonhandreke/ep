@@ -211,7 +211,9 @@ private struct SourceOption: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(source.title), \(source.provenance), \(source.location)")
         .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
-        .accessibilityHint(isLink ? String(localized: "Links cannot play here") : String(localized: "Plays this source"))
+        .accessibilityHint(
+            isLink ? String(localized: "Links cannot play here") : String(localized: "Plays this source")
+        )
         .accessibilityAction(named: "Choose") {
             if source.playable { store.choose(source.source.id) }
         }

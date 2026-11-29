@@ -47,7 +47,8 @@ private struct PlaylistsColumn: View {
             content
         }
         .confirmationDialog(
-            "Delete “\(deleting?.name ?? "")”?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })
+            "Delete “\(deleting?.name ?? "")”?",
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })
         ) {
             Button("Delete Playlist", role: .destructive) {
                 guard let playlist = deleting else { return }
@@ -257,7 +258,8 @@ private struct PlaylistItemsColumn: View {
     /// Where an item is shown: an episode track in its episode, a library item in the Library.
     static func target(of item: Components.Schemas.PlaylistItemRead) -> OpenTarget? {
         if let radio = item.episodeTrack {
-            return OpenTarget(entity: EntityRef(type: .radioEpisode, id: radio.episode.id), episodeTrackID: radio.track.id)
+            return OpenTarget(
+                entity: EntityRef(type: .radioEpisode, id: radio.episode.id), episodeTrackID: radio.track.id)
         }
         return item.recording.map { OpenTarget(entity: EntityRef(type: .recording, id: $0.id)) }
     }

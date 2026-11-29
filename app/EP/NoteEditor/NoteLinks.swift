@@ -206,7 +206,8 @@ nonisolated struct Lines: Sequence {
             while end < length, text.character(at: end) != cr, text.character(at: end) != lf { end += 1 }
             var next = end
             if next < length {
-                next += (text.character(at: next) == cr && next + 1 < length && text.character(at: next + 1) == lf) ? 2 : 1
+                next +=
+                    (text.character(at: next) == cr && next + 1 < length && text.character(at: next + 1) == lf) ? 2 : 1
             }
             position = next
             return Line(

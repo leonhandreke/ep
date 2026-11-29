@@ -42,7 +42,11 @@ private struct RecordingFields: View {
     @Bindable var editor: RecordingEditor
 
     var body: some View {
-        let form = Binding { editor.form! } set: { editor.form = $0 }
+        let form = Binding {
+            editor.form!
+        } set: {
+            editor.form = $0
+        }
         VStack(alignment: .leading, spacing: 10) {
             FormRow(label: "Title") {
                 TextField("Title", text: form.title)

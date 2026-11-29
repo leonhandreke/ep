@@ -82,11 +82,13 @@ struct ReleaseGroupsColumn: View {
                 if !browser.appearances.isEmpty {
                     Section {
                         ForEach(browser.appearances, id: \.id) { group in
-                            ReleaseGroupRow(group: group, emphasized: emphasized(.releaseGroup(group.id)), showsCredit: true)
-                                .tag(AlbumSelection.releaseGroup(group.id))
-                                .softSelection(soft(.releaseGroup(group.id)), radius: Radius.rowLarge)
-                                .id(AlbumSelection.releaseGroup(group.id))
-                                .columnRow(leading: 6, trailing: 6)
+                            ReleaseGroupRow(
+                                group: group, emphasized: emphasized(.releaseGroup(group.id)), showsCredit: true
+                            )
+                            .tag(AlbumSelection.releaseGroup(group.id))
+                            .softSelection(soft(.releaseGroup(group.id)), radius: Radius.rowLarge)
+                            .id(AlbumSelection.releaseGroup(group.id))
+                            .columnRow(leading: 6, trailing: 6)
                         }
                     } header: {
                         Text("Appears on")

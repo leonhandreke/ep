@@ -42,7 +42,11 @@ private struct ArtistFields: View {
     @Bindable var editor: ArtistEditor
 
     var body: some View {
-        let form = Binding { editor.form! } set: { editor.form = $0 }
+        let form = Binding {
+            editor.form!
+        } set: {
+            editor.form = $0
+        }
         VStack(alignment: .leading, spacing: 10) {
             FormRow(label: "Name") {
                 TextField("Name", text: form.name)

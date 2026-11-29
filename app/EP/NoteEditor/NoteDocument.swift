@@ -56,7 +56,10 @@ final class NoteDocument {
     @ObservationIgnored private var saveTask: Task<Void, Never>?
     @ObservationIgnored private var debounceTask: Task<Void, Never>?
 
-    init(_ note: Components.Schemas.NoteRead, ref: EntityRef, connection: ServerConnection, debounce: Duration = .seconds(1)) {
+    init(
+        _ note: Components.Schemas.NoteRead, ref: EntityRef, connection: ServerConnection,
+        debounce: Duration = .seconds(1)
+    ) {
         self.ref = ref
         self.connection = connection
         self.debounce = debounce

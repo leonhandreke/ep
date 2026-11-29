@@ -81,13 +81,16 @@ final class NoteTextView: NSTextView {
         switch span.kind {
         case .heading(let level):
             storage.addAttribute(.font, value: NoteAttributes.heading(level), range: range)
-            storage.addAttribute(.paragraphStyle, value: NoteAttributes.headingParagraph, range: lineRange(range, in: storage))
+            storage.addAttribute(
+                .paragraphStyle, value: NoteAttributes.headingParagraph, range: lineRange(range, in: storage))
         case .quote:
             storage.addAttribute(.foregroundColor, value: NSPalette.text2, range: range)
-            storage.addAttribute(.paragraphStyle, value: NoteAttributes.quoteParagraph, range: lineRange(range, in: storage))
+            storage.addAttribute(
+                .paragraphStyle, value: NoteAttributes.quoteParagraph, range: lineRange(range, in: storage))
             storage.addAttribute(.noteDecoration, value: NoteDecoration(.quoteBar(color: NSPalette.line)), range: range)
         case .listItem:
-            storage.addAttribute(.paragraphStyle, value: NoteAttributes.listParagraph, range: lineRange(range, in: storage))
+            storage.addAttribute(
+                .paragraphStyle, value: NoteAttributes.listParagraph, range: lineRange(range, in: storage))
         case .codeBlock:
             storage.addAttribute(.font, value: NoteAttributes.code, range: range)
             storage.addAttribute(.foregroundColor, value: NSPalette.text2, range: range)
@@ -95,7 +98,8 @@ final class NoteTextView: NSTextView {
             let trait: NSFontTraitMask = span.kind == .bold ? .boldFontMask : .italicFontMask
             storage.enumerateAttribute(.font, in: range) { value, subrange, _ in
                 guard let font = value as? NSFont else { return }
-                storage.addAttribute(.font, value: NSFontManager.shared.convert(font, toHaveTrait: trait), range: subrange)
+                storage.addAttribute(
+                    .font, value: NSFontManager.shared.convert(font, toHaveTrait: trait), range: subrange)
             }
         case .inlineCode:
             storage.addAttribute(.font, value: NoteAttributes.code, range: range)
@@ -115,13 +119,16 @@ final class NoteTextView: NSTextView {
             storage.addAttribute(.kern, value: NoteAttributes.width(of: title), range: last)
             storage.addAttribute(
                 .noteDecoration,
-                value: NoteDecoration(.title(title, font: NoteAttributes.bodyFont, color: linkColor(index))), range: last)
+                value: NoteDecoration(.title(title, font: NoteAttributes.bodyFont, color: linkColor(index))),
+                range: last)
             styleLink(index, range: range, in: storage, decorate: false)
         case .webLink(let url):
             storage.addAttribute(.foregroundColor, value: NSPalette.accent, range: range)
             storage.addAttribute(.noteWebLink, value: url, range: range)
             storage.addAttribute(.toolTip, value: url, range: range)
-            if commandHeld { storage.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: range) }
+            if commandHeld {
+                storage.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: range)
+            }
         case .marker:
             storage.addAttribute(.foregroundColor, value: NSPalette.text3, range: range)
         case .hidden:
@@ -153,7 +160,8 @@ final class NoteTextView: NSTextView {
                 value: NoteDecoration(.brokenIcon(color: NSPalette.danger, width: NoteAttributes.brokenIconWidth)),
                 range: last)
         case .resolved(let target):
-            let tip = String(localized: "\(target.ref.type.kindLabel) · \(target.title) — ⌘-click to open · ⌥⌘ new window")
+            let tip = String(
+                localized: "\(target.ref.type.kindLabel) · \(target.title) — ⌘-click to open · ⌥⌘ new window")
             storage.addAttribute(.toolTip, value: tip, range: whole)
         case .unknown:
             storage.addAttribute(.toolTip, value: String(localized: "⌘-click to open · ⌥⌘ new window"), range: whole)
@@ -194,7 +202,9 @@ final class NoteTextView: NSTextView {
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
-        for area in trackingAreas where area.owner === self && area.userInfo?["note"] != nil { removeTrackingArea(area) }
+        for area in trackingAreas where area.owner === self && area.userInfo?["note"] != nil {
+            removeTrackingArea(area)
+        }
         addTrackingArea(
             NSTrackingArea(
                 rect: .zero, options: [.mouseMoved, .mouseEnteredAndExited, .activeInActiveApp, .inVisibleRect],
@@ -453,7 +463,8 @@ nonisolated final class NoteLayoutFragment: NSTextLayoutFragment {
                     let size = image.size
                     let rect = NSRect(
                         x: x + after - width + 3, y: baseline - size.height + 2, width: size.width, height: size.height)
-                    image.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+                    image.draw(
+                        in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
                 }
             case .title(let title, let font, let color):
                 draw(title, at: x, baseline: baseline, font: font, color: color)

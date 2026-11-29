@@ -71,7 +71,8 @@ struct EntitySummary: Identifiable, Hashable {
             pill = String(localized: "Artist")
         case .releaseGroup:
             parts = [subtitle, Format.year(date), releaseGroupType?.displayName]
-            pill = releaseGroupType.map { $0 == .ep || $0 == .single ? $0.displayName : String(localized: "Album") }
+            pill =
+                releaseGroupType.map { $0 == .ep || $0 == .single ? $0.displayName : String(localized: "Album") }
                 ?? String(localized: "Album")
         case .recording:
             parts = [subtitle, releaseGroupTitle, Format.duration(ms: lengthMS)]

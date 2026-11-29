@@ -75,7 +75,8 @@ struct SearchPalette: View {
                 .accessibilityIdentifier("search.tag")
             }
             PaletteTextField(
-                text: $text, placeholder: store.tag == nil ? String(localized: "Search") : String(localized: "Search in tag"),
+                text: $text,
+                placeholder: store.tag == nil ? String(localized: "Search") : String(localized: "Search in tag"),
                 onCommand: command
             )
             .frame(height: 24)

@@ -110,7 +110,8 @@ struct LinkQueryTests {
     private func query(_ body: String, caret: Int? = nil) -> LinkQuery? {
         let ns = body as NSString
         let caret = caret ?? ns.length
-        return LinkQuery.find(in: ns, caret: caret, styling: NoteStyling(ns, selection: NSRange(location: caret, length: 0)))
+        return LinkQuery.find(
+            in: ns, caret: caret, styling: NoteStyling(ns, selection: NSRange(location: caret, length: 0)))
     }
 
     @Test func findsTheTextAfterAnOpenDoubleBracket() {
@@ -216,13 +217,17 @@ struct NoteDocumentTests {
     private func document(_ body: String, at stamp: String?, server: NoteServer) async throws -> NoteDocument {
         let connection = await stubConnection(server.stub)
         let note = try JSONDecoder.ep.decode(
-            Components.Schemas.NoteRead.self, from: Data(DetailFixtures.note("artist", "a1", body: body, updatedAt: stamp).utf8))
+            Components.Schemas.NoteRead.self,
+            from: Data(DetailFixtures.note("artist", "a1", body: body, updatedAt: stamp).utf8))
         return NoteDocument(note, ref: Self.ref, connection: connection, debounce: .milliseconds(20))
     }
 
     @Test func editsAreSavedOnceAfterTheDebounceFromTheVersionTheyStartedFrom() async throws {
-        let link = #"{"range": {"start": 4, "end": 10}, "raw": "x", "target_type": "artist", "ref": "\#(uuid)", "display_text": null, "target": null}"#
-        let server = NoteServer([(.ok, DetailFixtures.note("artist", "a1", body: "Hi there", updatedAt: Self.t2, links: link))])
+        let link =
+            #"{"range": {"start": 4, "end": 10}, "raw": "x", "target_type": "artist", "ref": "\#(uuid)", "display_text": null, "target": null}"#
+        let server = NoteServer([
+            (.ok, DetailFixtures.note("artist", "a1", body: "Hi there", updatedAt: Self.t2, links: link))
+        ])
         let document = try await document("Hi", at: Self.t1, server: server)
 
         document.edit("Hi t")
@@ -309,7 +314,8 @@ struct NoteDocumentTests {
         await document.settle()
         #expect(document.status == .saved)
         let stale = try JSONDecoder.ep.decode(
-            Components.Schemas.NoteRead.self, from: Data(DetailFixtures.note("artist", "a1", body: "Old", updatedAt: Self.t1).utf8))
+            Components.Schemas.NoteRead.self,
+            from: Data(DetailFixtures.note("artist", "a1", body: "Old", updatedAt: Self.t1).utf8))
         document.apply(stale)
         #expect(document.text == "New" && document.baseUpdatedAt != nil)
     }

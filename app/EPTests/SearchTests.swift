@@ -14,13 +14,15 @@ nonisolated enum SearchFixtures {
         #"{"episode_track_id": "t7", "recording": \#(DetailFixtures.entity("recording", "r3", "Cocoon")), "start_ms": 2470000, "offset_is_estimate": false}"#
 
     /// "bjork vesp": Vespertine first, then tracks, the artist and an episode that played Cocoon.
-    static let results = "[" + [
-        hit("release_group", "g1", "Vespertine"),
-        hit("recording", "r1", "Hidden Place"),
-        hit("artist", "a1", "Björk"),
-        hit("recording", "r2", "Pagan Poetry"),
-        hit("radio_episode", "e1", "Strings only", radioMatch: radioMatch),
-    ].joined(separator: ",") + "]"
+    static let results =
+        "["
+        + [
+            hit("release_group", "g1", "Vespertine"),
+            hit("recording", "r1", "Hidden Place"),
+            hit("artist", "a1", "Björk"),
+            hit("recording", "r2", "Pagan Poetry"),
+            hit("radio_episode", "e1", "Strings only", radioMatch: radioMatch),
+        ].joined(separator: ",") + "]"
 }
 
 private typealias S = SearchFixtures

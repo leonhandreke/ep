@@ -82,7 +82,8 @@ private struct ShowsColumn: View {
                     ShowRow(show: show, emphasized: focus.wrappedValue == .shows && show.id == radio.location.showID)
                         .tag(show.id)
                         .softSelection(
-                            focus.wrappedValue != .shows && show.id == radio.location.showID, radius: Radius.rowLarge)
+                            focus.wrappedValue != .shows && show.id == radio.location.showID, radius: Radius.rowLarge
+                        )
                         .columnRow(leading: 6, trailing: 6)
                 }
             }
@@ -177,7 +178,8 @@ private struct EpisodesColumn: View {
                     .tag(episode.id)
                     .softSelection(
                         focus.wrappedValue != .episodes && episode.id == radio.location.episodeID,
-                        radius: Radius.rowLarge)
+                        radius: Radius.rowLarge
+                    )
                     .columnRow(leading: 6, trailing: 6)
                 }
             }
@@ -307,7 +309,8 @@ private struct TracklistColumn: View {
             ) {
                 ForEach(episode.tracks, id: \.id) { track in
                     TracklistRow(
-                        track: track, emphasized: focus.wrappedValue == .tracklist && track.id == radio.location.trackID,
+                        track: track,
+                        emphasized: focus.wrappedValue == .tracklist && track.id == radio.location.trackID,
                         isPlaying: track.id == playing
                     )
                     .tag(track.id)

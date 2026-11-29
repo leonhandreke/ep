@@ -230,7 +230,8 @@ final class NoteEditorCoordinator: NSObject, NSTextViewDelegate {
         guard let textView, let window = textView.window, let query = autocomplete.query, let covers else {
             return popup.hide()
         }
-        let anchor = textView.firstRect(forCharacterRange: NSRange(location: query.range.location, length: 0), actualRange: nil)
+        let anchor = textView.firstRect(
+            forCharacterRange: NSRange(location: query.range.location, length: 0), actualRange: nil)
         popup.show(
             LinkSuggestionList(model: autocomplete) { [weak self] index in
                 self?.autocomplete.select(index)
@@ -264,7 +265,8 @@ final class NoteEditorCoordinator: NSObject, NSTextViewDelegate {
         guard let query = autocomplete.query, let choice = autocomplete.choice(for: key) else { return false }
         switch choice {
         case .insert(let summary, let continueTyping):
-            insertLink(summary.link, target: LinkTarget(ref: summary.ref, title: summary.title), key: summary.linkKey,
+            insertLink(
+                summary.link, target: LinkTarget(ref: summary.ref, title: summary.title), key: summary.linkKey,
                 replacing: query, trailingSpace: continueTyping)
         case .newArtist(let name):
             createArtist(name, replacing: query)
@@ -359,9 +361,11 @@ final class NoteEditorCoordinator: NSObject, NSTextViewDelegate {
         guard let textView else { return }
         menuLink = link
         let menu = NSMenu()
-        let relink = NSMenuItem(title: String(localized: "Relink…"), action: #selector(relinkFromMenu), keyEquivalent: "")
+        let relink = NSMenuItem(
+            title: String(localized: "Relink…"), action: #selector(relinkFromMenu), keyEquivalent: "")
         let remove = NSMenuItem(
-            title: String(localized: "Remove Link, Keep Text"), action: #selector(removeLinkFromMenu), keyEquivalent: "")
+            title: String(localized: "Remove Link, Keep Text"), action: #selector(removeLinkFromMenu), keyEquivalent: ""
+        )
         relink.target = self
         remove.target = self
         relink.setAccessibilityIdentifier("noteEditor.relink")

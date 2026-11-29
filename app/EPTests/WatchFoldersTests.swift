@@ -21,7 +21,8 @@ struct WatchFoldersTests {
             "PATCH /watch-dirs/w1": (.ok, enabled),
             "DELETE /watch-dirs/w1": (.noContent, ""),
         ])
-        server.on("POST /watch-dirs", replies: [(.created, Self.folder), (.conflict, #"{"detail": "watched already"}"#)])
+        server.on(
+            "POST /watch-dirs", replies: [(.created, Self.folder), (.conflict, #"{"detail": "watched already"}"#)])
         let folders = WatchFolders(connection: await stubConnection(server))
         await folders.load()
         #expect(folders.isLoaded && folders.folders.isEmpty)

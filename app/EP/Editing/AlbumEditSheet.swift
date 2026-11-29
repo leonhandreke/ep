@@ -94,7 +94,9 @@ private struct AlbumEditBody: View {
             .dropDestination(for: URL.self) { urls, _ in
                 guard let url = urls.first else { return false }
                 return useImage(at: url)
-            } isTargeted: { dropTargeted = $0 }
+            } isTargeted: {
+                dropTargeted = $0
+            }
             .accessibilityElement()
             .accessibilityLabel("Cover — drop an image to replace")
             .accessibilityIdentifier("edit.album.cover")
@@ -125,7 +127,11 @@ private struct AlbumEditBody: View {
     // MARK: Form
 
     @ViewBuilder private var form: some View {
-        let form = Binding { editor.form! } set: { editor.form = $0 }
+        let form = Binding {
+            editor.form!
+        } set: {
+            editor.form = $0
+        }
         VStack(alignment: .leading, spacing: 10) {
             FormRow(label: "Title") {
                 TextField("Title", text: form.title)
@@ -197,7 +203,9 @@ private struct AlbumEditBody: View {
                     .padding(8)
                     .accessibilityIdentifier("edit.album.newTrack")
             }
-            if let index = editor.tracks.firstIndex(where: { $0.id == selectedTrack }), editor.tracks[index].trackID != nil {
+            if let index = editor.tracks.firstIndex(where: { $0.id == selectedTrack }),
+                editor.tracks[index].trackID != nil
+            {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Credit for track \(number(at: index)) — artists with joining text")
                         .font(Typography.secondary)
