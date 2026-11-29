@@ -214,7 +214,7 @@ letter search, non-blocking unreadable files, stale work-dir clean-up).
 
 Progress since: stage 3 (reviewed, ec5246f), a second backend round (8c40f83:
 `media_type`/`codec` on playback, Ogg and WebM in the seed), stage 4 Player (4a935a2,
-reviewed d890448). 
+reviewed d890448).
 
 Stages 5+6 (reviewed 3754d99), 7+8 (reviewed 5d63141) and backend round 3 (26f9288:
 tag sort, tag-only `/search` with paging, `will_play`/`playable` sources) are done. The
