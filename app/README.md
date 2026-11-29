@@ -19,7 +19,8 @@ EP/                   the app target
                       ConnectionStatusText; LoadPhase (a store's load state), SheetPhase
                       (a sheet's) and ServerConnection.load (cancel the load before, run,
                       drop stale failures, report); allPages (every page of a paged list)
-  Design/             Tokens.swift (all colours, fonts, sizes), ColumnGrid layout, RowAlignment
+  Design/             Tokens.swift (all colours, fonts, sizes), ColumnGrid layout, RowAlignment,
+                      Format (display formatting several features share)
     Components/       what several features share: ColumnHeader, ColumnMessage, DelayedSkeleton,
                       ColumnList (ColumnContent: skeleton / failure / empty text / list by load
                       phase; columnList, columnRow: a list column's List and row setup),
@@ -155,6 +156,14 @@ names).
   Selection and accent follow the system accent colour.
 - **Layout**: list columns, detail panels and the player bar use `ColumnGrid` with a
   `ColumnSpec` (the design's CSS `minmax(min, fr)` grids), so panels line up with columns.
+- **Display formatting**: what several features show the same way (durations, counts,
+  years and days, relative times, `~` paths) is `Format` in `EP/Design/Format.swift`. A
+  feature's own formatting, and its display extensions on the generated types
+  (`displayName`, labels, titles, the strings a row shows), live in one
+  `EP/<Feature>/<Feature>Format.swift` (Library, Sources, Radio, Details, Settings, Import;
+  formatters a feature needs beyond extensions go in its `enum <Feature>Format` there), so
+  each type's display extensions are in exactly one file; extensions that are not display (inits, navigation, predicates)
+  stay with the code that uses them. Numbers follow the user's locale.
 - **Row alignment** (`Design/RowAlignment.swift`): a row's texts share one baseline
   (`TextRow`, an `HStack` on `.firstTextBaseline`); icons and small buttons in it use
   `centeredOnText()`; covers, two-line blocks and controls are centred on the row.
