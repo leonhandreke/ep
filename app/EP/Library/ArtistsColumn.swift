@@ -38,7 +38,7 @@ struct ArtistsColumn: View {
     private var filterPlaceholder: String {
         guard let counts else { return String(localized: "Filter artists") }
         let total = counts.artists + (list.includeRadioOnly ? counts.radioOnlyArtists : 0)
-        return String(localized: "Filter \(LibraryFormat.count(total)) artists")
+        return String(localized: "Filter \(Format.count(total)) artists")
     }
 
     private var filterRow: some View {
@@ -81,7 +81,7 @@ struct ArtistsColumn: View {
 
     private var radioOnlyToggle: some View {
         let on = list.includeRadioOnly
-        let hidden = counts.map { LibraryFormat.count($0.radioOnlyArtists) }
+        let hidden = counts.map { Format.count($0.radioOnlyArtists) }
         let label =
             on
             ? String(localized: "Hide artists known only from radio")

@@ -422,9 +422,9 @@ struct TrackRowTests {
     }
 
     @Test func formatsYearsAndLengths() {
-        #expect(LibraryFormat.year("1997-09-22") == "1997")
-        #expect(LibraryFormat.year(nil) == nil)
-        #expect(LibraryFormat.duration(ms: 245_000) == "4:05")
-        #expect(LibraryFormat.duration(ms: 3_723_000) == "1:02:03")
+        #expect(Format.year("1997-09-22") == "1997")
+        #expect(Format.year(nil) == nil)
+        #expect(Format.duration(ms: 245_000) == "4:05")
+        #expect(Format.duration(ms: 3_723_000) == "1:02:03")
     }
 }

@@ -38,7 +38,7 @@ struct EntitySummary: Identifiable, Hashable {
         // An episode found by what it played: "… · plays “Cocoon” at 41:10".
         if let match = hit.radioMatch {
             episodeTrackID = match.episodeTrackId
-            let time = LibraryFormat.duration(ms: match.startMs).map { match.offsetIsEstimate ? "~" + $0 : $0 }
+            let time = Format.duration(ms: match.startMs).map { match.offsetIsEstimate ? "~" + $0 : $0 }
             let plays =
                 time.map { String(localized: "plays “\(match.recording.title)” at \($0)") }
                 ?? String(localized: "plays “\(match.recording.title)”")
@@ -70,17 +70,17 @@ struct EntitySummary: Identifiable, Hashable {
             parts = [subtitle] + countParts
             pill = String(localized: "Artist")
         case .releaseGroup:
-            parts = [subtitle, LibraryFormat.year(date), releaseGroupType?.displayName]
+            parts = [subtitle, Format.year(date), releaseGroupType?.displayName]
             pill = releaseGroupType.map { $0 == .ep || $0 == .single ? $0.displayName : String(localized: "Album") }
                 ?? String(localized: "Album")
         case .recording:
-            parts = [subtitle, releaseGroupTitle, LibraryFormat.duration(ms: lengthMS)]
+            parts = [subtitle, releaseGroupTitle, Format.duration(ms: lengthMS)]
             pill = String(localized: "Track")
         case .radioShow:
             parts = [subtitle]
             pill = String(localized: "Show")
         case .radioEpisode:
-            parts = [subtitle, LibraryFormat.day(date)]
+            parts = [subtitle, Format.day(date)]
             pill = String(localized: "Episode")
         }
         detail = parts.compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · ")
@@ -113,13 +113,5 @@ extension Components.Schemas.EntityType {
         case .radioShow: String(localized: "Show")
         case .radioEpisode: String(localized: "Episode")
         }
-    }
-}
-
-extension LibraryFormat {
-    /// "2 Feb 2025" from "2025-02-02" (a whole date), in the user's locale.
-    static func day(_ date: String?) -> String? {
-        guard let date, let parsed = try? Date(date, strategy: .iso8601.year().month().day()) else { return date }
-        return parsed.formatted(.dateTime.day().month(.abbreviated).year().locale(.current))
     }
 }

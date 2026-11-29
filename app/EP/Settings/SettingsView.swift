@@ -81,7 +81,7 @@ struct SettingsView: View {
             switch connection.state {
             case .connected(let server):
                 Text(
-                    "Server \(server.version) · \(LibraryFormat.count(server.counts.artists)) artists · \(LibraryFormat.count(server.counts.tracks)) tracks"
+                    "Server \(server.version) · \(Format.count(server.counts.artists)) artists · \(Format.count(server.counts.tracks)) tracks"
                 )
                 .font(Typography.secondary)
                 .foregroundStyle(Palette.text2)
@@ -124,7 +124,7 @@ struct SettingsView: View {
     @ViewBuilder private var libraryLocation: some View {
         if case .connected(let server) = connection.state {
             TextRow(spacing: 6) {
-                Text(ImportFormat.abbreviatingHome(server.libraryDir.hostPath ?? server.libraryDir.path))
+                Text(Format.abbreviatingHome(server.libraryDir.hostPath ?? server.libraryDir.path))
                     .font(Typography.mono)
                     .textSelection(.enabled)
                     .lineLimit(1)

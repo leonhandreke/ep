@@ -488,7 +488,7 @@ final class ReviewModel {
             if !credit.isEmpty { facts.append((String(localized: "Artist"), credit)) }
             var length = track.lengthMs
             if length == nil, let start = track.startMs, let end = track.endMs { length = end - start }
-            if let length, let text = LibraryFormat.duration(ms: length) {
+            if let length, let text = Format.duration(ms: length) {
                 let estimate = entries[track.key]?.offsetIsEstimate == true
                 facts.append((String(localized: "Length"), (estimate ? "~" : "") + text))
             }

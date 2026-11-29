@@ -54,7 +54,7 @@ struct TracksColumn: View {
                 meta: count.map {
                     $0 == 1
                         ? String(localized: "1 recording on no release")
-                        : String(localized: "\(LibraryFormat.count($0)) recordings on no release")
+                        : String(localized: "\(Format.count($0)) recordings on no release")
                 },
                 horizontalPadding: 14, metaPlacement: .afterTitle
             ) { EmptyView() }
@@ -67,10 +67,10 @@ struct TracksColumn: View {
     static func meta(_ group: Components.Schemas.ReleaseGroupDetail) -> String {
         let tracks =
             group.trackCount == 1
-            ? String(localized: "1 track") : String(localized: "\(LibraryFormat.count(group.trackCount)) tracks")
+            ? String(localized: "1 track") : String(localized: "\(Format.count(group.trackCount)) tracks")
         return [
-            LibraryFormat.year(group.date), group._type.displayName, tracks,
-            group.lengthMs > 0 ? LibraryFormat.duration(ms: group.lengthMs) : nil,
+            Format.year(group.date), group._type.displayName, tracks,
+            group.lengthMs > 0 ? Format.duration(ms: group.lengthMs) : nil,
         ]
         .compactMap(\.self).joined(separator: " · ")
     }
@@ -243,7 +243,7 @@ private struct TrackRowView: View {
                 }
                 .frame(width: Metrics.trackNoteColumn, alignment: .leading)
                 .padding(.leading, 8)
-                Text(LibraryFormat.duration(ms: row.lengthMS) ?? "")
+                Text(Format.duration(ms: row.lengthMS) ?? "")
                     .font(Typography.meta)
                     .monospacedDigit()
                     .foregroundStyle(colors.tertiary)
@@ -277,7 +277,7 @@ private struct NoPlayableBanner: View {
         let total =
             group.trackCount == 1
             ? String(localized: "This track does not play here.")
-            : String(localized: "None of these \(LibraryFormat.count(group.trackCount)) tracks play here.")
+            : String(localized: "None of these \(Format.count(group.trackCount)) tracks play here.")
         let links = states.linkOnly
         guard links > 0 else { return total }
         let kind =
@@ -286,7 +286,7 @@ private struct NoPlayableBanner: View {
         let have =
             links == 1
             ? String(localized: "1 has \(kind).")
-            : String(localized: "\(LibraryFormat.count(links)) have \(kind).")
+            : String(localized: "\(Format.count(links)) have \(kind).")
         return "\(total) \(have)"
     }
 

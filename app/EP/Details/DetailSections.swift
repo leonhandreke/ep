@@ -189,7 +189,7 @@ private struct TagChip: View {
             .accessibilityLabel("Tag \(tag.name), \(tag.count) items")
             .accessibilityHint("Shows everything tagged \(tag.name)")
             .accessibilityIdentifier(id)
-            Text(LibraryFormat.count(tag.count))
+            Text(Format.count(tag.count))
                 .font(Typography.meta)
                 .foregroundStyle(Palette.text3)
                 .monospacedDigit()
@@ -327,7 +327,7 @@ private struct TagSuggestionList: View {
                         case .existing(let tag):
                             Text(verbatim: "#\(tag.name)").lineLimit(1)
                             Spacer(minLength: 8)
-                            Text(LibraryFormat.count(tag.count))
+                            Text(Format.count(tag.count))
                                 .font(Typography.meta)
                                 .monospacedDigit()
                                 .foregroundStyle(selected ? Palette.selText : Palette.text3)

@@ -20,7 +20,7 @@ extension Components.Schemas.ImportJobSummary {
         guard kind == .folder else { return kind.displayName }
         if watchDirId != nil {
             let parent = URL(fileURLWithPath: inputHostPath ?? input).deletingLastPathComponent().path
-            return String(localized: "Watched folder · \(ImportFormat.abbreviatingHome(parent))")
+            return String(localized: "Watched folder · \(Format.abbreviatingHome(parent))")
         }
         return String(localized: "Folder")
     }
@@ -95,32 +95,6 @@ enum ImportFormat {
         }
         return text.count > 48 ? String(text.prefix(47)) + "…" : text
     }
-
-    static func abbreviatingHome(_ path: String) -> String {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
-        return path.hasPrefix(home + "/") || path == home ? "~" + path.dropFirst(home.count) : path
-    }
-
-    /// "Today at 22:30", "Yesterday at 21:02" (the system's relative words, in the user's
-    /// language: "Heute, 22:30"), else "3 Nov".
-    static func time(_ date: Date, now: Date = .now, calendar: Calendar = .autoupdatingCurrent) -> String {
-        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
-            calendar.isDate(date, inSameDayAs: now) || calendar.isDate(date, inSameDayAs: yesterday)
-        else {
-            return date.formatted(.dateTime.day().month(.abbreviated))
-        }
-        return relativeFormatter.string(from: date)
-    }
-
-    /// Relative day words ("Today", "Yesterday") with the time.
-    private static let relativeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = .autoupdatingCurrent
-        formatter.doesRelativeDateFormatting = true
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .short
-        return formatter
-    }()
 
     /// "22:41:07" (log lines).
     static func clock(_ date: Date) -> String {

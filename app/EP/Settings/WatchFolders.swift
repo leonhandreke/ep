@@ -104,13 +104,13 @@ final class WatchFolders {
 
     private var mediaRoots: [String] {
         guard case .connected(let server) = connection.state else { return [] }
-        return server.mediaRoots.map { ImportFormat.abbreviatingHome($0.hostPath ?? $0.path) }
+        return server.mediaRoots.map { Format.abbreviatingHome($0.hostPath ?? $0.path) }
     }
 }
 
 extension Components.Schemas.WatchDirRead {
     /// The folder as this Mac sees it ("~/Downloads/Music"), else the server's path.
-    var displayPath: String { ImportFormat.abbreviatingHome(hostPath ?? path) }
+    var displayPath: String { Format.abbreviatingHome(hostPath ?? path) }
 
     /// "last import 21:02", "importing", "idle", "paused" (§10).
     func statusText(now: Date = .now) -> String {
@@ -121,7 +121,7 @@ extension Components.Schemas.WatchDirRead {
             guard let last = lastImportAt else { return String(localized: "idle") }
             let when =
                 Calendar.autoupdatingCurrent.isDate(last, inSameDayAs: now)
-                ? last.formatted(date: .omitted, time: .shortened) : ImportFormat.time(last, now: now)
+                ? last.formatted(date: .omitted, time: .shortened) : Format.time(last, now: now)
             return String(localized: "last import \(when)")
         }
     }

@@ -42,11 +42,11 @@ struct RadioDetailPanel: View {
     private var meta: String? {
         if let episodeID = radio.location.episodeID {
             guard let episode = radio.episodes.first(where: { $0.id == episodeID }) else { return nil }
-            return [radio.show?.name, RadioFormat.day(episode.broadcastAt), episode.location]
+            return [radio.show?.name, Format.day(episode.broadcastAt), episode.location]
                 .compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · ")
         }
         guard let show = radio.show, show.id == radio.location.showID else { return nil }
-        return String(localized: "\(show.station.displayName) · \(LibraryFormat.count(show.episodeCount)) episodes")
+        return String(localized: "\(show.station.displayName) · \(Format.count(show.episodeCount)) episodes")
     }
 
     private var header: some View {

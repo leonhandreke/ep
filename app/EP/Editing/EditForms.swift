@@ -66,7 +66,7 @@ enum PartialDate {
 
 /// A length typed as "4:15" or "1:02:03" (or plain seconds): milliseconds; nil when empty.
 enum LengthText {
-    static func format(_ ms: Int?) -> String { LibraryFormat.duration(ms: ms) ?? "" }
+    static func format(_ ms: Int?) -> String { Format.duration(ms: ms) ?? "" }
 
     /// `.some(nil)` for an empty field, nil when it cannot be read.
     static func parse(_ text: String) -> Int?? {

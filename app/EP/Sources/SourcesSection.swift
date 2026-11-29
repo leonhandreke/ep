@@ -167,14 +167,14 @@ extension Components.Schemas.RecordingSourceRead {
             file.bitDepth.map { String(localized: "\($0)-bit") },
             file.sampleRate.map(SourceFormat.sampleRate),
             file.channels.map(SourceFormat.channels),
-            file.bitRate.map { String(localized: "\(LibraryFormat.count(($0 + 500) / 1000)) kbps") },
+            file.bitRate.map { String(localized: "\(Format.count(($0 + 500) / 1000)) kbps") },
         ]
         .compactMap(\.self).joined(separator: " · ")
     }
 
     /// "4:05 · 28.4 MB"; for a range of a file (or an episode): "whole file 1:00:00 · …".
     var figures: String? {
-        let duration = LibraryFormat.duration(ms: file?.durationMs ?? source.durationMs)
+        let duration = Format.duration(ms: file?.durationMs ?? source.durationMs)
         let size = (file?.size ?? source.size).map(SourceFormat.size)
         let parts = [duration, size].compactMap(\.self)
         guard !parts.isEmpty else { return nil }
@@ -186,14 +186,14 @@ extension Components.Schemas.RecordingSourceRead {
 extension Components.Schemas.SourceRead {
     /// A link's URL, a file's path on this Mac (else the server's).
     fileprivate var locationText: String {
-        ImportFormat.abbreviatingHome(hostPath ?? uri ?? "")
+        Format.abbreviatingHome(hostPath ?? uri ?? "")
     }
 }
 
 extension Components.Schemas.SourceImportRead {
     /// The page URL, or the folder (on this Mac when known).
     fileprivate var inputText: String {
-        ImportFormat.abbreviatingHome(inputHostPath ?? input)
+        Format.abbreviatingHome(inputHostPath ?? input)
     }
 }
 

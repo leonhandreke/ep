@@ -218,7 +218,7 @@ struct RadioAppearance: Identifiable, Equatable {
         heading = [read.show.name, date].compactMap(\.self).joined(separator: " — ")
         played = read.recording.title
         isEstimated = read.offsetIsEstimate
-        position = LibraryFormat.duration(ms: read.startMs).map { read.offsetIsEstimate ? "~" + $0 : $0 }
+        position = Format.duration(ms: read.startMs).map { read.offsetIsEstimate ? "~" + $0 : $0 }
         canPlay = read.playback != nil && read.startMs != nil
     }
 }

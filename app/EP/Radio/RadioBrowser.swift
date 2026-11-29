@@ -262,14 +262,9 @@ extension Components.Schemas.RadioStation {
 }
 
 enum RadioFormat {
-    /// "14 Mar 2025".
-    static func day(_ date: Date?) -> String? {
-        date?.formatted(.dateTime.day().month(.abbreviated).year())
-    }
-
     /// "14 Mar 2025 · London".
     static func episodeMeta(_ episode: Components.Schemas.RadioEpisodeRead) -> String {
-        [day(episode.broadcastAt), episode.location].compactMap { $0?.isEmpty == false ? $0 : nil }
+        [Format.day(episode.broadcastAt), episode.location].compactMap { $0?.isEmpty == false ? $0 : nil }
             .joined(separator: " · ")
     }
 
@@ -279,7 +274,7 @@ enum RadioFormat {
         let matched = episode.tracks.filter { $0.recording != nil }.count
         return [
             count == 1 ? String(localized: "1 track") : String(localized: "\(count) tracks"),
-            LibraryFormat.duration(ms: episode.durationMs),
+            Format.duration(ms: episode.durationMs),
             String(localized: "\(matched) matched"),
         ]
         .compactMap(\.self).joined(separator: " · ")
@@ -287,7 +282,7 @@ enum RadioFormat {
 
     /// The episode track's time in the episode: "28:02", "~58:40" when estimated; "" without one.
     static func time(_ track: Components.Schemas.RadioEpisodeTrackRead) -> String {
-        guard let time = LibraryFormat.duration(ms: track.startMs) else { return "" }
+        guard let time = Format.duration(ms: track.startMs) else { return "" }
         return track.offsetIsEstimate ? "~" + time : time
     }
 

@@ -381,7 +381,7 @@ private struct TrackEditRowView: View {
                 .foregroundStyle(Palette.text3)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(LibraryFormat.duration(ms: row.lengthMS) ?? "")
+            Text(Format.duration(ms: row.lengthMS) ?? "")
                 .font(Typography.meta)
                 .monospacedDigit()
                 .foregroundStyle(Palette.text3)

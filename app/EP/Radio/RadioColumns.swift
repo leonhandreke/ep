@@ -144,7 +144,7 @@ private struct EpisodesColumn: View {
         guard let show = radio.show else { return nil }
         let count =
             show.episodeCount == 1
-            ? String(localized: "1 episode") : String(localized: "\(LibraryFormat.count(show.episodeCount)) episodes")
+            ? String(localized: "1 episode") : String(localized: "\(Format.count(show.episodeCount)) episodes")
         return "\(show.station.displayName) · \(count)"
     }
 
@@ -271,7 +271,7 @@ private struct TracklistColumn: View {
 
     private var title: String? {
         guard let episode = radio.episode, episode.id == radio.location.episodeID else { return nil }
-        return [RadioFormat.day(episode.broadcastAt), episode.name].compactMap(\.self).joined(separator: " — ")
+        return [Format.day(episode.broadcastAt), episode.name].compactMap(\.self).joined(separator: " — ")
     }
 
     @ViewBuilder private var content: some View {

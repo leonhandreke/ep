@@ -148,7 +148,7 @@ final class ImportDraft {
     /// The directories the server reads, as paths on this Mac where it says so.
     var mediaRoots: [String] {
         guard case .connected(let server) = connection.state else { return [] }
-        return server.mediaRoots.map { ImportFormat.abbreviatingHome($0.hostPath ?? $0.path) }
+        return server.mediaRoots.map { Format.abbreviatingHome($0.hostPath ?? $0.path) }
     }
 
     /// The server's 422 in words: a folder outside the media roots names the folders it

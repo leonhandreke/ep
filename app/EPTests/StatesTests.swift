@@ -71,14 +71,14 @@ struct StatesTests {
 
     @Test func jobTimesSayTodayAndYesterdayAsTheSystemDoes() throws {
         let now = Date.now
-        let today = ImportFormat.time(now, now: now)
+        let today = Format.time(now, now: now)
         #expect(today.contains(now.formatted(date: .omitted, time: .shortened)))
         let yesterday = try #require(Calendar.current.date(byAdding: .day, value: -1, to: now))
         #expect(
-            ImportFormat.time(yesterday, now: now)
-                != ImportFormat.time(yesterday, now: now.addingTimeInterval(86_400 * 3)))
+            Format.time(yesterday, now: now)
+                != Format.time(yesterday, now: now.addingTimeInterval(86_400 * 3)))
         let older = try #require(Calendar.current.date(byAdding: .day, value: -10, to: now))
-        #expect(ImportFormat.time(older, now: now) == older.formatted(.dateTime.day().month(.abbreviated)))
+        #expect(Format.time(older, now: now) == older.formatted(.dateTime.day().month(.abbreviated)))
     }
 
     @Test func anIncomingTrackWithItsFileThereCanBePreviewed() async throws {

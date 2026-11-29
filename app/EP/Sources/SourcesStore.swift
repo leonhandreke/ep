@@ -163,7 +163,7 @@ extension Components.Schemas.RecordingSourceRead {
         switch role {
         case .radioExcerpt:
             let episode = radio.map { radio in
-                [radio.show.name, RadioFormat.day(radio.episode.broadcastAt)].compactMap(\.self)
+                [radio.show.name, Format.day(radio.episode.broadcastAt)].compactMap(\.self)
                     .joined(separator: " — ")
             }
             return [episode, range].compactMap(\.self).joined(separator: " · ")
@@ -177,8 +177,8 @@ extension Components.Schemas.RecordingSourceRead {
 
     /// "28:02 – 32:51".
     private var range: String? {
-        guard let start = LibraryFormat.duration(ms: source.startMs) else { return nil }
-        guard let end = LibraryFormat.duration(ms: source.endMs) else { return start }
+        guard let start = Format.duration(ms: source.startMs) else { return nil }
+        guard let end = Format.duration(ms: source.endMs) else { return start }
         return "\(start) – \(end)"
     }
 

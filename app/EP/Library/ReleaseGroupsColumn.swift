@@ -30,7 +30,7 @@ struct ReleaseGroupsColumn: View {
         let count = artist.counts.releaseGroups
         return count == 1
             ? String(localized: "1 release · by date")
-            : String(localized: "\(LibraryFormat.count(count)) releases · by date")
+            : String(localized: "\(Format.count(count)) releases · by date")
     }
 
     @ViewBuilder private var content: some View {
@@ -140,7 +140,7 @@ private struct ReleaseGroupRow: View {
                     .foregroundStyle(colors.primary)
                     .lineLimit(1)
                 Text(
-                    [showsCredit ? group.artistCredit.name : nil, LibraryFormat.year(group.date), group._type.displayName]
+                    [showsCredit ? group.artistCredit.name : nil, Format.year(group.date), group._type.displayName]
                         .compactMap(\.self)
                         .joined(separator: " · ")
                 )
@@ -185,7 +185,7 @@ private struct LooseTracksRow: View {
                 Text(
                     count == 1
                         ? String(localized: "1 recording on no release")
-                        : String(localized: "\(LibraryFormat.count(count)) recordings on no release")
+                        : String(localized: "\(Format.count(count)) recordings on no release")
                 )
                 .font(Typography.meta)
                 .foregroundStyle(colors.tertiary)
@@ -213,7 +213,7 @@ private struct NoReleasesView: View {
             let played = Text(
                 episodes == 1
                     ? String(localized: "1 radio episode")
-                    : String(localized: "\(LibraryFormat.count(episodes)) radio episodes")
+                    : String(localized: "\(Format.count(episodes)) radio episodes")
             ).foregroundStyle(Palette.accent)
             Group {
                 if episodes > 0 {

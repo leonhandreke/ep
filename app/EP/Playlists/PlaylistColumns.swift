@@ -128,7 +128,7 @@ private struct PlaylistRow: View {
                 .foregroundStyle(colors.primary)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(LibraryFormat.count(playlist.itemCount))
+            Text(Format.count(playlist.itemCount))
                 .font(Typography.meta)
                 .monospacedDigit()
                 .foregroundStyle(colors.tertiary)
@@ -186,8 +186,8 @@ private struct PlaylistItemsColumn: View {
     static func meta(_ playlist: Components.Schemas.PlaylistDetail) -> String {
         let count =
             playlist.itemCount == 1
-            ? String(localized: "1 track") : String(localized: "\(LibraryFormat.count(playlist.itemCount)) tracks")
-        return [count, playlist.lengthMs > 0 ? LibraryFormat.duration(ms: playlist.lengthMs) : nil]
+            ? String(localized: "1 track") : String(localized: "\(Format.count(playlist.itemCount)) tracks")
+        return [count, playlist.lengthMs > 0 ? Format.duration(ms: playlist.lengthMs) : nil]
             .compactMap(\.self).joined(separator: " · ")
     }
 
@@ -312,7 +312,7 @@ private struct PlaylistItemRow: View {
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Text(LibraryFormat.duration(ms: item.lengthMs) ?? "")
+            Text(Format.duration(ms: item.lengthMs) ?? "")
                 .font(Typography.meta)
                 .monospacedDigit()
                 .foregroundStyle(colors.tertiary)

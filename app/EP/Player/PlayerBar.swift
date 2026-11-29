@@ -191,11 +191,11 @@ private struct ScrubberRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(LibraryFormat.duration(ms: player.elapsedMS) ?? "")
+            Text(Format.duration(ms: player.elapsedMS) ?? "")
                 .frame(minWidth: 34, alignment: .trailing)
                 .accessibilityIdentifier("player.elapsed")
             Scrubber()
-            Text("−\(LibraryFormat.duration(ms: player.remainingMS) ?? "")")
+            Text("−\(Format.duration(ms: player.remainingMS) ?? "")")
                 .frame(minWidth: 34, alignment: .leading)
                 .accessibilityIdentifier("player.remaining")
         }
@@ -279,7 +279,7 @@ private struct Scrubber: View {
         .accessibilityElement()
         .accessibilityLabel(accessibilityLabel(marks: marks))
         .accessibilityValue(
-            "\(LibraryFormat.duration(ms: player.elapsedMS) ?? "") of \(LibraryFormat.duration(ms: range.upperBound - range.lowerBound) ?? "")"
+            "\(Format.duration(ms: player.elapsedMS) ?? "") of \(Format.duration(ms: range.upperBound - range.lowerBound) ?? "")"
         )
         .accessibilityAdjustableAction { direction in
             switch direction {
@@ -330,7 +330,7 @@ private struct MarkTooltip: View {
     let entry: PlayItem.Entry
 
     var body: some View {
-        let time = (entry.isEstimated ? "~" : "") + (LibraryFormat.duration(ms: entry.startMS) ?? "")
+        let time = (entry.isEstimated ? "~" : "") + (Format.duration(ms: entry.startMS) ?? "")
         let suffix = entry.isEstimated ? String(localized: " (time estimated)") : ""
         Text(verbatim: "\(time) · \(entry.artist) — \(entry.title)\(suffix)")
             .font(Typography.meta)

@@ -499,7 +499,7 @@ private struct JobRow: View {
                     .foregroundStyle(Palette.text2)
                     .lineLimit(1)
                     .frame(width: 170, alignment: .leading)
-                Text(ImportFormat.time(job.createdAt))
+                Text(Format.time(job.createdAt))
                     .font(Typography.secondary)
                     .foregroundStyle(Palette.text3)
                     .lineLimit(1)

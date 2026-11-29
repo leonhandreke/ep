@@ -153,21 +153,3 @@ extension Components.Schemas.ReleaseGroupType {
         }
     }
 }
-
-enum LibraryFormat {
-    /// "1997" from a partial date "1997[-09[-22]]".
-    static func year(_ date: String?) -> String? {
-        guard let date, date.count >= 4 else { return nil }
-        return String(date.prefix(4))
-    }
-
-    /// "4:05", "1:02:03" (tabular in the views).
-    static func duration(ms: Int?) -> String? {
-        guard let ms else { return nil }
-        let seconds = (ms + 500) / 1000
-        let (h, m, s) = (seconds / 3600, seconds / 60 % 60, seconds % 60)
-        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
-    }
-
-    static func count(_ n: Int) -> String { n.formatted(.number.grouping(.automatic)) }
-}
