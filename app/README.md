@@ -1,7 +1,8 @@
 # EP — macOS app
 
-SwiftUI client for the EP server (`../server`). Plan: [`../docs/history/frontend.md`](../docs/history/frontend.md);
-design: [`../docs/history/frontend-design.md`](../docs/history/frontend-design.md).
+SwiftUI client for the EP server (`../server`). The plan and design it was built from are
+archived in [`../docs/history/`](../docs/history/) (`frontend.md`, `frontend-design.md`); this
+README and the code are the current reference.
 
 Xcode 26.3, Swift 6.2, macOS 26.2 SDK, deployment target macOS 15. Swift 6 language
 mode, strict concurrency, main-actor isolation by default and approachable concurrency
@@ -17,7 +18,7 @@ EP/                   the app target
                       by itself while unreachable: 5, 10, 20, then 30 s), the banner,
                       ConnectionStatusText; LoadPhase (a store's load state), SheetPhase
                       (a sheet's) and ServerConnection.load (cancel the load before, run,
-                      drop stale failures, report)
+                      drop stale failures, report); allPages (every page of a paged list)
   Design/             Tokens.swift (all colours, fonts, sizes), ColumnGrid layout, RowAlignment
     Components/       what several features share: ColumnHeader, ColumnMessage, DelayedSkeleton,
                       RowForeground, ListSelection (shownSelection, softSelection), HoverRowStyle,
@@ -31,7 +32,7 @@ EP/                   the app target
                       and its location types), WindowNavigation (the window's history)
   Library/            artists / albums / tracks columns (LibraryColumns): ArtistList and
                       LibraryBrowser (per window: selection, history, navigate(to:)),
-                      LibraryLocation, CoverImages
+                      LibraryLocation, CoverImages, EmptyLibraryView (first launch)
   Sources/            a track's sources: SourcesStore, the tracks column's popover, the track
                       panel's Sources section
   Details/            detail panels: EntityDetails (one entity's note, tags, backlinks, radio
