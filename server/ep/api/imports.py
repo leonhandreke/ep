@@ -6,7 +6,7 @@ stops at ``needs_review`` with typed issues. The client answers them by issue id
 from the start (keeping the answers), ``dismiss`` takes it out of the inbox.
 
 Job summaries carry ``title`` and ``subtitle`` (what is imported and its credit or show),
-``cover_url``, ``link_kind``, ``watch_dir_id``, ``input_host_path``, ``first_issue`` (id,
+``cover_url``, ``link_kind``, ``watch_dir_id``, ``first_issue`` (id,
 kind, message; a blocking one first), ``counts`` (tracks; failures a retry tries again),
 ``created`` (rows the last apply created), ``existing`` (a release conflict's release
 group), ``waiting_for`` (the job ahead in the queue) and ``progress`` with the
@@ -44,7 +44,6 @@ from ep.api.schemas import (
     ImportsSummaryRead,
     ReviewRequest,
 )
-from ep.host_paths import from_host
 from ep.importers.framework import (
     ATTENTION,
     CANCELLABLE,
@@ -105,7 +104,7 @@ def create_import_job(
     (the episode with its tracklist matched against the library); downloaded into the
     managed library. URLs are stored canonical (tracking parameters dropped)."""
     if body.kind is ImportKind.folder:
-        job_input = str(check_folder_input(from_host(body.input, settings), settings, ("input",)))
+        job_input = str(check_folder_input(body.input, settings, ("input",)))
     else:
         job_input = check_url_input(body.kind, body.input, ("input",))
     job = create_import(session, body.kind, job_input)

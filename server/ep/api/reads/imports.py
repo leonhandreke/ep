@@ -19,7 +19,6 @@ from ep.api.schemas import (
     ProgressRead,
 )
 from ep.entities import load_entities
-from ep.host_paths import to_host
 from ep.importers.framework import (
     CANCELLABLE,
     DISMISSABLE,
@@ -172,7 +171,6 @@ def _summary_fields(job: ImportJob, proposal: Proposal | None, settings: Setting
         "updated_at": job.updated_at,
         "kind": job.kind,
         "input": job.input,
-        "input_host_path": to_host(job.input, settings) if job.kind is ImportKind.folder else None,
         "link_kind": link.link_kind if link else None,
         "watch_dir_id": job.watch_dir_id,
         "state": job.state,

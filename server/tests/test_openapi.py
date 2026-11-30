@@ -109,7 +109,7 @@ def test_response_fields_with_defaults_are_required(client: TestClient) -> None:
     schemas = client.get("/openapi.json").json()["components"]["schemas"]
     assert "playback" in schemas["SourceRead"]["required"]
     assert "playability" in schemas["TrackRead"]["required"]
-    assert "host_path" in schemas["SourceRead"]["required"]
+    assert "exists" in schemas["FileRead"]["required"]
     assert "cover_url" in schemas["ReleaseGroupRead"]["required"]
     assert "stream_url" in schemas["PlaybackRead"]["required"]
     assert "stream_urls" in schemas["ImportJobRead"]["required"]

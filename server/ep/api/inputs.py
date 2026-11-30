@@ -12,7 +12,6 @@ from sqlmodel import Session
 from ep.api.deps import get_or_422
 from ep.api.errors import unprocessable
 from ep.api.schemas import RecordingSourceCreate, SourceUpdate
-from ep.host_paths import from_host
 from ep.media_roots import is_within_media_roots
 from ep.models import Recording, Source, SourceKind
 from ep.probe import ProbeError, probe
@@ -90,8 +89,6 @@ def add_source(
     source = Source.model_validate(body)
     if recording_id is not None:
         source.recording_id = recording_id
-    if source.kind is SourceKind.file and source.uri:
-        source.uri = from_host(source.uri, settings)
     _check_source(session, source, settings.media_roots)
     if source.kind == SourceKind.file:
         _fill_file_facts(source, body.model_dump(exclude_none=True))
@@ -101,18 +98,18 @@ def add_source(
 
 
 def change_source(session: Session, source: Source, body: SourceUpdate, settings: Settings) -> None:
-    """Apply a ``PATCH`` to a source (validated; a moved file read again), flushed."""
-    old_uri = source.uri
+    """Apply a ``PATCH`` to a source (validated), flushed. A file source's ``uri``, and a
+    kind to or from ``file``, cannot be changed: files come and go with imports."""
+    changes = body.model_dump()
+    kind = changes.get("kind", source.kind)
+    if SourceKind.file in (kind, source.kind):
+        if kind != source.kind:
+            raise unprocessable(("kind",), "cannot change to or from file", kind, "value_error")
+        if changes.get("uri", source.uri) != source.uri:
+            raise unprocessable(
+                ("uri",), "a file source's uri cannot be changed", changes["uri"], "value_error"
+            )
     with session.no_autoflush:
-        changes = body.model_dump()
         source.sqlmodel_update(changes)
-        if source.kind is SourceKind.file and source.uri:
-            source.uri = from_host(source.uri, settings)
         _check_source(session, source, settings.media_roots)
-        if (
-            source.kind is SourceKind.file
-            and source.uri != old_uri
-            and Path(source.uri or "").is_file()
-        ):
-            _fill_file_facts(source, changes)
     session.flush()

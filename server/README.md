@@ -38,7 +38,6 @@ files; `server/`: ruff, ty, `uv lock --check`).
 | `EP_WATCH_POLL_SECONDS` | `30` | watcher: seconds between polls of the watched dirs |
 | `EP_WATCH_SETTLE_SECONDS` | `60` | watcher: quiet time before a changed folder is imported |
 | `EP_WATCH_RESCAN_SECONDS` | `900` | watcher: seconds between full rescans |
-| `EP_HOST_PATHS` | `{}` | JSON object: server directory → its path on the host (`ep.host_paths`; compose sets the two mounts). Empty: the server runs on the host |
 
 ## Start, migrate
 
@@ -168,7 +167,7 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 | `ep/main.py`, `settings.py`, `db.py` | app, settings, sessions (the database layer is synchronous) |
 | `ep/models/` | SQLModel tables: `catalogue` (simplified MusicBrainz), `source`, `radio`, `notes`, `playlist`, `operations` (import jobs, watch dirs) |
 | `ep/api/` | one router per resource; shared pieces in `deps`, `errors`, `inputs`, `entities`, `schemas` and `reads/` (response builders) |
-| `ep/urls.py`, `playback.py`, `probe.py`, `media_roots.py`, `covers.py`, `host_paths.py` | what a URL is (sites, kinds of page, the import for them), how sources play, reading audio files, which files may be read, cover images, host paths for clients on the host |
+| `ep/urls.py`, `playback.py`, `probe.py`, `media_roots.py`, `covers.py` | what a URL is (sites, kinds of page, the import for them), how sources play, reading audio files, which files may be read, cover images |
 | `ep/matching/` | normalisation (`normalize`, with its SQL twin), matching against the library (`match`), autocomplete search (`search`), trigram SQL (`sql`) |
 | `ep/metadata/` | clients: `musicbrainz`, `wikidata`, `bandcamp`, `nts`, `ytdlp`, `web` |
 | `ep/importers/` | import kinds (`folder`, `bandcamp`, `youtube`, `nts`, `musicbrainz`), `resolve` (release lookup), `proposal` (the review UI's contract) and `framework/` (the pipeline shared by all, its state machine) |

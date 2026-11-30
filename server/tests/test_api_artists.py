@@ -299,7 +299,7 @@ def test_artist_detail_filter_and_server_counts(
         "radio_shows": 1,
         "radio_episodes": 1,
     }
-    assert server["library_dir"]["host_path"] == server["library_dir"]["path"]
+    assert server["library_dir"]["path"]
     # The release group's radio appearances (none) and the recording's, with playback.
     [appearance] = client.get(f"/recordings/{heard['id']}/radio-appearances").json()
     assert appearance["playback"]["source_id"] == str(episode_track.source_id)

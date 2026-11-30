@@ -2,7 +2,7 @@
 
 ``GET /recordings/{id}/sources`` (``RecordingSourceRead``): each source's role, its
 ancestors (where a file came from), the file it plays from (codec, sample rate, bit
-depth, bit rate, channels, duration, size, host path, whether it is there), the import
+depth, bit rate, channels, duration, size, whether it is there), the import
 that added that file (``imported_by``, from ``Source.meta.import_job_id``; null for one
 added by hand), the radio entry of an excerpt, whether it can be chosen (``playable``),
 whether it is preferred and whether it is the one that will play (``will_play``: the
@@ -11,7 +11,7 @@ that list answer with the whole list, so a client needs no second request: ``PUT
 /recordings/{id}/preferred-source`` ``{"source_id": ...}`` chooses (null: the default),
 ``POST /recordings/{id}/sources`` adds a source, ``PATCH
 /recordings/{id}/sources/{source_id}`` changes one the recording plays from (also an
-ancestor: "Locate..." on a shared album or episode file). The generic ``/sources``
+ancestor: a shared album or episode file). The generic ``/sources``
 endpoints answer with the one source. ``SourceRead`` has typed stream facts; the
 extractor leftovers (``source.meta``) are not in the API.
 """
@@ -58,12 +58,10 @@ from ep.api.schemas import (
 )
 from ep.credits import delete_artist_credit_if_unused, with_credit
 from ep.external_ids import delete_external_ids
-from ep.host_paths import to_host
 from ep.models import (
     ArtistCredit,
     EntityType,
     ImportJob,
-    ImportKind,
     RadioEpisode,
     RadioEpisodeTrack,
     Recording,
@@ -165,7 +163,7 @@ def list_recording_sources(
 ) -> list[RecordingSourceRead]:
     """The sources of this recording, oldest first: what each is (its own file, a range
     of a shared file, a radio excerpt, a link), where it came from (its parent sources),
-    the file it plays from (with its host path and whether it is there), the radio
+    the file it plays from (and whether it is there), the radio
     episode track of an excerpt, whether it can be chosen to play, whether the user chose it and
     which one will play.
 
@@ -196,8 +194,8 @@ def update_recording_source(
     settings: SettingsDep,
 ) -> list[RecordingSourceRead]:
     """Change a source the recording plays from, as ``PATCH /sources/{id}`` does: one of
-    its sources, or a source one derives from (locating a moved album or episode file
-    shared with other recordings). Returns the recording's sources."""
+    its sources, or a source one derives from (an album or episode file shared with
+    other recordings). Returns the recording's sources."""
     recording = get_or_404(session, Recording, id)
     resolved = resolve_where_flagged(session, col(Source.recording_id) == id)
     if source_id not in {s.id for r in resolved for s in (r.source, *r.ancestors)}:
@@ -284,7 +282,6 @@ def _import_jobs(
             updated_at=updated_at,
             kind=kind,
             input=input,
-            input_host_path=to_host(input, settings) if kind is ImportKind.folder else None,
             watch_dir_id=watch_dir_id,
             state=state,
         )
@@ -323,7 +320,6 @@ def _recording_source_read(
             file = FileRead(
                 source_id=node.id,
                 path=str(playback.path),
-                host_path=to_host(playback.path, settings),
                 exists=playback.path.is_file(),
                 media_type=playback.media_type,
                 codec=node.codec,

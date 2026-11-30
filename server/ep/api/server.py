@@ -1,8 +1,7 @@
 """What a client shows about the server: version, library counts, directories.
 
 ``GET /server``: version, library counts (artists shown by default and radio-only ones,
-release groups, recordings, tracks, shows, episodes), the library dir and media roots
-with their host paths.
+release groups, recordings, tracks, shows, episodes), the library dir and media roots.
 """
 
 from importlib.metadata import version
@@ -14,7 +13,6 @@ from sqlmodel import col, func
 
 from ep.api.deps import SessionDep, SettingsDep
 from ep.api.schemas import LibraryCountsRead, ServerPathRead, ServerRead
-from ep.host_paths import to_host
 from ep.models import Artist, Base, RadioEpisode, RadioShow, Recording, ReleaseGroup, Track
 from ep.radio import radio_only_artist
 
@@ -25,7 +23,7 @@ router = APIRouter(tags=["server"])
 def get_server(session: SessionDep, settings: SettingsDep) -> ServerRead:
     """The server's version, how much the library holds (artists shown by default and
     those known only from radio, release groups, recordings, tracks, radio shows and
-    episodes; one query) and its directories with their host paths."""
+    episodes; one query) and its directories."""
 
     def count(model: type[Base]) -> ScalarSelect[int]:
         return sa_select(func.count()).select_from(model).scalar_subquery()
@@ -49,7 +47,7 @@ def get_server(session: SessionDep, settings: SettingsDep) -> ServerRead:
     artists, radio_only_artists, release_groups, recordings, tracks, shows, episodes = row
 
     def path(value: object) -> ServerPathRead:
-        return ServerPathRead(path=str(value), host_path=to_host(str(value), settings))
+        return ServerPathRead(path=str(value))
 
     return ServerRead(
         version=version("ep"),

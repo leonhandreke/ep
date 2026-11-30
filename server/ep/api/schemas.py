@@ -397,9 +397,7 @@ class PlayabilityRead(BaseModel):
     episode_track: RadioEpisodeTrackRefRead | None
     # The recording's oldest link (in any state; for ``link_only`` the one to open).
     link: LinkRead | None
-    # ``file_missing``: the file source not found on disk (give it a new ``uri`` with
-    # ``PATCH /recordings/{id}/sources/{source_id}`` or ``PATCH /sources/{id}`` to
-    # locate it).
+    # ``file_missing``: the file source not found on disk.
     missing_file_source_id: uuid.UUID | None
 
 
@@ -733,8 +731,7 @@ class RecordingSourceCreate(BaseModel):
     """A source of the recording named in the path."""
 
     kind: SourceKind
-    # Absolute path for file (must exist; a host path under ``EP_HOST_PATHS`` is mapped
-    # to the server's), URL/URI for remote kinds, omitted for slice.
+    # Absolute path for file (must exist), URL/URI for remote kinds, omitted for slice.
     uri: NonEmptyStr | None = None
     parent_id: uuid.UUID | None = None
     # Slice only: range within the parent. No end: to the end of the parent.
@@ -791,9 +788,6 @@ class SourceRead(Read):
     bit_depth: int | None
     bit_rate: int | None
     channels: int | None
-    # A file's path on the host running the server (``EP_HOST_PATHS``), for showing it
-    # in a file manager; null for other kinds, or a path outside the mapped directories.
-    host_path: str | None = None
     # Null if the source does not resolve to a file (e.g. a remote-only link).
     playback: PlaybackRead | None = None
 
@@ -816,7 +810,6 @@ class FileRead(BaseModel):
 
     source_id: uuid.UUID
     path: str
-    host_path: str | None
     exists: bool
     media_type: str
     codec: str | None
@@ -835,8 +828,6 @@ class SourceImportRead(Read):
     kind: ImportKind
     # A directory path for ``folder``; the page URL for the other kinds.
     input: str
-    # ``folder``: the input's path on the host (``EP_HOST_PATHS``).
-    input_host_path: str | None
     # The watched directory whose watcher queued it; null if queued by hand.
     watch_dir_id: uuid.UUID | None
     state: JobState
@@ -1108,9 +1099,9 @@ class MusicBrainzImport(BaseModel):
 
 class ImportCreate(BaseModel):
     kind: ImportKind
-    # ``folder``: an absolute directory path under the media roots (or the host path of
-    # one, ``EP_HOST_PATHS``); ``bandcamp``: an album or track page URL; ``youtube``: a
-    # video or playlist URL; ``nts``: an episode page URL.
+    # ``folder``: an absolute directory path under the media roots; ``bandcamp``: an
+    # album or track page URL; ``youtube``: a video or playlist URL; ``nts``: an episode
+    # page URL.
     input: NonEmptyStr
 
 
@@ -1193,8 +1184,6 @@ class IssueBriefRead(BaseModel):
 class ImportJobSummary(Read):
     kind: ImportKind
     input: str
-    # ``folder``: the input's path on the host (``EP_HOST_PATHS``).
-    input_host_path: str | None
     # URL inputs: what the link is.
     link_kind: LinkKind | None
     # The watched directory whose watcher queued it; null if queued by hand.
@@ -1268,8 +1257,7 @@ class ReviewRequest(BaseModel):
 
 
 class WatchDirCreate(BaseModel):
-    # Absolute directory path under the media roots, e.g. /watch/Library, or its host
-    # path (``EP_HOST_PATHS``).
+    # Absolute directory path under the media roots, e.g. /watch/Library.
     path: NonEmptyStr
     enabled: bool = True
 
@@ -1290,8 +1278,6 @@ class WatchDirStatus(StrEnum):
 
 class WatchDirRead(Read):
     path: str
-    # The path on the host running the server (``EP_HOST_PATHS``).
-    host_path: str | None
     enabled: bool
     # Folders that last changed before this are imported only by an explicit scan.
     baseline_at: Timestamp
@@ -1301,7 +1287,7 @@ class WatchDirRead(Read):
 
 
 class WatchDirScan(BaseModel):
-    # A directory inside the watch dir (or its host path) to limit the scan to;
+    # A directory inside the watch dir to limit the scan to;
     # omitted: all of it.
     path: NonEmptyStr | None = None
 
@@ -1312,8 +1298,6 @@ class WatchDirScan(BaseModel):
 class ServerPathRead(BaseModel):
     # As the server sees it.
     path: str
-    # On the host running the server (``EP_HOST_PATHS``); null if not mapped.
-    host_path: str | None
 
 
 class LibraryCountsRead(BaseModel):

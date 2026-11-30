@@ -12,11 +12,7 @@ from tests.helpers import TIMESTAMP
 def test_watch_dir_status(client: TestClient, session: Session, settings: Settings) -> None:
     music = settings.media_roots[2]
     watch = client.post("/watch-dirs", json={"path": str(music)}).json()
-    assert (watch["status"], watch["last_import_at"], watch["host_path"]) == (
-        "idle",
-        None,
-        str(music),
-    )
+    assert (watch["status"], watch["last_import_at"]) == ("idle", None)
     (music / "Album").mkdir()
     job = create_import(session, ImportKind.folder, str(music / "Album"))
     job.watch_dir_id = uuid.UUID(watch["id"])
@@ -28,4 +24,3 @@ def test_watch_dir_status(client: TestClient, session: Session, settings: Settin
     assert paused["status"] == "paused"
     [summary] = client.get("/imports").json()
     assert summary["watch_dir_id"] == watch["id"]
-    assert summary["input_host_path"] == str(music / "Album")

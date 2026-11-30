@@ -47,8 +47,7 @@ def create_source(body: SourceCreate, session: SessionDep, settings: SettingsDep
     (``POST /recordings/{id}/sources`` adds one to a recording and answers with its
     sources.)
 
-    A file must lie under one of the media roots (``EP_MEDIA_ROOTS``); a host path in a
-    directory of ``EP_HOST_PATHS`` is taken as the server path it maps to. Its codec,
+    A file must lie under one of the media roots (``EP_MEDIA_ROOTS``). Its codec,
     duration, size and stream facts are read from the file.
     """
     source = add_source(session, body, settings)
@@ -66,10 +65,10 @@ def get_source(id: uuid.UUID, session: SessionDep, settings: SettingsDep) -> Sou
 def update_source(
     id: uuid.UUID, body: SourceUpdate, session: SessionDep, settings: SettingsDep
 ) -> SourceRead:
-    """Change a source; a file's new ``uri`` (to locate a moved file) may be a host path
-    (``EP_HOST_PATHS``). A file found at its new ``uri`` is read again (media type,
-    codec, ...: it may have been re-encoded). (``PATCH /recordings/{id}/sources/{id}``
-    does the same and answers with the recording's sources.)"""
+    """Change a source. A file source's ``uri`` and a source's kind to or from ``file``
+    cannot be changed (422): files come and go with imports. (``PATCH
+    /recordings/{id}/sources/{id}`` does the same and answers with the recording's
+    sources.)"""
     source = get_or_404(session, Source, id)
     change_source(session, source, body, settings)
     session.commit()

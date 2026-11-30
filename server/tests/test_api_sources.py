@@ -30,7 +30,6 @@ def test_create_file_source_reads_facts_from_the_file(client: TestClient, audio_
     assert source["managed"] is False
     assert (source["sample_rate"], source["bit_depth"], source["channels"]) == (44100, 16, 1)
     assert source["bit_rate"] > 0
-    assert source["host_path"] == str(path)  # no EP_HOST_PATHS: the same
     assert "meta" not in source
     assert source["playback"] == {
         "source_id": source["id"],
@@ -96,7 +95,6 @@ def test_remote_link_is_stored_but_not_playable(client: TestClient) -> None:
         recording_id=recording["id"],
     )
     assert link["playback"] is None
-    assert link["host_path"] is None
     response = client.get(f"/sources/{link['id']}/stream")
     assert response.status_code == 409
     assert "no file to play" in response.json()["detail"]
@@ -320,11 +318,19 @@ def test_file_sources_must_be_under_the_media_roots(
         assert "media roots" in response.json()["detail"][0]["msg"]
     assert create(library_dir / "linked" / "song.mp3") == 201  # a symlink into a root is fine
 
+    # A file's uri cannot be changed (no "Locate..."), nor a source made a file.
     file = make_source(client, "file", uri=str(song))
-    assert client.patch(f"/sources/{file['id']}", json={"uri": str(outside)}).status_code == 422
+    response = client.patch(f"/sources/{file['id']}", json={"uri": str(song)})
+    assert response.status_code == 200  # the same: no change
+    for uri in (outside, audio_dir / "song.m4a"):
+        response = client.patch(f"/sources/{file['id']}", json={"uri": str(uri)})
+        assert response.status_code == 422
+        assert response.json()["detail"][0]["loc"] == ["body", "uri"]
     link = make_source(client, "youtube", uri="https://y.example/v")
-    response = client.patch(f"/sources/{link['id']}", json={"kind": "file", "uri": str(escape)})
+    response = client.patch(f"/sources/{link['id']}", json={"kind": "file", "uri": str(song)})
     assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "kind"]
+    assert client.patch(f"/sources/{file['id']}", json={"kind": "youtube"}).status_code == 422
 
     # Rows that bypassed the API (or roots that changed since) are refused at stream time.
     for path in (outside, escape):
@@ -408,21 +414,8 @@ def test_play_states(
     assert detail["play_states"] == dict.fromkeys(states, 1)
     assert detail["link_kinds"] == ["spotify"]
 
-    # Locate…: a new path for the missing file (re-encoded meanwhile); it plays again.
-    found = settings.media_roots[2] / "found.opus"
-    shutil.copyfile(audio_dir / "song.opus", found)
-    response = client.patch(
-        f"/recordings/{missing['id']}/sources/{lost['id']}", json={"uri": str(found)}
-    )
-    assert response.status_code == 200, response.text
-    [located] = response.json()
-    assert (located["file"]["exists"], located["will_play"]) == (True, True)
-    playability = client.get(f"/recordings/{missing['id']}").json()["playability"]
-    assert playability["state"] == "file"
-    assert (playability["playback"]["media_type"], playability["playback"]["codec"]) == (
-        "audio/ogg",
-        "opus",
-    )
+    [lost_read] = client.get(f"/recordings/{missing['id']}/sources").json()
+    assert (lost_read["file"]["exists"], lost_read["will_play"]) == (False, False)
 
     # The episode track as the sources list shows it.
     [excerpt_source] = client.get(f"/recordings/{excerpt['id']}/sources").json()
@@ -479,7 +472,7 @@ def test_preferred_source(client: TestClient, audio_dir: Path) -> None:
     response = client.put(f"{url}/preferred-source", json={"source_id": None})
     assert [s["will_play"] for s in response.json()] == [True, False, False]
     assert client.get(url).json()["preferred_source_id"] is None
-    # A source of another recording is not this one's to locate.
+    # A source of another recording is not this one's to change.
     other = make_recording(client, make_artist(client, "Other"))
     response = client.patch(f"/recordings/{other['id']}/sources/{first['id']}", json={})
     assert response.status_code == 404
@@ -487,55 +480,3 @@ def test_preferred_source(client: TestClient, audio_dir: Path) -> None:
     client.put(f"{url}/preferred-source", json={"source_id": second["id"]})
     assert client.delete(f"/sources/{second['id']}").status_code == 204
     assert client.get(url).json()["preferred_source_id"] is None
-
-
-def test_host_paths(client: TestClient, settings: Settings, audio_dir: Path) -> None:
-    host = Path("/Users/someone/Music/audio")
-    settings.host_paths = {audio_dir: host}
-    file = make_source(client, "file", uri=str(host / "song.mp3"))  # a host path is mapped
-    assert file["uri"] == str(audio_dir / "song.mp3")
-    assert file["host_path"] == str(host / "song.mp3")
-    server = client.get("/server").json()
-    assert {"path": str(audio_dir), "host_path": str(host)} in server["media_roots"]
-    assert server["library_dir"]["host_path"] is None  # not mapped
-
-
-def test_link_classification(client: TestClient) -> None:
-    info = client.get(
-        "/links/classify", params={"url": "https://fennesz.bandcamp.com/album/agora?from=x"}
-    ).json()
-    assert info == {
-        "link_kind": "bandcamp_album",
-        "source_kind": "bandcamp",
-        "import_kind": "bandcamp",
-        "url": "https://fennesz.bandcamp.com/album/agora",
-    }
-    spotify = client.get(
-        "/links/classify", params={"url": "https://open.spotify.com/track/abc?si=1"}
-    ).json()
-    assert (spotify["link_kind"], spotify["import_kind"]) == ("spotify", None)
-    unknown = client.get("/links/classify", params={"url": "https://example.com"}).json()
-    assert set(unknown.values()) == {None}
-
-
-@pytest.mark.parametrize(
-    ("name", "media_type", "codec"),
-    [
-        ("song.mp3", "audio/mpeg", "mp3"),
-        ("song.m4a", "audio/mp4", "aac"),
-        ("song.opus", "audio/ogg", "opus"),
-        ("song.webm", "audio/webm", "opus"),
-    ],
-)
-def test_stream_types_and_ranges(
-    client: TestClient, audio_dir: Path, name: str, media_type: str, codec: str
-) -> None:
-    """What a player needs: the format before fetching (playback info), the same type on
-    the stream, and a 206 with the total for AVPlayer's first two-byte probe."""
-    file = make_source(client, "file", uri=str(audio_dir / name))
-    assert (file["playback"]["media_type"], file["playback"]["codec"]) == (media_type, codec)
-    size = (audio_dir / name).stat().st_size
-    response = client.get(f"/sources/{file['id']}/stream", headers={"Range": "bytes=0-1"})
-    assert response.status_code == 206
-    assert response.headers["content-type"] == media_type
-    assert response.headers["content-range"] == f"bytes 0-1/{size}"

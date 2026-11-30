@@ -174,7 +174,6 @@ def test_folder_with_musicbrainz_ids(
         "done",
     )
     assert imported_by["input"] == job["input"]
-    assert imported_by["input_host_path"] == job["input_host_path"]
     # The cover is stored in the library, nothing is written next to the files.
     assert rg.cover_path and Path(rg.cover_path).is_relative_to(settings.library_dir)
     assert {path: digest(path) for path in album.iterdir()} == before

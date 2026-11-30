@@ -29,7 +29,6 @@ from ep.api.schemas import (
     WatchDirStatus,
     WatchDirUpdate,
 )
-from ep.host_paths import from_host, to_host
 from ep.jobs.watcher import folders_to_import, queue_folders
 from ep.models import ImportJob, JobState, WatchDir
 from ep.models.base import utcnow
@@ -44,7 +43,7 @@ def create_watch_dir(
 ) -> WatchDirRead:
     """Watch a directory (under the media roots). What is in it already is not imported:
     see ``scan_watch_dir``."""
-    path = check_folder_input(from_host(body.path, settings), settings, ("path",))
+    path = check_folder_input(body.path, settings, ("path",))
     watch_dir = WatchDir(path=str(path), enabled=body.enabled, baseline_at=utcnow())
     session.add(watch_dir)
     session.commit()
@@ -76,7 +75,6 @@ def _read(session: Session, settings: Settings, *where: ColumnElement[bool]) -> 
             WatchDirRead.model_validate(
                 {
                     **watch_dir.model_dump(),
-                    "host_path": to_host(watch_dir.path, settings),
                     "status": status_,
                     "last_import_at": last_import_at,
                 }
@@ -136,7 +134,7 @@ def scan_watch_dir(
     under = None
     path = body.path
     if path is not None:
-        under = check_folder_input(from_host(path, settings), settings, ("path",))
+        under = check_folder_input(path, settings, ("path",))
         if not under.resolve().is_relative_to(Path(watch_dir.path).resolve()):
             raise unprocessable(("path",), "not inside the watch dir", path, "value_error")
     settle = timedelta(seconds=settings.watch_settle_seconds)
