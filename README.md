@@ -44,6 +44,7 @@ ad-hoc signed and never quarantined, so it opens without a Developer ID.
 
 ```sh
 brew tap leonhandreke/ep https://github.com/leonhandreke/ep
+brew trust leonhandreke/ep        # Homebrew loads formulae only from trusted taps
 brew install --HEAD leonhandreke/ep/ep
 ln -sfn "$(brew --prefix)/opt/ep/EP.app" /Applications/EP.app   # optional
 ```
