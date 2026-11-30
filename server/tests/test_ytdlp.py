@@ -9,6 +9,7 @@ import pytest
 
 from ep.metadata.ytdlp import Progress, YouTubeKind, YtDlp, YtDlpError, youtube_url
 from ep.probe import probe
+from ep.settings import get_settings
 from tests.fakes import (
     CHAPTERED_VIDEO,
     PLAYLIST,
@@ -156,6 +157,39 @@ def test_urls_come_after_the_option_terminator(tmp_path: Path) -> None:
         YtDlp([sys.executable, str(script)]).video(VIDEO)
     argv = json.loads(argv_file.read_text())
     assert argv[-2:] == ["--", VIDEO]
+
+
+def test_ytdlp_args_setting_reaches_every_call(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """EP_YTDLP_ARGS (e.g. --cookies) come after --ignore-config, before the call's own."""
+    script = tmp_path / "args.py"
+    argv_file = tmp_path / "argv.json"
+    script.write_text(
+        f"import json, sys\nopen({str(argv_file)!r}, 'w').write(json.dumps(sys.argv))\n"
+        "print('{}')\n"
+    )
+    monkeypatch.setenv("EP_YTDLP_ARGS", '["--cookies", "/cookies/youtube.txt"]')
+    get_settings.cache_clear()
+    try:
+        ytdlp = YtDlp([sys.executable, str(script)])
+        with pytest.raises(YtDlpError):
+            ytdlp.video(VIDEO)
+        assert json.loads(argv_file.read_text())[1:4] == [
+            "--ignore-config",
+            "--cookies",
+            "/cookies/youtube.txt",
+        ]
+        with pytest.raises(YtDlpError):
+            ytdlp.download(VIDEO, tmp_path)
+        assert json.loads(argv_file.read_text())[1:4] == [
+            "--ignore-config",
+            "--cookies",
+            "/cookies/youtube.txt",
+        ]
+    finally:
+        monkeypatch.delenv("EP_YTDLP_ARGS")
+        get_settings.cache_clear()
 
 
 @pytest.mark.network

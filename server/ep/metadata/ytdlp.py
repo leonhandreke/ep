@@ -2,7 +2,9 @@
 
 yt-dlp runs as ``python -m yt_dlp`` of this environment (the ``yt-dlp[default,deno]``
 dependency: the EJS challenge scripts and Deno, the JavaScript runtime YouTube needs),
-with ``--ignore-config`` so that no user or system configuration changes what it does.
+with ``--ignore-config`` so that no user or system configuration changes what it does;
+the ``ytdlp_args`` setting (``EP_YTDLP_ARGS``) adds arguments to every call instead (e.g.
+``--cookies <file>`` when YouTube asks to sign in), read at each call.
 
 - ``YtDlp.video``: one video's metadata (title, uploader/channel, artist/track/album
   where YouTube Music or the extractor provides them, duration, chapters, thumbnails);
@@ -37,6 +39,8 @@ from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from ep.settings import get_settings
 
 # Seconds a metadata call may take (a playlist of a few hundred entries takes ~10 s).
 METADATA_TIMEOUT = 300
@@ -234,10 +238,17 @@ class YtDlp:
         command: Sequence[str] = (sys.executable, "-m", "yt_dlp"),
         extra_args: Sequence[str] = (),
     ) -> None:
-        self.command = [*command, "--ignore-config", *extra_args]
+        self._command = list(command)
+        self._extra_args = list(extra_args)
         self._schemes = {"http", "https"} | (
             {"file"} if "--enable-file-urls" in extra_args else set()
         )
+
+    @property
+    def command(self) -> list[str]:
+        """yt-dlp and the arguments every call starts with: the ``ytdlp_args`` setting,
+        then ``extra_args``."""
+        return [*self._command, "--ignore-config", *get_settings().ytdlp_args, *self._extra_args]
 
     def _check_url(self, url: str) -> str:
         """Only web URLs (yt-dlp would also take search keys like ``ytsearch:``); passed

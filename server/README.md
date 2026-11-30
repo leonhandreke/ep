@@ -59,6 +59,7 @@ Environment variables, over the TOML file named by `EP_CONFIG` (same names witho
 | `EP_WATCH_POLL_SECONDS` | `30` | watcher: seconds between polls, with `EP_WATCH_POLLING` |
 | `EP_WATCH_SETTLE_SECONDS` | `60` | watcher: quiet time before a changed folder is imported |
 | `EP_WATCH_RESCAN_SECONDS` | `900` | watcher: seconds between full rescans |
+| `EP_YTDLP_ARGS` | `[]` | extra yt-dlp arguments for every call (JSON list), e.g. `["--cookies", "/cookies/youtube.txt"]` when YouTube asks to sign in ("confirm you're not a bot"); yt-dlp writes refreshed cookies back, so mount the file writable |
 
 ## Start, migrate
 

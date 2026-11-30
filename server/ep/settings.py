@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     watch_poll_seconds: float = 30.0
     watch_settle_seconds: float = 60.0
     watch_rescan_seconds: float = 900.0
+    # Extra yt-dlp arguments (``ep.metadata.ytdlp``), for every call (metadata and
+    # downloads): e.g. ``["--cookies", "/cookies/youtube.txt"]`` for YouTube's bot check.
+    # A JSON list in ``EP_YTDLP_ARGS``.
+    ytdlp_args: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _check_repositories(self) -> Settings:
