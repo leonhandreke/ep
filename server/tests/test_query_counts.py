@@ -263,8 +263,8 @@ def build_playlist(
 PLAYLIST_CASES: list[tuple[str, Callable[[dict[str, str]], str], int]] = [
     # playlist; items + recordings + credits + tracks + release groups + credits +
     # episode tracks + slices + episodes + shows + matched recordings + credits; credit names
-    # (3 paths); sources + ancestors
-    ("playlist", lambda ids: f"/playlists/{ids['playlist']}", 6),
+    # (3 paths); sources + ancestors; the episode tracks' albums (covers)
+    ("playlist", lambda ids: f"/playlists/{ids['playlist']}", 7),
     ("playlists", lambda ids: f"/playlists?recording_id={ids['recording']}", 1),
 ]
 

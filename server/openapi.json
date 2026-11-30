@@ -10728,6 +10728,17 @@
               }
             ]
           },
+          "cover_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Url"
+          },
           "in_library": {
             "type": "boolean",
             "title": "In Library"
@@ -10770,6 +10781,7 @@
           "offset_is_estimate",
           "source_id",
           "recording",
+          "cover_url",
           "in_library",
           "library_playback",
           "playback",

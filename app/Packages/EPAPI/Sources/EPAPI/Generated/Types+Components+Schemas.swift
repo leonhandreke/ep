@@ -3989,6 +3989,8 @@ extension Components {
         public struct RadioEpisodeTrackRead: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/artist_text`.
             public var artistText: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/cover_url`.
+            public var coverUrl: Swift.String?
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/created_at`.
             public var createdAt: Foundation.Date
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/end_ms`.
@@ -4023,6 +4025,7 @@ extension Components {
             ///
             /// - Parameters:
             ///   - artistText:
+            ///   - coverUrl:
             ///   - createdAt:
             ///   - endMs:
             ///   - episodeId:
@@ -4040,6 +4043,7 @@ extension Components {
             ///   - updatedAt:
             public init(
                 artistText: Swift.String,
+                coverUrl: Swift.String? = nil,
                 createdAt: Foundation.Date,
                 endMs: Swift.Int? = nil,
                 episodeId: Swift.String,
@@ -4057,6 +4061,7 @@ extension Components {
                 updatedAt: Foundation.Date
             ) {
                 self.artistText = artistText
+                self.coverUrl = coverUrl
                 self.createdAt = createdAt
                 self.endMs = endMs
                 self.episodeId = episodeId
@@ -4075,6 +4080,7 @@ extension Components {
             }
             public enum CodingKeys: String, CodingKey {
                 case artistText = "artist_text"
+                case coverUrl = "cover_url"
                 case createdAt = "created_at"
                 case endMs = "end_ms"
                 case episodeId = "episode_id"

@@ -567,6 +567,8 @@ class RadioEpisodeTrackRead(Read):
     source_id: uuid.UUID | None
     # The matched recording; null while unmatched.
     recording: RecordingRead | None
+    # Cover of an album the matched recording is on (the oldest with one); null if none.
+    cover_url: str | None
     # Whether the library has the recording other than from radio (a file, or a slice
     # of an album file), and how to play that.
     in_library: bool

@@ -3,12 +3,13 @@
 release group."""
 
 import uuid
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 
 from sqlalchemy import ColumnElement, or_
 from sqlalchemy.orm import contains_eager, joinedload
 from sqlmodel import Session, col, select
 
+from ep.api.entities import RecordingAlbum, recording_albums
 from ep.api.reads.orders import episode_order
 from ep.api.reads.playback import playback_read
 from ep.api.schemas import (
@@ -35,9 +36,13 @@ from ep.playback import Playback, Resolved, resolve_where_flagged
 class EpisodeTrackPlaybacks:
     """Playback for episode tracks (their slices, their recordings in the library)
     and episode files, from resolved sources (``resolve_where_flagged``) that include
-    the slices and the recordings' sources."""
+    the slices and the recordings' sources, and the albums of the matched recordings
+    (``recording_albums``, for their covers)."""
 
-    def __init__(self, resolved: Iterable[Resolved]) -> None:
+    def __init__(
+        self, resolved: Iterable[Resolved], albums: Mapping[uuid.UUID, RecordingAlbum]
+    ) -> None:
+        self.albums = albums
         self.by_source: dict[uuid.UUID, Playback] = {}
         self.library: dict[uuid.UUID, Playback] = {}
         for found in resolved:
@@ -55,13 +60,18 @@ class EpisodeTrackPlaybacks:
         tracks: Sequence[RadioEpisodeTrack],
         episode_source: uuid.UUID | None,
     ) -> EpisodeTrackPlaybacks:
-        """For these episode tracks and the episode file, resolved in one query."""
+        """For these episode tracks and the episode file, resolved in one query (and
+        the covers in another)."""
         where = episode_track_sources(tracks, episode_source)
-        return cls(resolve_where_flagged(session, where) if where is not None else [])
+        return cls(
+            resolve_where_flagged(session, where) if where is not None else [],
+            recording_albums(session, episode_track_recordings(tracks)),
+        )
 
     def track(self, track: RadioEpisodeTrack) -> RadioEpisodeTrackRead:
         source = track.source
         library = self.library.get(track.recording_id) if track.recording_id else None
+        album = self.albums.get(track.recording_id) if track.recording_id else None
         if library is not None:
             state = RadioEpisodeTrackState.in_library
         elif track.recording_id is not None:
@@ -86,12 +96,18 @@ class EpisodeTrackPlaybacks:
                 if track.recording is not None
                 else None
             ),
+            cover_url=album.cover_url if album is not None else None,
             in_library=library is not None,
             library_playback=playback_read(library),
             playback=playback_read(
                 self.by_source.get(track.source_id) if track.source_id else None
             ),
         )
+
+
+def episode_track_recordings(tracks: Iterable[RadioEpisodeTrack]) -> set[uuid.UUID]:
+    """The recordings these episode tracks are matched to."""
+    return {t.recording_id for t in tracks if t.recording_id is not None}
 
 
 def episode_track_sources(
@@ -103,8 +119,7 @@ def episode_track_sources(
     slices and their recordings' sources), the other sources given (e.g. episode files)
     and the sources of other recordings; None if that is nothing."""
     tracks = list(tracks)
-    recordings = {t.recording_id for t in tracks if t.recording_id is not None}
-    recordings |= set(recording_ids)
+    recordings = episode_track_recordings(tracks) | set(recording_ids)
     sources = {t.source_id for t in tracks if t.source_id is not None}
     sources |= {id for id in source_ids if id is not None}
     conditions: list[ColumnElement[bool]] = []

@@ -21,7 +21,14 @@ from ep.radio import _deletable_audio, radio_only_ids
 from ep.repositories import Repository, local_path
 from ep.settings import Settings
 from tests.fakes import NTS_EPISODE
-from tests.helpers import post
+from tests.helpers import (
+    make_artist,
+    make_recording,
+    make_release_group,
+    make_track,
+    post,
+    radio_episode,
+)
 from tests.imports import (
     ENTRIES,
     LIMBO_POSITION,
@@ -189,8 +196,9 @@ def test_radio_list_query_counts(
         # Paged lists: one more for the total.
         ("/radio/shows", 2),
         (f"/radio/shows/{show.id}/episodes", 3),
-        # episode + show, tracks + recordings + credits, credit names, sources + ancestors
-        (f"/radio/episodes/{episode.id}", 4),
+        # episode + show, tracks + recordings + credits, credit names, sources + ancestors,
+        # the recordings' albums (covers)
+        (f"/radio/episodes/{episode.id}", 5),
         # recording, entries + episodes + shows + recording credits + slices, names,
         # slices + ancestors
         (f"/recordings/{library['ruth']['id']}/radio-appearances", 4),
@@ -333,3 +341,55 @@ def test_annotated_artist_of_a_deleted_radio_recording_is_kept(
     assert session.get(Recording, recording.id) is None
     assert session.get(Artist, artist.id) is not None
     assert entity_tags(client, "artist", artist.id) == ["favourite"]
+
+
+def test_episode_track_cover_is_of_the_oldest_album_with_one(
+    client: TestClient, session: Session
+) -> None:
+    png = (Path(__file__).parent / "fixtures" / "cover.png").read_bytes()
+    jpeg = b"\xff\xd8\xff\xe0" + b"\0" * 16
+    nina = make_artist(client)
+    song = make_recording(client, nina)
+    bare = make_recording(client, nina, "Lilac Wine")
+    # The song is on the oldest album (no cover), an older and a newer one with covers.
+    oldest = make_release_group(client, nina, "Oldest", date="1960")
+    older = make_release_group(client, nina, "Older", date="1965-06")
+    newer = make_release_group(client, nina, "Newer", date="2001")
+    no_cover = make_release_group(client, nina, "No cover", date="1950")
+    for album in oldest, older, newer:
+        make_track(client, album, song)
+    make_track(client, no_cover, bare)
+    covers = {}
+    for album, image, media_type in (older, png, "image/png"), (newer, jpeg, "image/jpeg"):
+        url = f"/covers/release-group/{album['id']}"
+        response = client.put(url, content=image, headers={"Content-Type": media_type})
+        covers[album["id"]] = response.json()["cover_url"]
+    [matched, without, unmatched] = radio_episode(
+        session,
+        "ep://audio/episode.mp3",
+        [
+            ("Nina Simone", "Sinnerman", uuid.UUID(song["id"]), 0, 1000),
+            ("Nina Simone", "Lilac Wine", uuid.UUID(bare["id"]), 1000, 2000),
+            ("Somebody", "Untitled", None, 2000, None),
+        ],
+    )
+
+    tracks = client.get(f"/radio/episodes/{matched.episode_id}").json()["tracks"]
+    assert [t["cover_url"] for t in tracks] == [covers[older["id"]], None, None]
+    # Matching the track to the song gives it the cover (the PATCH response too).
+    response = client.patch(
+        f"/radio/episode-tracks/{unmatched.id}", json={"recording_id": song["id"]}
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["cover_url"] == covers[older["id"]]
+    response = client.patch(f"/radio/episode-tracks/{without.id}", json={"recording_id": None})
+    assert response.json()["cover_url"] is None
+
+    playlist = post(client, "/playlists", {"name": "Night"})
+    response = client.post(
+        f"/playlists/{playlist['id']}/items", json={"episode_track_id": str(matched.id)}
+    )
+    [item] = response.json()["items"]
+    assert item["episode_track"]["track"]["cover_url"] == covers[older["id"]]
+    detail = client.get(f"/playlists/{playlist['id']}").json()
+    assert detail["items"][0]["episode_track"]["track"]["cover_url"] == covers[older["id"]]

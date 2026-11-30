@@ -29,9 +29,14 @@ from sqlalchemy.orm import aliased, selectinload
 from sqlmodel import Session, col, func, select
 
 from ep.api.deps import SessionDep, SettingsDep, found_or_404, get_or_404, get_or_422
+from ep.api.entities import recording_albums
 from ep.api.errors import CONFLICT, NOT_FOUND, not_found, unprocessable
 from ep.api.reads.playback import playability_read, playback_read
-from ep.api.reads.radio import EpisodeTrackPlaybacks, episode_track_sources
+from ep.api.reads.radio import (
+    EpisodeTrackPlaybacks,
+    episode_track_recordings,
+    episode_track_sources,
+)
 from ep.api.schemas import (
     PlayableRecordingRead,
     PlaylistCreate,
@@ -196,7 +201,9 @@ def _detail(session: Session, settings: Settings, id: uuid.UUID) -> PlaylistDeta
     where = episode_track_sources(episode_tracks, recording_ids=recordings)
     resolved = resolve_where_flagged(session, where) if where is not None else []
     found = playabilities_of(recordings.values(), resolved, settings)
-    track_playbacks = EpisodeTrackPlaybacks(resolved)
+    track_playbacks = EpisodeTrackPlaybacks(
+        resolved, recording_albums(session, episode_track_recordings(episode_tracks))
+    )
 
     def recording_read(recording: Recording) -> PlayableRecordingRead:
         return PlayableRecordingRead.from_row(
