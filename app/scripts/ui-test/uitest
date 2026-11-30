@@ -93,16 +93,20 @@ cmd_down() {
     say "uitest: down"
 }
 
-# start_api DATABASE DATA_DIR PORT PIDFILE: an API (no worker) on DATABASE, its library
-# and watched folder under DATA_DIR.
+# start_api DATABASE DATA_DIR PORT PIDFILE: an API (no worker) on DATABASE, with the
+# seed's repositories (library, and downloads, incoming, rips in watch) under DATA_DIR.
 start_api() {
-    local py database="$1" data="$2" port="$3" pidfile="$4"
+    local py repositories database="$1" data="$2" port="$3" pidfile="$4"
     py="$(cd "$SERVER" && uv run --frozen --quiet python -c 'import sys; print(sys.executable)')"
     mkdir -p "$data/library" "$data/watch"
+    repositories="$(cd "$SERVER" && "$py" -c 'import sys
+from pathlib import Path
+from ep.seed import demo_settings, repositories_json
+print(repositories_json(demo_settings(Path(sys.argv[1]), Path(sys.argv[2]))))' "$data/library" "$data/watch")" ||
+        die "could not make EP_REPOSITORIES"
     (
         cd "$SERVER"
-        EP_DATABASE_URL="$DB_URL/$database" EP_LIBRARY_DIR="$data/library" \
-            EP_MEDIA_ROOTS="[\"$data/library\", \"$data/watch\"]" \
+        EP_DATABASE_URL="$DB_URL/$database" EP_REPOSITORIES="$repositories" \
             nohup "$py" -m uvicorn ep.main:app --host 127.0.0.1 --port "$port" >>"$STATE/api.log" 2>&1 &
         echo $! >"$pidfile"
     )

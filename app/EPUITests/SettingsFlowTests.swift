@@ -1,42 +1,21 @@
 import XCTest
 
-/// Watched folders in Settings change the server's: pausing one and watching it again.
+/// The server's repositories in Settings: each one the server lists, and Scan.
 final class SettingsFlowTests: EPUITestCase {
-    func testPausingAWatchedFolderReachesTheServer() async throws {
-        let folders = try await Harness.get("watch-dirs") as? [[String: Any]]
-        let id = try XCTUnwrap(folders?.first?["id"] as? String, "the seed has no watched folder")
+    func testRepositoriesAreListedAndScanSaysWhatItQueued() async throws {
+        let listed = try await Harness.get("repositories") as? [[String: Any]]
+        let names = try XCTUnwrap(listed?.compactMap { $0["name"] as? String })
+        XCTAssertTrue(names.contains("rips"), "the seed has no repository rips")
         let app = try launchConnected()
         app.typeKey(",", modifierFlags: .command)
         let settings = app.window(containing: "settings.serverURL")
-        let checkbox = waitFor(settings.element("settings.folder.\(id).enabled"))
-        let wasEnabled = try await Self.enabled(id)
-
-        checkbox.click()
-        let changed = try await Self.wait(id, enabled: !wasEnabled)
-        XCTAssertEqual(changed, !wasEnabled)
-        if wasEnabled {
-            waitForText("paused", in: settings.element("settings.folder.\(id).status"))
+        for name in names {
+            waitFor(settings.element("settings.repository.\(name)"))
         }
+        waitForText("managed", in: settings.element("settings.repository.library.role"))
 
-        // Put it back for the other tests.
-        checkbox.click()
-        let restored = try await Self.wait(id, enabled: wasEnabled)
-        XCTAssertEqual(restored, wasEnabled)
-    }
-
-    /// The folder's `enabled` once it is `enabled` (or after 10 s).
-    private static func wait(_ id: String, enabled: Bool) async throws -> Bool {
-        let deadline = Date.now.addingTimeInterval(10)
-        var value = try await Self.enabled(id)
-        while value != enabled, Date.now < deadline {
-            try await Task.sleep(for: .milliseconds(200))
-            value = try await Self.enabled(id)
-        }
-        return value
-    }
-
-    private static func enabled(_ id: String) async throws -> Bool {
-        let folder = try await Harness.get("watch-dirs/\(id)") as? [String: Any]
-        return try XCTUnwrap(folder?["enabled"] as? Bool)
+        // rips (not watched) has nothing in it: a scan queues nothing, and says so.
+        settings.element("settings.repository.rips.scan").click()
+        waitForText("Nothing new to import", in: settings.element("settings.repository.rips.status"))
     }
 }

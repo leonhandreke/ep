@@ -250,7 +250,7 @@ final class Scenarios: EPUITestCase {
         screenshot("searchTag")
     }
 
-    /// The sources popover of Unravel, whose file is missing (Locate…).
+    /// The sources popover of Unravel, whose file is missing.
     func testSourcesPopover() throws {
         let app = try launchConnected()
         app.row("artists", id: Seed.bjork).click()
@@ -288,21 +288,19 @@ final class Scenarios: EPUITestCase {
         screenshot("unreachable")
     }
 
-    /// The Settings window, connected: server version and counts, library location, the
-    /// seeded watched folder.
+    /// The Settings window, connected: server version and counts, the seeded repositories.
     func testSettings() throws {
         let app = try launchConnected()
         app.typeKey(",", modifierFlags: .command)
         let settings = app.window(containing: "settings.serverURL")
         waitForText("Connected", in: settings.element("settings.connectionStatus"))
         waitFor(settings.element("settings.serverInfo"))
-        waitFor(settings.element("settings.libraryLocation"))
-        waitFor(settings.element("settings.folders"))
+        waitFor(settings.element("settings.repository.library"))
         screenshot("settings", of: settings)
     }
 
-    /// First launch against an empty library: "Nothing here yet" with Import… and Watch a
-    /// folder….
+    /// First launch against an empty library: "Nothing here yet" with Import… and
+    /// Repositories….
     func testEmptyLibrary() throws {
         let app = try launch(server: .empty)
         waitFor(app.element("empty.library"), timeout: 15)
