@@ -5,11 +5,12 @@ Runs with the import worker (``ep.jobs.worker``) next to the Procrastinate worke
 only reads the file system and queues jobs, and that way the watcher stops and starts
 with the jobs it feeds.
 
-- ``watchfiles`` in polling mode (Docker bind mounts on macOS drop file system events)
-  reports changed paths; their album folders are checked once they have been quiet for
-  ``watch_settle_seconds``.
+- ``watchfiles`` reports changed paths from file system events (inotify on Linux), or
+  by polling every ``watch_poll_seconds`` with ``watch_polling`` (Docker bind mounts on
+  macOS drop file system events); their album folders are checked once they have been
+  quiet for ``watch_settle_seconds``.
 - Every ``watch_rescan_seconds`` all watched repositories are rescanned, which catches
-  anything the polling missed (and the time the worker was down).
+  anything the events or polls missed (and the time the worker was down).
 
 An *album folder* is a directory with audio files in it (a disc folder such as "CD1"
 counts as part of its parent). It is imported automatically when
@@ -160,11 +161,12 @@ def watched_baselines(session: Session, settings: Settings) -> dict[str, datetim
 
 
 class Watcher:
-    """Tracks changed folders between polls; ``due`` and ``rescan`` queue the imports."""
+    """Tracks changed folders between events or polls; ``due`` and ``rescan`` queue the imports."""
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self.settle = timedelta(seconds=settings.watch_settle_seconds)
+        self.polling = settings.watch_polling
         self.poll_seconds = settings.watch_poll_seconds
         self.rescan_every = timedelta(seconds=settings.watch_rescan_seconds)
         # Changed folder -> the watched repository it is in.
@@ -261,7 +263,7 @@ class Watcher:
             changes_iter = (
                 watchfiles.awatch(
                     *watched,
-                    force_polling=True,
+                    force_polling=self.polling,
                     poll_delay_ms=int(self.poll_seconds * 1000),
                     rust_timeout=int(TICK_SECONDS * 1000),
                     yield_on_timeout=True,

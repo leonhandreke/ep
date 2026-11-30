@@ -55,7 +55,8 @@ Environment variables, over the TOML file named by `EP_CONFIG` (same names witho
 | `EP_REPOSITORIES` | `{"library": {"path": "/library", "managed": true}}` | the repositories: name → `{"path", "managed", "watched"}` (JSON; in the file a `[repositories.<name>]` table each), merged with the file's by name |
 | `EP_TEST_DATABASE_URL` | `EP_DATABASE_URL` with database `ep_test` | used by tests only |
 | `EP_RUN_WORKER` | `false` | run the import worker and the watcher inside the API process (compose sets it; without it, run `python -m ep.jobs.worker` next to the API) |
-| `EP_WATCH_POLL_SECONDS` | `30` | watcher: seconds between polls of the watched repositories |
+| `EP_WATCH_POLLING` | `false` | watcher: poll the watched repositories instead of taking file system events (inotify), for mounts that drop them (Docker bind mounts on macOS; `ep.toml` sets it) |
+| `EP_WATCH_POLL_SECONDS` | `30` | watcher: seconds between polls, with `EP_WATCH_POLLING` |
 | `EP_WATCH_SETTLE_SECONDS` | `60` | watcher: quiet time before a changed folder is imported |
 | `EP_WATCH_RESCAN_SECONDS` | `900` | watcher: seconds between full rescans |
 

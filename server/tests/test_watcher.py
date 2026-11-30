@@ -1,17 +1,21 @@
 """The watcher: baseline, settle period, "already imported or queued", explicit scans."""
 
+import asyncio
+import contextlib
 import os
 import shutil
 from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
+from sqlalchemy import Engine
 from sqlmodel import Session, select
 
+from ep.jobs import watcher as watcher_module
 from ep.jobs.watcher import Watcher, album_folders, last_change, watched_baselines
 from ep.models import ImportJob, JobState
 from ep.models.base import utcnow
@@ -206,3 +210,45 @@ def test_missing_watched_repository_is_skipped(
     shutil.rmtree(watched_library)
     assert watcher.rescan(session, later()) == []
     assert watcher.due(session, later()) == []
+
+
+def test_file_system_events_queue_new_folders(
+    session: Session,
+    watching: None,
+    settings: Settings,
+    watched_library: Path,
+    uri: Callable[[Path], str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The running watcher queues a new album from file system events, without polls or
+    rescans (both an hour apart; the one rescan is at the start, before the album)."""
+    monkeypatch.setattr(watcher_module, "TICK_SECONDS", 0.2)
+    watcher = Watcher(
+        settings.model_copy(
+            update={
+                "watch_polling": False,
+                "watch_poll_seconds": 3600.0,
+                "watch_rescan_seconds": 3600.0,
+            }
+        )
+    )
+    # The watcher's sessions join the test's transaction (rolled back afterwards).
+    bind = cast(Engine, session.connection())
+
+    async def watch() -> list[str]:
+        task = asyncio.create_task(watcher.run(bind))
+        try:
+            await asyncio.sleep(1.0)  # watching, first rescan done
+            album = await asyncio.to_thread(new_album, watched_library)
+            for _ in range(100):
+                await asyncio.sleep(0.1)
+                if inputs := await asyncio.to_thread(queued_inputs, session):
+                    return [uri(album), *inputs]
+            return [uri(album)]
+        finally:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+
+    album_uri, *inputs = asyncio.run(watch())
+    assert inputs == [album_uri]

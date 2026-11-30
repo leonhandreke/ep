@@ -1,6 +1,10 @@
 # Settings for the compose services (EP_CONFIG=/etc/ep/ep.toml; see ep/settings.py).
 # Environment variables (EP_...) override what is here.
 
+# The watcher polls: Docker bind mounts on macOS drop file system events. On Linux
+# (where inotify reaches through bind mounts) leave this out.
+watch_polling = true
+
 # Repositories: where EP's files are (ep/repositories.py). Files are named by
 # repository and path (ep://music/Artist/Album/01.flac), so a repository's name must
 # not change once files in it are imported; its path may (move the mount, edit here).

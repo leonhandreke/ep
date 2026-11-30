@@ -45,9 +45,11 @@ class Settings(BaseSettings):
     # the standard setup (compose sets it), with only one such process. When off, run
     # ``python -m ep.jobs.worker`` next to the API.
     run_worker: bool = False
-    # Watcher (``ep.jobs.watcher``): seconds between polls of the watched repositories
-    # (watchfiles in polling mode), quiet time before a changed folder is imported, and
-    # seconds between full rescans.
+    # Watcher (``ep.jobs.watcher``): whether to poll the watched repositories instead of
+    # taking file system events (for mounts that drop them: Docker bind mounts on macOS),
+    # seconds between polls, quiet time before a changed folder is imported, and seconds
+    # between full rescans.
+    watch_polling: bool = False
     watch_poll_seconds: float = 30.0
     watch_settle_seconds: float = 60.0
     watch_rescan_seconds: float = 900.0
