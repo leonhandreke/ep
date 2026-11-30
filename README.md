@@ -35,3 +35,18 @@ app/scripts/run.sh http://host:8000         # or another server
 ```
 
 Or open `app/EP.xcodeproj` in Xcode and run the `EP` scheme. Details: [`app/README.md`](app/README.md).
+
+## Install the macOS app with Homebrew
+
+This repository is a Homebrew tap. Its formula ([`Formula/ep.rb`](Formula/ep.rb)) builds
+EP.app from `main` on your Mac, so it needs Xcode 26 (macOS 15 or later). The build is
+ad-hoc signed and never quarantined, so it opens without a Developer ID.
+
+```sh
+brew tap leonhandreke/ep https://github.com/leonhandreke/ep
+brew install --HEAD leonhandreke/ep/ep
+ln -sfn "$(brew --prefix)/opt/ep/EP.app" /Applications/EP.app   # optional
+```
+
+Update to the latest `main` with `brew upgrade --fetch-HEAD leonhandreke/ep/ep`. The app
+connects to `http://localhost:8000`; change the address in its Settings.
