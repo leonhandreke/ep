@@ -1,17 +1,15 @@
-import AppKit
 import EPAPI
 import SwiftUI
 
 /// Settings (§10): one pane. Server address with its connection status, the server's
-/// version and library counts (`GET /server`), the library location (read-only, set on
-/// the server), and the watched folders with an enable checkbox each and + / −.
+/// version and library counts (`GET /server`), and the server's repositories (read-only,
+/// set in the server's settings), each with Scan.
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(ServerConnection.self) private var connection
-    @Environment(WatchFolders.self) private var folders
+    @Environment(Repositories.self) private var repositories
     @State private var address = ""
     @State private var isInvalid = false
-    @State private var selection: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -20,21 +18,17 @@ struct SettingsView: View {
                     label("Server")
                     server
                 }
-                GridRow {
-                    label("Library location")
-                    libraryLocation
-                }
             }
-            watchedFolders
+            repositoryList
         }
         .font(Typography.body)
         .padding(24)
         .frame(width: 720, alignment: .topLeading)
         .frame(minHeight: 480, alignment: .top)
         .onAppear { address = settings.serverURL.absoluteString }
-        // The folders are the server's: load them whenever the server (again) answers.
+        // The repositories are the server's: load them whenever the server (again) answers.
         .task(id: connection.isConnected) {
-            if connection.isConnected { await folders.load() }
+            if connection.isConnected { await repositories.load() }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("settings.window")
@@ -119,160 +113,94 @@ struct SettingsView: View {
         Task { await connection.use(serverURL: url) }
     }
 
-    // MARK: - Library location
+    // MARK: - Repositories
 
-    @ViewBuilder private var libraryLocation: some View {
-        if case .connected(let server) = connection.state {
-            TextRow(spacing: 6) {
-                Text(Format.abbreviatingHome(server.libraryDir.hostPath ?? server.libraryDir.path))
-                    .font(Typography.mono)
-                    .textSelection(.enabled)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Text("(set on the server)")
-                    .font(Typography.secondary)
-                    .foregroundStyle(Palette.text3)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("settings.libraryLocation")
-        } else {
-            Text("Known once the server answers.")
-                .font(Typography.secondary)
-                .foregroundStyle(Palette.text3)
-        }
-    }
-
-    // MARK: - Watched folders
-
-    private var watchedFolders: some View {
+    private var repositoryList: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Watched folders").font(Typography.name)
-                Text("New folders here are imported automatically.")
+                Text("Repositories").font(Typography.name)
+                Text("Where the server keeps music, set in its settings.")
                     .font(Typography.secondary)
                     .foregroundStyle(Palette.text2)
             }
             VStack(spacing: 0) {
-                folderList
-                HairlineDivider()
-                folderButtons
+                if !connection.isConnected && !repositories.isLoaded {
+                    repositoryMessage("Repositories show once the server answers.")
+                } else if repositories.isLoaded && repositories.repositories.isEmpty {
+                    repositoryMessage("The server has no repositories.")
+                } else {
+                    ForEach(Array(repositories.repositories.enumerated()), id: \.element.name) { index, repository in
+                        if index > 0 { HairlineDivider() }
+                        RepositoryRow(repository: repository, connected: connection.isConnected)
+                    }
+                }
             }
             .overlay(RoundedRectangle(cornerRadius: Radius.largeButton).strokeBorder(Palette.line))
             .clipShape(RoundedRectangle(cornerRadius: Radius.largeButton))
-            if let error = folders.error {
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Repositories")
+            .accessibilityIdentifier("settings.repositories")
+            Text("Scan imports the album folders in a repository that are not imported yet.")
+                .font(Typography.secondary)
+                .foregroundStyle(Palette.text3)
+            if let error = repositories.error {
                 Text(error)
                     .font(Typography.secondary)
                     .foregroundStyle(Palette.danger)
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("settings.folders.error")
+                    .accessibilityIdentifier("settings.repositories.error")
             }
         }
     }
 
-    @ViewBuilder private var folderList: some View {
-        if !connection.isConnected && !folders.isLoaded {
-            folderMessage("Watched folders show once the server answers.")
-        } else if folders.isLoaded && folders.folders.isEmpty {
-            folderMessage("No watched folders. Add one with +.")
-        } else {
-            List(selection: $selection) {
-                ForEach(folders.folders, id: \.id) { folder in
-                    FolderRow(folder: folder, connected: connection.isConnected)
-                        .tag(folder.id)
-                        .listRowSeparator(.visible)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
-                }
-            }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, RowHeight.watchedFolder)
-            .frame(height: RowHeight.watchedFolder * CGFloat(min(max(folders.folders.count, 3), 6)))
-            .onDeleteCommand(perform: removeSelected)
-            .accessibilityLabel("Watched folders")
-            .accessibilityIdentifier("settings.folders")
-        }
-    }
-
-    private func folderMessage(_ text: LocalizedStringKey) -> some View {
+    private func repositoryMessage(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(Typography.secondary)
             .foregroundStyle(Palette.text3)
-            .frame(maxWidth: .infinity, minHeight: RowHeight.watchedFolder * 3)
-            .accessibilityIdentifier("settings.folders.message")
-    }
-
-    private var folderButtons: some View {
-        HStack(spacing: 0) {
-            Button {
-                WatchFolderPanel.run(folders: folders, connection: connection, window: NSApp.keyWindow)
-            } label: {
-                Image(systemName: "plus").frame(width: 26, height: 22).contentShape(Rectangle())
-            }
-            .disabled(!connection.isConnected)
-            .help("Add folder")
-            .accessibilityLabel("Add folder")
-            .accessibilityIdentifier("settings.folders.add")
-            HairlineDivider(axis: .vertical).frame(height: 14)
-            Button(action: removeSelected) {
-                Image(systemName: "minus").frame(width: 26, height: 22).contentShape(Rectangle())
-            }
-            .disabled(selection == nil || !connection.isConnected)
-            .help("Remove selected folder")
-            .accessibilityLabel("Remove selected folder")
-            .accessibilityIdentifier("settings.folders.remove")
-            Spacer(minLength: 0)
-        }
-        .buttonStyle(.borderless)
-        .padding(.horizontal, 4)
-        .background(Palette.side)
-    }
-
-    private func removeSelected() {
-        guard let id = selection else { return }
-        selection = nil
-        Task { await folders.remove(id) }
+            .frame(maxWidth: .infinity, minHeight: RowHeight.repository * 3)
+            .accessibilityIdentifier("settings.repositories.message")
     }
 }
 
-/// A watched folder: enable checkbox, mono path, status ("last import 21:02", "idle",
-/// "paused"; the row in `--text3` while paused).
-private struct FolderRow: View {
-    let folder: Components.Schemas.WatchDirRead
+/// A repository: its name (mono), managed / watched since, its status ("importing",
+/// "last import 21:02", "idle", or what the last scan did) and Scan.
+private struct RepositoryRow: View {
+    let repository: Components.Schemas.RepositoryRead
     let connected: Bool
 
-    @Environment(WatchFolders.self) private var folders
+    @Environment(Repositories.self) private var repositories
 
     var body: some View {
-        HStack(spacing: 10) {
-            Toggle(
-                "Watch \(folder.displayPath)",
-                isOn: Binding(
-                    get: { folder.enabled },
-                    set: { enabled in Task { await folders.setEnabled(enabled, for: folder.id) } })
-            )
-            .toggleStyle(.checkbox)
-            .labelsHidden()
-            .disabled(!connected)
-            .accessibilityIdentifier("settings.folder.\(folder.id).enabled")
-            TextRow(spacing: 10) {
-                Text(folder.displayPath)
-                    .font(Typography.mono)
-                    .foregroundStyle(folder.enabled ? Palette.text : Palette.text3)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .help(folder.hostPath ?? folder.path)
-                Spacer(minLength: 8)
-                Text(folder.statusText())
-                    .font(Typography.secondary)
-                    .foregroundStyle(Palette.text3)
-                    .monospacedDigit()
-                    .accessibilityIdentifier("settings.folder.\(folder.id).status")
-            }
+        TextRow(spacing: 10) {
+            Text(repository.name)
+                .font(Typography.mono)
+                .foregroundStyle(Palette.text)
+                .lineLimit(1)
+                .help(repository.uri)
+            Text(repository.roleText)
+                .font(Typography.secondary)
+                .foregroundStyle(Palette.text2)
+                .lineLimit(1)
+                .accessibilityIdentifier("settings.repository.\(repository.name).role")
+            Spacer(minLength: 8)
+            Text(repositories.scanResults[repository.name] ?? repository.statusText())
+                .font(Typography.secondary)
+                .foregroundStyle(Palette.text3)
+                .monospacedDigit()
+                .lineLimit(1)
+                .accessibilityIdentifier("settings.repository.\(repository.name).status")
+            Button("Scan") { Task { await repositories.scan(repository.name) } }
+                .controlSize(.small)
+                .disabled(!connected || repositories.scanning != nil)
+                .help("Import the album folders in “\(repository.name)” that are not imported yet")
+                .accessibilityLabel("Scan \(repository.name)")
+                .accessibilityIdentifier("settings.repository.\(repository.name).scan")
         }
-        .frame(minHeight: RowHeight.watchedFolder)
+        .padding(.horizontal, 10)
+        .frame(minHeight: RowHeight.repository)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(folder.displayPath)
-        .accessibilityIdentifier("settings.folder.\(folder.id)")
+        .accessibilityLabel(repository.name)
+        .accessibilityIdentifier("settings.repository.\(repository.name)")
     }
 }
 

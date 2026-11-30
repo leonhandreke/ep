@@ -12,7 +12,7 @@ struct LinkField: View {
     var body: some View {
         HStack(spacing: 8) {
             TextField(
-                "Link or folder", text: Binding(get: { draft.text }, set: { draft.update($0) }),
+                "Link", text: Binding(get: { draft.text }, set: { draft.update($0) }),
                 prompt: Text("https://…")
             )
             .textFieldStyle(.plain)
@@ -47,7 +47,7 @@ struct LinkField: View {
 
     private var isImportable: Bool {
         switch draft.detected {
-        case .link, .folder: true
+        case .link: true
         default: false
         }
     }

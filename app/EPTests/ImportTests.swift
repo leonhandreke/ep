@@ -19,12 +19,13 @@ nonisolated enum ImportFixtures {
     /// A job summary's fields (without `log` and `proposal`).
     static func fields(
         _ id: String, state: String, title: String = "Treasure", actions: [String] = [], created: String = nothing,
-        openIssues: Int = 0, error: String? = nil
+        openIssues: Int = 0, error: String? = nil, input: String = "ep://incoming/Treasure", repository: String? = nil
     ) -> String {
         let actions = actions.map { "\"\($0)\"" }.joined(separator: ",")
         let error = error.map { "\"\($0)\"" } ?? "null"
+        let repository = repository.map { "\"\($0)\"" } ?? "null"
         return
-            #""id": "\#(id)", "created_at": "2026-11-17T20:00:00.000Z", "updated_at": "2026-11-17T20:00:00.000Z", "kind": "folder", "input": "/watch/Treasure", "input_host_path": null, "link_kind": null, "watch_dir_id": null, "state": "\#(state)", "progress": {"stage": null, "step": null, "done": 0, "total": null, "fraction": null}, "error": \#(error), "title": "\#(title)", "subtitle": "Cocteau Twins", "cover_url": null, "first_issue": null, "open_issues": \#(openIssues), "counts": {"tracks": 10, "failed": 0}, "created": \#(created), "existing": null, "waiting_for": null, "actions": [\#(actions)]"#
+            #""id": "\#(id)", "created_at": "2026-11-17T20:00:00.000Z", "updated_at": "2026-11-17T20:00:00.000Z", "kind": "folder", "input": "\#(input)", "link_kind": null, "repository": \#(repository), "state": "\#(state)", "progress": {"stage": null, "step": null, "done": 0, "total": null, "fraction": null}, "error": \#(error), "title": "\#(title)", "subtitle": "Cocteau Twins", "cover_url": null, "first_issue": null, "open_issues": \#(openIssues), "counts": {"tracks": 10, "failed": 0}, "created": \#(created), "existing": null, "waiting_for": null, "actions": [\#(actions)]"#
     }
 
     static func job(_ id: String, state: String, created: String = nothing, actions: [String] = []) -> String {
@@ -338,25 +339,26 @@ struct ImportDraftTests {
         #expect(draft.detected == .notImportable(name: "Spotify") && !draft.canStart)
         draft.update("hello")
         #expect(draft.detected == .notImportable(name: nil))
+        // Folders are not imported from this Mac (the server's repositories are scanned).
         draft.update("~/Music/Incoming")
-        #expect(draft.detected == .folder && draft.canStart)
+        #expect(draft.detected == .notImportable(name: nil) && !draft.canStart)
     }
 
-    @Test func aFolderOutsideTheMediaRootsNamesTheFoldersTheServerReads() async throws {
-        let serverInfo = Fixtures.server.replacingOccurrences(
-            of: #""media_roots": []"#,
-            with:
-                #""media_roots": [{"path": "/library", "host_path": "/Users/x/Music/ep-Library"}, {"path": "/watch/Library", "host_path": "/Users/x/Music/Library"}]"#
-        )
-        let refused =
-            #"{"detail": [{"loc": ["body", "input"], "msg": "must be under one of the media roots", "type": "value_error", "input": "/tmp/x"}]}"#
-        let server = sequenced([
-            "/server": [(.ok, serverInfo)], "POST /imports": [(.unprocessableContent, refused)],
-        ])
-        let draft = ImportDraft(connection: await stubConnection(server), debounce: .zero)
-        #expect(await draft.startFolder(path: "/tmp/x") == nil)
-        let error = try #require(draft.error)
-        #expect(error.contains("can’t read this folder") && error.contains("/Users/x/Music/Library"))
+    @Test func aFolderJobSaysWhereTheFolderIsInItsRepository() throws {
+        func job(_ fields: String) throws -> Components.Schemas.ImportJobSummary {
+            try JSONDecoder.iso8601Fractional.decode(
+                Components.Schemas.ImportJobSummary.self, from: Data("{\(fields)}".utf8))
+        }
+        let found = try job(
+            F.fields(
+                "j1", state: "queued", input: "ep://downloads/Bandcamp/Cocteau%20Twins%20-%20Tr%C3%A9sor",
+                repository: "downloads"))
+        #expect(found.sourceLabel == "Found in downloads › Bandcamp")
+        let untitled = try job(
+            F.fields("j2", state: "queued", input: "ep://rips/Cocteau%20Twins%20-%20Tr%C3%A9sor")
+                .replacingOccurrences(of: #""title": "Treasure""#, with: #""title": null"#))
+        #expect(untitled.displayTitle == "Cocteau Twins - Trésor")
+        #expect(untitled.sourceLabel == "Folder in rips")
     }
 }
 
@@ -530,7 +532,7 @@ struct ReviewModelTests {
         let withMedium = ImportFixtures.radioProposal.replacingOccurrences(
             of: #"{"media": []"#,
             with:
-                #"{"media": [{"key": "ep", "path": "/library/_work/ep.opus", "managed": true, "origin": null, "download": true, "media_type": "audio/ogg", "codec": "opus", "duration_ms": 7200000, "size": null, "sha256": null, "sample_rate": null, "bit_depth": null, "bit_rate": null, "channels": null}]"#
+                #"{"media": [{"key": "ep", "path": "ep://library/_work/ep.opus", "managed": true, "origin": null, "download": true, "media_type": "audio/ogg", "codec": "opus", "duration_ms": 7200000, "size": null, "sha256": null, "sample_rate": null, "bit_depth": null, "bit_rate": null, "channels": null}]"#
         )
         let job = try JSONDecoder.iso8601Fractional.decode(
             Components.Schemas.ImportJobRead.self,

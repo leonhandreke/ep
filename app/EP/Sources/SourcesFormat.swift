@@ -52,8 +52,8 @@ extension Components.Schemas.RecordingSourceRead {
         return [origin, added].compactMap(\.self).joined(separator: " · ")
     }
 
-    /// The second line: the file's path on this Mac (else the server's), the episode and
-    /// time range of an excerpt, or the link.
+    /// The second line: the file's repository and path ("music › Björk/Homogenic/02 Jóga.flac"),
+    /// the episode and time range of an excerpt, or the link.
     var location: String {
         switch role {
         case .radioExcerpt:
@@ -65,7 +65,7 @@ extension Components.Schemas.RecordingSourceRead {
         case .link:
             return source.uri ?? ""
         case .file, .slice:
-            let path = file.map { $0.hostPath ?? $0.path } ?? source.uri ?? ""
+            let path = RepositoryURI.display(file?.uri ?? source.uri ?? "")
             return [path, role == .slice ? range : nil].compactMap(\.self).joined(separator: " · ")
         }
     }
@@ -122,16 +122,16 @@ extension Components.Schemas.RecordingSourceRead {
 }
 
 extension Components.Schemas.SourceRead {
-    /// A link's URL, a file's path on this Mac (else the server's).
+    /// A link's URL, a file's repository and path.
     var locationText: String {
-        Format.abbreviatingHome(hostPath ?? uri ?? "")
+        RepositoryURI.display(uri ?? "")
     }
 }
 
 extension Components.Schemas.SourceImportRead {
-    /// The page URL, or the folder (on this Mac when known).
+    /// The page URL, or the folder's repository and path.
     var inputText: String {
-        Format.abbreviatingHome(inputHostPath ?? input)
+        RepositoryURI.display(input)
     }
 }
 

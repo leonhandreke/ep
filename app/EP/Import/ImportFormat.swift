@@ -9,20 +9,20 @@ extension Components.Schemas.ImportJobSummary {
             return subtitle.map { "\($0) — \(title)" } ?? title
         }
         if kind == .folder {
-            return URL(fileURLWithPath: inputHostPath ?? input).lastPathComponent
+            return RepositoryURI(input)?.lastComponent ?? input
         }
         return ImportFormat.shortLink(input)
     }
 
-    /// "Bandcamp album", "Watched folder · ~/Downloads/Music", "Folder".
+    /// "Bandcamp album"; a folder: where it is, "Folder in downloads › Bandcamp", or
+    /// "Found in downloads › Bandcamp" when a repository's watcher or scan queued it.
     var sourceLabel: String {
         if let linkKind { return linkKind.displayName }
         guard kind == .folder else { return kind.displayName }
-        if watchDirId != nil {
-            let parent = URL(fileURLWithPath: inputHostPath ?? input).deletingLastPathComponent().path
-            return String(localized: "Watched folder · \(Format.abbreviatingHome(parent))")
-        }
-        return String(localized: "Folder")
+        guard let folder = RepositoryURI(input) else { return String(localized: "Folder") }
+        let parent = folder.parent.displayText
+        return repository != nil
+            ? String(localized: "Found in \(parent)") : String(localized: "Folder in \(parent)")
     }
 
     /// "10 tracks · 1 new artist" (what the last apply created).

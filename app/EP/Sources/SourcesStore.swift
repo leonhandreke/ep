@@ -4,8 +4,8 @@ import Observation
 
 /// A recording's sources (board 5, decision 6): every file, range and link it can be
 /// played or fetched from, which one is preferred, and the changes the popover makes:
-/// choosing the preferred source (or back to the default), locating a missing file, and
-/// adding a file or a link. Each change answers with the recording's sources (which one
+/// choosing the preferred source (or back to the default) and adding a link (files come
+/// and go with imports on the server). Each change answers with the recording's sources (which one
 /// can be chosen, is preferred, will play); `onChange` lets the window reload what shows
 /// play states.
 @Observable
@@ -46,28 +46,6 @@ final class SourcesStore {
         run {
             try await client.setPreferredSource(path: .init(id: id), body: .json(.init(sourceId: sourceID))).ok.body
                 .json
-        }
-    }
-
-    /// Locate…: the file of `fileSourceID` is now at `path` (a path on this Mac; the
-    /// server maps it to its own).
-    func locate(_ fileSourceID: String, at path: String) {
-        let client = connection.client
-        let id = recordingID
-        run {
-            try await client.updateRecordingSource(
-                path: .init(id: id, sourceId: fileSourceID), body: .json(.init(uri: path))
-            ).ok.body.json
-        }
-    }
-
-    /// Adds a file on this Mac as a source of the recording.
-    func addFile(at path: String) {
-        let client = connection.client
-        let id = recordingID
-        run {
-            try await client.addRecordingSource(path: .init(id: id), body: .json(.init(kind: .file, uri: path)))
-                .created.body.json
         }
     }
 

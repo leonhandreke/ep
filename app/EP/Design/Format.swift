@@ -31,11 +31,6 @@ enum Format {
         date?.formatted(.dateTime.day().month(.abbreviated).year())
     }
 
-    static func abbreviatingHome(_ path: String) -> String {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
-        return path.hasPrefix(home + "/") || path == home ? "~" + path.dropFirst(home.count) : path
-    }
-
     /// "Today at 22:30", "Yesterday at 21:02" (the system's relative words, in the user's
     /// language: "Heute, 22:30"), else "3 Nov".
     static func time(_ date: Date, now: Date = .now, calendar: Calendar = .autoupdatingCurrent) -> String {

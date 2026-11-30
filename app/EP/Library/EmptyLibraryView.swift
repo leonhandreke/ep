@@ -1,14 +1,10 @@
-import AppKit
 import SwiftUI
 
 /// The empty library on first launch (§11.1): "Nothing here yet", with Import… and
-/// Watch a folder…, and the ⌘V hint. Shown in place of the Library's columns and panels
+/// Repositories… (Settings: scan what is in the server's repositories), and the ⌘V hint. Shown in place of the Library's columns and panels
 /// while the server reports nothing in the library.
 struct EmptyLibraryView: View {
     let importer: () -> Void
-
-    @Environment(ServerConnection.self) private var connection
-    @Environment(WatchFolders.self) private var folders
 
     var body: some View {
         VStack(spacing: 12) {
@@ -20,7 +16,7 @@ struct EmptyLibraryView: View {
                 .font(Typography.emptyHeading)
                 .foregroundStyle(Palette.text)
                 .accessibilityAddTraits(.isHeader)
-            Text("Bring music in once, or point EP at a folder and it will keep importing what lands there.")
+            Text("Import from a link, or scan the server’s repositories for albums that are already there.")
                 .font(Typography.body)
                 .foregroundStyle(Palette.text2)
                 .multilineTextAlignment(.center)
@@ -31,21 +27,11 @@ struct EmptyLibraryView: View {
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("empty.import")
-                Button("Watch a folder…") {
-                    WatchFolderPanel.run(folders: folders, connection: connection, window: NSApp.keyWindow)
-                }
-                .accessibilityIdentifier("empty.watchFolder")
+                SettingsLink { Text("Repositories…") }
+                    .accessibilityIdentifier("empty.repositories")
             }
             .controlSize(.large)
             .padding(.top, 4)
-            if let error = folders.error {
-                Text(error)
-                    .font(Typography.secondary)
-                    .foregroundStyle(Palette.danger)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 360)
-                    .accessibilityIdentifier("empty.error")
-            }
             Text("or paste a link anywhere with ⌘V")
                 .font(Typography.secondary)
                 .foregroundStyle(Palette.text3)

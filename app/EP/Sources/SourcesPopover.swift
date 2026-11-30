@@ -1,13 +1,11 @@
 import AppKit
 import EPAPI
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// The sources popover (board 5, §3.6; decision 6: the track's state icon or "Sources…"):
 /// "Sources for “Jóga”", a radio group of the recording's sources (kind, codec chip,
 /// provenance; path, episode range or link), the chosen one on `--selsoft`. Links cannot
-/// be the playing source. A missing file offers Locate…; Show in Finder and Add source…
-/// at the bottom.
+/// be the playing source. Add source… (a link) at the bottom.
 struct SourcesPopover: View {
     let title: String
     /// Kept for the popover's life (a new one handed in on a redraw is dropped).
@@ -92,8 +90,6 @@ struct SourcesPopover: View {
             Button("Add", action: addLink)
                 .disabled(link.trimmingCharacters(in: .whitespaces).isEmpty)
                 .accessibilityIdentifier("sources.add.confirm")
-            Button("Choose File…", action: chooseFile)
-                .accessibilityIdentifier("sources.add.file")
         }
         .controlSize(.small)
         .padding(.horizontal, 14)
@@ -109,9 +105,6 @@ struct SourcesPopover: View {
                     .accessibilityIdentifier("sources.useDefault")
             }
             Spacer(minLength: 0)
-            Button("Show in Finder", action: showInFinder)
-                .disabled(finderURL == nil)
-                .accessibilityIdentifier("sources.showInFinder")
             Button("Add source…") { adding.toggle() }
                 .accessibilityIdentifier("sources.add")
         }
@@ -121,30 +114,9 @@ struct SourcesPopover: View {
         .overlay(alignment: .top) { HairlineDivider() }
     }
 
-    /// The chosen file (else the first one that is there) on this Mac.
-    private var finderURL: URL? {
-        let files = store.sources.compactMap(\.file).filter(\.exists)
-        let chosen = store.sources.first { $0.source.id == store.chosenID }?.file
-        return (chosen?.exists == true ? chosen : files.first)?.hostPath.map { URL(filePath: $0) }
-    }
-
-    private func showInFinder() {
-        if let url = finderURL { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-    }
-
     private func addLink() {
         store.addLink(link)
         link = ""
-        adding = false
-    }
-
-    private func chooseFile() {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = false
-        panel.allowedContentTypes = [.audio]
-        panel.message = String(localized: "Choose an audio file of “\(title)”")
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        store.addFile(at: url.path(percentEncoded: false))
         adding = false
     }
 }
@@ -189,11 +161,6 @@ private struct SourceOption: View {
                     .truncationMode(.middle)
             }
             Spacer(minLength: 0)
-            if source.isMissing, let file = source.file {
-                Button("Locate…") { locate(file.sourceId) }
-                    .controlSize(.small)
-                    .accessibilityIdentifier("sources.locate.\(source.source.id)")
-            }
             if isLink, let url = source.source.uri.flatMap(URL.init(string:)) {
                 Button("Open") { NSWorkspace.shared.open(url) }
                     .controlSize(.small)
@@ -218,16 +185,5 @@ private struct SourceOption: View {
             if source.playable { store.choose(source.source.id) }
         }
         .accessibilityIdentifier("sources.option.\(source.source.id)")
-    }
-
-    private func locate(_ fileSourceID: String) {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = false
-        panel.message = String(localized: "Where is this file now?")
-        if let path = source.file?.hostPath {
-            panel.directoryURL = URL(filePath: path).deletingLastPathComponent()
-        }
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        store.locate(fileSourceID, at: url.path(percentEncoded: false))
     }
 }

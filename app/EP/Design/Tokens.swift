@@ -174,7 +174,7 @@ enum RowHeight {
     static let tagSuggestion: CGFloat = 28
     static let tagChip: CGFloat = 26
     static let jobMin: CGFloat = 48
-    static let watchedFolder: CGFloat = 40
+    static let repository: CGFloat = 40
     static let editTrack: CGFloat = 34
     static let linkedFromRadioMin: CGFloat = 34
 }

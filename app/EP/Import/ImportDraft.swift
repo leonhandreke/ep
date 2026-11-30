@@ -3,10 +3,12 @@ import Foundation
 import Observation
 
 /// The import sheet's start section (design 7.1): the link field and what the server says
-/// the link is (`GET /links/classify`: the kind pill), or a folder; starting the job.
+/// the link is (`GET /links/classify`: the kind pill); starting the job. Folders are not
+/// imported from this Mac: what is in the server's repositories is imported by their
+/// watchers or a scan (Settings).
 @Observable
 final class ImportDraft {
-    /// What the field holds, as far as the server (or the path) tells.
+    /// What the field holds, as far as the server tells.
     enum Detected: Equatable {
         case none
         case checking
@@ -14,14 +16,12 @@ final class ImportDraft {
         case link(name: String, kind: Components.Schemas.ImportKind)
         /// A link EP knows but does not import (SoundCloud, Spotify), or does not know.
         case notImportable(name: String?)
-        /// An absolute path typed or pasted: a folder import.
-        case folder
     }
 
     private(set) var text = ""
     private(set) var detected = Detected.none
     private(set) var isStarting = false
-    /// Why the last start failed (the server's 422, e.g. a folder outside its media roots).
+    /// Why the last start failed (the server's 422).
     private(set) var error: String?
 
     @ObservationIgnored private let connection: ServerConnection
@@ -37,7 +37,7 @@ final class ImportDraft {
 
     var canStart: Bool {
         switch detected {
-        case .link, .folder: !isStarting
+        case .link: !isStarting
         default: false
         }
     }
@@ -49,7 +49,6 @@ final class ImportDraft {
         case .link(let name, _): name
         case .notImportable(let name):
             name.map { String(localized: "\($0) · not importable") } ?? String(localized: "Not a link EP imports")
-        case .folder: String(localized: "Folder")
         }
     }
 
@@ -73,10 +72,6 @@ final class ImportDraft {
         let value = trimmed
         if value.isEmpty {
             detected = .none
-            return
-        }
-        if value.hasPrefix("/") || value.hasPrefix("~/") {
-            detected = .folder
             return
         }
         guard let url = URL(string: value), let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
@@ -107,17 +102,9 @@ final class ImportDraft {
         switch detected {
         case .link(_, let kind):
             return await start(kind: kind, input: trimmed)
-        case .folder:
-            return await startFolder(path: (trimmed as NSString).expandingTildeInPath)
         default:
             return nil
         }
-    }
-
-    /// Imports a folder (chosen, dropped or typed), given as the path on this Mac: the
-    /// server maps it to its own (`EP_HOST_PATHS`) and refuses one outside its media roots.
-    func startFolder(path: String) async -> Components.Schemas.ImportJobRead? {
-        await start(kind: .folder, input: path)
     }
 
     private func start(kind: Components.Schemas.ImportKind, input: String) async -> Components.Schemas.ImportJobRead? {
@@ -133,7 +120,7 @@ final class ImportDraft {
                 return job
             case .unprocessableContent(let refused):
                 let messages = (try? refused.body.json.detail?.map(\.msg)) ?? nil
-                error = Self.explain(messages ?? [], kind: kind, roots: mediaRoots)
+                error = Self.explain(messages ?? [])
             case .undocumented(let status, _):
                 error = String(localized: "The server answered \(status).")
             }
@@ -145,24 +132,8 @@ final class ImportDraft {
         return nil
     }
 
-    /// The directories the server reads, as paths on this Mac where it says so.
-    var mediaRoots: [String] {
-        guard case .connected(let server) = connection.state else { return [] }
-        return server.mediaRoots.map { Format.abbreviatingHome($0.hostPath ?? $0.path) }
-    }
-
-    /// The server's 422 in words: a folder outside the media roots names the folders it
-    /// can read.
-    static func explain(_ messages: [String], kind: Components.Schemas.ImportKind, roots: [String]) -> String {
-        if kind == .folder, messages.contains(where: { $0.contains("media roots") }) {
-            return roots.isEmpty
-                ? String(localized: "The server can’t read this folder.")
-                : String(
-                    localized: "The server can’t read this folder. It reads only \(roots.joined(separator: ", ")).")
-        }
-        if kind == .folder, messages.contains(where: { $0.contains("not a directory") }) {
-            return String(localized: "That is not a folder the server can see.")
-        }
+    /// The server's 422 in words.
+    static func explain(_ messages: [String]) -> String {
         guard let first = messages.first else { return String(localized: "The server refused this import.") }
         return String(localized: "The server refused this import: \(first).")
     }

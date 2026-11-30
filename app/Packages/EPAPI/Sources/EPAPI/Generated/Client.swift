@@ -2221,7 +2221,7 @@ public struct Client: APIProtocol {
     /// Upload a cover image (the request body is the JPEG, PNG or WebP file), replacing
     /// any existing one. The type is read from the image itself.
     ///
-    /// Stored under the managed library (``EP_LIBRARY_DIR/_covers``).
+    /// Stored in the managed repository (``_covers/``).
     ///
     /// - Remark: HTTP `PUT /covers/release-group/{id}`.
     /// - Remark: Generated from `#/paths//covers/release-group/{id}/put(set_release_group_cover)`.
@@ -3100,11 +3100,12 @@ public struct Client: APIProtocol {
     }
     /// Create Import Job
     ///
-    /// Queue an import. ``folder``: a directory under the media roots, imported in place.
+    /// Queue an import. ``folder``: a directory in a repository (its ``ep://`` URI),
+    /// imported in place.
     /// ``bandcamp``: an album or track page; ``youtube``: a video (with chapters: a
     /// single-file album) or a playlist (one release group); ``nts``: an NTS episode page
     /// (the episode with its tracklist matched against the library); downloaded into the
-    /// managed library. URLs are stored canonical (tracking parameters dropped).
+    /// managed repository. URLs are stored canonical (tracking parameters dropped).
     ///
     /// - Remark: HTTP `POST /imports`.
     /// - Remark: Generated from `#/paths//imports/post(create_import_job)`.
@@ -4008,7 +4009,7 @@ public struct Client: APIProtocol {
     /// Get Imports Summary
     ///
     /// How many jobs are in each active state, how far the running one is, how many
-    /// directories are watched, and when any job last changed: cheap to poll (an aggregate);
+    /// repositories are watched, and when any job last changed: cheap to poll (an aggregate);
     /// reload ``GET /imports`` when ``changed_at`` moves.
     ///
     /// - Remark: HTTP `GET /imports/summary`.
@@ -7809,7 +7810,7 @@ public struct Client: APIProtocol {
     ///
     /// The sources of this recording, oldest first: what each is (its own file, a range
     /// of a shared file, a radio excerpt, a link), where it came from (its parent sources),
-    /// the file it plays from (with its host path and whether it is there), the radio
+    /// the file it plays from (and whether it is there), the radio
     /// episode track of an excerpt, whether it can be chosen to play, whether the user chose it and
     /// which one will play.
     ///
@@ -8064,8 +8065,8 @@ public struct Client: APIProtocol {
     /// Update Recording Source
     ///
     /// Change a source the recording plays from, as ``PATCH /sources/{id}`` does: one of
-    /// its sources, or a source one derives from (locating a moved album or episode file
-    /// shared with other recordings). Returns the recording's sources.
+    /// its sources, or a source one derives from (an album or episode file shared with
+    /// other recordings). Returns the recording's sources.
     ///
     /// - Remark: HTTP `PATCH /recordings/{id}/sources/{source_id}`.
     /// - Remark: Generated from `#/paths//recordings/{id}/sources/{source_id}/patch(update_recording_source)`.
@@ -9408,6 +9409,298 @@ public struct Client: APIProtocol {
             }
         )
     }
+    /// List Repositories
+    ///
+    /// The configured repositories by name, with their status (importing, idle) and when
+    /// they last queued an import.
+    ///
+    /// - Remark: HTTP `GET /repositories`.
+    /// - Remark: Generated from `#/paths//repositories/get(list_repositories)`.
+    public func listRepositories(_ input: Operations.ListRepositories.Input) async throws -> Operations.ListRepositories.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.ListRepositories.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/repositories",
+                    parameters: []
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.ListRepositories.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            [Components.Schemas.RepositoryRead].self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
+    /// Get Repository
+    ///
+    /// - Remark: HTTP `GET /repositories/{name}`.
+    /// - Remark: Generated from `#/paths//repositories/{name}/get(get_repository)`.
+    public func getRepository(_ input: Operations.GetRepository.Input) async throws -> Operations.GetRepository.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.GetRepository.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/repositories/{}",
+                    parameters: [
+                        input.path.name
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetRepository.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.RepositoryRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                case 404:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetRepository.Output.NotFound.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .notFound(.init(body: body))
+                case 422:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetRepository.Output.UnprocessableContent.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.HTTPValidationError.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .unprocessableContent(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
+    /// Scan Repository
+    ///
+    /// Queue folder imports for the album folders in the repository (or in ``uri``, a
+    /// directory inside it) that are not imported or queued yet, however old: the explicit
+    /// way to import what was there before the watcher started watching it (or in a
+    /// repository that is not watched). Folders changed within the settle period are left
+    /// to the watcher. Returns the queued jobs.
+    ///
+    /// - Remark: HTTP `POST /repositories/{name}/scan`.
+    /// - Remark: Generated from `#/paths//repositories/{name}/scan/post(scan_repository)`.
+    public func scanRepository(_ input: Operations.ScanRepository.Input) async throws -> Operations.ScanRepository.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.ScanRepository.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/repositories/{}/scan",
+                    parameters: [
+                        input.path.name
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .post
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                let body: OpenAPIRuntime.HTTPBody?
+                switch input.body {
+                case .none:
+                    body = nil
+                case let .json(value):
+                    body = try converter.setOptionalRequestBodyAsJSON(
+                        value,
+                        headerFields: &request.headerFields,
+                        contentType: "application/json; charset=utf-8"
+                    )
+                }
+                return (request, body)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.ScanRepository.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            [Components.Schemas.ImportJobSummary].self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                case 404:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.ScanRepository.Output.NotFound.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .notFound(.init(body: body))
+                case 422:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.ScanRepository.Output.UnprocessableContent.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.HTTPValidationError.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .unprocessableContent(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
     /// Resolve Entity
     ///
     /// Find an entity by MBID or internal ID (as used in note links).
@@ -9685,7 +9978,7 @@ public struct Client: APIProtocol {
     ///
     /// The server's version, how much the library holds (artists shown by default and
     /// those known only from radio, release groups, recordings, tracks, radio shows and
-    /// episodes; one query) and its directories with their host paths.
+    /// episodes; one query).
     ///
     /// - Remark: HTTP `GET /server`.
     /// - Remark: Generated from `#/paths//server/get(get_server)`.
@@ -9751,8 +10044,8 @@ public struct Client: APIProtocol {
     /// (``POST /recordings/{id}/sources`` adds one to a recording and answers with its
     /// sources.)
     ///
-    /// A file must lie under one of the media roots (``EP_MEDIA_ROOTS``); a host path in a
-    /// directory of ``EP_HOST_PATHS`` is taken as the server path it maps to. Its codec,
+    /// A file is given by its ``ep://`` URI (``ep.repositories``) and must be inside its
+    /// repository. Its codec,
     /// duration, size and stream facts are read from the file.
     ///
     /// - Remark: HTTP `POST /sources`.
@@ -9974,10 +10267,10 @@ public struct Client: APIProtocol {
     }
     /// Update Source
     ///
-    /// Change a source; a file's new ``uri`` (to locate a moved file) may be a host path
-    /// (``EP_HOST_PATHS``). A file found at its new ``uri`` is read again (media type,
-    /// codec, ...: it may have been re-encoded). (``PATCH /recordings/{id}/sources/{id}``
-    /// does the same and answers with the recording's sources.)
+    /// Change a source. A file source's ``uri`` and a source's kind to or from ``file``
+    /// cannot be changed (422): files come and go with imports. (``PATCH
+    /// /recordings/{id}/sources/{id}`` does the same and answers with the recording's
+    /// sources.)
     ///
     /// - Remark: HTTP `PATCH /sources/{id}`.
     /// - Remark: Generated from `#/paths//sources/{id}/patch(update_source)`.
@@ -10229,8 +10522,9 @@ public struct Client: APIProtocol {
     /// The audio file a source resolves to, with HTTP Range support.
     ///
     /// For a slice this is the whole underlying file: play from ``playback.start_ms`` to
-    /// ``playback.end_ms`` (``GET /sources/{id}``). Remote-only sources are a 409, files
-    /// outside the media roots (``EP_MEDIA_ROOTS``) a 403.
+    /// ``playback.end_ms`` (``GET /sources/{id}``). Remote-only sources are a 409, a file
+    /// that is not there, or in a repository that is not configured, a 404, and one that
+    /// leads out of its repository (a symlink) a 403.
     ///
     /// - Remark: HTTP `GET /sources/{id}/stream`.
     /// - Remark: Generated from `#/paths//sources/{id}/stream/get(stream_source)`.
@@ -11273,619 +11567,6 @@ public struct Client: APIProtocol {
                 case 422:
                     let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
                     let body: Operations.DeleteTrack.Output.UnprocessableContent.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.HTTPValidationError.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .unprocessableContent(.init(body: body))
-                default:
-                    return .undocumented(
-                        statusCode: response.status.code,
-                        .init(
-                            headerFields: response.headerFields,
-                            body: responseBody
-                        )
-                    )
-                }
-            }
-        )
-    }
-    /// List Watch Dirs
-    ///
-    /// Watched directories by path, with their status (paused, importing, idle) and
-    /// when they last queued an import.
-    ///
-    /// - Remark: HTTP `GET /watch-dirs`.
-    /// - Remark: Generated from `#/paths//watch-dirs/get(list_watch_dirs)`.
-    public func listWatchDirs(_ input: Operations.ListWatchDirs.Input) async throws -> Operations.ListWatchDirs.Output {
-        try await client.send(
-            input: input,
-            forOperation: Operations.ListWatchDirs.id,
-            serializer: { input in
-                let path = try converter.renderedPath(
-                    template: "/watch-dirs",
-                    parameters: []
-                )
-                var request: HTTPTypes.HTTPRequest = .init(
-                    soar_path: path,
-                    method: .get
-                )
-                suppressMutabilityWarning(&request)
-                converter.setAcceptHeader(
-                    in: &request.headerFields,
-                    contentTypes: input.headers.accept
-                )
-                return (request, nil)
-            },
-            deserializer: { response, responseBody in
-                switch response.status.code {
-                case 200:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.ListWatchDirs.Output.Ok.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            [Components.Schemas.WatchDirRead].self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .ok(.init(body: body))
-                default:
-                    return .undocumented(
-                        statusCode: response.status.code,
-                        .init(
-                            headerFields: response.headerFields,
-                            body: responseBody
-                        )
-                    )
-                }
-            }
-        )
-    }
-    /// Create Watch Dir
-    ///
-    /// Watch a directory (under the media roots). What is in it already is not imported:
-    /// see ``scan_watch_dir``.
-    ///
-    /// - Remark: HTTP `POST /watch-dirs`.
-    /// - Remark: Generated from `#/paths//watch-dirs/post(create_watch_dir)`.
-    public func createWatchDir(_ input: Operations.CreateWatchDir.Input) async throws -> Operations.CreateWatchDir.Output {
-        try await client.send(
-            input: input,
-            forOperation: Operations.CreateWatchDir.id,
-            serializer: { input in
-                let path = try converter.renderedPath(
-                    template: "/watch-dirs",
-                    parameters: []
-                )
-                var request: HTTPTypes.HTTPRequest = .init(
-                    soar_path: path,
-                    method: .post
-                )
-                suppressMutabilityWarning(&request)
-                converter.setAcceptHeader(
-                    in: &request.headerFields,
-                    contentTypes: input.headers.accept
-                )
-                let body: OpenAPIRuntime.HTTPBody?
-                switch input.body {
-                case let .json(value):
-                    body = try converter.setRequiredRequestBodyAsJSON(
-                        value,
-                        headerFields: &request.headerFields,
-                        contentType: "application/json; charset=utf-8"
-                    )
-                }
-                return (request, body)
-            },
-            deserializer: { response, responseBody in
-                switch response.status.code {
-                case 201:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.CreateWatchDir.Output.Created.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.WatchDirRead.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .created(.init(body: body))
-                case 409:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.CreateWatchDir.Output.Conflict.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.ErrorRead.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .conflict(.init(body: body))
-                case 422:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.CreateWatchDir.Output.UnprocessableContent.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.HTTPValidationError.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .unprocessableContent(.init(body: body))
-                default:
-                    return .undocumented(
-                        statusCode: response.status.code,
-                        .init(
-                            headerFields: response.headerFields,
-                            body: responseBody
-                        )
-                    )
-                }
-            }
-        )
-    }
-    /// Get Watch Dir
-    ///
-    /// - Remark: HTTP `GET /watch-dirs/{id}`.
-    /// - Remark: Generated from `#/paths//watch-dirs/{id}/get(get_watch_dir)`.
-    public func getWatchDir(_ input: Operations.GetWatchDir.Input) async throws -> Operations.GetWatchDir.Output {
-        try await client.send(
-            input: input,
-            forOperation: Operations.GetWatchDir.id,
-            serializer: { input in
-                let path = try converter.renderedPath(
-                    template: "/watch-dirs/{}",
-                    parameters: [
-                        input.path.id
-                    ]
-                )
-                var request: HTTPTypes.HTTPRequest = .init(
-                    soar_path: path,
-                    method: .get
-                )
-                suppressMutabilityWarning(&request)
-                converter.setAcceptHeader(
-                    in: &request.headerFields,
-                    contentTypes: input.headers.accept
-                )
-                return (request, nil)
-            },
-            deserializer: { response, responseBody in
-                switch response.status.code {
-                case 200:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.GetWatchDir.Output.Ok.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.WatchDirRead.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .ok(.init(body: body))
-                case 404:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.GetWatchDir.Output.NotFound.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.ErrorRead.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .notFound(.init(body: body))
-                case 422:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.GetWatchDir.Output.UnprocessableContent.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.HTTPValidationError.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .unprocessableContent(.init(body: body))
-                default:
-                    return .undocumented(
-                        statusCode: response.status.code,
-                        .init(
-                            headerFields: response.headerFields,
-                            body: responseBody
-                        )
-                    )
-                }
-            }
-        )
-    }
-    /// Update Watch Dir
-    ///
-    /// Enable or disable watching. The baseline stays: folders that changed while the
-    /// directory was disabled are imported once it is enabled again.
-    ///
-    /// - Remark: HTTP `PATCH /watch-dirs/{id}`.
-    /// - Remark: Generated from `#/paths//watch-dirs/{id}/patch(update_watch_dir)`.
-    public func updateWatchDir(_ input: Operations.UpdateWatchDir.Input) async throws -> Operations.UpdateWatchDir.Output {
-        try await client.send(
-            input: input,
-            forOperation: Operations.UpdateWatchDir.id,
-            serializer: { input in
-                let path = try converter.renderedPath(
-                    template: "/watch-dirs/{}",
-                    parameters: [
-                        input.path.id
-                    ]
-                )
-                var request: HTTPTypes.HTTPRequest = .init(
-                    soar_path: path,
-                    method: .patch
-                )
-                suppressMutabilityWarning(&request)
-                converter.setAcceptHeader(
-                    in: &request.headerFields,
-                    contentTypes: input.headers.accept
-                )
-                let body: OpenAPIRuntime.HTTPBody?
-                switch input.body {
-                case let .json(value):
-                    body = try converter.setRequiredRequestBodyAsJSON(
-                        value,
-                        headerFields: &request.headerFields,
-                        contentType: "application/json; charset=utf-8"
-                    )
-                }
-                return (request, body)
-            },
-            deserializer: { response, responseBody in
-                switch response.status.code {
-                case 200:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.UpdateWatchDir.Output.Ok.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.WatchDirRead.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .ok(.init(body: body))
-                case 404:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.UpdateWatchDir.Output.NotFound.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.ErrorRead.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .notFound(.init(body: body))
-                case 422:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.UpdateWatchDir.Output.UnprocessableContent.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.HTTPValidationError.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .unprocessableContent(.init(body: body))
-                default:
-                    return .undocumented(
-                        statusCode: response.status.code,
-                        .init(
-                            headerFields: response.headerFields,
-                            body: responseBody
-                        )
-                    )
-                }
-            }
-        )
-    }
-    /// Delete Watch Dir
-    ///
-    /// Stop watching. Imported files and import jobs stay.
-    ///
-    /// - Remark: HTTP `DELETE /watch-dirs/{id}`.
-    /// - Remark: Generated from `#/paths//watch-dirs/{id}/delete(delete_watch_dir)`.
-    public func deleteWatchDir(_ input: Operations.DeleteWatchDir.Input) async throws -> Operations.DeleteWatchDir.Output {
-        try await client.send(
-            input: input,
-            forOperation: Operations.DeleteWatchDir.id,
-            serializer: { input in
-                let path = try converter.renderedPath(
-                    template: "/watch-dirs/{}",
-                    parameters: [
-                        input.path.id
-                    ]
-                )
-                var request: HTTPTypes.HTTPRequest = .init(
-                    soar_path: path,
-                    method: .delete
-                )
-                suppressMutabilityWarning(&request)
-                converter.setAcceptHeader(
-                    in: &request.headerFields,
-                    contentTypes: input.headers.accept
-                )
-                return (request, nil)
-            },
-            deserializer: { response, responseBody in
-                switch response.status.code {
-                case 204:
-                    return .noContent(.init())
-                case 404:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.DeleteWatchDir.Output.NotFound.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.ErrorRead.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .notFound(.init(body: body))
-                case 422:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.DeleteWatchDir.Output.UnprocessableContent.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.HTTPValidationError.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .unprocessableContent(.init(body: body))
-                default:
-                    return .undocumented(
-                        statusCode: response.status.code,
-                        .init(
-                            headerFields: response.headerFields,
-                            body: responseBody
-                        )
-                    )
-                }
-            }
-        )
-    }
-    /// Scan Watch Dir
-    ///
-    /// Queue folder imports for the album folders in the watch dir (or in ``path``, a
-    /// directory inside it) that are not imported or queued yet, however old: the explicit
-    /// way to import what was there before the directory was registered. Folders changed
-    /// within the settle period are left to the watcher. Returns the queued jobs.
-    ///
-    /// - Remark: HTTP `POST /watch-dirs/{id}/scan`.
-    /// - Remark: Generated from `#/paths//watch-dirs/{id}/scan/post(scan_watch_dir)`.
-    public func scanWatchDir(_ input: Operations.ScanWatchDir.Input) async throws -> Operations.ScanWatchDir.Output {
-        try await client.send(
-            input: input,
-            forOperation: Operations.ScanWatchDir.id,
-            serializer: { input in
-                let path = try converter.renderedPath(
-                    template: "/watch-dirs/{}/scan",
-                    parameters: [
-                        input.path.id
-                    ]
-                )
-                var request: HTTPTypes.HTTPRequest = .init(
-                    soar_path: path,
-                    method: .post
-                )
-                suppressMutabilityWarning(&request)
-                converter.setAcceptHeader(
-                    in: &request.headerFields,
-                    contentTypes: input.headers.accept
-                )
-                let body: OpenAPIRuntime.HTTPBody?
-                switch input.body {
-                case .none:
-                    body = nil
-                case let .json(value):
-                    body = try converter.setOptionalRequestBodyAsJSON(
-                        value,
-                        headerFields: &request.headerFields,
-                        contentType: "application/json; charset=utf-8"
-                    )
-                }
-                return (request, body)
-            },
-            deserializer: { response, responseBody in
-                switch response.status.code {
-                case 200:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.ScanWatchDir.Output.Ok.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            [Components.Schemas.ImportJobSummary].self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .ok(.init(body: body))
-                case 404:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.ScanWatchDir.Output.NotFound.Body
-                    let chosenContentType = try converter.bestContentType(
-                        received: contentType,
-                        options: [
-                            "application/json"
-                        ]
-                    )
-                    switch chosenContentType {
-                    case "application/json":
-                        body = try await converter.getResponseBodyAsJSON(
-                            Components.Schemas.ErrorRead.self,
-                            from: responseBody,
-                            transforming: { value in
-                                .json(value)
-                            }
-                        )
-                    default:
-                        preconditionFailure("bestContentType chose an invalid content type.")
-                    }
-                    return .notFound(.init(body: body))
-                case 422:
-                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
-                    let body: Operations.ScanWatchDir.Output.UnprocessableContent.Body
                     let chosenContentType = try converter.bestContentType(
                         received: contentType,
                         options: [

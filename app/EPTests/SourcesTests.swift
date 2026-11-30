@@ -9,11 +9,11 @@ nonisolated enum SourcesFixtures {
     static func source(_ id: String, kind: String, uri: String?, start: Int? = nil, end: Int? = nil) -> String {
         let uri = uri.map { "\"\($0)\"" } ?? "null"
         return
-            #"{"id": "\#(id)", "created_at": "2026-01-03T12:00:00.000Z", "updated_at": "2026-01-03T12:00:00.000Z", "kind": "\#(kind)", "uri": \#(uri), "parent_id": null, "start_ms": \#(start.map(String.init) ?? "null"), "end_ms": \#(end.map(String.init) ?? "null"), "recording_id": "r1", "managed": true, "media_type": null, "codec": null, "duration_ms": null, "size": null, "sha256": null, "sample_rate": null, "bit_depth": null, "bit_rate": null, "channels": null, "host_path": null, "playback": null}"#
+            #"{"id": "\#(id)", "created_at": "2026-01-03T12:00:00.000Z", "updated_at": "2026-01-03T12:00:00.000Z", "kind": "\#(kind)", "uri": \#(uri), "parent_id": null, "start_ms": \#(start.map(String.init) ?? "null"), "end_ms": \#(end.map(String.init) ?? "null"), "recording_id": "r1", "managed": true, "media_type": null, "codec": null, "duration_ms": null, "size": null, "sha256": null, "sample_rate": null, "bit_depth": null, "bit_rate": null, "channels": null, "playback": null}"#
     }
 
     static func file(_ id: String, exists: Bool = true) -> String {
-        #"{"source_id": "\#(id)", "path": "/library/Björk/Homogenic/02 Jóga.flac", "host_path": "/Users/x/Music/EP/Björk/Homogenic/02 Jóga.flac", "exists": \#(exists), "media_type": "audio/flac", "codec": "flac", "sample_rate": 44100, "bit_depth": 16, "bit_rate": null, "duration_ms": 4000}"#
+        #"{"source_id": "\#(id)", "uri": "ep://library/Bj%C3%B6rk/Homogenic/02%20J%C3%B3ga.flac", "exists": \#(exists), "media_type": "audio/flac", "codec": "flac", "sample_rate": 44100, "bit_depth": 16, "bit_rate": null, "duration_ms": 4000}"#
     }
 
     /// The sources of r1: its file f1, a missing file f2 and a link; `preferred` is
@@ -23,10 +23,10 @@ nonisolated enum SourcesFixtures {
             #""preferred": \#(id == preferred), "will_play": \#(id == willPlay)"#
         }
         return """
-            [{"source": \(source("f1", kind: "file", uri: "/library/Björk/Homogenic/02 Jóga.flac")), "role": "file",
+            [{"source": \(source("f1", kind: "file", uri: "ep://library/Bj%C3%B6rk/Homogenic/02%20J%C3%B3ga.flac")), "role": "file",
               "ancestors": [\(source("bc", kind: "bandcamp", uri: "https://bjork.bandcamp.com/track/joga"))],
               "file": \(file("f1")), "radio": null, "playable": true, \(flags("f1"))},
-             {"source": \(source("f2", kind: "file", uri: "/watch/old.mp3")), "role": "file", "ancestors": [],
+             {"source": \(source("f2", kind: "file", uri: "ep://incoming/old.mp3")), "role": "file", "ancestors": [],
               "file": \(file("f2", exists: false)), "radio": null, "playable": true, \(flags("f2"))},
              {"source": \(source("yt", kind: "youtube", uri: "https://youtube.com/watch?v=x")), "role": "link",
               "ancestors": [], "file": null, "radio": null, "playable": false, \(flags("yt"))}]
@@ -67,7 +67,7 @@ struct SourcesStoreTests {
         // In the user's locale, like the section's "44.1 kHz": "FLAC 16/44,1" in German.
         #expect(file.codecChip == "FLAC 16/\(44.1.formatted(.number.precision(.fractionLength(0...1))))")
         #expect(file.provenance.hasPrefix("from Bandcamp · "))
-        #expect(file.location == "/Users/x/Music/EP/Björk/Homogenic/02 Jóga.flac")
+        #expect(file.location == "library › Björk/Homogenic/02 Jóga.flac")
         #expect(store.sources[1].isMissing)
         #expect(store.sources[2].title == "Link" && store.sources[2].provenance == "YouTube")
     }
@@ -97,20 +97,16 @@ struct SourcesStoreTests {
         #expect(store.chosenID == "f2" && !store.hasPreference)
     }
 
-    @Test func locateMovesTheFileAndAddingALinkAsksWhatItIs() async throws {
+    @Test func addingALinkAsksWhatItIs() async throws {
         let (store, server) = await store([
-            "PATCH /recordings/r1/sources/f2": (.ok, SF.list(willPlay: "f2")),
             "/links/classify": (
                 .ok,
                 #"{"link_kind": "bandcamp_track", "source_kind": "bandcamp", "import_kind": "bandcamp", "url": "https://bjork.bandcamp.com/track/joga"}"#
             ),
             "POST /recordings/r1/sources": (.created, SF.list()),
         ])
-        store.locate("f2", at: "/Users/x/Music/found.mp3")
-        await store.settle()
         store.addLink("  https://bjork.bandcamp.com/track/joga?from=x ")
         await store.settle()
-        #expect(try bodies(server, .patch) == [["uri": "/Users/x/Music/found.mp3"]])
         #expect(try bodies(server, .post) == [["kind": "bandcamp", "uri": "https://bjork.bandcamp.com/track/joga"]])
         #expect(store.error == nil)
     }

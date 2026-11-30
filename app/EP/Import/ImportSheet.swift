@@ -3,8 +3,7 @@ import EPAPI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The Import sheet (design 7.1): paste a link (the server says what it is) or choose or
-/// drop a folder; below, every job — running ones with their stages and log, the rest
+/// The Import sheet (design 7.1): paste or drop a link (the server says what it is); below, every job — running ones with their stages and log, the rest
 /// with what they are waiting for and their actions. Imports keep running after it closes.
 struct ImportSheet: View {
     /// A link to start with (⌘V, a link-only track's Import…).
@@ -41,7 +40,7 @@ struct ImportSheet: View {
                     .allowsHitTesting(false)
             }
         }
-        .onDrop(of: [.fileURL, .url], isTargeted: $dropTargeted, perform: drop)
+        .onDrop(of: [.url], isTargeted: $dropTargeted, perform: drop)
         .onAppear {
             if draft == nil { draft = ImportDraft(connection: connection, text: link ?? "") }
             imports.queueShown(true)
@@ -69,14 +68,6 @@ struct ImportSheet: View {
                 .disabled(!draft.canStart)
                 .accessibilityLabel("Import")
                 .accessibilityIdentifier("import.start")
-                Button {
-                    chooseFolder(draft)
-                } label: {
-                    Text("Choose folder…").frame(height: Metrics.largeButtonHeight - 12).padding(.horizontal, 4)
-                }
-                .controlSize(.large)
-                .disabled(draft.isStarting)
-                .accessibilityIdentifier("import.chooseFolder")
             }
             if let error = draft.error {
                 Text(error)
@@ -86,7 +77,7 @@ struct ImportSheet: View {
                     .accessibilityIdentifier("import.error")
             } else {
                 Text(
-                    "Paste a Bandcamp album, YouTube video or playlist, or NTS episode — or drop a folder anywhere on this sheet. Imports keep running after you close it."
+                    "Paste a Bandcamp album, YouTube video or playlist, or NTS episode. Imports keep running after you close it."
                 )
                 .font(Typography.secondary)
                 .foregroundStyle(Palette.text2)
@@ -104,59 +95,15 @@ struct ImportSheet: View {
         }
     }
 
-    private func chooseFolder(_ draft: ImportDraft) {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.allowsMultipleSelection = false
-        panel.prompt = String(localized: "Import")
-        panel.message = String(localized: "Choose a folder of audio files. It is imported in place, not copied.")
-        if case .connected(let server) = connection.state,
-            let root = server.mediaRoots.lazy.compactMap({ $0.hostPath ?? $0.path }).first(where: {
-                FileManager.default.fileExists(atPath: $0)
-            })
-        {
-            panel.directoryURL = URL(fileURLWithPath: root)
-        }
-        let window = NSApp.keyWindow
-        let handle = { (response: NSApplication.ModalResponse) in
-            guard response == .OK, let url = panel.url else { return }
-            startFolder(url, draft: draft)
-        }
-        if let window {
-            panel.beginSheetModal(for: window, completionHandler: handle)
-        } else {
-            handle(panel.runModal())
-        }
-    }
-
-    private func startFolder(_ url: URL, draft: ImportDraft) {
-        Task {
-            if let job = await draft.startFolder(path: url.path) { imports.started(job) }
-        }
-    }
-
-    /// A folder dropped anywhere on the sheet is imported; a web link fills the field.
+    /// A web link dropped anywhere on the sheet fills the field.
     private func drop(_ providers: [NSItemProvider]) -> Bool {
         guard let provider = providers.first, let draft else { return false }
         _ = provider.loadObject(ofClass: URL.self) { url, _ in
-            guard let url else { return }
-            Task { @MainActor in
-                if url.isFileURL {
-                    var isDirectory: ObjCBool = false
-                    if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory),
-                        isDirectory.boolValue
-                    {
-                        startFolder(url, draft: draft)
-                    }
-                } else {
-                    draft.update(url.absoluteString)
-                }
-            }
+            guard let url, !url.isFileURL else { return }
+            Task { @MainActor in draft.update(url.absoluteString) }
         }
         return true
     }
-
     // MARK: - Jobs
 
     private var jobs: some View {
@@ -165,7 +112,7 @@ struct ImportSheet: View {
                 Text("Jobs").sectionLabelStyle()
                 Spacer()
                 if let watching = imports.summary?.watching, watching > 0 {
-                    Text(watching == 1 ? "Watching 1 folder" : "Watching \(watching) folders")
+                    Text(watching == 1 ? "Watching 1 repository" : "Watching \(watching) repositories")
                         .font(Typography.secondary)
                         .foregroundStyle(Palette.text3)
                 }

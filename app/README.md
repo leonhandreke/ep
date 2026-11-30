@@ -20,14 +20,15 @@ EP/                   the app target
                       (a sheet's) and ServerConnection.load (cancel the load before, run,
                       drop stale failures, report); allPages (every page of a paged list)
   Design/             Tokens.swift (all colours, fonts, sizes), ColumnGrid layout, RowAlignment,
-                      Format (display formatting several features share)
+                      Format (display formatting several features share), RepositoryURI
+                      (an ep:// URI as its repository and decoded path)
     Components/       what several features share: ColumnHeader, ColumnMessage, DelayedSkeleton,
                       ColumnList (ColumnContent: skeleton / failure / empty text / list by load
                       phase; columnList, columnRow: a list column's List and row setup),
                       RowForeground, ListSelection (shownSelection, softSelection), HoverRowStyle,
                       SmallBorderedButtonStyle, FlowLayout, HairlineDivider
   Settings/           AppSettings (UserDefaults + launch overrides), Settings window,
-                      WatchFolders (/watch-dirs) and the "Watch a folder…" panel
+                      Repositories (/repositories: the server's, read-only, with Scan)
   Shell/              main window: WindowModel (per window: its stores, sheet, prompt, search
                       and actions), DetailPanelsModel (the four EntityDetails, cross-reloads),
                       MainWindow (layout only), toolbar, list columns, detail panels;
@@ -56,7 +57,7 @@ EP/                   the app target
                       as tokens, create by hand (Creator), MusicBrainz search
   Import/             ImportStore (one for the app: summary polling while jobs run, jobs,
                       logs, actions, toast, library reloads), ImportDraft (link kind via
-                      /links/classify, folder by host path), ReviewModel (issues as
+                      /links/classify), ReviewModel (issues as
                       questions, defaults, keys, answers); the import and review sheets,
                       toolbar button, toast, PasteLinkMonitor (⌘V)
   Player/             Player (one for the app: item, queue, transport), PlayItem (spans,
@@ -157,7 +158,7 @@ names).
 - **Layout**: list columns, detail panels and the player bar use `ColumnGrid` with a
   `ColumnSpec` (the design's CSS `minmax(min, fr)` grids), so panels line up with columns.
 - **Display formatting**: what several features show the same way (durations, counts,
-  years and days, relative times, `~` paths) is `Format` in `EP/Design/Format.swift`. A
+  years and days, relative times; file locations: `RepositoryURI`) is `Format` in `EP/Design/Format.swift`. A
   feature's own formatting, and its display extensions on the generated types
   (`displayName`, labels, titles, the strings a row shows), live in one
   `EP/<Feature>/<Feature>Format.swift` (Library, Sources, Radio, Details, Settings, Import;
@@ -177,9 +178,8 @@ names).
   `releaseGroups.row.looseTracks`,
   `tracks.row.<track>`, or `<recording>` among loose tracks). Areas so far: `toolbar`,
   `settings` (`.serverURL`, `.retry`, `.connectionStatus`, `.serverInfo`,
-  `.libraryLocation`, `.folders` with `.add`, `.remove`, `.error`, and
-  `settings.folder.<id>` with `.enabled`, `.status`), `empty` (`empty.library`,
-  `.import`, `.watchFolder`), `connection` (`.banner`, `.countdown`, `.retry`,
+  `.repositories` with `.message`, `.error`, and `settings.repository.<name>` with
+  `.role`, `.status`, `.scan`), `empty` (`empty.library`, `.import`, `.repositories`), `connection` (`.banner`, `.countdown`, `.retry`,
   `.settings`), `player` (`player.bar`, `.title`, `.playPause`, `.scrubber`, `.queue`,
   `.notice`, …), `detail` (`detail.<artist|album|track|episode>` with `.title`,
   `.collapse`, `.note`, `.note.editor`, `.note.status`, `.note.conflict` (`.keepMine`,
@@ -194,10 +194,11 @@ names).
   `detail.radio` (`.tab.<note|tags|linkedFrom>`, `.collapse`; its sections are
   `detail.episode.*` or `detail.show.*`), `search` (`.palette`, `.field`, `.tag`,
   `.group.<topHit|tracks|albums|artists|radio>`, `.row.<n>`), `sources` (`.popover`,
-  `.option.<source>`, `.locate.<source>`, `.add`, `.showInFinder`), the sheets
+  `.option.<source>`, `.open.<source>`, `.add` with `.link`, `.confirm`, `.useDefault`,
+  `.error`), the sheets
   `edit.album` / `edit.artist` / `edit.track` (`.title`, `.name`, `.credit`, `.date`,
   `.save`, `.cancel`, `.detach`), `create`, `musicBrainz` and `repoint`; the import sheet
-`import` (`.sheet`, `.link`, `.kind`, `.start`, `.chooseFolder`, `.error`, `.jobs`,
+`import` (`.sheet`, `.link`, `.kind`, `.start`, `.error`, `.jobs`,
 `.stages`, `.done`, `.actionError`, `.job.<job>` with `.review`, `.retry`, `.dismiss`,
 `.cancel`, `.showExisting`, `.toggleLog`, `.log`, `.detail`; the toast `import.toast`
 with `.open`, `.close`), the toolbar's `toolbar.import` (its label says the badge), and
@@ -252,8 +253,11 @@ the review sheet `review` (`.sheet`, `.title`, `.headline`, `.filter`, `.questio
   running (and once on connect, window activation and after a start, review or action),
   reloads `GET /imports` when the summary changes, toasts a job that reached done, failed
   or needs review, and bumps `libraryChanges` (windows reload) when one put rows into the
-  library. Folders are sent as paths on this Mac; the server maps them (`EP_HOST_PATHS`)
-  and refuses one outside its media roots (the sheet names the folders it reads). The
+  library. The app imports links only: files live in the server's repositories (set in
+  its settings) and are never named by a path, here or on the server, but by an
+  `ep://<repository>/<path>` URI, shown as "music › Artist/Album/01.flac"
+  (`RepositoryURI`); what is in a repository is imported by its watcher, or by Scan in
+  Settings (`POST /repositories/{name}/scan`). The
   review sheet works for any issue kind: the kinds it has words for get a question, any
   other (also one this app does not know) shows its message and its known choices. A
   job queued again after review shows the answers given (`Issue.answer`) above the log of

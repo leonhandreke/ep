@@ -932,18 +932,16 @@ extension Components {
             public var durationMs: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/FileRead/exists`.
             public var exists: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/FileRead/host_path`.
-            public var hostPath: Swift.String?
             /// - Remark: Generated from `#/components/schemas/FileRead/media_type`.
             public var mediaType: Swift.String
-            /// - Remark: Generated from `#/components/schemas/FileRead/path`.
-            public var path: Swift.String
             /// - Remark: Generated from `#/components/schemas/FileRead/sample_rate`.
             public var sampleRate: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/FileRead/size`.
             public var size: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/FileRead/source_id`.
             public var sourceId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/FileRead/uri`.
+            public var uri: Swift.String
             /// Creates a new `FileRead`.
             ///
             /// - Parameters:
@@ -953,12 +951,11 @@ extension Components {
             ///   - codec:
             ///   - durationMs:
             ///   - exists:
-            ///   - hostPath:
             ///   - mediaType:
-            ///   - path:
             ///   - sampleRate:
             ///   - size:
             ///   - sourceId:
+            ///   - uri:
             public init(
                 bitDepth: Swift.Int? = nil,
                 bitRate: Swift.Int? = nil,
@@ -966,12 +963,11 @@ extension Components {
                 codec: Swift.String? = nil,
                 durationMs: Swift.Int? = nil,
                 exists: Swift.Bool,
-                hostPath: Swift.String? = nil,
                 mediaType: Swift.String,
-                path: Swift.String,
                 sampleRate: Swift.Int? = nil,
                 size: Swift.Int? = nil,
-                sourceId: Swift.String
+                sourceId: Swift.String,
+                uri: Swift.String
             ) {
                 self.bitDepth = bitDepth
                 self.bitRate = bitRate
@@ -979,12 +975,11 @@ extension Components {
                 self.codec = codec
                 self.durationMs = durationMs
                 self.exists = exists
-                self.hostPath = hostPath
                 self.mediaType = mediaType
-                self.path = path
                 self.sampleRate = sampleRate
                 self.size = size
                 self.sourceId = sourceId
+                self.uri = uri
             }
             public enum CodingKeys: String, CodingKey {
                 case bitDepth = "bit_depth"
@@ -993,12 +988,11 @@ extension Components {
                 case codec
                 case durationMs = "duration_ms"
                 case exists
-                case hostPath = "host_path"
                 case mediaType = "media_type"
-                case path
                 case sampleRate = "sample_rate"
                 case size
                 case sourceId = "source_id"
+                case uri
             }
         }
         /// - Remark: Generated from `#/components/schemas/Health`.
@@ -1107,8 +1101,6 @@ extension Components {
             public var id: Swift.String
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/input`.
             public var input: Swift.String
-            /// - Remark: Generated from `#/components/schemas/ImportJobRead/input_host_path`.
-            public var inputHostPath: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/kind`.
             public var kind: Components.Schemas.ImportKind
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/link_kind`.
@@ -1121,6 +1113,8 @@ extension Components {
             public var progress: Components.Schemas.ProgressRead
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/proposal`.
             public var proposal: Components.Schemas.Proposal?
+            /// - Remark: Generated from `#/components/schemas/ImportJobRead/repository`.
+            public var repository: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/state`.
             public var state: Components.Schemas.JobState
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/stream_urls`.
@@ -1151,8 +1145,6 @@ extension Components {
             public var updatedAt: Foundation.Date
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/waiting_for`.
             public var waitingFor: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/ImportJobRead/watch_dir_id`.
-            public var watchDirId: Swift.String?
             /// Creates a new `ImportJobRead`.
             ///
             /// - Parameters:
@@ -1166,20 +1158,19 @@ extension Components {
             ///   - firstIssue:
             ///   - id:
             ///   - input:
-            ///   - inputHostPath:
             ///   - kind:
             ///   - linkKind:
             ///   - log:
             ///   - openIssues:
             ///   - progress:
             ///   - proposal:
+            ///   - repository:
             ///   - state:
             ///   - streamUrls:
             ///   - subtitle:
             ///   - title:
             ///   - updatedAt:
             ///   - waitingFor:
-            ///   - watchDirId:
             public init(
                 actions: [Components.Schemas.JobAction],
                 counts: Components.Schemas.ImportCountsRead,
@@ -1191,20 +1182,19 @@ extension Components {
                 firstIssue: Components.Schemas.IssueBriefRead? = nil,
                 id: Swift.String,
                 input: Swift.String,
-                inputHostPath: Swift.String? = nil,
                 kind: Components.Schemas.ImportKind,
                 linkKind: Components.Schemas.LinkKind? = nil,
                 log: [Components.Schemas.LogEntry],
                 openIssues: Swift.Int,
                 progress: Components.Schemas.ProgressRead,
                 proposal: Components.Schemas.Proposal? = nil,
+                repository: Swift.String? = nil,
                 state: Components.Schemas.JobState,
                 streamUrls: Components.Schemas.ImportJobRead.StreamUrlsPayload,
                 subtitle: Swift.String? = nil,
                 title: Swift.String? = nil,
                 updatedAt: Foundation.Date,
-                waitingFor: Swift.String? = nil,
-                watchDirId: Swift.String? = nil
+                waitingFor: Swift.String? = nil
             ) {
                 self.actions = actions
                 self.counts = counts
@@ -1216,20 +1206,19 @@ extension Components {
                 self.firstIssue = firstIssue
                 self.id = id
                 self.input = input
-                self.inputHostPath = inputHostPath
                 self.kind = kind
                 self.linkKind = linkKind
                 self.log = log
                 self.openIssues = openIssues
                 self.progress = progress
                 self.proposal = proposal
+                self.repository = repository
                 self.state = state
                 self.streamUrls = streamUrls
                 self.subtitle = subtitle
                 self.title = title
                 self.updatedAt = updatedAt
                 self.waitingFor = waitingFor
-                self.watchDirId = watchDirId
             }
             public enum CodingKeys: String, CodingKey {
                 case actions
@@ -1242,20 +1231,19 @@ extension Components {
                 case firstIssue = "first_issue"
                 case id
                 case input
-                case inputHostPath = "input_host_path"
                 case kind
                 case linkKind = "link_kind"
                 case log
                 case openIssues = "open_issues"
                 case progress
                 case proposal
+                case repository
                 case state
                 case streamUrls = "stream_urls"
                 case subtitle
                 case title
                 case updatedAt = "updated_at"
                 case waitingFor = "waiting_for"
-                case watchDirId = "watch_dir_id"
             }
         }
         /// - Remark: Generated from `#/components/schemas/ImportJobSummary`.
@@ -1280,8 +1268,6 @@ extension Components {
             public var id: Swift.String
             /// - Remark: Generated from `#/components/schemas/ImportJobSummary/input`.
             public var input: Swift.String
-            /// - Remark: Generated from `#/components/schemas/ImportJobSummary/input_host_path`.
-            public var inputHostPath: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ImportJobSummary/kind`.
             public var kind: Components.Schemas.ImportKind
             /// - Remark: Generated from `#/components/schemas/ImportJobSummary/link_kind`.
@@ -1290,6 +1276,8 @@ extension Components {
             public var openIssues: Swift.Int
             /// - Remark: Generated from `#/components/schemas/ImportJobSummary/progress`.
             public var progress: Components.Schemas.ProgressRead
+            /// - Remark: Generated from `#/components/schemas/ImportJobSummary/repository`.
+            public var repository: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ImportJobSummary/state`.
             public var state: Components.Schemas.JobState
             /// - Remark: Generated from `#/components/schemas/ImportJobSummary/subtitle`.
@@ -1300,8 +1288,6 @@ extension Components {
             public var updatedAt: Foundation.Date
             /// - Remark: Generated from `#/components/schemas/ImportJobSummary/waiting_for`.
             public var waitingFor: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/ImportJobSummary/watch_dir_id`.
-            public var watchDirId: Swift.String?
             /// Creates a new `ImportJobSummary`.
             ///
             /// - Parameters:
@@ -1315,17 +1301,16 @@ extension Components {
             ///   - firstIssue:
             ///   - id:
             ///   - input:
-            ///   - inputHostPath:
             ///   - kind:
             ///   - linkKind:
             ///   - openIssues:
             ///   - progress:
+            ///   - repository:
             ///   - state:
             ///   - subtitle:
             ///   - title:
             ///   - updatedAt:
             ///   - waitingFor:
-            ///   - watchDirId:
             public init(
                 actions: [Components.Schemas.JobAction],
                 counts: Components.Schemas.ImportCountsRead,
@@ -1337,17 +1322,16 @@ extension Components {
                 firstIssue: Components.Schemas.IssueBriefRead? = nil,
                 id: Swift.String,
                 input: Swift.String,
-                inputHostPath: Swift.String? = nil,
                 kind: Components.Schemas.ImportKind,
                 linkKind: Components.Schemas.LinkKind? = nil,
                 openIssues: Swift.Int,
                 progress: Components.Schemas.ProgressRead,
+                repository: Swift.String? = nil,
                 state: Components.Schemas.JobState,
                 subtitle: Swift.String? = nil,
                 title: Swift.String? = nil,
                 updatedAt: Foundation.Date,
-                waitingFor: Swift.String? = nil,
-                watchDirId: Swift.String? = nil
+                waitingFor: Swift.String? = nil
             ) {
                 self.actions = actions
                 self.counts = counts
@@ -1359,17 +1343,16 @@ extension Components {
                 self.firstIssue = firstIssue
                 self.id = id
                 self.input = input
-                self.inputHostPath = inputHostPath
                 self.kind = kind
                 self.linkKind = linkKind
                 self.openIssues = openIssues
                 self.progress = progress
+                self.repository = repository
                 self.state = state
                 self.subtitle = subtitle
                 self.title = title
                 self.updatedAt = updatedAt
                 self.waitingFor = waitingFor
-                self.watchDirId = watchDirId
             }
             public enum CodingKeys: String, CodingKey {
                 case actions
@@ -1382,17 +1365,16 @@ extension Components {
                 case firstIssue = "first_issue"
                 case id
                 case input
-                case inputHostPath = "input_host_path"
                 case kind
                 case linkKind = "link_kind"
                 case openIssues = "open_issues"
                 case progress
+                case repository
                 case state
                 case subtitle
                 case title
                 case updatedAt = "updated_at"
                 case waitingFor = "waiting_for"
-                case watchDirId = "watch_dir_id"
             }
         }
         /// - Remark: Generated from `#/components/schemas/ImportKind`.
@@ -5221,6 +5203,81 @@ extension Components {
                 case _type = "type"
             }
         }
+        /// A configured repository (``ep.repositories``).
+        ///
+        /// - Remark: Generated from `#/components/schemas/RepositoryRead`.
+        public struct RepositoryRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RepositoryRead/baseline_at`.
+            public var baselineAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/RepositoryRead/last_import_at`.
+            public var lastImportAt: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/RepositoryRead/managed`.
+            public var managed: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/RepositoryRead/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RepositoryRead/status`.
+            public var status: Components.Schemas.RepositoryStatus
+            /// - Remark: Generated from `#/components/schemas/RepositoryRead/uri`.
+            public var uri: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RepositoryRead/watched`.
+            public var watched: Swift.Bool
+            /// Creates a new `RepositoryRead`.
+            ///
+            /// - Parameters:
+            ///   - baselineAt:
+            ///   - lastImportAt:
+            ///   - managed:
+            ///   - name:
+            ///   - status:
+            ///   - uri:
+            ///   - watched:
+            public init(
+                baselineAt: Foundation.Date? = nil,
+                lastImportAt: Foundation.Date? = nil,
+                managed: Swift.Bool,
+                name: Swift.String,
+                status: Components.Schemas.RepositoryStatus,
+                uri: Swift.String,
+                watched: Swift.Bool
+            ) {
+                self.baselineAt = baselineAt
+                self.lastImportAt = lastImportAt
+                self.managed = managed
+                self.name = name
+                self.status = status
+                self.uri = uri
+                self.watched = watched
+            }
+            public enum CodingKeys: String, CodingKey {
+                case baselineAt = "baseline_at"
+                case lastImportAt = "last_import_at"
+                case managed
+                case name
+                case status
+                case uri
+                case watched
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RepositoryScan`.
+        public struct RepositoryScan: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RepositoryScan/uri`.
+            public var uri: Swift.String?
+            /// Creates a new `RepositoryScan`.
+            ///
+            /// - Parameters:
+            ///   - uri:
+            public init(uri: Swift.String? = nil) {
+                self.uri = uri
+            }
+            public enum CodingKeys: String, CodingKey {
+                case uri
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RepositoryStatus`.
+        @frozen public enum RepositoryStatus: String, Codable, Hashable, Sendable, CaseIterable {
+            case importing = "importing"
+            case idle = "idle"
+        }
         /// - Remark: Generated from `#/components/schemas/ResolvedRead`.
         public struct ResolvedRead: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/ResolvedRead/id`.
@@ -5374,61 +5431,26 @@ extension Components {
                 case _type = "type"
             }
         }
-        /// - Remark: Generated from `#/components/schemas/ServerPathRead`.
-        public struct ServerPathRead: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ServerPathRead/host_path`.
-            public var hostPath: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/ServerPathRead/path`.
-            public var path: Swift.String
-            /// Creates a new `ServerPathRead`.
-            ///
-            /// - Parameters:
-            ///   - hostPath:
-            ///   - path:
-            public init(
-                hostPath: Swift.String? = nil,
-                path: Swift.String
-            ) {
-                self.hostPath = hostPath
-                self.path = path
-            }
-            public enum CodingKeys: String, CodingKey {
-                case hostPath = "host_path"
-                case path
-            }
-        }
         /// - Remark: Generated from `#/components/schemas/ServerRead`.
         public struct ServerRead: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/ServerRead/counts`.
             public var counts: Components.Schemas.LibraryCountsRead
-            /// - Remark: Generated from `#/components/schemas/ServerRead/library_dir`.
-            public var libraryDir: Components.Schemas.ServerPathRead
-            /// - Remark: Generated from `#/components/schemas/ServerRead/media_roots`.
-            public var mediaRoots: [Components.Schemas.ServerPathRead]
             /// - Remark: Generated from `#/components/schemas/ServerRead/version`.
             public var version: Swift.String
             /// Creates a new `ServerRead`.
             ///
             /// - Parameters:
             ///   - counts:
-            ///   - libraryDir:
-            ///   - mediaRoots:
             ///   - version:
             public init(
                 counts: Components.Schemas.LibraryCountsRead,
-                libraryDir: Components.Schemas.ServerPathRead,
-                mediaRoots: [Components.Schemas.ServerPathRead],
                 version: Swift.String
             ) {
                 self.counts = counts
-                self.libraryDir = libraryDir
-                self.mediaRoots = mediaRoots
                 self.version = version
             }
             public enum CodingKeys: String, CodingKey {
                 case counts
-                case libraryDir = "library_dir"
-                case mediaRoots = "media_roots"
                 case version
             }
         }
@@ -5601,55 +5623,49 @@ extension Components {
             public var id: Swift.String
             /// - Remark: Generated from `#/components/schemas/SourceImportRead/input`.
             public var input: Swift.String
-            /// - Remark: Generated from `#/components/schemas/SourceImportRead/input_host_path`.
-            public var inputHostPath: Swift.String?
             /// - Remark: Generated from `#/components/schemas/SourceImportRead/kind`.
             public var kind: Components.Schemas.ImportKind
+            /// - Remark: Generated from `#/components/schemas/SourceImportRead/repository`.
+            public var repository: Swift.String?
             /// - Remark: Generated from `#/components/schemas/SourceImportRead/state`.
             public var state: Components.Schemas.JobState
             /// - Remark: Generated from `#/components/schemas/SourceImportRead/updated_at`.
             public var updatedAt: Foundation.Date
-            /// - Remark: Generated from `#/components/schemas/SourceImportRead/watch_dir_id`.
-            public var watchDirId: Swift.String?
             /// Creates a new `SourceImportRead`.
             ///
             /// - Parameters:
             ///   - createdAt:
             ///   - id:
             ///   - input:
-            ///   - inputHostPath:
             ///   - kind:
+            ///   - repository:
             ///   - state:
             ///   - updatedAt:
-            ///   - watchDirId:
             public init(
                 createdAt: Foundation.Date,
                 id: Swift.String,
                 input: Swift.String,
-                inputHostPath: Swift.String? = nil,
                 kind: Components.Schemas.ImportKind,
+                repository: Swift.String? = nil,
                 state: Components.Schemas.JobState,
-                updatedAt: Foundation.Date,
-                watchDirId: Swift.String? = nil
+                updatedAt: Foundation.Date
             ) {
                 self.createdAt = createdAt
                 self.id = id
                 self.input = input
-                self.inputHostPath = inputHostPath
                 self.kind = kind
+                self.repository = repository
                 self.state = state
                 self.updatedAt = updatedAt
-                self.watchDirId = watchDirId
             }
             public enum CodingKeys: String, CodingKey {
                 case createdAt = "created_at"
                 case id
                 case input
-                case inputHostPath = "input_host_path"
                 case kind
+                case repository
                 case state
                 case updatedAt = "updated_at"
-                case watchDirId = "watch_dir_id"
             }
         }
         /// - Remark: Generated from `#/components/schemas/SourceKind`.
@@ -5679,8 +5695,6 @@ extension Components {
             public var durationMs: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/SourceRead/end_ms`.
             public var endMs: Swift.Int?
-            /// - Remark: Generated from `#/components/schemas/SourceRead/host_path`.
-            public var hostPath: Swift.String?
             /// - Remark: Generated from `#/components/schemas/SourceRead/id`.
             public var id: Swift.String
             /// - Remark: Generated from `#/components/schemas/SourceRead/kind`.
@@ -5717,7 +5731,6 @@ extension Components {
             ///   - createdAt:
             ///   - durationMs:
             ///   - endMs:
-            ///   - hostPath:
             ///   - id:
             ///   - kind:
             ///   - managed:
@@ -5739,7 +5752,6 @@ extension Components {
                 createdAt: Foundation.Date,
                 durationMs: Swift.Int? = nil,
                 endMs: Swift.Int? = nil,
-                hostPath: Swift.String? = nil,
                 id: Swift.String,
                 kind: Components.Schemas.SourceKind,
                 managed: Swift.Bool,
@@ -5761,7 +5773,6 @@ extension Components {
                 self.createdAt = createdAt
                 self.durationMs = durationMs
                 self.endMs = endMs
-                self.hostPath = hostPath
                 self.id = id
                 self.kind = kind
                 self.managed = managed
@@ -5784,7 +5795,6 @@ extension Components {
                 case createdAt = "created_at"
                 case durationMs = "duration_ms"
                 case endMs = "end_ms"
-                case hostPath = "host_path"
                 case id
                 case kind
                 case managed
@@ -6417,132 +6427,6 @@ extension Components {
                 case loc
                 case msg
                 case _type = "type"
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/WatchDirCreate`.
-        public struct WatchDirCreate: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/WatchDirCreate/enabled`.
-            public var enabled: Swift.Bool?
-            /// - Remark: Generated from `#/components/schemas/WatchDirCreate/path`.
-            public var path: Swift.String
-            /// Creates a new `WatchDirCreate`.
-            ///
-            /// - Parameters:
-            ///   - enabled:
-            ///   - path:
-            public init(
-                enabled: Swift.Bool? = nil,
-                path: Swift.String
-            ) {
-                self.enabled = enabled
-                self.path = path
-            }
-            public enum CodingKeys: String, CodingKey {
-                case enabled
-                case path
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/WatchDirRead`.
-        public struct WatchDirRead: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/WatchDirRead/baseline_at`.
-            public var baselineAt: Foundation.Date
-            /// - Remark: Generated from `#/components/schemas/WatchDirRead/created_at`.
-            public var createdAt: Foundation.Date
-            /// - Remark: Generated from `#/components/schemas/WatchDirRead/enabled`.
-            public var enabled: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/WatchDirRead/host_path`.
-            public var hostPath: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/WatchDirRead/id`.
-            public var id: Swift.String
-            /// - Remark: Generated from `#/components/schemas/WatchDirRead/last_import_at`.
-            public var lastImportAt: Foundation.Date?
-            /// - Remark: Generated from `#/components/schemas/WatchDirRead/path`.
-            public var path: Swift.String
-            /// - Remark: Generated from `#/components/schemas/WatchDirRead/status`.
-            public var status: Components.Schemas.WatchDirStatus
-            /// - Remark: Generated from `#/components/schemas/WatchDirRead/updated_at`.
-            public var updatedAt: Foundation.Date
-            /// Creates a new `WatchDirRead`.
-            ///
-            /// - Parameters:
-            ///   - baselineAt:
-            ///   - createdAt:
-            ///   - enabled:
-            ///   - hostPath:
-            ///   - id:
-            ///   - lastImportAt:
-            ///   - path:
-            ///   - status:
-            ///   - updatedAt:
-            public init(
-                baselineAt: Foundation.Date,
-                createdAt: Foundation.Date,
-                enabled: Swift.Bool,
-                hostPath: Swift.String? = nil,
-                id: Swift.String,
-                lastImportAt: Foundation.Date? = nil,
-                path: Swift.String,
-                status: Components.Schemas.WatchDirStatus,
-                updatedAt: Foundation.Date
-            ) {
-                self.baselineAt = baselineAt
-                self.createdAt = createdAt
-                self.enabled = enabled
-                self.hostPath = hostPath
-                self.id = id
-                self.lastImportAt = lastImportAt
-                self.path = path
-                self.status = status
-                self.updatedAt = updatedAt
-            }
-            public enum CodingKeys: String, CodingKey {
-                case baselineAt = "baseline_at"
-                case createdAt = "created_at"
-                case enabled
-                case hostPath = "host_path"
-                case id
-                case lastImportAt = "last_import_at"
-                case path
-                case status
-                case updatedAt = "updated_at"
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/WatchDirScan`.
-        public struct WatchDirScan: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/WatchDirScan/path`.
-            public var path: Swift.String?
-            /// Creates a new `WatchDirScan`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            public init(path: Swift.String? = nil) {
-                self.path = path
-            }
-            public enum CodingKeys: String, CodingKey {
-                case path
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/WatchDirStatus`.
-        @frozen public enum WatchDirStatus: String, Codable, Hashable, Sendable, CaseIterable {
-            case paused = "paused"
-            case importing = "importing"
-            case idle = "idle"
-        }
-        /// Changes (PATCH): omitted fields stay as they are; ``null`` clears a nullable field.
-        ///
-        /// - Remark: Generated from `#/components/schemas/WatchDirUpdate`.
-        public struct WatchDirUpdate: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/WatchDirUpdate/enabled`.
-            public var enabled: Swift.Bool?
-            /// Creates a new `WatchDirUpdate`.
-            ///
-            /// - Parameters:
-            ///   - enabled:
-            public init(enabled: Swift.Bool? = nil) {
-                self.enabled = enabled
-            }
-            public enum CodingKeys: String, CodingKey {
-                case enabled
             }
         }
     }

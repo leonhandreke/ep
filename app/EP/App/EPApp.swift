@@ -36,8 +36,8 @@ struct EPApp: App {
     @State private var player: Player
     /// The import queue all windows share (toolbar button, toasts, sheets).
     @State private var imports: ImportStore
-    /// The server's watched folders (Settings, the empty library).
-    @State private var watchFolders: WatchFolders
+    /// The server's repositories (Settings).
+    @State private var repositories: Repositories
     /// The playlists all windows share.
     @State private var playlists: PlaylistStore
 
@@ -48,8 +48,12 @@ struct EPApp: App {
         _settings = State(initialValue: settings)
         _connection = State(initialValue: connection)
         _player = State(initialValue: player)
-        _imports = State(initialValue: ImportStore(connection: connection))
-        _watchFolders = State(initialValue: WatchFolders(connection: connection))
+        let imports = ImportStore(connection: connection)
+        _imports = State(initialValue: imports)
+        let repositories = Repositories(connection: connection)
+        // A scan's imports show in the import queue (and its toolbar badge) at once.
+        repositories.onQueued = { [weak imports] in imports?.refresh() }
+        _repositories = State(initialValue: repositories)
         _playlists = State(initialValue: PlaylistStore(connection: connection))
         let covers = CoverImages()
         _covers = State(initialValue: covers)
@@ -78,7 +82,6 @@ struct EPApp: App {
             .environment(covers)
             .environment(player)
             .environment(imports)
-            .environment(watchFolders)
             .environment(playlists)
         }
         .defaultSize(LaunchOptions.windowSize)
@@ -89,7 +92,7 @@ struct EPApp: App {
             SettingsView()
                 .environment(settings)
                 .environment(connection)
-                .environment(watchFolders)
+                .environment(repositories)
         }
     }
 }

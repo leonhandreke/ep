@@ -405,8 +405,8 @@ extension Components.Schemas.ImportJobSummary {
         self.init(
             actions: job.actions, counts: job.counts, coverUrl: job.coverUrl, created: job.created,
             createdAt: job.createdAt, error: job.error, existing: job.existing, firstIssue: job.firstIssue, id: job.id,
-            input: job.input, inputHostPath: job.inputHostPath, kind: job.kind, linkKind: job.linkKind,
-            openIssues: job.openIssues, progress: job.progress, state: job.state, subtitle: job.subtitle,
-            title: job.title, updatedAt: job.updatedAt, waitingFor: job.waitingFor, watchDirId: job.watchDirId)
+            input: job.input, kind: job.kind, linkKind: job.linkKind,
+            openIssues: job.openIssues, progress: job.progress, repository: job.repository, state: job.state,
+            subtitle: job.subtitle, title: job.title, updatedAt: job.updatedAt, waitingFor: job.waitingFor)
     }
 }
