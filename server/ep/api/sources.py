@@ -24,19 +24,19 @@ from ep.api.errors import CONFLICT, NOT_FOUND, ErrorRead, not_found
 from ep.api.inputs import add_source, change_source
 from ep.api.reads.sources import source_read
 from ep.api.schemas import SourceCreate, SourceRead, SourceUpdate
-from ep.media_roots import is_within_media_roots
 from ep.models import Source
 from ep.playback import NotPlayable, resolve, try_resolve
+from ep.repositories import InvalidUri, NotInRepository, confined_path, local_path
 
 router = APIRouter(prefix="/sources", tags=["sources"])
 
 NOT_PLAYABLE: dict[int | str, dict[str, Any]] = {
     status.HTTP_409_CONFLICT: {"model": ErrorRead, "description": "Source has no file to play"}
 }
-OUTSIDE_MEDIA_ROOTS: dict[int | str, dict[str, Any]] = {
+OUTSIDE_REPOSITORY: dict[int | str, dict[str, Any]] = {
     status.HTTP_403_FORBIDDEN: {
         "model": ErrorRead,
-        "description": "The file is outside the configured media roots",
+        "description": "The file is outside its repository (through a symlink)",
     }
 }
 
@@ -47,7 +47,8 @@ def create_source(body: SourceCreate, session: SessionDep, settings: SettingsDep
     (``POST /recordings/{id}/sources`` adds one to a recording and answers with its
     sources.)
 
-    A file must lie under one of the media roots (``EP_MEDIA_ROOTS``). Its codec,
+    A file is given by its ``ep://`` URI (``ep.repositories``) and must be inside its
+    repository. Its codec,
     duration, size and stream facts are read from the file.
     """
     source = add_source(session, body, settings)
@@ -90,7 +91,7 @@ def delete_source(id: uuid.UUID, session: SessionDep) -> None:
     response_class=FileResponse,
     responses=NOT_FOUND
     | NOT_PLAYABLE
-    | OUTSIDE_MEDIA_ROOTS
+    | OUTSIDE_REPOSITORY
     | {
         status.HTTP_200_OK: {"content": {"audio/*": {}}, "description": "The whole audio file"},
         status.HTTP_206_PARTIAL_CONTENT: {
@@ -103,17 +104,26 @@ def stream_source(id: uuid.UUID, session: SessionDep, settings: SettingsDep) -> 
     """The audio file a source resolves to, with HTTP Range support.
 
     For a slice this is the whole underlying file: play from ``playback.start_ms`` to
-    ``playback.end_ms`` (``GET /sources/{id}``). Remote-only sources are a 409, files
-    outside the media roots (``EP_MEDIA_ROOTS``) a 403.
+    ``playback.end_ms`` (``GET /sources/{id}``). Remote-only sources are a 409, a file
+    that is not there, or in a repository that is not configured, a 404, and one that
+    leads out of its repository (a symlink) a 403.
     """
     source = get_or_404(session, Source, id)
     try:
         playback = resolve(source)
     except NotPlayable as e:
         raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from None
-    # Checked again here: the roots may have changed, or a symlink been swapped in.
-    if not is_within_media_roots(playback.path, settings.media_roots):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "file is outside the media roots")
-    if not playback.path.is_file():
-        raise not_found(f"file not found: {playback.path}")
-    return FileResponse(playback.path, media_type=playback.media_type)
+    try:
+        local_path(playback.uri, settings)
+    except NotInRepository as e:
+        raise not_found(str(e)) from None
+    except InvalidUri as e:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(e)) from None
+    # Checked here, on every stream: a symlink may have been swapped in.
+    try:
+        path = confined_path(playback.uri, settings)
+    except NotInRepository as e:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(e)) from None
+    if not path.is_file():
+        raise not_found(f"file not found: {playback.uri}")
+    return FileResponse(path, media_type=playback.media_type)

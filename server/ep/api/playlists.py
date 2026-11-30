@@ -28,7 +28,7 @@ from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.orm import aliased, selectinload
 from sqlmodel import Session, col, func, select
 
-from ep.api.deps import SessionDep, found_or_404, get_or_404, get_or_422
+from ep.api.deps import SessionDep, SettingsDep, found_or_404, get_or_404, get_or_422
 from ep.api.errors import CONFLICT, NOT_FOUND, not_found, unprocessable
 from ep.api.reads.playback import playability_read, playback_read
 from ep.api.reads.radio import EpisodeTrackPlaybacks, episode_track_sources
@@ -61,6 +61,7 @@ from ep.models import (
 )
 from ep.playback import playabilities_of, resolve_where_flagged
 from ep.playlists import insert_item, remove_items, renumber
+from ep.settings import Settings
 
 router = APIRouter(prefix="/playlists", tags=["playlists"])
 
@@ -181,7 +182,7 @@ def _item_length(item: PlaylistItem) -> int | None:
     return item.recording.length_ms if item.recording is not None else None
 
 
-def _detail(session: Session, id: uuid.UUID) -> PlaylistDetail:
+def _detail(session: Session, settings: Settings, id: uuid.UUID) -> PlaylistDetail:
     playlist = _load(session, id)
     items = playlist.items
     episode_tracks = [item.episode_track for item in items if item.episode_track is not None]
@@ -194,7 +195,7 @@ def _detail(session: Session, id: uuid.UUID) -> PlaylistDetail:
     # Everything that plays, in one statement: the recordings' sources and the slices.
     where = episode_track_sources(episode_tracks, recording_ids=recordings)
     resolved = resolve_where_flagged(session, where) if where is not None else []
-    found = playabilities_of(recordings.values(), resolved)
+    found = playabilities_of(recordings.values(), resolved, settings)
     track_playbacks = EpisodeTrackPlaybacks(resolved)
 
     def recording_read(recording: Recording) -> PlayableRecordingRead:
@@ -299,9 +300,9 @@ def create_playlist(body: PlaylistCreate, session: SessionDep) -> PlaylistRead:
 
 
 @router.get("/{id}", responses=NOT_FOUND)
-def get_playlist(id: uuid.UUID, session: SessionDep) -> PlaylistDetail:
+def get_playlist(id: uuid.UUID, session: SessionDep, settings: SettingsDep) -> PlaylistDetail:
     """A playlist with its items in order, each with what it shows and how it plays."""
-    return _detail(session, id)
+    return _detail(session, settings, id)
 
 
 @router.patch("/{id}", responses=NOT_FOUND)
@@ -324,7 +325,7 @@ def delete_playlist(id: uuid.UUID, session: SessionDep) -> None:
 
 @router.post("/{id}/items", status_code=status.HTTP_201_CREATED, responses=NOT_FOUND | CONFLICT)
 def add_playlist_item(
-    id: uuid.UUID, body: PlaylistItemCreate, session: SessionDep
+    id: uuid.UUID, body: PlaylistItemCreate, session: SessionDep, settings: SettingsDep
 ) -> PlaylistDetail:
     """Add a recording (from an album: with its ``track_id``) or a radio episode track,
     before the item at ``position`` (default: at the end). The same thing may be in a
@@ -359,13 +360,14 @@ def add_playlist_item(
         session, playlist, body.position, recording_id, body.track_id, body.episode_track_id
     )
     session.commit()
-    return _detail(session, id)
+    return _detail(session, settings, id)
 
 
 @router.delete("/{id}/items", responses=NOT_FOUND)
 def remove_playlist_items(
     id: uuid.UUID,
     session: SessionDep,
+    settings: SettingsDep,
     item_id: Annotated[list[uuid.UUID], Query(min_length=1)],
 ) -> PlaylistDetail:
     """Remove items (``item_id`` repeated, at least one; duplicates are fine), all or
@@ -376,12 +378,12 @@ def remove_playlist_items(
         raise not_found(f"playlist_item {', '.join(missing)} not found")
     remove_items(session, playlist, item_id)
     session.commit()
-    return _detail(session, id)
+    return _detail(session, settings, id)
 
 
 @router.put("/{id}/items/order", responses=NOT_FOUND | CONFLICT)
 def set_playlist_item_order(
-    id: uuid.UUID, body: PlaylistOrderWrite, session: SessionDep
+    id: uuid.UUID, body: PlaylistOrderWrite, session: SessionDep, settings: SettingsDep
 ) -> PlaylistDetail:
     """Put the items in a new order (e.g. after dragging rows): ``item_ids`` lists every
     item of the playlist once (else 422)."""
@@ -393,4 +395,4 @@ def set_playlist_item_order(
         )
     renumber(playlist, [items[item_id] for item_id in body.item_ids])
     session.commit()
-    return _detail(session, id)
+    return _detail(session, settings, id)

@@ -160,7 +160,8 @@ class ReleaseGroup(Base, table=True):
     type: ReleaseGroupType = Field(sa_type=enum_column(ReleaseGroupType))
     # Partial date as text: YYYY, YYYY-MM or YYYY-MM-DD.
     date: str | None = None
-    cover_path: str | None = None
+    # The cover image (``ep.covers``): an ``ep://`` URI in the managed repository.
+    cover_uri: str | None = None
     barcode: str | None = None
 
     artist_credit: ArtistCredit = Relationship()

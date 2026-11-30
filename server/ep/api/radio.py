@@ -19,8 +19,8 @@ that played its tracks.
 
 ``DELETE`` of an episode removes its tracklist, slices, file source and link sources, and
 the recordings (and then uncredited artists) only it knew; the audio file only with
-``delete_audio=true``: a ``managed`` regular file whose real path (symlinks, ``..``
-resolved) is in the library and in no watched directory or other media root. The rule for
+``delete_audio=true``: a ``managed`` regular file in the managed repository whose real
+path (symlinks resolved) is inside it. The rule for
 recordings radio created (``ep.radio.delete_unused_recordings``): a radio-only recording
 lives as long as a tracklist entry points at it; a recording in no tracklist is never
 hidden.
@@ -64,11 +64,9 @@ from ep.models import (
     RadioEpisodeTrack,
     RadioShow,
     Recording,
-    WatchDir,
     rel,
 )
 from ep.radio import RangeError, change_episode_track, delete_episode, delete_show
-from ep.settings import Settings
 
 router = APIRouter(prefix="/radio", tags=["radio"])
 
@@ -76,14 +74,6 @@ router = APIRouter(prefix="/radio", tags=["radio"])
 def _remove_files(files: Sequence[Path]) -> None:
     for path in files:
         path.unlink(missing_ok=True)
-
-
-def _protected(session: Session, settings: Settings) -> list[Path]:
-    """Directories whose files are never deleted: the watched directories and every
-    media root other than the managed library."""
-    library = settings.library_dir.resolve()
-    roots = [root for root in settings.media_roots if root.resolve() != library]
-    return [*roots, *(Path(path) for path in session.exec(select(WatchDir.path)).all())]
 
 
 # Shows
@@ -121,9 +111,7 @@ def delete_radio_show(
 ) -> None:
     """Delete a show with its episodes (see ``DELETE /radio/episodes/{id}``)."""
     show = get_or_404(session, RadioShow, id)
-    files = delete_show(
-        session, show, settings.library_dir, delete_audio, _protected(session, settings)
-    )
+    files = delete_show(session, show, settings, delete_audio)
     session.commit()
     _remove_files(files)
 
@@ -197,9 +185,7 @@ def delete_radio_episode(
     the library otherwise keep everything but their slice. The audio file stays unless
     ``delete_audio`` (only a file EP downloaded into the managed library is deleted)."""
     episode = get_or_404(session, RadioEpisode, id)
-    files = delete_episode(
-        session, episode, settings.library_dir, delete_audio, _protected(session, settings)
-    )
+    files = delete_episode(session, episode, settings, delete_audio)
     session.commit()
     _remove_files(files)
 

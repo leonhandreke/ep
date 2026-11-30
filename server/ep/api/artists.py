@@ -21,7 +21,15 @@ from sqlalchemy import select as sa_select
 from sqlalchemy.orm import aliased
 from sqlmodel import col, func, select
 
-from ep.api.deps import PAGED, MusicBrainzDep, PageDep, SessionDep, WikidataDep, get_or_404
+from ep.api.deps import (
+    PAGED,
+    MusicBrainzDep,
+    PageDep,
+    SessionDep,
+    SettingsDep,
+    WikidataDep,
+    get_or_404,
+)
 from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND, not_found
 from ep.api.external_ids import add_external_id_routes
 from ep.api.reads.orders import release_group_order
@@ -297,6 +305,7 @@ def list_artist_appearances(
 def list_artist_recordings(
     id: uuid.UUID,
     session: SessionDep,
+    settings: SettingsDep,
     page: PageDep,
     standalone: bool | None = None,
     include_radio_only: bool = False,
@@ -320,7 +329,7 @@ def list_artist_recordings(
         .order_by(col(Recording.title), col(Recording.id))
         .options(with_credit(Recording.artist_credit))
     ).all()
-    found = playabilities(session, recordings)
+    found = playabilities(session, recordings, settings)
     return [
         PlayableRecordingRead.from_row(recording, playability=playability_read(found[recording.id]))
         for recording in recordings

@@ -4,7 +4,6 @@ import html
 import json
 import re
 import uuid
-from pathlib import Path
 from typing import Any
 
 import httpx2
@@ -28,6 +27,7 @@ from ep.models import (
     SourceKind,
     Track,
 )
+from ep.repositories import local_path
 from ep.settings import Settings
 from tests.fakes import BANDCAMP, KNOTWILG, PROMISES, FakeYtDlp, web_transport
 from tests.imports import count, get_job, review, run_queued
@@ -89,7 +89,10 @@ def test_label_page_album_not_in_musicbrainz(
     release_group = session.exec(select(ReleaseGroup)).one()
     assert (release_group.title, release_group.artist_credit.name) == ("Leitmotiv", "Maxine Funke")
     assert (release_group.mbid, release_group.date) == (None, "2026-11-01")
-    assert release_group.cover_path is not None and Path(release_group.cover_path).is_file()
+    assert (
+        release_group.cover_uri is not None
+        and local_path(release_group.cover_uri, settings).is_file()
+    )
     tracks = sorted(release_group.tracks, key=lambda t: t.position)
     assert [t.recording.title for t in tracks] == KNOTWILG_TRACKS
     assert tracks[2].recording.length_ms == 270103
@@ -103,7 +106,10 @@ def test_label_page_album_not_in_musicbrainz(
         assert file.managed and file.sha256 and file.parent is not None
         assert file.parent.kind is SourceKind.bandcamp
     assert {file.parent.uri for file in files if file.parent} == set(ytdlp.downloads)
-    paths = sorted(Path(f.uri or "").relative_to(settings.library_dir).as_posix() for f in files)
+    paths = sorted(
+        local_path(f.uri or "", settings).relative_to(settings.library_dir).as_posix()
+        for f in files
+    )
     assert paths[0] == "Maxine Funke/Leitmotiv/01 Whole Country.mp3"
     # The work directory is gone.
     assert not (settings.library_dir / ".downloads" / job["id"]).exists()

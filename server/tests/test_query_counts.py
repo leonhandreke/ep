@@ -16,9 +16,11 @@ from sqlmodel import Session, select
 
 from ep.jobs.queue import create_import
 from ep.models import ImportKind, Source, SourceKind
+from ep.repositories import uri_of
 from ep.settings import Settings
 from tests.helpers import (
     credit,
+    file_uri,
     make_artist,
     make_release_group,
     make_track,
@@ -58,7 +60,9 @@ def build_library(client: TestClient, audio_file: Path, size: int) -> dict[str, 
     album = make_release_group(client, nina, artist_credit=duo(0))
     link = post(client, "/sources", {"kind": "youtube", "uri": f"https://youtu.be/{size}"})
     file = post(
-        client, "/sources", {"kind": "file", "uri": str(audio_file), "parent_id": link["id"]}
+        client,
+        "/sources",
+        {"kind": "file", "uri": file_uri(client, audio_file), "parent_id": link["id"]},
     )
     singles, recording = [], {}
     for position in range(1, size + 1):
@@ -141,7 +145,7 @@ def test_list_endpoint_query_count(client: TestClient, session: Session, audio_d
         for size, audio_file in ((1, "album.flac"), (5, "song.mp3"))
     ]
     # The files were added by an import (the sources list shows it).
-    job = create_import(session, ImportKind.folder, str(audio_dir))
+    job = create_import(session, ImportKind.folder, "ep://audio/")
     for source in session.exec(select(Source).where(Source.kind == SourceKind.file)):
         source.meta = {"import_job_id": str(job.id)}
     session.commit()
@@ -149,24 +153,22 @@ def test_list_endpoint_query_count(client: TestClient, session: Session, audio_d
 
 
 def test_import_lists_query_count(client: TestClient, session: Session, settings: Settings) -> None:
-    """One statement per list, however many jobs (with proposals) or watch dirs; the
-    job list one more for its total and one for the queue order (queued jobs)."""
-    music = settings.media_roots[2]
+    """Statements per list, however many jobs (with proposals): the job list three (with
+    its total and the queue order: queued jobs), the repositories two."""
+    music = settings.repositories["music"].path
     counts = []
     for size in (1, 5):
         for n in range(size):
-            job = create_import(session, ImportKind.folder, str(music / f"{size}-{n}"))
+            job = create_import(session, ImportKind.folder, uri_of(music / f"{size}-{n}", settings))
             job.proposal = {"issues": [], "releases": []}
-            path = music / f"watch-{size}-{n}"
-            path.mkdir()
-            assert client.post("/watch-dirs", json={"path": str(path)}).status_code == 201
+            job.repository = "music"
         session.commit()
-        for list_path in ("/imports", "/watch-dirs"):
+        for list_path in ("/imports", "/repositories"):
             with count_selects(session) as statements:
                 response = client.get(list_path)
             assert response.status_code == 200
             counts.append(len(statements))
-    assert counts == [3, 1, 3, 1]
+    assert counts == [3, 2, 3, 2]
 
 
 def build_notes(client: TestClient, size: int) -> dict[str, str]:
@@ -228,7 +230,7 @@ def build_playlist(
     ``size`` episodes, in ``size`` shows), and ``size`` recordings without an album."""
     nina = make_artist(client, f"Nina {size}")
     album = make_release_group(client, nina, f"Album {size}")
-    file = post(client, "/sources", {"kind": "file", "uri": str(audio_dir / audio_file)})
+    file = post(client, "/sources", {"kind": "file", "uri": f"ep://audio/{audio_file}"})
     playlist = post(client, "/playlists", {"name": f"Playlist {size}"})
     items: list[dict[str, Any]] = []
     for n in range(size):
@@ -243,7 +245,7 @@ def build_playlist(
         loose = post(client, "/recordings", {"title": f"L {n}", "artist_credit": credit(nina)})
         matched, unmatched = radio_episode(
             session,
-            audio_dir / "album.flac",
+            "ep://audio/album.flac",
             [("A", "B", uuid.UUID(song["id"]), 0, 1000), ("C", "D", None, 1000, None)],
             slug=f"{size}-{n}",
         )

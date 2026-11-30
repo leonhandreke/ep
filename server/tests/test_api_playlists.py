@@ -27,7 +27,7 @@ def playlist_library(client: TestClient, audio_dir: Path) -> dict[str, Any]:
     post(
         client,
         "/sources",
-        {"kind": "file", "uri": str(audio_dir / "song.mp3"), "recording_id": song["id"]},
+        {"kind": "file", "uri": "ep://audio/song.mp3", "recording_id": song["id"]},
     )
     other = make_recording(client, nina, "Lilac Wine", length_ms=2000)
     other_track = make_track(client, album, other, 2)
@@ -74,7 +74,7 @@ def test_items_of_both_kinds(client: TestClient, session: Session, audio_dir: Pa
     lib = playlist_library(client, audio_dir)
     [matched, unmatched] = radio_episode(
         session,
-        audio_dir / "album.flac",
+        "ep://audio/album.flac",
         [
             ("Nina Simone", "Sinnerman", uuid.UUID(lib["song"]["id"]), 1000, 2500),
             ("Somebody", "Untitled", None, 2500, None),
@@ -133,7 +133,7 @@ def test_items_of_both_kinds(client: TestClient, session: Session, audio_dir: Pa
 def test_item_validation(client: TestClient, session: Session, audio_dir: Path) -> None:
     lib = playlist_library(client, audio_dir)
     [episode_track, untimed] = radio_episode(
-        session, audio_dir / "album.flac", [("A", "B", None, 0, 1000), ("C", "D", None, None, None)]
+        session, "ep://audio/album.flac", [("A", "B", None, 0, 1000), ("C", "D", None, None, None)]
     )
     night = playlist(client)
     path = f"/playlists/{night['id']}/items"
@@ -199,7 +199,7 @@ def test_remove_and_reorder(client: TestClient, audio_dir: Path) -> None:
 def test_filters(client: TestClient, session: Session, audio_dir: Path) -> None:
     lib = playlist_library(client, audio_dir)
     [episode_track] = radio_episode(
-        session, audio_dir / "album.flac", [("A", "B", uuid.UUID(lib["song"]["id"]), 0, 1000)]
+        session, "ep://audio/album.flac", [("A", "B", uuid.UUID(lib["song"]["id"]), 0, 1000)]
     )
     night, day, empty = playlist(client, "Night"), playlist(client, "Day"), playlist(client, "E")
     add(client, night["id"], recording_id=lib["song"]["id"])
@@ -231,7 +231,7 @@ def test_items_go_with_what_they_point_at(
     radio_only = make_recording(client, nina, "Radio only")
     [episode_track, kept] = radio_episode(
         session,
-        audio_dir / "album.flac",
+        "ep://audio/album.flac",
         [
             ("A", "B", None, 0, 1000),
             ("Nina Simone", "Radio only", uuid.UUID(radio_only["id"]), 1000, 2000),

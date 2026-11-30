@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +30,7 @@ from ep.models import (
     SourceKind,
     Track,
 )
+from ep.repositories import local_path
 from ep.settings import Settings
 from tests import mock_musicbrainz
 from tests.fakes import png_bytes, web_transport
@@ -51,12 +53,6 @@ PROMISES_ARTIST = "Floating Points, Pharoah Sanders & The London Symphony Orches
 
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-@pytest.fixture
-def music(settings: Settings) -> Path:
-    """A media root for the test's folders."""
-    return settings.media_roots[2]
 
 
 @pytest.fixture(scope="session")
@@ -157,7 +153,7 @@ def test_folder_with_musicbrainz_ids(
     assert len(sources) == 9
     for source in sources:
         assert source.kind is SourceKind.file and not source.managed
-        assert source.sha256 == digest(Path(source.uri or ""))
+        assert source.sha256 == digest(local_path(source.uri or "", settings))
         assert source.codec == "flac" and source.recording_id is not None
     isrcs = session.exec(select(ExternalId.value).where(ExternalId.scheme == "isrc")).all()
     assert "USLB12010001" in isrcs
@@ -165,7 +161,7 @@ def test_folder_with_musicbrainz_ids(
     [listed] = client.get(f"/recordings/{tracks[0]['recording']['id']}/sources").json()
     file = listed["file"]
     assert (file["codec"], file["media_type"], file["exists"]) == ("flac", "audio/flac", True)
-    assert file["size"] == Path(file["path"]).stat().st_size
+    assert file["size"] == local_path(file["uri"], settings).stat().st_size
     assert file["channels"] is not None and file["sample_rate"] is not None
     imported_by = listed["imported_by"]
     assert (imported_by["id"], imported_by["kind"], imported_by["state"]) == (
@@ -175,7 +171,7 @@ def test_folder_with_musicbrainz_ids(
     )
     assert imported_by["input"] == job["input"]
     # The cover is stored in the library, nothing is written next to the files.
-    assert rg.cover_path and Path(rg.cover_path).is_relative_to(settings.library_dir)
+    assert rg.cover_uri and local_path(rg.cover_uri, settings).is_relative_to(settings.library_dir)
     assert {path: digest(path) for path in album.iterdir()} == before
 
     proposal = get_job(client, job["id"])["proposal"]
@@ -235,7 +231,7 @@ def test_reimport_links_album_to_musicbrainz(
         job = post_import(client, album)
         assert run() == {uuid.UUID(job["id"]): JobState.done}
     rg = release_group(session)
-    assert (rg.title, rg.mbid, rg.release_mbid, rg.cover_path) == (
+    assert (rg.title, rg.mbid, rg.release_mbid, rg.cover_uri) == (
         "Promises (Deluxe Edition)",
         None,
         None,
@@ -253,7 +249,7 @@ def test_reimport_links_album_to_musicbrainz(
         uuid.UUID(PROMISES_RELEASE_GROUP),
         uuid.UUID(PROMISES_RELEASE),
     )
-    assert rg.cover_path  # from the Cover Art Archive
+    assert rg.cover_uri  # from the Cover Art Archive
     by_title = {r.title: r for r in session.exec(select(Recording)).all()}
     assert set(r.id for r in by_title.values()) == recordings
     assert [by_title[t.recording.title].mbid for t in PROMISES_TRACKS] == [
@@ -334,7 +330,7 @@ def test_catalog_number_in_title() -> None:
 
 
 def test_folder_cover_in_artwork_folder(
-    client: TestClient, session: Session, music: Path, run: Any, cover_png: Path
+    client: TestClient, session: Session, music: Path, run: Any, cover_png: Path, settings: Settings
 ) -> None:
     album = sine_waves(music / "Sine Waves")
     (album / "Artwork").mkdir()
@@ -342,8 +338,8 @@ def test_folder_cover_in_artwork_folder(
     (album / "Artwork" / "Disc.png").write_bytes(png_bytes())
     post_import(client, album)
     run()
-    cover_path = release_group(session).cover_path
-    assert cover_path and digest(Path(cover_path)) == digest(cover_png)
+    cover_uri = release_group(session).cover_uri
+    assert cover_uri and digest(local_path(cover_uri, settings)) == digest(cover_png)
 
 
 @pytest.mark.parametrize("choice", ["keep_as_entered"])
@@ -393,7 +389,7 @@ def test_musicbrainz_candidates_that_do_not_fit(
 
 
 def test_folder_cover_only_image(
-    client: TestClient, session: Session, music: Path, run: Any, cover_png: Path
+    client: TestClient, session: Session, music: Path, run: Any, cover_png: Path, settings: Settings
 ) -> None:
     """Without a cover/folder/front image, the only image in the album folder is the
     cover; images in a subfolder (scans) do not count."""
@@ -404,7 +400,7 @@ def test_folder_cover_only_image(
     job = post_import(client, album)
     assert run() == {uuid.UUID(job["id"]): JobState.done}
     rg = release_group(session)
-    assert rg.cover_path and digest(Path(rg.cover_path)) == digest(cover_png)
+    assert rg.cover_uri and digest(local_path(rg.cover_uri, settings)) == digest(cover_png)
 
 
 def test_folder_cover_from_cover_art_archive(
@@ -428,7 +424,7 @@ def test_folder_cover_from_cover_art_archive(
     }
     assert requests == [cover_art_url(uuid.UUID(PROMISES_RELEASE))]
     rg = release_group(session)
-    assert rg.cover_path and Path(rg.cover_path).read_bytes() == png_bytes()
+    assert rg.cover_uri and local_path(rg.cover_uri, settings).read_bytes() == png_bytes()
 
 
 def test_folder_cover_not_in_cover_art_archive(
@@ -450,38 +446,38 @@ def test_folder_cover_not_in_cover_art_archive(
     assert run_queued(session, job_queue, settings, importers=importers) == {
         uuid.UUID(job["id"]): JobState.done
     }
-    assert release_group(session).cover_path is None
+    assert release_group(session).cover_uri is None
     assert any("cover not fetched" in e["message"] for e in get_job(client, job["id"])["log"])
 
 
 def test_reimport_adds_missing_cover(
-    client: TestClient, session: Session, music: Path, run: Any, cover_png: Path
+    client: TestClient, session: Session, music: Path, run: Any, cover_png: Path, settings: Settings
 ) -> None:
     """Re-importing a folder (a retry of a done job) gives an album imported from it
     without a cover the cover found now; one with a cover keeps it."""
     album = sine_waves(music / "Sine Waves")
     job = post_import(client, album)
     run()
-    assert release_group(session).cover_path is None
+    assert release_group(session).cover_uri is None
 
     shutil.copy(cover_png, album / "Sine Waves.png")
     assert client.post(f"/imports/{job['id']}/retry").status_code == 200
     assert run() == {uuid.UUID(job["id"]): JobState.done}
     rg = release_group(session)
     session.refresh(rg)
-    cover_path = release_group(session).cover_path
-    assert cover_path and digest(Path(cover_path)) == digest(cover_png)
+    cover_uri = release_group(session).cover_uri
+    assert cover_uri and digest(local_path(cover_uri, settings)) == digest(cover_png)
     log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
     assert "cover added to Sine Waves" in log
     assert count(session, ReleaseGroup) == 1 and count(session, Source) == 3
 
-    cover_path = rg.cover_path
+    cover_uri = rg.cover_uri
     (album / "Sine Waves.png").unlink()
     shutil.copy(cover_png, album / "cover.png")
     assert client.post(f"/imports/{job['id']}/retry").status_code == 200
     run()
     session.refresh(rg)
-    assert rg.cover_path == cover_path
+    assert rg.cover_uri == cover_uri
 
 
 def test_reimport_adds_cover_from_cover_art_archive(
@@ -503,7 +499,7 @@ def test_reimport_adds_cover_from_cover_art_archive(
     importers = {**TEST_IMPORTERS, ImportKind.folder: no_covers}
     run_queued(session, job_queue, settings, importers=importers)
     rg = release_group(session)
-    assert rg.cover_path is None
+    assert rg.cover_uri is None
 
     requests: list[str] = []
     importers = {**TEST_IMPORTERS, ImportKind.folder: FolderImporter(web_transport(requests))}
@@ -513,12 +509,12 @@ def test_reimport_adds_cover_from_cover_art_archive(
     }
     assert requests == [cover_art_url(uuid.UUID(PROMISES_RELEASE))]
     session.refresh(rg)
-    cover_path = release_group(session).cover_path
-    assert cover_path and Path(cover_path).read_bytes() == png_bytes()
+    cover_uri = release_group(session).cover_uri
+    assert cover_uri and local_path(cover_uri, settings).read_bytes() == png_bytes()
 
 
 def test_reimport_adds_cover_to_cue_sheet_album(
-    client: TestClient, session: Session, music: Path, run: Any, cover_png: Path
+    client: TestClient, session: Session, music: Path, run: Any, cover_png: Path, settings: Settings
 ) -> None:
     """A cue sheet album: its tracks are slices of one file source."""
     album = music / "Live"
@@ -532,14 +528,14 @@ def test_reimport_adds_cover_to_cue_sheet_album(
     job = post_import(client, album)
     run()
     rg = release_group(session)
-    assert rg.title == "Live at the Lab" and rg.cover_path is None
+    assert rg.title == "Live at the Lab" and rg.cover_uri is None
 
     shutil.copy(cover_png, album / "The Oscillators - Live.png")
     assert client.post(f"/imports/{job['id']}/retry").status_code == 200
     assert run() == {uuid.UUID(job["id"]): JobState.done}
     session.refresh(rg)
-    cover_path = release_group(session).cover_path
-    assert cover_path and digest(Path(cover_path)) == digest(cover_png)
+    cover_uri = release_group(session).cover_uri
+    assert cover_uri and digest(local_path(cover_uri, settings)) == digest(cover_png)
 
 
 def test_folder_not_in_musicbrainz(
@@ -555,7 +551,7 @@ def test_folder_not_in_musicbrainz(
         None,
         "The Oscillators",
     )
-    assert rg.cover_path and Path(rg.cover_path).is_relative_to(settings.library_dir)
+    assert rg.cover_uri and local_path(rg.cover_uri, settings).is_relative_to(settings.library_dir)
     tracks = client.get(f"/release-groups/{rg.id}/tracks").json()
     assert [(t["position"], t["recording"]["title"]) for t in tracks] == [
         (1, "Sine One"),
@@ -587,7 +583,9 @@ def test_reimport_does_nothing(client: TestClient, session: Session, music: Path
     assert log[-1] == "done: nothing new to import"
 
 
-def test_cue_sheet_album(client: TestClient, session: Session, music: Path, run: Any) -> None:
+def test_cue_sheet_album(
+    client: TestClient, session: Session, music: Path, run: Any, uri: Callable[[Path], str]
+) -> None:
     album = music / "Live"
     write_audio(album / "live.flac", 30, {"album": "ignored: the cue sheet wins"})
     (album / "live.cue").write_text(
@@ -608,7 +606,7 @@ def test_cue_sheet_album(client: TestClient, session: Session, music: Path, run:
         "The Oscillators",
     )
     [file] = session.exec(select(Source).where(Source.kind == SourceKind.file)).all()
-    assert file.recording_id is None and file.uri == str(album / "live.flac")
+    assert file.recording_id is None and file.uri == uri(album / "live.flac")
     tracks = client.get(f"/release-groups/{rg.id}/tracks").json()
     played = [
         (
@@ -643,7 +641,8 @@ def test_unreadable_file(client: TestClient, session: Session, music: Path, run:
     [issue] = get_job(client, job["id"])["proposal"]["issues"]
     assert issue["blocking"] is False
     assert issue["kind"] == "unreadable_file"
-    assert issue["id"] == f"unreadable_file:{album / '3.mp3'}"
+    assert issue["id"] == "unreadable_file:ep://music/Sine%20Waves/3.mp3"
+    assert issue["subject"]["label"] == "music/Sine Waves/3.mp3"
     assert issue["subject"]["type"] == "medium"
     assert issue["choices"] == ["skip", "retry"]
     assert "cannot be read as audio" in issue["message"]
@@ -656,7 +655,7 @@ def test_unreadable_file(client: TestClient, session: Session, music: Path, run:
 
 
 def test_uncertain_release_group_and_recording(
-    client: TestClient, session: Session, music: Path, run: Any
+    client: TestClient, session: Session, music: Path, run: Any, uri: Callable[[Path], str]
 ) -> None:
     artist = make_artist(client, "The Oscillators")
     first = make_release_group(client, artist, "Sine Waves", date="2019")
@@ -683,7 +682,7 @@ def test_uncertain_release_group_and_recording(
     assert open_issue["kind"] == "uncertain_recording"
     assert open_issue["subject"] == {
         "type": "track",
-        "key": str(music / "Sine Waves" / "1.mp3"),
+        "key": uri(music / "Sine Waves" / "1.mp3"),
         "label": "1. Sine One — The Oscillators",
     }
     assert open_issue["choices"] == ["pick_candidate", "create_new", "skip"]
@@ -738,12 +737,13 @@ def test_import_input_is_validated(client: TestClient, music: Path, tmp_path: Pa
     def create(body: dict[str, Any]) -> Any:
         return client.post("/imports", json=body)
 
-    outside = tmp_path / "outside"
-    outside.mkdir()
     for body, msg in [
-        ({"kind": "folder", "input": "relative/path"}, "an absolute path is required"),
-        ({"kind": "folder", "input": str(outside)}, "must be under one of the media roots"),
-        ({"kind": "folder", "input": str(music / "missing")}, "not a directory"),
+        ({"kind": "folder", "input": str(music)}, f"not an ep:// URI: {music}"),
+        (
+            {"kind": "folder", "input": "ep://elsewhere/x"},
+            "no repository 'elsewhere': ep://elsewhere/x",
+        ),
+        ({"kind": "folder", "input": "ep://music/missing"}, "not a directory"),
         (
             {"kind": "youtube", "input": "https://youtu.be/x"},
             "must be a YouTube video or playlist URL",

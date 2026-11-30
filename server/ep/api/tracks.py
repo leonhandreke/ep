@@ -10,7 +10,7 @@ import uuid
 from fastapi import APIRouter, status
 from sqlmodel import Session, func, select
 
-from ep.api.deps import SessionDep, artist_credit_from_input, get_or_404, get_or_422
+from ep.api.deps import SessionDep, SettingsDep, artist_credit_from_input, get_or_404, get_or_422
 from ep.api.errors import CONFLICT, NOT_FOUND
 from ep.api.reads.tracks import track_read
 from ep.api.schemas import TrackCreate, TrackRead, TrackUpdate
@@ -29,7 +29,7 @@ def next_position(session: Session, release_group_id: uuid.UUID, disc: int) -> i
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, responses=CONFLICT)
-def create_track(body: TrackCreate, session: SessionDep) -> TrackRead:
+def create_track(body: TrackCreate, session: SessionDep, settings: SettingsDep) -> TrackRead:
     """Add a track to a release group: an existing recording, or a new one created with
     it (credited like the release group unless a credit is given). Without a
     position it goes after the last track of its disc."""
@@ -58,23 +58,25 @@ def create_track(body: TrackCreate, session: SessionDep) -> TrackRead:
     )
     session.add(track)
     session.commit()
-    return track_read(session, track)
+    return track_read(session, settings, track)
 
 
 @router.get("/{id}", responses=NOT_FOUND)
-def get_track(id: uuid.UUID, session: SessionDep) -> TrackRead:
-    return track_read(session, get_or_404(session, Track, id))
+def get_track(id: uuid.UUID, session: SessionDep, settings: SettingsDep) -> TrackRead:
+    return track_read(session, settings, get_or_404(session, Track, id))
 
 
 @router.patch("/{id}", responses=NOT_FOUND | CONFLICT)
-def update_track(id: uuid.UUID, body: TrackUpdate, session: SessionDep) -> TrackRead:
+def update_track(
+    id: uuid.UUID, body: TrackUpdate, session: SessionDep, settings: SettingsDep
+) -> TrackRead:
     track = get_or_404(session, Track, id)
     data = body.model_dump()
     if "recording_id" in data:
         get_or_422(session, Recording, data["recording_id"], ("recording_id",))
     track.sqlmodel_update(data)
     session.commit()
-    return track_read(session, track)
+    return track_read(session, settings, track)
 
 
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)

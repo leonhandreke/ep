@@ -80,8 +80,10 @@ class FakeImporter(Importer):
             raise self.fail
         credit = [IncomingCreditPart(artist_key="nina", credited_name="Nina Simone")]
         media = [
-            IncomingMedium(key="one", path=str(self.audio_dir / "album.flac"), sha256="0" * 64),
-            IncomingMedium(key="two", path=str(self.audio_dir / "song.mp3")),
+            IncomingMedium(
+                key="one", path=ctx.uri_of(self.audio_dir / "album.flac"), sha256="0" * 64
+            ),
+            IncomingMedium(key="two", path=ctx.uri_of(self.audio_dir / "song.mp3")),
         ]
         if self.pending_download:
             media[1] = IncomingMedium(
@@ -305,8 +307,9 @@ def test_download_failed_then_retried(
     assert placed.is_file()
     assert not work.exists()
     [medium] = [m for m in read["proposal"]["media"] if m["key"] == "two"]
-    assert (medium["path"], medium["download"], medium["managed"]) == (str(placed), False, True)
-    file = session.exec(select(Source).where(Source.uri == str(placed))).one()
+    placed_uri = "ep://library/Nina%20Simone/Pastel%20Blues/02%20Feeling%20Good.mp3"
+    assert (medium["path"], medium["download"], medium["managed"]) == (placed_uri, False, True)
+    file = session.exec(select(Source).where(Source.uri == placed_uri)).one()
     assert (file.managed, file.codec, file.size) == (True, "mp3", placed.stat().st_size)
     assert file.sha256 is not None and len(file.sha256) == 64
     assert file.parent is not None
@@ -346,7 +349,7 @@ def test_download_is_reused_after_a_failed_apply(
     client.post(f"/imports/{job.id}/retry")
     assert run_fake() == {job.id: JobState.done}
     assert (fake.downloads, count(session, Source)) == (1, sources)
-    assert session.exec(select(ReleaseGroup)).one().cover_path is not None
+    assert session.exec(select(ReleaseGroup)).one().cover_uri is not None
 
 
 def test_dismiss_deletes_downloads(

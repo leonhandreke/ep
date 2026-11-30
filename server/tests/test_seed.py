@@ -10,8 +10,8 @@ from sqlmodel import Session
 
 from ep.db import get_session
 from ep.main import app
-from ep.seed import SeedError, seed
-from ep.settings import Settings, get_settings
+from ep.seed import SeedError, demo_settings, seed
+from ep.settings import get_settings
 
 
 @pytest.fixture
@@ -40,7 +40,7 @@ def test_seed_fills_every_state(scratch_url: str, tmp_path: Path) -> None:
     try:
         with Session(engine) as session:
             app.dependency_overrides[get_session] = lambda: session
-            settings = Settings(library_dir=library, media_roots=[library, watch])
+            settings = demo_settings(library, watch)
             app.dependency_overrides[get_settings] = lambda: settings
             with TestClient(app) as client:
                 check(client)

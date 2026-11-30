@@ -1,10 +1,9 @@
 """Read facts and tags from an audio file: ``ffprobe`` for the stream, ``mutagen`` for tags.
 
 Pure reading: files are opened read-only and never modified (they may live in a
-read-only watched directory).
+read-only repository).
 
-``POST /sources`` uses ``probe`` to fill in a new file source's facts, and ``PATCH
-/sources/{id}`` again when a file's ``uri`` changes to a file that is there.
+``POST /sources`` uses ``probe`` to fill in a new file source's facts.
 """
 
 import base64

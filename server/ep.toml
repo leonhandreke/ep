@@ -1,0 +1,16 @@
+# Settings for the compose services (EP_CONFIG=/etc/ep/ep.toml; see ep/settings.py).
+# Environment variables (EP_...) override what is here.
+
+# Repositories: where EP's files are (ep/repositories.py). Files are named by
+# repository and path (ep://music/Artist/Album/01.flac), so a repository's name must
+# not change once files in it are imported; its path may (move the mount, edit here).
+
+# The managed repository: EP downloads into it and keeps covers there (read-write).
+[repositories.library]
+path = "/library"
+managed = true
+
+# A watched repository: new album folders in it are imported in place (read-only).
+[repositories.music]
+path = "/watch/Library"
+watched = true

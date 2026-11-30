@@ -12,13 +12,13 @@ from ep.api import (
     radio,
     recordings,
     release_groups,
+    repositories,
     search,
     server,
     sources,
     tags,
     tracks,
     urls,
-    watch_dirs,
 )
 
 router = APIRouter()
@@ -41,4 +41,4 @@ router.include_router(tags.router)
 router.include_router(musicbrainz.router)
 router.include_router(imports.router)
 router.include_router(urls.router)
-router.include_router(watch_dirs.router)
+router.include_router(repositories.router)

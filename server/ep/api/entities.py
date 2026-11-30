@@ -52,15 +52,15 @@ def recording_albums(
     if not ids:
         return albums
     rows = session.exec(
-        select(Track.recording_id, ReleaseGroup.id, ReleaseGroup.title, ReleaseGroup.cover_path)
+        select(Track.recording_id, ReleaseGroup.id, ReleaseGroup.title, ReleaseGroup.cover_uri)
         .join(ReleaseGroup, col(Track.release_group_id) == ReleaseGroup.id)
         .where(col(Track.recording_id).in_(ids))
         .order_by(col(ReleaseGroup.date).asc().nulls_last(), col(ReleaseGroup.id))
     )
-    for recording_id, release_group_id, title, cover_path in rows:
+    for recording_id, release_group_id, title, cover_uri in rows:
         album = albums.get(recording_id) or RecordingAlbum(title=title)
-        if album.cover_url is None and cover_path:
-            cover = covers.image_url("release-group", release_group_id, cover_path)
+        if album.cover_url is None and cover_uri:
+            cover = covers.image_url("release-group", release_group_id, cover_uri)
             album = RecordingAlbum(album.title, cover)
         albums[recording_id] = album
     return albums
@@ -76,7 +76,7 @@ def entity_read(entity: Base, albums: dict[uuid.UUID, RecordingAlbum]) -> Entity
             title, subtitle, cover = entity.name, entity.disambiguation or None, None
         case ReleaseGroup():
             title, subtitle = entity.title, entity.artist_credit.name
-            cover = covers.image_url("release-group", entity.id, entity.cover_path)
+            cover = covers.image_url("release-group", entity.id, entity.cover_uri)
             release_group_type, date = entity.type, entity.date
         case Recording():
             album = albums.get(entity.id, RecordingAlbum())
@@ -84,12 +84,12 @@ def entity_read(entity: Base, albums: dict[uuid.UUID, RecordingAlbum]) -> Entity
             length, album_title = entity.length_ms, album.title
         case RadioShow():
             title, subtitle = entity.name, entity.station.upper()
-            cover = covers.image_url("radio-show", entity.id, entity.image_path)
+            cover = covers.image_url("radio-show", entity.id, entity.image_uri)
         case RadioEpisode():
             title, subtitle = entity.name, entity.show.name
             if entity.broadcast_at is not None:
                 date = f"{entity.broadcast_at:%Y-%m-%d}"
-            cover = covers.image_url("radio-episode", entity.id, entity.image_path)
+            cover = covers.image_url("radio-episode", entity.id, entity.image_uri)
         case _:
             raise TypeError(f"unexpected entity {entity!r}")
     entity_type = entity_type_of(entity)

@@ -64,7 +64,7 @@ something else was downloaded: the rest is applied and the job stays in ``needs_
 (a retry adds the others; their partial downloads are kept).
 
 Downloads: an importer only describes them (``IncomingMedium.download`` with an
-``origin``); the work directory is ``EP_LIBRARY_DIR/.downloads/<job id>/`` (per medium),
+``origin``); the work directory is ``.downloads/<job id>/`` in the managed repository (per medium),
 the file's facts are read after downloading, and on apply it is linked (or moved) to
 ``Importer.library_path`` (default ``Artist/Release Group/NN Title.ext``), undone if the
 transaction fails. At worker start the work directories of done, dismissed or deleted

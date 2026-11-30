@@ -172,7 +172,7 @@ def _summary_fields(job: ImportJob, proposal: Proposal | None, settings: Setting
         "kind": job.kind,
         "input": job.input,
         "link_kind": link.link_kind if link else None,
-        "watch_dir_id": job.watch_dir_id,
+        "repository": job.repository,
         "state": job.state,
         "progress": progress_read(job),
         "error": job.error,

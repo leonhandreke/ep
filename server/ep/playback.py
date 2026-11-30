@@ -9,12 +9,14 @@ file, HTTP Range) and play ``start_ms``..``end_ms``. Remote-only sources have
 sources and all their ancestors in one recursive-CTE query and resolves them in memory.
 
 Play states (``playabilities``, ``PlayabilityRead`` on tracks and recordings): ``file``,
-``slice`` (range of a shared file), ``radio_excerpt``, ``file_missing`` (not at its path:
-``missing_file_source_id`` to locate, a radio excerpt as ``playback`` if there is one;
+``slice`` (range of a shared file), ``radio_excerpt``, ``file_missing`` (not where its URI
+says: ``missing_file_source_id``, a radio excerpt as ``playback`` if there is one;
 also a radio-only recording whose episode file is gone), ``link_only`` (``link`` to open),
 ``no_source``. What plays: the recording's ``preferred_source_id`` if it plays, else the
 oldest library source whose file is there, else the oldest radio excerpt. One query for a
-whole list, plus a ``stat`` per file tried. ``PlaybackRead.file_duration_ms`` is a
+whole list, plus a ``stat`` per file tried (a file in a repository that is not configured
+is not there). ``Playback.uri`` names the file (``ep.repositories``); resolving needs no
+settings, only checking the file and streaming it. ``PlaybackRead.file_duration_ms`` is a
 scrubber's scale; ``media_type`` (the stream's ``Content-Type``) and ``codec`` say which
 decoder the file needs, before any of it is fetched.
 """
@@ -23,7 +25,7 @@ import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from sqlalchemy import ColumnElement
 from sqlalchemy import true as sa_true
@@ -31,6 +33,8 @@ from sqlmodel import Session, col, select
 
 from ep.models import RadioEpisodeTrack, Recording, Source, SourceKind
 from ep.probe import media_type_of_path
+from ep.repositories import try_local_path
+from ep.settings import Settings
 
 # Source kinds that are links to somewhere else (not playable here yet).
 LINK_KINDS = frozenset(set(SourceKind) - {SourceKind.file, SourceKind.slice})
@@ -44,7 +48,8 @@ class NotPlayable(Exception):
 class Playback:
     source_id: uuid.UUID
     file_source_id: uuid.UUID
-    path: Path
+    # The file's ``ep://`` URI.
+    uri: str
     # Absolute range within the file; ``end_ms`` None plays to the end of the file.
     start_ms: int
     end_ms: int | None
@@ -75,7 +80,7 @@ def resolve(source: Source) -> Playback:
     if node is None:
         raise NotPlayable(f"source {source.id} ({source.kind}) has no file to play")
     if not node.uri:
-        raise NotPlayable(f"file source {node.id} has no path")
+        raise NotPlayable(f"file source {node.id} has no uri")
 
     # Apply ranges from the outermost slice (nearest the file) inwards.
     start, end = 0, None
@@ -87,15 +92,14 @@ def resolve(source: Source) -> Playback:
         start, end = piece_start, piece_end
         if end is not None and start >= end:
             raise NotPlayable(f"slice {piece.id} lies outside its parent")
-    path = Path(node.uri)
     return Playback(
         source.id,
         node.id,
-        path,
+        node.uri,
         start,
         end,
         node.duration_ms,
-        node.media_type or media_type_of_path(path),
+        node.media_type or media_type_of_path(Path(PurePosixPath(node.uri).name)),
         node.codec,
     )
 
@@ -207,7 +211,7 @@ class Playability:
 
 
 def playabilities(
-    session: Session, recordings: Iterable[Recording]
+    session: Session, recordings: Iterable[Recording], settings: Settings
 ) -> dict[uuid.UUID, Playability]:
     """How each recording plays (one query for all their sources and ancestors; a file
     system check per file tried)."""
@@ -215,11 +219,17 @@ def playabilities(
     if not recordings:
         return {}
     where = col(Source.recording_id).in_([r.id for r in recordings])
-    return playabilities_of(recordings, resolve_where_flagged(session, where))
+    return playabilities_of(recordings, resolve_where_flagged(session, where), settings)
+
+
+def file_exists(playback: Playback, settings: Settings) -> bool:
+    """Whether the file plays from is there (in a configured repository)."""
+    path = try_local_path(playback.uri, settings)
+    return path is not None and path.is_file()
 
 
 def playabilities_of(
-    recordings: Iterable[Recording], resolved: Iterable[Resolved]
+    recordings: Iterable[Recording], resolved: Iterable[Resolved], settings: Settings
 ) -> dict[uuid.UUID, Playability]:
     """How each recording plays, from resolved sources (``resolve_where_flagged``) that
     include all of the recordings' sources (and maybe others, which are ignored)."""
@@ -229,17 +239,21 @@ def playabilities_of(
         recording_id = found.source.recording_id
         if recording_id is not None and recording_id in by_recording:
             by_recording[recording_id].append(found)
-    return {r.id: _playability(by_recording[r.id], r.preferred_source_id) for r in recordings}
+    return {
+        r.id: _playability(by_recording[r.id], r.preferred_source_id, settings) for r in recordings
+    }
 
 
-def _playability(sources: list[Resolved], preferred: uuid.UUID | None) -> Playability:
+def _playability(
+    sources: list[Resolved], preferred: uuid.UUID | None, settings: Settings
+) -> Playability:
     link = next((r.source for r in sources if r.source.kind in LINK_KINDS), None)
     playable = [r for r in sources if r.playback is not None]
     playable.sort(key=lambda r: (r.source.id != preferred, r.radio is not None))
     missing: Resolved | None = None
     for candidate in playable:
         assert candidate.playback is not None
-        if not candidate.playback.path.is_file():
+        if not file_exists(candidate.playback, settings):
             # The first missing library file; an episode file only if no library file
             # is known (a radio-only recording whose episode audio went missing).
             if missing is None or (missing.radio is not None and candidate.radio is None):

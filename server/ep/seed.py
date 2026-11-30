@@ -6,11 +6,12 @@
 Migrates the database to head, refuses to touch one that has any library data or
 jobs, and refuses a library directory that is not empty or lies under ``~/Music``. It
 writes generated audio (ffmpeg sine tones, must be on the ``PATH``) and flat-colour
-covers into the library directory, and folders for the watched directories into the
-watch directory (``--watch-dir``, default ``<library dir>/../watch``). Run the server
-with ``EP_LIBRARY_DIR`` set to the library directory and ``EP_MEDIA_ROOTS`` to both
-(the command prints them). Do not run a worker against it: the demo jobs are rows
-only, with nothing in the queue (a worker would re-run the "running" one).
+covers into the library directory (the managed repository ``library``), and the
+repositories ``downloads`` and ``incoming`` (watched) and ``rips`` (not watched) into
+the watch directory (``--watch-dir``, default ``<library dir>/../watch``). Run the
+server with ``EP_REPOSITORIES`` set to them (the command prints it). Do not run a worker
+against it: the demo jobs are rows only, with nothing in the queue (a worker would re-run
+the "running" one).
 
 Every state the app draws is in it: artists with accented names, one known only from
 radio; albums, an EP, a single and a compilation with covers; a multi-disc album; loose
@@ -28,6 +29,7 @@ regenerated, so their bytes depend on the ffmpeg version).
 """
 
 import argparse
+import json
 import subprocess
 import sys
 import uuid
@@ -90,15 +92,17 @@ from ep.models import (
     Recording,
     ReleaseGroup,
     ReleaseGroupType,
+    RepositoryState,
     Source,
     SourceKind,
     Tag,
     Track,
-    WatchDir,
 )
 from ep.notes.links import format_link
 from ep.notes.store import save_note
 from ep.probe import probe
+from ep.repositories import Repository, uri_of
+from ep.settings import Settings
 
 SERVER_DIR = Path(__file__).resolve().parent.parent
 NAMESPACE = uuid.UUID("5d0c3a1e-8a51-4c1e-9a43-6f1d2b7e0e11")
@@ -114,7 +118,7 @@ TABLES = (
     "note",
     "tag",
     "import_job",
-    "watch_dir",
+    "repository_state",
 )
 
 
@@ -194,10 +198,10 @@ def colour_png(colour: str) -> bytes:
 
 
 class Seeder:
-    def __init__(self, session: Session, library: Path, watch: Path) -> None:
+    def __init__(self, session: Session, settings: Settings) -> None:
         self.session = session
-        self.library = library
-        self.watch = watch
+        self.settings = settings
+        self.library = settings.library_dir
         self.artists: dict[str, Artist] = {}
         self.recordings: dict[str, Recording] = {}
         self.release_groups: dict[str, ReleaseGroup] = {}
@@ -262,7 +266,7 @@ class Seeder:
             date=date,
         )
         if colour is not None:
-            covers.set_release_group_cover(release_group, colour_png(colour), self.library)
+            covers.set_release_group_cover(release_group, colour_png(colour), self.settings)
         self.session.add(release_group)
         self.release_groups[title] = release_group
         return release_group
@@ -313,7 +317,7 @@ class Seeder:
         source = Source(
             id=det("source", str(path.relative_to(self.library.parent))),
             kind=SourceKind.file,
-            uri=str(path),
+            uri=uri_of(path, self.settings),
             recording_id=recording.id if recording else None,
             parent_id=parent.id if parent else None,
             managed=path.is_relative_to(self.library),
@@ -485,8 +489,8 @@ class Seeder:
             name="Late Night Tapes",
             description="Two hours of records for the night shift.",
         )
-        show.image_path = str(
-            covers.write_image("radio-show", show.id, colour_png("#1f2a44"), self.library)
+        show.image_uri = str(
+            covers.write_image("radio-show", show.id, colour_png("#1f2a44"), self.settings)
         )
         self.session.add(show)
         ever_new = self.recording("Ever New", self.credit((self.glenn, "")))
@@ -545,8 +549,10 @@ class Seeder:
                 url=page.uri or "",
                 source_id=file.id,
             )
-            episode.image_path = str(
-                covers.write_image("radio-episode", episode.id, colour_png("#44385c"), self.library)
+            episode.image_uri = str(
+                covers.write_image(
+                    "radio-episode", episode.id, colour_png("#44385c"), self.settings
+                )
             )
             self.session.add(episode)
             for position, (artist_text, title_text, recording, start, end) in enumerate(entries, 1):
@@ -687,19 +693,25 @@ class Seeder:
 
     # Operations
 
-    def watch_dirs(self) -> dict[str, WatchDir]:
-        dirs = {}
-        for name, enabled in [("Downloads", True), ("incoming", True), ("rips", False)]:
-            path = self.watch / name
-            path.mkdir(parents=True, exist_ok=True)
-            dirs[name] = WatchDir(
-                id=det("watch_dir", name), path=str(path), enabled=enabled, baseline_at=BASE_TIME
-            )
-            self.session.add(dirs[name])
+    def repositories(self) -> None:
+        """The repositories' directories, and the watched ones' state."""
+        for name, repository in self.settings.repositories.items():
+            repository.path.mkdir(parents=True, exist_ok=True)
+            if repository.watched:
+                self.session.add(
+                    RepositoryState(
+                        id=det("repository_state", name), name=name, baseline_at=BASE_TIME
+                    )
+                )
         self.session.flush()
-        return dirs
 
-    def jobs(self, dirs: dict[str, WatchDir]) -> None:
+    def folder(self, repository: str, name: str) -> str:
+        """The URI of a folder in a repository (made, empty)."""
+        path = self.settings.repositories[repository].path / name
+        path.mkdir(parents=True, exist_ok=True)
+        return uri_of(path, self.settings)
+
+    def jobs(self) -> None:
         now = BASE_TIME + timedelta(days=13, hours=10)
 
         def log(minutes: float, *messages: str) -> list[dict]:
@@ -725,10 +737,10 @@ class Seeder:
         job(
             "treasure",
             ImportKind.folder,
-            str(self.watch / "Downloads" / "Cocteau Twins - Treasure"),
+            self.folder("downloads", "Cocteau Twins - Treasure"),
             -24 * 60,
             state=JobState.done,
-            watch_dir_id=dirs["Downloads"].id,
+            repository="downloads",
             created={"artist": 1, "release_group": 1, "recording": 10, "track": 10, "source": 10},
             proposal=Proposal(
                 artists=[IncomingArtist(key="Cocteau Twins", name="Cocteau Twins")],
@@ -760,10 +772,10 @@ class Seeder:
         job(
             "shade",
             ImportKind.folder,
-            str(self.watch / "Downloads" / "Grouper - Shade"),
+            self.folder("downloads", "Grouper - Shade"),
             -100,
             state=JobState.failed,
-            watch_dir_id=dirs["Downloads"].id,
+            repository="downloads",
             error="the folder has no audio files EP can read",
             log=log(-100, "started", "the folder has no audio files EP can read"),
         )
@@ -832,10 +844,10 @@ class Seeder:
         job(
             "agaetis",
             ImportKind.folder,
-            str(self.watch / "incoming" / "Sigur Rós - Ágætis byrjun (2019)"),
+            self.folder("incoming", "Sigur Rós - Ágætis byrjun (2019)"),
             -60,
             state=JobState.needs_review,
-            watch_dir_id=dirs["incoming"].id,
+            repository="incoming",
             proposal=Proposal(
                 artists=[
                     IncomingArtist(
@@ -915,10 +927,10 @@ class Seeder:
         job(
             "bunny",
             ImportKind.folder,
-            str(self.watch / "Downloads" / "Arthur Russell - Picture of Bunny Rabbit"),
+            self.folder("downloads", "Arthur Russell - Picture of Bunny Rabbit"),
             0,
             state=JobState.queued,
-            watch_dir_id=dirs["Downloads"].id,
+            repository="downloads",
         )
         self.session.flush()
 
@@ -1211,6 +1223,27 @@ class Seeder:
         )
 
 
+def demo_settings(library_dir: Path, watch_dir: Path) -> Settings:
+    """The demo's repositories: the library (managed) and three in the watch directory."""
+    library, watch = library_dir.resolve(), watch_dir.resolve()
+    return Settings(
+        repositories={
+            "library": Repository(path=library, managed=True),
+            "downloads": Repository(path=watch / "Downloads", watched=True),
+            "incoming": Repository(path=watch / "incoming", watched=True),
+            "rips": Repository(path=watch / "rips"),
+        }
+    )
+
+
+def repositories_json(settings: Settings) -> str:
+    """``EP_REPOSITORIES`` for these settings."""
+    return json.dumps(
+        {name: r.model_dump(mode="json") for name, r in settings.repositories.items()},
+        ensure_ascii=False,
+    )
+
+
 def seed(database_url: str, library_dir: Path, watch_dir: Path) -> None:
     music = (Path.home() / "Music").resolve()
     for directory in (library_dir, watch_dir):
@@ -1220,6 +1253,7 @@ def seed(database_url: str, library_dir: Path, watch_dir: Path) -> None:
         if resolved.exists() and any(resolved.iterdir()):
             raise SeedError(f"not empty: {directory}")
 
+    settings = demo_settings(library_dir, watch_dir)
     engine = create_engine(database_url)
     try:
         # Checked before migrating: a database with data is left exactly as it is.
@@ -1233,14 +1267,13 @@ def seed(database_url: str, library_dir: Path, watch_dir: Path) -> None:
         config.attributes["database_url"] = database_url
         command.upgrade(config, "head")
         with Session(engine) as session:
-            library_dir.mkdir(parents=True, exist_ok=True)
-            watch_dir.mkdir(parents=True, exist_ok=True)
-            seeder = Seeder(session, library_dir.resolve(), watch_dir.resolve())
+            seeder = Seeder(session, settings)
+            seeder.repositories()
             seeder.catalogue()
             seeder.radio()
             seeder.playlists()
             seeder.notes_and_tags()
-            seeder.jobs(seeder.watch_dirs())
+            seeder.jobs()
             seeder.fix_timestamps()
             session.commit()
             counts = {
@@ -1250,8 +1283,7 @@ def seed(database_url: str, library_dir: Path, watch_dir: Path) -> None:
     finally:
         engine.dispose()
     print("seeded:", ", ".join(f"{n} {table}" for table, n in counts.items()))
-    print(f"EP_LIBRARY_DIR={library_dir.resolve()}")
-    print(f'EP_MEDIA_ROOTS=["{library_dir.resolve()}", "{watch_dir.resolve()}"]')
+    print(f"EP_REPOSITORIES='{repositories_json(settings)}'")
 
 
 def main() -> int:

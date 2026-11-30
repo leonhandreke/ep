@@ -1,6 +1,5 @@
 import mimetypes
 import uuid
-from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
@@ -34,48 +33,53 @@ Version = Annotated[
 
 
 def _image(
-    what: str, id: uuid.UUID, path_text: str | None, v: str | None, request: Request
+    what: str,
+    id: uuid.UUID,
+    uri: str | None,
+    v: str | None,
+    request: Request,
+    settings: Settings,
 ) -> Response:
-    if not path_text or not Path(path_text).is_file():
+    path = covers.cover_file(uri, settings) if uri else None
+    if uri is None or path is None or not path.is_file():
         raise not_found(f"{what} {id} has no image")
-    version = covers.image_version(path_text)
+    version = covers.image_version(uri)
     headers = {
         "ETag": f'"{version}"',
         "Cache-Control": IMMUTABLE if v == version else REVALIDATE,
     }
     if request.headers.get("if-none-match") == headers["ETag"]:
         return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
-    path = Path(path_text)
     media_type = mimetypes.guess_file_type(path)[0] or "application/octet-stream"
     return FileResponse(path, media_type=media_type, headers=headers)
 
 
 @router.get("/release-group/{id}", response_class=FileResponse, responses=IMAGE)
 def get_release_group_cover(
-    id: uuid.UUID, request: Request, session: SessionDep, v: Version = None
+    id: uuid.UUID, request: Request, session: SessionDep, settings: SettingsDep, v: Version = None
 ) -> Response:
     """A release group's cover. Cached for good when ``v`` is the current version
     (the URL in ``cover_url``), otherwise revalidated by ETag."""
     release_group = get_or_404(session, ReleaseGroup, id)
-    return _image("release_group", id, release_group.cover_path, v, request)
+    return _image("release_group", id, release_group.cover_uri, v, request, settings)
 
 
 @router.get("/radio-show/{id}", response_class=FileResponse, responses=IMAGE)
 def get_radio_show_image(
-    id: uuid.UUID, request: Request, session: SessionDep, v: Version = None
+    id: uuid.UUID, request: Request, session: SessionDep, settings: SettingsDep, v: Version = None
 ) -> Response:
     """A radio show's image (from the station); cached as covers are."""
     show = get_or_404(session, RadioShow, id)
-    return _image("radio_show", id, show.image_path, v, request)
+    return _image("radio_show", id, show.image_uri, v, request, settings)
 
 
 @router.get("/radio-episode/{id}", response_class=FileResponse, responses=IMAGE)
 def get_radio_episode_image(
-    id: uuid.UUID, request: Request, session: SessionDep, v: Version = None
+    id: uuid.UUID, request: Request, session: SessionDep, settings: SettingsDep, v: Version = None
 ) -> Response:
     """A radio episode's image (from the station); cached as covers are."""
     episode = get_or_404(session, RadioEpisode, id)
-    return _image("radio_episode", id, episode.image_path, v, request)
+    return _image("radio_episode", id, episode.image_uri, v, request, settings)
 
 
 _IMAGE_BODY = {"schema": {"type": "string", "format": "binary"}}
@@ -106,7 +110,7 @@ async def set_release_group_cover(
     """Upload a cover image (the request body is the JPEG, PNG or WebP file), replacing
     any existing one. The type is read from the image itself.
 
-    Stored under the managed library (``EP_LIBRARY_DIR/_covers``).
+    Stored in the managed repository (``_covers/``).
     """
     data = await request.body()
     return await run_in_threadpool(_set_cover, id, data, session, settings)
@@ -117,7 +121,7 @@ def _set_cover(
 ) -> ReleaseGroupRead:
     release_group = get_or_404(session, ReleaseGroup, id)
     try:
-        covers.set_release_group_cover(release_group, data, settings.library_dir)
+        covers.set_release_group_cover(release_group, data, settings)
     except ValueError as e:
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, str(e)) from None
     session.commit()
@@ -127,7 +131,7 @@ def _set_cover(
 @router.delete("/release-group/{id}", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)
 def delete_release_group_cover(id: uuid.UUID, session: SessionDep, settings: SettingsDep) -> None:
     release_group = get_or_404(session, ReleaseGroup, id)
-    if release_group.cover_path:
-        covers.remove_cover_file(release_group.cover_path, settings.library_dir)
-        release_group.cover_path = None
+    if release_group.cover_uri:
+        covers.remove_cover_file(release_group.cover_uri, settings)
+        release_group.cover_uri = None
         session.commit()

@@ -29,7 +29,7 @@ from tests.helpers import TIMESTAMP, make_artist, make_recording
 def proposal_with_issue(audio_dir: Path) -> Proposal:
     credit_ = [IncomingCreditPart(artist_key="nina", credited_name="Nina Simone")]
     return Proposal(
-        media=[IncomingMedium(key="m", path=str(audio_dir / "song.mp3"))],
+        media=[IncomingMedium(key="m", path="ep://audio/song.mp3")],
         artists=[IncomingArtist(key="nina", name="Nina Simone")],
         releases=[
             IncomingRelease(
@@ -73,7 +73,7 @@ def test_import_summary_preview_and_queue(
     running.state, running.stage = JobState.running, JobStage.download
     running.progress_done, running.progress_total, running.progress_item = 1, 4, 0.5
     session.commit()
-    waiting = create_import(session, ImportKind.folder, str(audio_dir))
+    waiting = create_import(session, ImportKind.folder, "ep://audio/")
     session.commit()
 
     summary = client.get("/imports/summary").json()

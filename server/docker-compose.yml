@@ -5,8 +5,10 @@ x-app: &app
   image: ep-server
   environment:
     EP_DATABASE_URL: postgresql+psycopg://ep:ep@db:5432/ep
-    EP_LIBRARY_DIR: /library
+    # The repositories (the mounts below) and other settings.
+    EP_CONFIG: /etc/ep/ep.toml
   volumes:
+    - ./ep.toml:/etc/ep/ep.toml:ro
     - ${HOME}/Music/ep-Library:/library
     - ${HOME}/Music/Library:/watch/Library:ro
   depends_on:

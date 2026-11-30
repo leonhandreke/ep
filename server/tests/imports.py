@@ -18,6 +18,7 @@ from ep.jobs.tasks import IMPORTERS
 from ep.models import ImportKind, JobState, RadioEpisodeTrack
 from ep.settings import Settings
 from tests.fakes import NTS, NTS_EPISODE, NTS_EPISODE_API, ffmpeg_output, web_transport
+from tests.helpers import file_uri
 from tests.mock_musicbrainz import MockMusicBrainz
 
 # The worker's importers, but no folder import fetches from the real Cover Art Archive.
@@ -64,7 +65,8 @@ def run_queued(
 
 
 def post_import(client: TestClient, path: Path) -> dict[str, Any]:
-    response = client.post("/imports", json={"kind": "folder", "input": str(path)})
+    """Import a folder (a path in one of the test's repositories)."""
+    response = client.post("/imports", json={"kind": "folder", "input": file_uri(client, path)})
     assert response.status_code == 201, response.text
     return response.json()
 

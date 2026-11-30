@@ -32,7 +32,7 @@
           "server"
         ],
         "summary": "Get Server",
-        "description": "The server's version, how much the library holds (artists shown by default and\nthose known only from radio, release groups, recordings, tracks, radio shows and\nepisodes; one query) and its directories.",
+        "description": "The server's version, how much the library holds (artists shown by default and\nthose known only from radio, release groups, recordings, tracks, radio shows and\nepisodes; one query).",
         "operationId": "get_server",
         "responses": {
           "200": {
@@ -2610,7 +2610,7 @@
           "sources"
         ],
         "summary": "Create Source",
-        "description": "Create a source of any kind: a file (must exist), a slice of a source, a remote link.\n(``POST /recordings/{id}/sources`` adds one to a recording and answers with its\nsources.)\n\nA file must lie under one of the media roots (``EP_MEDIA_ROOTS``). Its codec,\nduration, size and stream facts are read from the file.",
+        "description": "Create a source of any kind: a file (must exist), a slice of a source, a remote link.\n(``POST /recordings/{id}/sources`` adds one to a recording and answers with its\nsources.)\n\nA file is given by its ``ep://`` URI (``ep.repositories``) and must be inside its\nrepository. Its codec,\nduration, size and stream facts are read from the file.",
         "operationId": "create_source",
         "requestBody": {
           "content": {
@@ -2842,7 +2842,7 @@
           "sources"
         ],
         "summary": "Stream Source",
-        "description": "The audio file a source resolves to, with HTTP Range support.\n\nFor a slice this is the whole underlying file: play from ``playback.start_ms`` to\n``playback.end_ms`` (``GET /sources/{id}``). Remote-only sources are a 409, files\noutside the media roots (``EP_MEDIA_ROOTS``) a 403.",
+        "description": "The audio file a source resolves to, with HTTP Range support.\n\nFor a slice this is the whole underlying file: play from ``playback.start_ms`` to\n``playback.end_ms`` (``GET /sources/{id}``). Remote-only sources are a 409, a file\nthat is not there, or in a repository that is not configured, a 404, and one that\nleads out of its repository (a symlink) a 403.",
         "operationId": "stream_source",
         "parameters": [
           {
@@ -2884,7 +2884,7 @@
             }
           },
           "403": {
-            "description": "The file is outside the configured media roots",
+            "description": "The file is outside its repository (through a symlink)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4172,7 +4172,7 @@
           "covers"
         ],
         "summary": "Set Release Group Cover",
-        "description": "Upload a cover image (the request body is the JPEG, PNG or WebP file), replacing\nany existing one. The type is read from the image itself.\n\nStored under the managed library (``EP_LIBRARY_DIR/_covers``).",
+        "description": "Upload a cover image (the request body is the JPEG, PNG or WebP file), replacing\nany existing one. The type is read from the image itself.\n\nStored in the managed repository (``_covers/``).",
         "operationId": "set_release_group_cover",
         "parameters": [
           {
@@ -5646,7 +5646,7 @@
           "imports"
         ],
         "summary": "Create Import Job",
-        "description": "Queue an import. ``folder``: a directory under the media roots, imported in place.\n``bandcamp``: an album or track page; ``youtube``: a video (with chapters: a\nsingle-file album) or a playlist (one release group); ``nts``: an NTS episode page\n(the episode with its tracklist matched against the library); downloaded into the\nmanaged library. URLs are stored canonical (tracking parameters dropped).",
+        "description": "Queue an import. ``folder``: a directory in a repository (its ``ep://`` URI),\nimported in place.\n``bandcamp``: an album or track page; ``youtube``: a video (with chapters: a\nsingle-file album) or a playlist (one release group); ``nts``: an NTS episode page\n(the episode with its tracklist matched against the library); downloaded into the\nmanaged repository. URLs are stored canonical (tracking parameters dropped).",
         "operationId": "create_import_job",
         "requestBody": {
           "required": true,
@@ -5809,7 +5809,7 @@
           "imports"
         ],
         "summary": "Get Imports Summary",
-        "description": "How many jobs are in each active state, how far the running one is, how many\ndirectories are watched, and when any job last changed: cheap to poll (an aggregate);\nreload ``GET /imports`` when ``changed_at`` moves.",
+        "description": "How many jobs are in each active state, how far the running one is, how many\nrepositories are watched, and when any job last changed: cheap to poll (an aggregate);\nreload ``GET /imports`` when ``changed_at`` moves.",
         "operationId": "get_imports_summary",
         "responses": {
           "200": {
@@ -6265,14 +6265,14 @@
         }
       }
     },
-    "/watch-dirs": {
+    "/repositories": {
       "get": {
         "tags": [
-          "watch dirs"
+          "repositories"
         ],
-        "summary": "List Watch Dirs",
-        "description": "Watched directories by path, with their status (paused, importing, idle) and\nwhen they last queued an import.",
-        "operationId": "list_watch_dirs",
+        "summary": "List Repositories",
+        "description": "The configured repositories by name, with their status (importing, idle) and when\nthey last queued an import.",
+        "operationId": "list_repositories",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -6280,60 +6280,10 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/WatchDirRead"
+                    "$ref": "#/components/schemas/RepositoryRead"
                   },
                   "type": "array",
-                  "title": "Response List Watch Dirs"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "watch dirs"
-        ],
-        "summary": "Create Watch Dir",
-        "description": "Watch a directory (under the media roots). What is in it already is not imported:\nsee ``scan_watch_dir``.",
-        "operationId": "create_watch_dir",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WatchDirCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WatchDirRead"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflicts with existing data",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorRead"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "title": "Response List Repositories"
                 }
               }
             }
@@ -6341,22 +6291,21 @@
         }
       }
     },
-    "/watch-dirs/{id}": {
+    "/repositories/{name}": {
       "get": {
         "tags": [
-          "watch dirs"
+          "repositories"
         ],
-        "summary": "Get Watch Dir",
-        "operationId": "get_watch_dir",
+        "summary": "Get Repository",
+        "operationId": "get_repository",
         "parameters": [
           {
-            "name": "id",
+            "name": "name",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
-              "title": "Id"
+              "title": "Name"
             }
           }
         ],
@@ -6366,117 +6315,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WatchDirRead"
+                  "$ref": "#/components/schemas/RepositoryRead"
                 }
               }
             }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorRead"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "tags": [
-          "watch dirs"
-        ],
-        "summary": "Update Watch Dir",
-        "description": "Enable or disable watching. The baseline stays: folders that changed while the\ndirectory was disabled are imported once it is enabled again.",
-        "operationId": "update_watch_dir",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WatchDirUpdate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WatchDirRead"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorRead"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "watch dirs"
-        ],
-        "summary": "Delete Watch Dir",
-        "description": "Stop watching. Imported files and import jobs stay.",
-        "operationId": "delete_watch_dir",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
           },
           "404": {
             "description": "Not found",
@@ -6501,23 +6343,22 @@
         }
       }
     },
-    "/watch-dirs/{id}/scan": {
+    "/repositories/{name}/scan": {
       "post": {
         "tags": [
-          "watch dirs"
+          "repositories"
         ],
-        "summary": "Scan Watch Dir",
-        "description": "Queue folder imports for the album folders in the watch dir (or in ``path``, a\ndirectory inside it) that are not imported or queued yet, however old: the explicit\nway to import what was there before the directory was registered. Folders changed\nwithin the settle period are left to the watcher. Returns the queued jobs.",
-        "operationId": "scan_watch_dir",
+        "summary": "Scan Repository",
+        "description": "Queue folder imports for the album folders in the repository (or in ``uri``, a\ndirectory inside it) that are not imported or queued yet, however old: the explicit\nway to import what was there before the watcher started watching it (or in a\nrepository that is not watched). Folders changed within the settle period are left\nto the watcher. Returns the queued jobs.",
+        "operationId": "scan_repository",
         "parameters": [
           {
-            "name": "id",
+            "name": "name",
             "in": "path",
             "required": true,
             "schema": {
               "type": "string",
-              "format": "uuid",
-              "title": "Id"
+              "title": "Name"
             }
           }
         ],
@@ -6525,7 +6366,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/WatchDirScan",
+                "$ref": "#/components/schemas/RepositoryScan",
                 "default": {}
               }
             }
@@ -6541,7 +6382,7 @@
                   "items": {
                     "$ref": "#/components/schemas/ImportJobSummary"
                   },
-                  "title": "Response Scan Watch Dir"
+                  "title": "Response Scan Repository"
                 }
               }
             }
@@ -7475,9 +7316,9 @@
             "format": "uuid",
             "title": "Source Id"
           },
-          "path": {
+          "uri": {
             "type": "string",
-            "title": "Path"
+            "title": "Uri"
           },
           "exists": {
             "type": "boolean",
@@ -7568,7 +7409,7 @@
         "type": "object",
         "required": [
           "source_id",
-          "path",
+          "uri",
           "exists",
           "media_type",
           "codec",
@@ -7683,17 +7524,16 @@
               }
             ]
           },
-          "watch_dir_id": {
+          "repository": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Watch Dir Id"
+            "title": "Repository"
           },
           "state": {
             "$ref": "#/components/schemas/JobState"
@@ -7827,7 +7667,7 @@
           "kind",
           "input",
           "link_kind",
-          "watch_dir_id",
+          "repository",
           "state",
           "progress",
           "error",
@@ -7881,17 +7721,16 @@
               }
             ]
           },
-          "watch_dir_id": {
+          "repository": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Watch Dir Id"
+            "title": "Repository"
           },
           "state": {
             "$ref": "#/components/schemas/JobState"
@@ -8001,7 +7840,7 @@
           "kind",
           "input",
           "link_kind",
-          "watch_dir_id",
+          "repository",
           "state",
           "progress",
           "error",
@@ -12200,6 +12039,91 @@
         "title": "ReleaseGroupUpdate",
         "description": "Changes (PATCH): omitted fields stay as they are; ``null`` clears a nullable field."
       },
+      "RepositoryRead": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "uri": {
+            "type": "string",
+            "title": "Uri"
+          },
+          "managed": {
+            "type": "boolean",
+            "title": "Managed"
+          },
+          "watched": {
+            "type": "boolean",
+            "title": "Watched"
+          },
+          "baseline_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RepositoryStatus"
+          },
+          "last_import_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Import At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "uri",
+          "managed",
+          "watched",
+          "baseline_at",
+          "status",
+          "last_import_at"
+        ],
+        "title": "RepositoryRead",
+        "description": "A configured repository (``ep.repositories``)."
+      },
+      "RepositoryScan": {
+        "properties": {
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uri"
+          }
+        },
+        "type": "object",
+        "title": "RepositoryScan"
+      },
+      "RepositoryStatus": {
+        "type": "string",
+        "enum": [
+          "importing",
+          "idle"
+        ],
+        "title": "RepositoryStatus"
+      },
       "ResolvedRead": {
         "properties": {
           "type": {
@@ -12413,19 +12337,6 @@
         "title": "SearchHitRead",
         "description": "A search hit."
       },
-      "ServerPathRead": {
-        "properties": {
-          "path": {
-            "type": "string",
-            "title": "Path"
-          }
-        },
-        "type": "object",
-        "required": [
-          "path"
-        ],
-        "title": "ServerPathRead"
-      },
       "ServerRead": {
         "properties": {
           "version": {
@@ -12434,24 +12345,12 @@
           },
           "counts": {
             "$ref": "#/components/schemas/LibraryCountsRead"
-          },
-          "library_dir": {
-            "$ref": "#/components/schemas/ServerPathRead"
-          },
-          "media_roots": {
-            "items": {
-              "$ref": "#/components/schemas/ServerPathRead"
-            },
-            "type": "array",
-            "title": "Media Roots"
           }
         },
         "type": "object",
         "required": [
           "version",
-          "counts",
-          "library_dir",
-          "media_roots"
+          "counts"
         ],
         "title": "ServerRead"
       },
@@ -12674,17 +12573,16 @@
             "type": "string",
             "title": "Input"
           },
-          "watch_dir_id": {
+          "repository": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Watch Dir Id"
+            "title": "Repository"
           },
           "state": {
             "$ref": "#/components/schemas/JobState"
@@ -12697,7 +12595,7 @@
           "updated_at",
           "kind",
           "input",
-          "watch_dir_id",
+          "repository",
           "state"
         ],
         "title": "SourceImportRead",
@@ -13497,122 +13395,6 @@
           "type"
         ],
         "title": "ValidationError"
-      },
-      "WatchDirCreate": {
-        "properties": {
-          "path": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Path"
-          },
-          "enabled": {
-            "type": "boolean",
-            "title": "Enabled",
-            "default": true
-          }
-        },
-        "type": "object",
-        "required": [
-          "path"
-        ],
-        "title": "WatchDirCreate"
-      },
-      "WatchDirRead": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          },
-          "path": {
-            "type": "string",
-            "title": "Path"
-          },
-          "enabled": {
-            "type": "boolean",
-            "title": "Enabled"
-          },
-          "baseline_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Baseline At"
-          },
-          "status": {
-            "$ref": "#/components/schemas/WatchDirStatus"
-          },
-          "last_import_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Last Import At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "created_at",
-          "updated_at",
-          "path",
-          "enabled",
-          "baseline_at",
-          "status",
-          "last_import_at"
-        ],
-        "title": "WatchDirRead"
-      },
-      "WatchDirScan": {
-        "properties": {
-          "path": {
-            "anyOf": [
-              {
-                "type": "string",
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Path"
-          }
-        },
-        "type": "object",
-        "title": "WatchDirScan"
-      },
-      "WatchDirStatus": {
-        "type": "string",
-        "enum": [
-          "paused",
-          "importing",
-          "idle"
-        ],
-        "title": "WatchDirStatus"
-      },
-      "WatchDirUpdate": {
-        "properties": {
-          "enabled": {
-            "type": "boolean",
-            "title": "Enabled"
-          }
-        },
-        "type": "object",
-        "title": "WatchDirUpdate",
-        "description": "Changes (PATCH): omitted fields stay as they are; ``null`` clears a nullable field."
       }
     }
   }

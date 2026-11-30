@@ -18,6 +18,7 @@ from ep.models import (
 )
 from ep.playback import playabilities
 from ep.radio import _deletable_audio, radio_only_ids
+from ep.repositories import Repository, local_path
 from ep.settings import Settings
 from tests.fakes import NTS_EPISODE
 from tests.helpers import post
@@ -34,7 +35,12 @@ from tests.test_query_counts import count_selects
 
 
 def test_radio_only_filtering_and_playback(
-    client: TestClient, session: Session, run_nts: Any, library: dict[str, Any], audio_dir: Path
+    client: TestClient,
+    session: Session,
+    run_nts: Any,
+    library: dict[str, Any],
+    audio_dir: Path,
+    settings: Settings,
 ) -> None:
     start(client)
     run_nts()
@@ -67,10 +73,10 @@ def test_radio_only_filtering_and_playback(
     file = post(
         client,
         "/sources",
-        {"kind": "file", "uri": str(audio_dir / "song.m4a"), "recording_id": str(peake_id)},
+        {"kind": "file", "uri": "ep://audio/song.m4a", "recording_id": str(peake_id)},
     )
     peake = session.get_one(Recording, peake_id)
-    playback = playabilities(session, [peake])[peake_id].playback
+    playback = playabilities(session, [peake], settings)[peake_id].playback
     assert playback is not None
     assert str(playback.source_id) == file["id"] and playback.source_id != entry.source_id
     names = {a["name"] for a in client.get("/artists").json()}
@@ -153,7 +159,7 @@ def test_radio_endpoints(
 
     # Deleting the episode removes what only it knew; library recordings stay.
     recordings, artists = count(session, Recording), count(session, Artist)
-    audio = Path(session.get_one(Source, uuid.UUID(episode["source_id"])).uri or "")
+    audio = local_path(session.get_one(Source, uuid.UUID(episode["source_id"])).uri or "", settings)
     response = client.delete(f"/radio/episodes/{episode['id']}?delete_audio=true")
     assert response.status_code == 204, response.text
     session.expire_all()
@@ -210,20 +216,25 @@ def test_delete_audio_only_deletes_library_files(tmp_path: Path) -> None:
         path.write_bytes(b"audio")
     (library / "link.opus").symlink_to(outside)
     (library / "watch").symlink_to(watched, target_is_directory=True)
+    settings = Settings(
+        repositories={
+            "library": Repository(path=library, managed=True),
+            "watch": Repository(path=watched, watched=True),
+        }
+    )
 
-    def deletable(uri: Path | str, managed: bool = True, protected: tuple[Path, ...] = (watched,)):
-        source = Source(kind=SourceKind.file, uri=str(uri), managed=managed)
-        return _deletable_audio(source, library, protected)
+    def deletable(uri: str, managed: bool = True) -> Path | None:
+        source = Source(kind=SourceKind.file, uri=uri, managed=managed)
+        return _deletable_audio(source, settings)
 
-    assert deletable(inside) == inside.resolve()
-    assert deletable(inside, managed=False) is None
-    assert deletable(library / ".." / "watch" / "episode.opus") is None
-    assert deletable(outside) is None
-    assert deletable(library / "link.opus") is None
-    assert deletable(library / "watch" / "episode.opus") is None
-    assert deletable(library / "_radio" / "missing.opus") is None
-    # A watched directory inside the library.
-    assert deletable(inside, protected=(library / "_radio",)) is None
+    assert deletable("ep://library/_radio/episode.opus") == inside.resolve()
+    assert deletable("ep://library/_radio/episode.opus", managed=False) is None
+    assert deletable("ep://library/../watch/episode.opus") is None
+    assert deletable("ep://watch/episode.opus") is None  # not the managed repository
+    assert deletable("ep://library/link.opus") is None
+    assert deletable("ep://library/watch/episode.opus") is None
+    assert deletable(str(inside)) is None  # a path, not a URI
+    assert deletable("ep://library/_radio/missing.opus") is None
     assert inside.exists() and outside.exists()
 
 

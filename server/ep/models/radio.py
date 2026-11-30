@@ -45,7 +45,8 @@ class RadioShow(Base, table=True):
     name: str
     name_normalized: str = normalized("name")
     description: str = ""
-    image_path: str | None = None
+    # From the station, stored as covers are (``ep.covers``): an ``ep://`` URI.
+    image_uri: str | None = None
 
     episodes: list[RadioEpisode] = Relationship(
         back_populates="show",
@@ -69,7 +70,8 @@ class RadioEpisode(Base, table=True):
     description: str = ""
     broadcast_at: datetime | None = Field(default=None, sa_type=sa.DateTime(timezone=True))
     location: str | None = None
-    image_path: str | None = None
+    # From the station, stored as covers are (``ep.covers``): an ``ep://`` URI.
+    image_uri: str | None = None
     # The episode's audio file (a ``file`` source; the tracklist's slices point into it).
     source_id: uuid.UUID | None = Field(default=None, foreign_key="source.id")
     # The episode page.

@@ -23,19 +23,35 @@ files; `server/`: ruff, ty, `uv lock --check`).
 
 | Host | Container | Mode |
 |---|---|---|
-| `~/Music/ep-Library` | `/library` | read-write (managed library) |
-| `~/Music/Library` | `/watch/Library` | **read-only** (watched directory) |
+| `~/Music/ep-Library` | `/library` | read-write (repository `library`, managed) |
+| `~/Music/Library` | `/watch/Library` | **read-only** (repository `music`, watched) |
+| `./ep.toml` | `/etc/ep/ep.toml` | read-only (the settings file) |
 
-## Settings (environment variables)
+## Repositories
+
+Every file EP knows is in a *repository*: a named directory, configured in the settings
+(`ep/repositories.py`). Files are stored and shown as `ep://<repository>/<path>` URIs,
+never as paths on the server or a client: moving a repository is changing its `path` in
+the settings, but its name must not change once files in it are imported. Exactly one
+repository is `managed` (EP downloads into it and keeps covers in its `_covers/`); a
+`watched` one has new album folders imported by the watcher. Folder imports
+(`POST /imports`, `POST /repositories/{name}/scan`) only take folders inside a
+repository. `GET /repositories` lists them.
+
+## Settings
+
+Environment variables, over the TOML file named by `EP_CONFIG` (same names without the
+`EP_` prefix: `ep.toml` is the compose services' file), over the defaults
+(`ep/settings.py`).
 
 | Variable | Default | Meaning |
 |---|---|---|
+| `EP_CONFIG` | none | the settings file (TOML) |
 | `EP_DATABASE_URL` | `postgresql+psycopg://ep:ep@localhost:5432/ep` | SQLAlchemy URL |
-| `EP_LIBRARY_DIR` | `/library` | managed library directory |
-| `EP_MEDIA_ROOTS` | `["<EP_LIBRARY_DIR>", "/watch"]` | JSON list: the only directories file sources may point into |
+| `EP_REPOSITORIES` | `{"library": {"path": "/library", "managed": true}}` | the repositories: name → `{"path", "managed", "watched"}` (JSON; in the file a `[repositories.<name>]` table each), merged with the file's by name |
 | `EP_TEST_DATABASE_URL` | `EP_DATABASE_URL` with database `ep_test` | used by tests only |
 | `EP_RUN_WORKER` | `false` | run the import worker and the watcher inside the API process (development: one `uvicorn --reload`) |
-| `EP_WATCH_POLL_SECONDS` | `30` | watcher: seconds between polls of the watched dirs |
+| `EP_WATCH_POLL_SECONDS` | `30` | watcher: seconds between polls of the watched repositories |
 | `EP_WATCH_SETTLE_SECONDS` | `60` | watcher: quiet time before a changed folder is imported |
 | `EP_WATCH_RESCAN_SECONDS` | `900` | watcher: seconds between full rescans |
 
@@ -56,8 +72,7 @@ watcher; a reload waits for a running import to finish):
 cd server
 docker compose up -d db
 uv run alembic upgrade head
-EP_RUN_WORKER=1 EP_LIBRARY_DIR="$HOME/Music/ep-Library" \
-EP_MEDIA_ROOTS="[\"$HOME/Music/ep-Library\", \"$HOME/Music/Library\"]" \
+EP_RUN_WORKER=1 EP_REPOSITORIES="{\"library\": {\"path\": \"$HOME/Music/ep-Library\", \"managed\": true}, \"music\": {\"path\": \"$HOME/Music/Library\", \"watched\": true}}" \
     uv run uvicorn ep.main:app --port 8000 --reload
 ```
 
@@ -137,8 +152,8 @@ uv run python -m ep.seed --database-url postgresql+psycopg://ep:ep@localhost:543
 ```
 
 `ep/seed.py` writes a small fixed library with generated audio and covers (what is in it,
-and what it refuses to touch, is in its docstring). It prints the `EP_LIBRARY_DIR` and
-`EP_MEDIA_ROOTS` to run the server with. Run no worker against it (the demo jobs are rows
+and what it refuses to touch, is in its docstring). It prints the `EP_REPOSITORIES` to run the
+server with. Run no worker against it (the demo jobs are rows
 only). `tests/test_seed.py` seeds a scratch database.
 
 A private seeded backend (own database container and ports, nothing under `~/Music`),
@@ -151,8 +166,8 @@ docker run -d --rm --name ep-harness-db -e POSTGRES_USER=ep -e POSTGRES_PASSWORD
 until docker exec ep-harness-db pg_isready -q -h 127.0.0.1 -U ep -d ep; do sleep 1; done
 uv run python -m ep.seed --database-url postgresql+psycopg://ep:ep@127.0.0.1:55432/ep \
     --library-dir "$D/library" --watch-dir "$D/watch"
-EP_DATABASE_URL=postgresql+psycopg://ep:ep@127.0.0.1:55432/ep EP_LIBRARY_DIR="$D/library" \
-    EP_MEDIA_ROOTS="[\"$D/library\", \"$D/watch\"]" \
+EP_DATABASE_URL=postgresql+psycopg://ep:ep@127.0.0.1:55432/ep \
+    EP_REPOSITORIES="<what the seed printed>" \
     uv run uvicorn ep.main:app --host 127.0.0.1 --port 18000
 docker rm -f ep-harness-db && rm -rf "$D"     # tear down
 ```
@@ -165,9 +180,9 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 | Where | What |
 |---|---|
 | `ep/main.py`, `settings.py`, `db.py` | app, settings, sessions (the database layer is synchronous) |
-| `ep/models/` | SQLModel tables: `catalogue` (simplified MusicBrainz), `source`, `radio`, `notes`, `playlist`, `operations` (import jobs, watch dirs) |
+| `ep/models/` | SQLModel tables: `catalogue` (simplified MusicBrainz), `source`, `radio`, `notes`, `playlist`, `operations` (import jobs, repository state) |
 | `ep/api/` | one router per resource; shared pieces in `deps`, `errors`, `inputs`, `entities`, `schemas` and `reads/` (response builders) |
-| `ep/urls.py`, `playback.py`, `probe.py`, `media_roots.py`, `covers.py` | what a URL is (sites, kinds of page, the import for them), how sources play, reading audio files, which files may be read, cover images |
+| `ep/urls.py`, `playback.py`, `probe.py`, `repositories.py`, `covers.py` | what a URL is (sites, kinds of page, the import for them), how sources play, reading audio files, repositories and `ep://` URIs (which files may be read), cover images |
 | `ep/matching/` | normalisation (`normalize`, with its SQL twin), matching against the library (`match`), autocomplete search (`search`), trigram SQL (`sql`) |
 | `ep/metadata/` | clients: `musicbrainz`, `wikidata`, `bandcamp`, `nts`, `ytdlp`, `web` |
 | `ep/importers/` | import kinds (`folder`, `bandcamp`, `youtube`, `nts`, `musicbrainz`), `resolve` (release lookup), `proposal` (the review UI's contract) and `framework/` (the pipeline shared by all, its state machine) |

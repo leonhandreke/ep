@@ -444,16 +444,14 @@ class NtsImporter(Importer):
         if image is None or image.path is None:
             return
         try:
-            data = Path(image.path).read_bytes()
-            new = row.image_path is None
-            row.image_path = covers.replace_image(
-                kind, row.id, data, row.image_path, ctx.settings.library_dir
-            )
+            data = ctx.local_path(image.path).read_bytes()
+            new = row.image_uri is None
+            row.image_uri = covers.replace_image(kind, row.id, data, row.image_uri, ctx.settings)
         except (OSError, ValueError) as e:
             ctx.log(f"{kind} image not used: {e}", LogLevel.warning)
             return
-        if new:
-            written = Path(row.image_path)
+        written = covers.cover_file(row.image_uri, ctx.settings)
+        if new and written is not None:
             ctx.rollback_actions.append(lambda: written.unlink(missing_ok=True))
 
     def _link_page(self, ctx: JobContext, file: Source, page_url: str) -> None:

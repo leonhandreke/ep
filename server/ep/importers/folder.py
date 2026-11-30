@@ -1,6 +1,8 @@
-"""Folder import: index audio files in place (``managed=false``), e.g. in a watched dir.
+"""Folder import: index audio files in place (``managed=false``), e.g. in a watched
+repository.
 
-Input: a directory under the media roots. The importer
+Input: a directory in a repository, as its ``ep://`` URI (``ep.repositories``). The
+importer
 
 1. fetches: lists the audio files below it (recursively; hidden entries are ignored),
    leaves out files that are already sources, reads tags with ``ep.probe`` and hashes
@@ -45,6 +47,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote
 
 import httpx2
 from sqlmodel import Session, col, func, select
@@ -82,7 +85,6 @@ from ep.importers.proposal import (
     issue_id,
 )
 from ep.importers.resolve import prune_artists, search_release, skip_release, use_musicbrainz
-from ep.media_roots import is_within_media_roots
 from ep.metadata import web
 from ep.metadata.musicbrainz import COVER_ART_URL, MusicBrainzError, MusicBrainzNotFound
 from ep.models import (
@@ -96,6 +98,8 @@ from ep.models import (
     Track,
 )
 from ep.probe import ProbeError, ProbeResult, probe
+from ep.repositories import InvalidUri, NotInRepository, confined_path, local_path, uri_of
+from ep.settings import Settings
 
 AUDIO_EXTENSIONS = frozenset(
     {".aac", ".aif", ".aiff", ".alac", ".ape", ".flac", ".m4a", ".mp3", ".mp4", ".oga",
@@ -152,6 +156,20 @@ def audio_files(directory: Path) -> list[Path]:
     )
 
 
+def _confined(path: Path, settings: Settings) -> bool:
+    """Whether a file found below a folder is inside its repository (symlinks resolved)."""
+    try:
+        confined_path(uri_of(path, settings), settings)
+    except InvalidUri, NotInRepository:
+        return False
+    return True
+
+
+def _label(uri: str) -> str:
+    """A file as the user sees it: its repository and path."""
+    return unquote(uri.removeprefix("ep://"))
+
+
 class FolderImporter(Importer):
     kind = ImportKind.folder
 
@@ -163,24 +181,24 @@ class FolderImporter(Importer):
 
     def apply(self, ctx: JobContext, proposal: Proposal, applied: Applied) -> None:
         """Albums imported from this folder before that have no cover get one."""
-        root = Path(ctx.job.input)
         done = {release_group.id for release_group in applied.release_groups.values()}
-        albums = _imported_albums(ctx.session, root)
+        albums = _imported_albums(ctx.session, ctx.settings, ctx.job.input)
         for folder, (files, recordings) in albums.items():
             release_group = _album_release_group(ctx.session, recordings)
-            if release_group is None or release_group.cover_path or release_group.id in done:
+            if release_group is None or release_group.cover_uri or release_group.id in done:
                 continue
             done.add(release_group.id)
             data = self._existing_album_cover(ctx, release_group, folder, files)
             if data is None:
                 continue
             try:
-                covers.set_release_group_cover(release_group, data, ctx.settings.library_dir)
+                covers.set_release_group_cover(release_group, data, ctx.settings)
             except ValueError as e:
                 ctx.log(f"cover not used: {e}", LogLevel.warning)
                 continue
-            written = Path(release_group.cover_path or "")
-            ctx.rollback_actions.append(lambda written=written: written.unlink(missing_ok=True))
+            written = covers.cover_file(release_group.cover_uri or "", ctx.settings)
+            if written is not None:
+                ctx.rollback_actions.append(lambda w=written: w.unlink(missing_ok=True))
             ctx.log(f"cover added to {release_group.title}")
 
     def _existing_album_cover(
@@ -203,29 +221,31 @@ class FolderImporter(Importer):
         return path.read_bytes() if path else None
 
     def build(self, ctx: JobContext) -> Proposal:
-        root = Path(ctx.job.input)
-        if not is_within_media_roots(root, ctx.settings.media_roots):
-            raise ImportFailed(f"{root} is not under one of the media roots")
+        try:
+            root = ctx.local_path(ctx.job.input)
+        except (InvalidUri, NotInRepository) as e:
+            raise ImportFailed(str(e)) from None
         if not root.is_dir():
-            raise ImportFailed(f"{root} is not a directory (moved or deleted?)")
+            raise ImportFailed(f"{ctx.job.input} is not a directory (moved or deleted?)")
         ctx.stage(JobStage.fetch)
         files = audio_files(root)
-        if outside := [f for f in files if not is_within_media_roots(f, ctx.settings.media_roots)]:
-            ctx.log(f"left out {len(outside)} file(s) linked from outside the media roots")
+        if outside := [f for f in files if not _confined(f, ctx.settings)]:
+            ctx.log(f"left out {len(outside)} file(s) linked from outside the repository")
             files = [f for f in files if f not in outside]
+        uris = {f: ctx.uri_of(f) for f in files}
         known = set(
             ctx.session.exec(
                 select(Source.uri).where(
-                    Source.kind == SourceKind.file, col(Source.uri).in_([str(f) for f in files])
+                    Source.kind == SourceKind.file, col(Source.uri).in_(uris.values())
                 )
             )
         )
         if known:
             ctx.log(f"{len(known)} of {len(files)} audio file(s) are already in the library")
-        new_files = [f for f in files if str(f) not in known]
+        new_files = [f for f in files if uris[f] not in known]
         if not files:
-            ctx.log(f"no audio files in {root}", LogLevel.warning)
-        unlinked = _unlinked_albums(ctx.session, root) if known else {}
+            ctx.log(f"no audio files in {ctx.job.input}", LogLevel.warning)
+        unlinked = _unlinked_albums(ctx.session, ctx.settings, ctx.job.input) if known else {}
         if unlinked:
             ctx.log(
                 f"{len(unlinked)} album(s) imported before have no MusicBrainz release; "
@@ -248,7 +268,7 @@ class FolderImporter(Importer):
         albums = self._group(ctx, root, probed)
         ctx.stage(JobStage.resolve, len(albums) + len(reread))
         for album in albums:
-            release = self._release(proposal, album)
+            release = self._release(proposal, album, ctx.settings)
             proposal.releases.append(release)
             self._resolve(ctx, proposal, release, album)
             self._url_cover(release)
@@ -269,8 +289,8 @@ class FolderImporter(Importer):
     def _reread(self, ctx: JobContext, source: Source) -> ProbeResult | None:
         """Tags of a file imported before (not hashed again); None if unreadable."""
         try:
-            return probe(Path(source.uri or ""))
-        except (ProbeError, OSError) as e:
+            return probe(ctx.local_path(source.uri or ""))
+        except (ProbeError, OSError, ValueError) as e:
             ctx.log(f"{source.uri} cannot be read again: {e}", LogLevel.warning)
             return None
 
@@ -291,7 +311,7 @@ class FolderImporter(Importer):
             ctx.log(f"{release_group.title}: its files are not one album now; left as it is")
             return
         [album] = albums
-        release = self._release(proposal, album)
+        release = self._release(proposal, album, ctx.settings)
         # Apart from a new album of the same tags in the folder.
         release.key = f"{album.key}|{release_group.id}"
         self._resolve(ctx, proposal, release, album, ask=False)
@@ -330,11 +350,12 @@ class FolderImporter(Importer):
         proposal.releases.append(release)
         by_uri = {source.uri: source for source in sources}
         for result in results:
-            source = by_uri[str(result.path)]
+            uri = ctx.uri_of(result.path)
+            source = by_uri[uri]
             proposal.media.append(
                 IncomingMedium(
-                    key=str(result.path),
-                    path=str(result.path),
+                    key=uri,
+                    path=uri,
                     sha256=source.sha256,
                     media_type=result.media_type,
                     codec=result.codec,
@@ -350,25 +371,27 @@ class FolderImporter(Importer):
     # Fetch
 
     def _read(self, ctx: JobContext, proposal: Proposal, path: Path) -> ProbeResult | None:
+        uri = ctx.uri_of(path)
         try:
             result = probe(path)
             sha256 = sha256_file(path)
         except (ProbeError, OSError) as e:
+            label = _label(uri)
             issue = Issue(
-                id=issue_id(IssueKind.unreadable_file, str(path)),
+                id=issue_id(IssueKind.unreadable_file, uri),
                 kind=IssueKind.unreadable_file,
                 message=f"{path.name} cannot be read as audio: {e}",
-                subject=Subject(type=SubjectType.medium, key=str(path), label=str(path)),
+                subject=Subject(type=SubjectType.medium, key=uri, label=label),
                 choices=[Choice.skip, Choice.retry],
                 blocking=False,
             )
             if ctx.raise_issue(issue) is not None:
-                ctx.log(f"skipped unreadable file {path}")
+                ctx.log(f"skipped unreadable file {label}")
             return None
         proposal.media.append(
             IncomingMedium(
-                key=str(path),
-                path=str(path),
+                key=uri,
+                path=uri,
                 sha256=sha256,
                 media_type=result.media_type,
                 codec=result.codec,
@@ -402,18 +425,19 @@ class FolderImporter(Importer):
             audio = _cue_audio(cue_path, sheet.files[0].name, by_path)
             if audio is not None and audio not in used:
                 used.add(audio)
-                albums.append(_Album(f"cue|{cue_path}", cue_path.parent, [by_path[audio]], sheet))
+                key = f"cue|{ctx.uri_of(cue_path)}"
+                albums.append(_Album(key, cue_path.parent, [by_path[audio]], sheet))
         groups: dict[str, list[ProbeResult]] = defaultdict(list)
         for result in probed:
             if result.path not in used:
-                groups[_group_key(result, root)].append(result)
+                groups[_group_key(result, root, ctx.settings)].append(result)
         for key, files in groups.items():
             albums.append(_Album(key, album_folder(files[0].path, root), files))
         return albums
 
     # Albums from tags
 
-    def _release(self, proposal: Proposal, album: _Album) -> IncomingRelease:
+    def _release(self, proposal: Proposal, album: _Album, settings: Settings) -> IncomingRelease:
         tags = [file.tags for file in album.files]
         cue = album.cue
         album_artist = (cue.performer if cue else None) or _common(t.album_artist for t in tags)
@@ -438,13 +462,15 @@ class FolderImporter(Importer):
             date=_date((cue.date if cue else None) or _common(t.date for t in tags)),
             release_mbid=_common(t.mb_release_id for t in tags),
             mbid=_common(t.mb_release_group_id for t in tags),
-            cover=_cover(album),
+            cover=_cover(album, settings),
             tracks=[],
         )
         if cue is not None:
-            release.tracks = self._cue_tracks(proposal, album, release_credit)
+            release.tracks = self._cue_tracks(proposal, album, release_credit, settings)
         else:
-            release.tracks = self._file_tracks(proposal, album, album_artist, release_credit)
+            release.tracks = self._file_tracks(
+                proposal, album, album_artist, release_credit, settings
+            )
         return release
 
     def _file_tracks(
@@ -453,6 +479,7 @@ class FolderImporter(Importer):
         album: _Album,
         album_artist: str,
         release_credit: list[IncomingCreditPart],
+        settings: Settings,
     ) -> list[IncomingTrack]:
         """Tracks from tags; without tags, disc and number from a disc folder and the
         file name ("CD2/03 Title.flac"), the title from the rest of the name."""
@@ -482,8 +509,8 @@ class FolderImporter(Importer):
             )
             tracks.append(
                 IncomingTrack(
-                    key=str(file.path),
-                    medium_key=str(file.path),
+                    key=uri_of(file.path, settings),
+                    medium_key=uri_of(file.path, settings),
                     disc=disc,
                     position=number if numbered and number else index,
                     title=tags.title or named[file.path][2],
@@ -497,7 +524,11 @@ class FolderImporter(Importer):
         return tracks
 
     def _cue_tracks(
-        self, proposal: Proposal, album: _Album, release_credit: list[IncomingCreditPart]
+        self,
+        proposal: Proposal,
+        album: _Album,
+        release_credit: list[IncomingCreditPart],
+        settings: Settings,
     ) -> list[IncomingTrack]:
         assert album.cue is not None
         [file] = album.files
@@ -515,8 +546,8 @@ class FolderImporter(Importer):
             )
             tracks.append(
                 IncomingTrack(
-                    key=f"{file.path}#{cue_track.number}",
-                    medium_key=str(file.path),
+                    key=f"{uri_of(file.path, settings)}#{cue_track.number}",
+                    medium_key=uri_of(file.path, settings),
                     start_ms=start,
                     end_ms=end,
                     position=cue_track.number,
@@ -580,15 +611,15 @@ class FolderImporter(Importer):
 # Tags
 
 
-def _group_key(result: ProbeResult, root: Path) -> str:
+def _group_key(result: ProbeResult, root: Path, settings: Settings) -> str:
     tags = result.tags
     folder = album_folder(result.path, root)
     if tags.mb_release_id:
         return f"mb|{tags.mb_release_id}"
     if tags.album:
-        artist = tags.album_artist.casefold() if tags.album_artist else str(folder)
+        artist = tags.album_artist.casefold() if tags.album_artist else uri_of(folder, settings)
         return f"tags|{artist}|{tags.album.casefold()}"
-    return f"dir|{folder}"
+    return f"dir|{uri_of(folder, settings)}"
 
 
 def _common[T](values: Iterable[T | None]) -> T | None:
@@ -659,23 +690,28 @@ def _cover_file(directory: Path, files: Iterable[Path]) -> Path | None:
     return images[0] if len(images) == 1 else None
 
 
-def _cover(album: _Album) -> IncomingCover | None:
+def _cover(album: _Album, settings: Settings) -> IncomingCover | None:
     """``_cover_file``, else the first embedded picture."""
     if (path := _cover_file(album.directory, (file.path for file in album.files))) is not None:
-        return FileCover(path=str(path))
+        return FileCover(path=uri_of(path, settings))
     for file in album.files:
         if file.cover is not None:
-            return EmbeddedCover(medium_key=str(file.path))
+            return EmbeddedCover(medium_key=uri_of(file.path, settings))
     return None
 
 
-def _imported_albums(session: Session, root: Path) -> dict[Path, tuple[list[Path], set[uuid.UUID]]]:
-    """The files below ``root`` that are file sources, by album folder: the files that
-    still exist, and the recordings they play (themselves, or as slices of a cue sheet)."""
+def _imported_albums(
+    session: Session, settings: Settings, root_uri: str
+) -> dict[Path, tuple[list[Path], set[uuid.UUID]]]:
+    """The files below the directory ``root_uri`` that are file sources, by album folder:
+    the files that still exist, and the recordings they play (themselves, or as slices of
+    a cue sheet)."""
+    root = confined_path(root_uri, settings)
+    prefix = root_uri if root_uri.endswith("/") else f"{root_uri}/"
     sources = session.exec(
         select(Source).where(
             Source.kind == SourceKind.file,
-            col(Source.uri).startswith(f"{root}/", autoescape=True),
+            col(Source.uri).startswith(prefix, autoescape=True),
         )
     ).all()
     slices = session.exec(
@@ -690,7 +726,7 @@ def _imported_albums(session: Session, root: Path) -> dict[Path, tuple[list[Path
             sliced[parent_id].add(recording_id)
     albums: dict[Path, tuple[list[Path], set[uuid.UUID]]] = {}
     for source in sorted(sources, key=lambda source: source.uri or ""):
-        path = Path(source.uri or "")
+        path = local_path(source.uri or "", settings)
         files, recordings = albums.setdefault(album_folder(path, root), ([], set()))
         if path.is_file():
             files.append(path)
@@ -701,13 +737,13 @@ def _imported_albums(session: Session, root: Path) -> dict[Path, tuple[list[Path
 
 
 def _unlinked_albums(
-    session: Session, root: Path
+    session: Session, settings: Settings, root_uri: str
 ) -> dict[uuid.UUID, tuple[ReleaseGroup, list[Source]]]:
-    """Albums imported from below ``root`` without a MusicBrainz release, with the file
-    sources (their slices loaded) of their album folder; only folders whose files all
-    still exist."""
+    """Albums imported from below the directory ``root_uri`` without a MusicBrainz
+    release, with the file sources (their slices loaded) of their album folder; only
+    folders whose files all still exist."""
     albums: dict[uuid.UUID, tuple[ReleaseGroup, list[Source]]] = {}
-    for files, recordings in _imported_albums(session, root).values():
+    for files, recordings in _imported_albums(session, settings, root_uri).values():
         release_group = _album_release_group(session, recordings)
         if release_group is None or release_group.release_mbid is not None:
             continue
@@ -715,7 +751,10 @@ def _unlinked_albums(
             continue  # files of one album in two folders: not one album folder
         sources = session.exec(
             select(Source)
-            .where(Source.kind == SourceKind.file, col(Source.uri).in_([str(f) for f in files]))
+            .where(
+                Source.kind == SourceKind.file,
+                col(Source.uri).in_([uri_of(f, settings) for f in files]),
+            )
             .order_by(col(Source.uri))
         ).all()
         if sources and len(sources) == len(files):
@@ -724,7 +763,7 @@ def _unlinked_albums(
 
 
 def _played_recordings(sources: Iterable[Source]) -> dict[tuple[str, int], uuid.UUID]:
-    """(file path, start ms) -> the recording played there: by a whole file (start 0),
+    """(file URI, start ms) -> the recording played there: by a whole file (start 0),
     or by a slice of it."""
     played: dict[tuple[str, int], uuid.UUID] = {}
     for source in sources:

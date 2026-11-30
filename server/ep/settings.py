@@ -1,35 +1,81 @@
+"""Settings: environment variables prefixed with ``EP_``, over the settings file named by
+``EP_CONFIG`` (TOML, same names without the prefix), over the defaults.
+
+The repositories (``ep.repositories``) are a table per repository in the file::
+
+    [repositories.library]
+    path = "/library"
+    managed = true
+
+    [repositories.music]
+    path = "/watch/Library"
+    watched = true
+
+or JSON in ``EP_REPOSITORIES`` (``{"library": {"path": "/library", "managed": true}}``),
+which is merged with the file's repositories by name.
+"""
+
+import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
 
-from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, model_validator
+from pydantic_settings import (
+    BaseSettings,
+    PydanticBaseSettingsSource,
+    SettingsConfigDict,
+    TomlConfigSettingsSource,
+)
+
+from ep.repositories import Repository, check_repositories
 
 
-def _default_media_roots(data: dict[str, Any]) -> list[Path]:
-    return [data["library_dir"], Path("/watch")]
+def _default_repositories() -> dict[str, Repository]:
+    return {"library": Repository(path=Path("/library"), managed=True)}
 
 
 class Settings(BaseSettings):
-    """Configuration from environment variables prefixed with ``EP_``."""
-
     model_config = SettingsConfigDict(env_prefix="EP_")
 
     database_url: str = "postgresql+psycopg://ep:ep@localhost:5432/ep"
-    # Managed library: EP downloads into here (read-write).
-    library_dir: Path = Path("/library")
-    # Directories file sources may point into (``ep.media_roots``); JSON list in the
-    # environment. Default: the managed library and the parent of the watched mounts.
-    media_roots: list[Path] = Field(default_factory=_default_media_roots)
-    # Watcher (``ep.jobs.watcher``): seconds between polls of the watched directories
-    # (watchfiles in polling mode), quiet time before a changed folder is imported, and
-    # seconds between full rescans.
+    # Where EP's files are: name -> repository (``ep.repositories``). Exactly one is
+    # managed (read-write: downloads, covers); the others are only read.
+    repositories: dict[str, Repository] = Field(default_factory=_default_repositories)
     # Run the import worker and the watcher (``ep.jobs.worker``) inside the API process,
     # for development: one ``uvicorn --reload`` restarts everything.
     run_worker: bool = False
+    # Watcher (``ep.jobs.watcher``): seconds between polls of the watched repositories
+    # (watchfiles in polling mode), quiet time before a changed folder is imported, and
+    # seconds between full rescans.
     watch_poll_seconds: float = 30.0
     watch_settle_seconds: float = 60.0
     watch_rescan_seconds: float = 900.0
+
+    @model_validator(mode="after")
+    def _check_repositories(self) -> Settings:
+        check_repositories(self.repositories)
+        return self
+
+    @property
+    def library_dir(self) -> Path:
+        """The managed repository's directory."""
+        return next(r.path for r in self.repositories.values() if r.managed)
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        sources = [init_settings, env_settings]
+        if config := os.environ.get("EP_CONFIG"):
+            if not Path(config).is_file():
+                raise FileNotFoundError(f"EP_CONFIG: no such file: {config}")
+            sources.append(TomlConfigSettingsSource(settings_cls, toml_file=config))
+        return tuple(sources)
 
 
 @lru_cache

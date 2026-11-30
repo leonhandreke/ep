@@ -251,14 +251,14 @@ class ReleaseGroupRead(Read):
     barcode: str | None
     # It has a note (``GET /notes/...``).
     has_note: bool
-    cover_path: str | None = Field(exclude=True)
+    cover_uri: str | None = Field(exclude=True)
 
     @computed_field
     @property
     def cover_url(self) -> str | None:
         """Path of the cover image (``GET /covers/release-group/{id}``, with a version
         that changes with the image), if there is one."""
-        return covers.image_url("release-group", self.id, self.cover_path)
+        return covers.image_url("release-group", self.id, self.cover_uri)
 
     @computed_field
     @property
@@ -487,13 +487,13 @@ class RadioShowRead(Read):
     slug: str
     name: str
     description: str
-    image_path: str | None = Field(exclude=True)
+    image_uri: str | None = Field(exclude=True)
 
     @computed_field
     @property
     def image_url(self) -> str | None:
         """Path of the show's image (``GET /covers/radio-show/{id}``, versioned), if any."""
-        return covers.image_url("radio-show", self.id, self.image_path)
+        return covers.image_url("radio-show", self.id, self.image_uri)
 
     @computed_field
     @property
@@ -526,14 +526,14 @@ class RadioEpisodeRead(Read):
     url: str
     # The episode's audio file (a ``file`` source); null if it was not downloaded.
     source_id: uuid.UUID | None
-    image_path: str | None = Field(exclude=True)
+    image_uri: str | None = Field(exclude=True)
 
     @computed_field
     @property
     def image_url(self) -> str | None:
         """Path of the episode's image (``GET /covers/radio-episode/{id}``, versioned), if
         any."""
-        return covers.image_url("radio-episode", self.id, self.image_path)
+        return covers.image_url("radio-episode", self.id, self.image_uri)
 
     @computed_field
     @property
@@ -731,7 +731,8 @@ class RecordingSourceCreate(BaseModel):
     """A source of the recording named in the path."""
 
     kind: SourceKind
-    # Absolute path for file (must exist), URL/URI for remote kinds, omitted for slice.
+    # ``ep://`` URI for file (``ep.repositories``; must exist), URL/URI for remote kinds,
+    # omitted for slice.
     uri: NonEmptyStr | None = None
     parent_id: uuid.UUID | None = None
     # Slice only: range within the parent. No end: to the end of the parent.
@@ -809,7 +810,9 @@ class FileRead(BaseModel):
     """The file a source plays from."""
 
     source_id: uuid.UUID
-    path: str
+    # Its ``ep://`` URI: the repository it is in and its path there.
+    uri: str
+    # False if it is not there, or its repository is not configured.
     exists: bool
     media_type: str
     codec: str | None
@@ -826,10 +829,10 @@ class SourceImportRead(Read):
     """The import job that added a source's file (``GET /imports/{id}`` has the rest)."""
 
     kind: ImportKind
-    # A directory path for ``folder``; the page URL for the other kinds.
+    # The directory's ``ep://`` URI for ``folder``; the page URL for the other kinds.
     input: str
-    # The watched directory whose watcher queued it; null if queued by hand.
-    watch_dir_id: uuid.UUID | None
+    # The repository whose watcher (or scan) queued it; null if queued by hand.
+    repository: str | None
     state: JobState
 
 
@@ -1099,7 +1102,7 @@ class MusicBrainzImport(BaseModel):
 
 class ImportCreate(BaseModel):
     kind: ImportKind
-    # ``folder``: an absolute directory path under the media roots; ``bandcamp``: an
+    # ``folder``: a directory's ``ep://`` URI (``GET /repositories``); ``bandcamp``: an
     # album or track page URL; ``youtube``: a video or playlist URL; ``nts``: an episode
     # page URL.
     input: NonEmptyStr
@@ -1186,8 +1189,8 @@ class ImportJobSummary(Read):
     input: str
     # URL inputs: what the link is.
     link_kind: LinkKind | None
-    # The watched directory whose watcher queued it; null if queued by hand.
-    watch_dir_id: uuid.UUID | None
+    # The repository whose watcher (or scan) queued it; null if queued by hand.
+    repository: str | None
     state: JobState
     progress: ProgressRead
     error: str | None
@@ -1222,7 +1225,7 @@ class ImportsSummaryRead(BaseModel):
     failed: int
     # Progress of the running job (``ProgressRead.fraction``); null if none runs.
     running_fraction: float | None
-    # Enabled watched directories.
+    # Watched repositories.
     watching: int
     # The latest change to any job: poll this, and reload the job list when it moves.
     changed_at: Timestamp | None
@@ -1253,51 +1256,41 @@ class ReviewRequest(BaseModel):
     answers: Annotated[list[IssueAnswer], Field(min_length=1)]
 
 
-# Watched directories
+# Repositories
 
 
-class WatchDirCreate(BaseModel):
-    # Absolute directory path under the media roots, e.g. /watch/Library.
-    path: NonEmptyStr
-    enabled: bool = True
-
-
-class WatchDirUpdate(BaseModel):
-    """Changes (PATCH): omitted fields stay as they are; ``null`` clears a nullable field."""
-
-    enabled: bool | MISSING = MISSING
-
-
-class WatchDirStatus(StrEnum):
-    # Not watched (disabled).
-    paused = "paused"
-    # An import of a folder in it is queued or running.
+class RepositoryStatus(StrEnum):
+    # An import of a folder in it, queued by its watcher or a scan, is queued or running.
     importing = "importing"
     idle = "idle"
 
 
-class WatchDirRead(Read):
-    path: str
-    enabled: bool
-    # Folders that last changed before this are imported only by an explicit scan.
-    baseline_at: Timestamp
-    status: WatchDirStatus
-    # When its watcher last queued an import.
+class RepositoryRead(BaseModel):
+    """A configured repository (``ep.repositories``)."""
+
+    name: str
+    # The repository's own URI (``ep://<name>/``): what its files' URIs start with, and
+    # a folder import's input for all of it.
+    uri: str
+    # EP downloads into it (exactly one is managed).
+    managed: bool
+    # The watcher imports new album folders in it.
+    watched: bool
+    # Folders that last changed before this are imported only by an explicit scan; null
+    # until the watcher first watched it.
+    baseline_at: Timestamp | None
+    status: RepositoryStatus
+    # When its watcher (or a scan) last queued an import.
     last_import_at: Timestamp | None
 
 
-class WatchDirScan(BaseModel):
-    # A directory inside the watch dir to limit the scan to;
+class RepositoryScan(BaseModel):
+    # The ``ep://`` URI of a directory inside the repository to limit the scan to;
     # omitted: all of it.
-    path: NonEmptyStr | None = None
+    uri: NonEmptyStr | None = None
 
 
 # The server
-
-
-class ServerPathRead(BaseModel):
-    # As the server sees it.
-    path: str
 
 
 class LibraryCountsRead(BaseModel):
@@ -1314,10 +1307,6 @@ class LibraryCountsRead(BaseModel):
 class ServerRead(BaseModel):
     version: str
     counts: LibraryCountsRead
-    # The managed library (``EP_LIBRARY_DIR``).
-    library_dir: ServerPathRead
-    # The directories file sources and imports may point into (``EP_MEDIA_ROOTS``).
-    media_roots: list[ServerPathRead]
 
 
 # Links to other services

@@ -6,7 +6,7 @@ stops at ``needs_review`` with typed issues. The client answers them by issue id
 from the start (keeping the answers), ``dismiss`` takes it out of the inbox.
 
 Job summaries carry ``title`` and ``subtitle`` (what is imported and its credit or show),
-``cover_url``, ``link_kind``, ``watch_dir_id``, ``first_issue`` (id,
+``cover_url``, ``link_kind``, ``repository``, ``first_issue`` (id,
 kind, message; a blocking one first), ``counts`` (tracks; failures a retry tries again),
 ``created`` (rows the last apply created), ``existing`` (a release conflict's release
 group), ``waiting_for`` (the job ahead in the queue) and ``progress`` with the
@@ -16,7 +16,7 @@ running download counted partly: ``import_job.progress_item``).
 ``GET /imports?attention=true`` lists the jobs that wait for the user (``needs_review``,
 ``failed``: ``ep.importers.framework.ATTENTION``), ``attention=false`` the others.
 ``GET /imports/summary`` is the cheap poll (counts per state, running fraction, watched
-dirs, ``changed_at``). ``POST /imports/{id}/cancel`` stops a queued or running job (the
+repositories, ``changed_at``). ``POST /imports/{id}/cancel`` stops a queued or running job (the
 worker checks on every commit of the job's progress, killing a running download; an
 ``applying`` job finishes): it becomes ``dismissed``. ``GET /imports/{id}/stream?
 track_key=`` serves an incoming track's file, to preview it in review (once the file is
@@ -25,7 +25,6 @@ row of that type (``pick_candidate``), not only a candidate.
 """
 
 import uuid
-from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -53,7 +52,6 @@ from ep.importers.framework import (
     REVIEWABLE,
     answer_fits,
     discard_work,
-    job_work_dir,
     record_answers,
     requeue,
 )
@@ -63,11 +61,11 @@ from ep.importers.proposal import (
     Proposal,
 )
 from ep.jobs.queue import create_import, enqueue_import
-from ep.media_roots import is_within_media_roots
 from ep.metadata import bandcamp, nts
 from ep.metadata.ytdlp import youtube_url
-from ep.models import ImportJob, ImportKind, JobState, WatchDir
+from ep.models import ImportJob, ImportKind, JobState
 from ep.probe import media_type_of_path
+from ep.repositories import InvalidUri, NotInRepository, confined_path
 
 router = APIRouter(prefix="/imports", tags=["imports"])
 
@@ -98,13 +96,15 @@ def check_url_input(kind: ImportKind, url: str, loc: tuple[str, ...]) -> str:
 def create_import_job(
     body: ImportCreate, session: SessionDep, settings: SettingsDep
 ) -> ImportJobRead:
-    """Queue an import. ``folder``: a directory under the media roots, imported in place.
+    """Queue an import. ``folder``: a directory in a repository (its ``ep://`` URI),
+    imported in place.
     ``bandcamp``: an album or track page; ``youtube``: a video (with chapters: a
     single-file album) or a playlist (one release group); ``nts``: an NTS episode page
     (the episode with its tracklist matched against the library); downloaded into the
-    managed library. URLs are stored canonical (tracking parameters dropped)."""
+    managed repository. URLs are stored canonical (tracking parameters dropped)."""
     if body.kind is ImportKind.folder:
-        job_input = str(check_folder_input(body.input, settings, ("input",)))
+        check_folder_input(body.input, settings, ("input",))
+        job_input = body.input
     else:
         job_input = check_url_input(body.kind, body.input, ("input",))
     job = create_import(session, body.kind, job_input)
@@ -113,9 +113,9 @@ def create_import_job(
 
 
 @router.get("/summary")
-def get_imports_summary(session: SessionDep) -> ImportsSummaryRead:
+def get_imports_summary(session: SessionDep, settings: SettingsDep) -> ImportsSummaryRead:
     """How many jobs are in each active state, how far the running one is, how many
-    directories are watched, and when any job last changed: cheap to poll (an aggregate);
+    repositories are watched, and when any job last changed: cheap to poll (an aggregate);
     reload ``GET /imports`` when ``changed_at`` moves."""
     counts = {
         state: func.count(col(ImportJob.id)).filter(col(ImportJob.state) == state)
@@ -124,7 +124,6 @@ def get_imports_summary(session: SessionDep) -> ImportsSummaryRead:
     running = func.count(col(ImportJob.id)).filter(
         col(ImportJob.state).in_((JobState.running, JobState.applying))
     )
-    watching = select(func.count(col(WatchDir.id))).where(col(WatchDir.enabled)).scalar_subquery()
     row = (
         session.connection()
         .execute(
@@ -134,12 +133,11 @@ def get_imports_summary(session: SessionDep) -> ImportsSummaryRead:
                 counts[JobState.needs_review],
                 counts[JobState.failed],
                 func.max(ImportJob.updated_at),
-                watching,
             )
         )
         .one()
     )
-    queued, n_running, needs_review, failed, changed_at, n_watching = row
+    queued, n_running, needs_review, failed, changed_at = row
     fraction = None
     if n_running:
         job = session.exec(
@@ -155,7 +153,7 @@ def get_imports_summary(session: SessionDep) -> ImportsSummaryRead:
         needs_review=needs_review,
         failed=failed,
         running_fraction=fraction,
-        watching=n_watching,
+        watching=sum(repository.watched for repository in settings.repositories.values()),
         changed_at=changed_at,
     )
 
@@ -320,8 +318,10 @@ def stream_import_track(
     medium = next((m for m in proposal.media if m.key == track.medium_key), None)
     if medium is None or medium.path is None or medium.download:
         raise HTTPException(status.HTTP_409_CONFLICT, "the track's audio is not available")
-    path = Path(medium.path)
-    allowed = [*settings.media_roots, job_work_dir(settings.library_dir, job.id)]
-    if not is_within_media_roots(path, allowed) or not path.is_file():
+    try:
+        path = confined_path(medium.path, settings)
+    except InvalidUri, NotInRepository:
+        path = None
+    if path is None or not path.is_file():
         raise HTTPException(status.HTTP_409_CONFLICT, "the track's audio is not available")
     return FileResponse(path, media_type=medium.media_type or media_type_of_path(path))

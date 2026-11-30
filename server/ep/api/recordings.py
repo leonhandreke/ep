@@ -76,6 +76,7 @@ from ep.playback import (
     LINK_KINDS,
     Playback,
     Resolved,
+    file_exists,
     playabilities,
     resolve_where_flagged,
     try_resolve,
@@ -100,7 +101,7 @@ def create_recording(body: RecordingCreate, session: SessionDep) -> RecordingRea
 
 
 @router.get("/{id}", responses=NOT_FOUND)
-def get_recording(id: uuid.UUID, session: SessionDep) -> RecordingDetail:
+def get_recording(id: uuid.UUID, session: SessionDep, settings: SettingsDep) -> RecordingDetail:
     """A recording with the tracks (and their release groups) it appears as.
 
     Tracks by release group (oldest first, as on an artist), then disc and position.
@@ -124,7 +125,7 @@ def get_recording(id: uuid.UUID, session: SessionDep) -> RecordingDetail:
         .one_or_none()
     )
     recording = found_or_404(recording, Recording, id)
-    playability = playabilities(session, [recording])[recording.id]
+    playability = playabilities(session, [recording], settings)[recording.id]
     return RecordingDetail.from_row(recording, playability=playability_read(playability))
 
 
@@ -231,7 +232,7 @@ def _recording_source_reads(
     session: Session, recording: Recording, settings: Settings
 ) -> list[RecordingSourceRead]:
     resolved = resolve_where_flagged(session, col(Source.recording_id) == recording.id)
-    playing = playabilities(session, [recording])[recording.id].playback
+    playing = playabilities(session, [recording], settings)[recording.id].playback
     episode_tracks = _episode_tracks(
         session, [r.radio.episode_track_id for r in resolved if r.radio]
     )
@@ -271,7 +272,7 @@ def _import_jobs(
             col(ImportJob.updated_at),
             col(ImportJob.kind),
             col(ImportJob.input),
-            col(ImportJob.watch_dir_id),
+            col(ImportJob.repository),
             col(ImportJob.state),
         ).where(col(ImportJob.id).in_(ids))
     )
@@ -282,10 +283,10 @@ def _import_jobs(
             updated_at=updated_at,
             kind=kind,
             input=input,
-            watch_dir_id=watch_dir_id,
+            repository=repository,
             state=state,
         )
-        for id, created_at, updated_at, kind, input, watch_dir_id, state in rows
+        for id, created_at, updated_at, kind, input, repository, state in rows
     }
 
 
@@ -319,8 +320,8 @@ def _recording_source_read(
         if node is not None:
             file = FileRead(
                 source_id=node.id,
-                path=str(playback.path),
-                exists=playback.path.is_file(),
+                uri=playback.uri,
+                exists=file_exists(playback, settings),
                 media_type=playback.media_type,
                 codec=node.codec,
                 sample_rate=node.sample_rate,

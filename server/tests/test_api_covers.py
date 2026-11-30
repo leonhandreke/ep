@@ -14,7 +14,7 @@ def test_upload_get_replace_and_delete_cover(client: TestClient, library_dir: Pa
     id = release_group["id"]
     url = f"/covers/release-group/{id}"
     assert release_group["cover_url"] is None
-    assert "cover_path" not in release_group
+    assert "cover_uri" not in release_group
     assert client.get(url).status_code == 404
 
     response = client.put(url, content=PNG, headers={"Content-Type": "image/png"})

@@ -1,7 +1,8 @@
-"""What a client shows about the server: version, library counts, directories.
+"""What a client shows about the server: version, library counts.
 
 ``GET /server``: version, library counts (artists shown by default and radio-only ones,
-release groups, recordings, tracks, shows, episodes), the library dir and media roots.
+release groups, recordings, tracks, shows, episodes). The repositories are
+``GET /repositories``.
 """
 
 from importlib.metadata import version
@@ -11,8 +12,8 @@ from sqlalchemy import ScalarSelect
 from sqlalchemy import select as sa_select
 from sqlmodel import col, func
 
-from ep.api.deps import SessionDep, SettingsDep
-from ep.api.schemas import LibraryCountsRead, ServerPathRead, ServerRead
+from ep.api.deps import SessionDep
+from ep.api.schemas import LibraryCountsRead, ServerRead
 from ep.models import Artist, Base, RadioEpisode, RadioShow, Recording, ReleaseGroup, Track
 from ep.radio import radio_only_artist
 
@@ -20,10 +21,10 @@ router = APIRouter(tags=["server"])
 
 
 @router.get("/server")
-def get_server(session: SessionDep, settings: SettingsDep) -> ServerRead:
+def get_server(session: SessionDep) -> ServerRead:
     """The server's version, how much the library holds (artists shown by default and
     those known only from radio, release groups, recordings, tracks, radio shows and
-    episodes; one query) and its directories."""
+    episodes; one query)."""
 
     def count(model: type[Base]) -> ScalarSelect[int]:
         return sa_select(func.count()).select_from(model).scalar_subquery()
@@ -46,9 +47,6 @@ def get_server(session: SessionDep, settings: SettingsDep) -> ServerRead:
     )
     artists, radio_only_artists, release_groups, recordings, tracks, shows, episodes = row
 
-    def path(value: object) -> ServerPathRead:
-        return ServerPathRead(path=str(value))
-
     return ServerRead(
         version=version("ep"),
         counts=LibraryCountsRead(
@@ -60,6 +58,4 @@ def get_server(session: SessionDep, settings: SettingsDep) -> ServerRead:
             radio_shows=shows,
             radio_episodes=episodes,
         ),
-        library_dir=path(settings.library_dir),
-        media_roots=[path(root) for root in settings.media_roots],
     )

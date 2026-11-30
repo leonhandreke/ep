@@ -37,7 +37,7 @@ def _download(ctx: JobContext, importer: Importer, proposal: Proposal) -> None:
     for release in proposal.releases:
         if isinstance(release.cover, UrlCover) and release.target.kind is not TargetKind.skip:
             path = fetch_image(ctx, importer, release.cover.url)
-            release.cover = FileCover(path=str(path)) if path else None
+            release.cover = FileCover(path=ctx.uri_of(path)) if path else None
     if not pending:
         return
     ctx.stage(JobStage.download, len(pending))
@@ -99,10 +99,17 @@ def fetch_image(ctx: JobContext, importer: Importer, url: str) -> Path | None:
 
 
 def fetch_incoming_image(ctx: JobContext, importer: Importer, image: IncomingImage) -> None:
-    """Fetch an ``IncomingImage`` (if not fetched yet) and set its ``path``."""
-    if image.path is None or not Path(image.path).is_file():
+    """Fetch an ``IncomingImage`` (if not fetched yet) and set its ``path`` (a URI)."""
+    if image.path is None or not _is_file(ctx, image.path):
         path = fetch_image(ctx, importer, image.url)
-        image.path = str(path) if path else None
+        image.path = ctx.uri_of(path) if path else None
+
+
+def _is_file(ctx: JobContext, uri: str) -> bool:
+    try:
+        return ctx.local_path(uri).is_file()
+    except ValueError:  # InvalidUri, NotInRepository
+        return False
 
 
 def _medium_dir(ctx: JobContext, medium: IncomingMedium) -> Path:
@@ -131,7 +138,7 @@ def _download_medium(ctx: JobContext, importer: Importer, medium: IncomingMedium
     except (ProbeError, OSError) as e:
         done.unlink(missing_ok=True)  # download it again on retry
         raise DownloadError(f"the downloaded file cannot be read as audio: {e}") from e
-    medium.path, medium.download, medium.managed = str(done), False, True
+    medium.path, medium.download, medium.managed = ctx.uri_of(done), False, True
     for name, value in result.audio_facts().items():
         setattr(medium, name, value)
     medium.sha256 = sha256
@@ -147,7 +154,7 @@ def _already_downloaded(ctx: JobContext, medium: IncomingMedium) -> str | None:
     files = ctx.session.exec(
         select(Source.uri).where(Source.kind == SourceKind.file, col(Source.parent_id).in_(origins))
     ).all()
-    return next((uri for uri in files if uri and Path(uri).is_file()), None)
+    return next((uri for uri in files if uri and _is_file(ctx, uri)), None)
 
 
 def _medium_label(medium: IncomingMedium) -> str:

@@ -1,7 +1,6 @@
 """NTS import end to end: the saved API responses, fake downloads and radio rows."""
 
 import uuid
-from pathlib import Path
 from typing import Any
 
 import httpx2
@@ -19,6 +18,7 @@ from ep.models import (
     Source,
     SourceKind,
 )
+from ep.repositories import local_path
 from ep.settings import Settings
 from tests.fakes import (
     NTS_EPISODE,
@@ -69,17 +69,17 @@ def test_import_episode(
     show = session.exec(select(RadioShow)).one()
     assert (show.station, show.slug, show.name) == ("nts", "early-bird-show-w-pam", show.name)
     assert show.name == "The Early Bird Show w/ PAM"
-    assert show.image_path and Path(show.image_path).is_file()
+    assert show.image_uri and local_path(show.image_uri, settings).is_file()
     episode = session.exec(select(RadioEpisode)).one()
     assert episode.url == NTS_EPISODE and episode.show_id == show.id
     assert episode.name == "The Early Bird Show w/ PAM & Alice"
     assert episode.broadcast_at and episode.broadcast_at.isoformat() == "2026-11-12T07:00:00+00:00"
-    assert episode.image_path and Path(episode.image_path).is_file()
+    assert episode.image_uri and local_path(episode.image_uri, settings).is_file()
 
     # Sources: nts (the episode page) -> soundcloud -> file -> a slice per timed entry.
     file = session.get_one(Source, episode.source_id)
     assert file.kind is SourceKind.file and file.managed and file.recording_id is None
-    path = Path(file.uri or "")
+    path = local_path(file.uri or "", settings)
     assert path == settings.library_dir / "_radio" / "NTS" / "The Early Bird Show w_ PAM" / (
         "2026-11-12 The Early Bird Show w_ PAM & Alice.opus"
     )

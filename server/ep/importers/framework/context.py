@@ -35,6 +35,7 @@ from ep.models import (
     Source,
 )
 from ep.models.base import utcnow
+from ep.repositories import confined_path, uri_of
 from ep.settings import Settings
 
 
@@ -95,6 +96,15 @@ class JobContext:
     @property
     def work_dir(self) -> Path:
         return job_work_dir(self.settings.library_dir, self.job.id)
+
+    def uri_of(self, path: Path) -> str:
+        """The ``ep://`` URI of a file in a repository (NotInRepository otherwise)."""
+        return uri_of(path, self.settings)
+
+    def local_path(self, uri: str) -> Path:
+        """The file of a URI, confined to its repository (``ep.repositories``: InvalidUri,
+        NotInRepository)."""
+        return confined_path(uri, self.settings)
 
     def save(self) -> None:
         """Commit the job's log and progress (not while applying); raise

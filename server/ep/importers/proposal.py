@@ -19,8 +19,8 @@ An open issue holds up the whole job (it stops at ``needs_review``) unless it is
 apply without those tracks; it then stays in ``needs_review`` until they are answered,
 and running it again with the answers adds them.
 
-Each incoming item has a stable ``key`` (built from what was imported, e.g. the file
-path), so that an issue keeps its id when the job runs again, and an answer given in
+Each incoming item has a stable ``key`` (built from what was imported, e.g. the file's
+URI), so that an issue keeps its id when the job runs again, and an answer given in
 review still applies.
 
 Where an item goes (``Target``) and where a cover comes from (``IncomingCover``) are
@@ -142,7 +142,8 @@ class IncomingMedium(Model):
     """
 
     key: str
-    # Absolute path as the server sees it; null while a download is pending.
+    # The file's ``ep://`` URI (``ep.repositories``; a download is in the managed
+    # repository's work directory until applied); null while a download is pending.
     path: str | None
     # True if EP downloaded it into the managed library (``source.managed``).
     managed: bool = False
@@ -187,6 +188,7 @@ class FileCover(Model):
     """An image file, e.g. cover.jpg next to the audio files."""
 
     kind: Literal[CoverKind.file] = CoverKind.file
+    # Its ``ep://`` URI.
     path: str
 
 
@@ -376,7 +378,8 @@ def issue_id(kind: IssueKind, subject_key: str) -> str:
 
 class IncomingImage(Model):
     url: str
-    # The image fetched into the job's work directory; null if it could not be fetched.
+    # The image fetched into the job's work directory (its ``ep://`` URI); null if it
+    # could not be fetched.
     path: str | None = None
 
 

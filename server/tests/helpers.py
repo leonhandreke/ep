@@ -5,12 +5,15 @@ import re
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from ep.models import RadioEpisode, RadioEpisodeTrack, RadioShow, RadioStation, Source, SourceKind
+from ep.repositories import uri_of
+from ep.settings import get_settings
 
 
 def post(client: TestClient, path: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -66,17 +69,17 @@ def make_track(
 
 def radio_episode(
     session: Session,
-    audio_file: Path,
+    audio_file: str,
     entries: list[tuple[str, str, uuid.UUID | None, int | None, int | None]],
     slug: str = "night",
 ) -> list[RadioEpisodeTrack]:
-    """An episode with an audio file and one entry per (artist, title, recording, start,
+    """An episode with an audio file (its URI) and one entry per (artist, title, recording, start,
     end), each with its slice (a recording's slice is a source of it; none without a
     start: no time given). Episodes of one file share its source."""
     show = RadioShow(station=RadioStation.nts, slug=f"show-{slug}", name="Late Night Tapes")
     file = session.exec(
-        select(Source).where(Source.kind == SourceKind.file, Source.uri == str(audio_file))
-    ).first() or Source(kind=SourceKind.file, uri=str(audio_file))
+        select(Source).where(Source.kind == SourceKind.file, Source.uri == audio_file)
+    ).first() or Source(kind=SourceKind.file, uri=audio_file)
     episode = RadioEpisode(
         show_id=show.id,
         slug=slug,
@@ -118,7 +121,17 @@ TIMESTAMP = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$")
 
 
 def make_source(client: TestClient, kind: str, **fields: Any) -> dict[str, Any]:
+    """A source; a file's ``uri`` may be given as a path in one of the test's
+    repositories (made its ``ep://`` URI)."""
+    if kind == "file" and str(fields.get("uri", "")).startswith("/"):
+        fields["uri"] = file_uri(client, fields["uri"])
     return post(client, "/sources", {"kind": kind, **fields})
+
+
+def file_uri(client: TestClient, path: str | Path) -> str:
+    """The ``ep://`` URI of a path in one of the repositories of the client's settings."""
+    settings = cast(FastAPI, client.app).dependency_overrides[get_settings]()
+    return uri_of(Path(path), settings)
 
 
 def make_episode_track(

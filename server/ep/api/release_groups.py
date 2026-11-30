@@ -45,6 +45,7 @@ from ep.models import EntityType, ReleaseGroup, Track, rel
 from ep.notes.store import delete_annotations
 from ep.playback import PlayState, playabilities
 from ep.service_links import release_group_links
+from ep.settings import Settings
 
 router = APIRouter(prefix="/release-groups", tags=["release groups"])
 
@@ -61,7 +62,9 @@ def create_release_group(body: ReleaseGroupCreate, session: SessionDep) -> Relea
 
 
 @router.get("/{id}", responses=NOT_FOUND)
-def get_release_group(id: uuid.UUID, session: SessionDep) -> ReleaseGroupDetail:
+def get_release_group(
+    id: uuid.UUID, session: SessionDep, settings: SettingsDep
+) -> ReleaseGroupDetail:
     """A release group with what its tracks add up to: their number, discs, total
     length, how many are in each play state, and the kinds of link the link-only ones
     have."""
@@ -75,7 +78,7 @@ def get_release_group(id: uuid.UUID, session: SessionDep) -> ReleaseGroupDetail:
     ).one_or_none()
     release_group = found_or_404(release_group, ReleaseGroup, id)
     tracks = release_group.tracks
-    found = playabilities(session, {t.recording.id: t.recording for t in tracks}.values())
+    found = playabilities(session, {t.recording.id: t.recording for t in tracks}.values(), settings)
     states = Counter(found[t.recording_id].state for t in tracks)
     link_kinds = {
         link.kind
@@ -110,35 +113,39 @@ def update_release_group(
 def delete_release_group(id: uuid.UUID, session: SessionDep, settings: SettingsDep) -> None:
     """Delete a release group, its tracks and its cover. The recordings stay."""
     release_group = get_or_404(session, ReleaseGroup, id)
-    credit, cover_path = release_group.artist_credit, release_group.cover_path
+    credit, cover_uri = release_group.artist_credit, release_group.cover_uri
     delete_external_ids(session, EntityType.release_group, id)
     delete_annotations(session, EntityType.release_group, id)
     session.delete(release_group)
     delete_artist_credit_if_unused(session, credit)
     session.commit()
-    if cover_path:
-        remove_cover_file(cover_path, settings.library_dir)
+    if cover_uri:
+        remove_cover_file(cover_uri, settings)
 
 
 @router.get("/{id}/tracks", responses=NOT_FOUND | PAGED)
-def list_release_group_tracks(id: uuid.UUID, session: SessionDep, page: PageDep) -> list[TrackRead]:
+def list_release_group_tracks(
+    id: uuid.UUID, session: SessionDep, settings: SettingsDep, page: PageDep
+) -> list[TrackRead]:
     """Tracks in disc and position order, each with its recording and how to play it."""
     get_or_404(session, ReleaseGroup, id)
-    return _track_reads(session, page.apply(session, _tracks_of(id)))
+    return _track_reads(session, settings, page.apply(session, _tracks_of(id)))
 
 
 def _tracks_of(release_group_id: uuid.UUID) -> SelectOfScalar[Track]:
     return select(Track).where(Track.release_group_id == release_group_id)
 
 
-def _track_reads(session: Session, query: SelectOfScalar[Track]) -> list[TrackRead]:
+def _track_reads(
+    session: Session, settings: Settings, query: SelectOfScalar[Track]
+) -> list[TrackRead]:
     ordered = query.order_by(col(Track.disc), col(Track.position)).options(with_recording)
-    return track_reads(session, session.exec(ordered).all())
+    return track_reads(session, settings, session.exec(ordered).all())
 
 
 @router.put("/{id}/track-order", responses=NOT_FOUND | CONFLICT)
 def set_release_group_track_order(
-    id: uuid.UUID, body: TrackOrderWrite, session: SessionDep
+    id: uuid.UUID, body: TrackOrderWrite, session: SessionDep, settings: SettingsDep
 ) -> list[TrackRead]:
     """Move tracks to new discs and positions in one step (e.g. after dragging rows).
     Lists every track of the release group once; two tracks at one place are a 422.
@@ -159,7 +166,7 @@ def set_release_group_track_order(
     for place in body.tracks:
         tracks[place.id].disc, tracks[place.id].position = place.disc, place.position
     session.commit()
-    return _track_reads(session, _tracks_of(id))
+    return _track_reads(session, settings, _tracks_of(id))
 
 
 add_external_id_routes(router, ReleaseGroup, EntityType.release_group, "")

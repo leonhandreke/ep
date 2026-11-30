@@ -4,10 +4,10 @@ A source may be derived from another (``parent_id``): a downloaded file from a
 YouTube link, a slice (time range) of a whole-album file. Playback walks up to the
 nearest ``file`` source (``ep.playback``).
 
-Kinds: ``file`` (absolute path as the server sees it, e.g. ``/library/...`` or
-``/watch/Library/...``), ``slice`` (parent + ``start_ms``/``end_ms``, relative to the
-parent) or a remote link. Deleting a source row never touches the file; a source with
-derived sources, or a recording with sources, is a 409.
+Kinds: ``file`` (an ``ep://<repository>/<path>`` URI: ``ep.repositories``), ``slice``
+(parent + ``start_ms``/``end_ms``, relative to the parent) or a remote link. Deleting a
+source row never touches the file; a source with derived sources, or a recording with
+sources, is a 409.
 """
 
 import uuid
@@ -39,8 +39,8 @@ class Source(Base, table=True):
     __table_args__ = (sa.UniqueConstraint("kind", "uri"),)
 
     kind: SourceKind = Field(sa_type=enum_column(SourceKind))
-    # Absolute path (as seen by the server) for ``file``; URL or URI for remote kinds;
-    # null for ``slice``.
+    # ``ep://`` URI for ``file`` (``ep.repositories``); URL or URI for remote kinds; null
+    # for ``slice``.
     uri: str | None = None
     # The source this one was obtained from. Indexed: derived sources of a source.
     parent_id: uuid.UUID | None = Field(default=None, foreign_key="source.id", index=True)
@@ -50,7 +50,8 @@ class Source(Base, table=True):
     # The recording this source plays; null for containers (whole-album or episode file).
     # Indexed: a recording's sources (playback).
     recording_id: uuid.UUID | None = Field(default=None, foreign_key="recording.id", index=True)
-    # True if EP downloaded it into the managed library; false for files indexed in place.
+    # True if EP downloaded it into the managed repository; false for files indexed in
+    # place.
     managed: bool = False
     # A ``file``'s container as a media type (``ep.probe.media_type``: audio/mpeg,
     # audio/ogg, audio/webm, ...) and its audio codec as ffprobe names it (mp3, aac,

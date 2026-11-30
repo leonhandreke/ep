@@ -1,5 +1,6 @@
 import shutil
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -7,7 +8,6 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, col
 
-from ep.media_roots import is_within_media_roots
 from ep.models import Source, SourceKind
 from ep.playback import NotPlayable, resolve, resolve_where_flagged
 from ep.settings import Settings
@@ -44,12 +44,12 @@ def test_create_file_source_reads_facts_from_the_file(client: TestClient, audio_
     assert client.get(f"/sources/{source['id']}").json() == source
 
     # Given facts win over probed ones.
-    other = make_source(client, "file", uri=str(audio_dir / "song.mp3"), codec="x", size=1)
+    other = make_source(client, "file", uri="ep://audio/song.mp3", codec="x", size=1)
     assert (other["codec"], other["size"]) == ("x", 1)
 
 
 def test_create_source_validation(client: TestClient, audio_dir: Path) -> None:
-    file = make_source(client, "file", uri=str(audio_dir / "album.flac"))
+    file = make_source(client, "file", uri="ep://audio/album.flac")
 
     def create(**body: Any) -> tuple[int, list[Any] | None]:
         response = client.post("/sources", json=body)
@@ -58,9 +58,9 @@ def test_create_source_validation(client: TestClient, audio_dir: Path) -> None:
         return response.status_code, loc
 
     assert create(kind="file", uri="relative/path.flac") == (422, ["body", "uri"])
-    assert create(kind="file", uri=str(audio_dir / "missing.flac")) == (422, ["body", "uri"])
-    assert create(kind="file", uri=str(audio_dir / "notes.txt")) == (422, ["body", "uri"])
-    assert create(kind="file", uri=str(audio_dir / "album.flac"))[0] == 409  # indexed already
+    assert create(kind="file", uri="ep://audio/missing.flac") == (422, ["body", "uri"])
+    assert create(kind="file", uri="ep://audio/notes.txt") == (422, ["body", "uri"])
+    assert create(kind="file", uri="ep://audio/album.flac")[0] == 409  # indexed already
     assert create(kind="youtube") == (422, ["body", "uri"])
     assert create(kind="youtube", uri="https://y.example/v", start_ms=0) == (
         422,
@@ -104,7 +104,7 @@ def test_slices_resolve_to_the_file_with_absolute_offsets(
     client: TestClient, audio_dir: Path
 ) -> None:
     link = make_source(client, "youtube", uri="https://www.youtube.com/watch?v=x")
-    file = make_source(client, "file", uri=str(audio_dir / "album.flac"), parent_id=link["id"])
+    file = make_source(client, "file", uri="ep://audio/album.flac", parent_id=link["id"])
     side = make_source(client, "slice", parent_id=file["id"], start_ms=1000, end_ms=5000)
     tail = make_source(client, "slice", parent_id=file["id"], start_ms=5000)
     nested = make_source(client, "slice", parent_id=side["id"], start_ms=500, end_ms=1500)
@@ -147,7 +147,7 @@ def test_resolve_guards_against_cycles(session: Session) -> None:
 def test_update_source(client: TestClient, audio_dir: Path) -> None:
     nina = make_artist(client)
     recording = make_recording(client, nina)
-    file = make_source(client, "file", uri=str(audio_dir / "album.flac"))
+    file = make_source(client, "file", uri="ep://audio/album.flac")
     piece = make_source(client, "slice", parent_id=file["id"], start_ms=0, end_ms=1000)
     child = make_source(client, "slice", parent_id=piece["id"], start_ms=0)
     url = f"/sources/{piece['id']}"
@@ -187,7 +187,7 @@ def test_recording_sources_and_track_playback(client: TestClient, audio_dir: Pat
     make_track(client, release_group, first, 1)
     make_track(client, release_group, second, 2)
 
-    album = make_source(client, "file", uri=str(audio_dir / "album.flac"))
+    album = make_source(client, "file", uri="ep://audio/album.flac")
     link = make_source(client, "bandcamp", uri="https://b.example/t", recording_id=first["id"])
     piece = make_source(
         client, "slice", parent_id=album["id"], start_ms=2000, end_ms=4000, recording_id=first["id"]
@@ -298,8 +298,13 @@ def test_stream_missing_file_is_not_found(
     assert client.get(f"/sources/{uuid.uuid4()}/stream").status_code == 404
 
 
-def test_file_sources_must_be_under_the_media_roots(
-    client: TestClient, session: Session, tmp_path: Path, library_dir: Path, audio_dir: Path
+def test_file_sources_must_be_inside_a_repository(
+    client: TestClient,
+    session: Session,
+    tmp_path: Path,
+    library_dir: Path,
+    audio_dir: Path,
+    uri: Callable[[Path], str],
 ) -> None:
     song = audio_dir / "song.mp3"
     outside = tmp_path / "outside.mp3"
@@ -308,54 +313,52 @@ def test_file_sources_must_be_under_the_media_roots(
     escape.symlink_to(outside)
     (library_dir / "linked").symlink_to(audio_dir, target_is_directory=True)
 
-    def create(uri: str | Path) -> int:
-        return client.post("/sources", json={"kind": "file", "uri": str(uri)}).status_code
+    def create(text: str) -> Any:
+        return client.post("/sources", json={"kind": "file", "uri": text})
 
-    for uri in (outside, escape, library_dir / ".." / "outside.mp3", "/etc/hosts"):
-        response = client.post("/sources", json={"kind": "file", "uri": str(uri)})
-        assert response.status_code == 422, uri
+    for text in (
+        str(song),  # a path, not a URI
+        "file:///etc/hosts",
+        "ep://nowhere/song.mp3",  # no such repository
+        "ep://library/../outside.mp3",
+        "ep://audio/song%2Emp3",  # not canonical
+        uri(escape),  # a symlink out of the repository
+    ):
+        response = create(text)
+        assert response.status_code == 422, text
         assert response.json()["detail"][0]["loc"] == ["body", "uri"]
-        assert "media roots" in response.json()["detail"][0]["msg"]
-    assert create(library_dir / "linked" / "song.mp3") == 201  # a symlink into a root is fine
+    # A symlink to another repository's file: that file is named by its own URI.
+    assert create(uri(library_dir / "linked" / "song.mp3")).status_code == 422
+    assert create("ep://audio/song.mp3").status_code == 201
 
     # A file's uri cannot be changed (no "Locate..."), nor a source made a file.
-    file = make_source(client, "file", uri=str(song))
-    response = client.patch(f"/sources/{file['id']}", json={"uri": str(song)})
+    file = make_source(client, "file", uri=uri(audio_dir / "album.flac"))
+    response = client.patch(f"/sources/{file['id']}", json={"uri": file["uri"]})
     assert response.status_code == 200  # the same: no change
-    for uri in (outside, audio_dir / "song.m4a"):
-        response = client.patch(f"/sources/{file['id']}", json={"uri": str(uri)})
+    for text in (str(outside), uri(audio_dir / "song.m4a")):
+        response = client.patch(f"/sources/{file['id']}", json={"uri": text})
         assert response.status_code == 422
         assert response.json()["detail"][0]["loc"] == ["body", "uri"]
     link = make_source(client, "youtube", uri="https://y.example/v")
-    response = client.patch(f"/sources/{link['id']}", json={"kind": "file", "uri": str(song)})
+    response = client.patch(f"/sources/{link['id']}", json={"kind": "file", "uri": uri(song)})
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "kind"]
     assert client.patch(f"/sources/{file['id']}", json={"kind": "youtube"}).status_code == 422
 
-    # Rows that bypassed the API (or roots that changed since) are refused at stream time.
-    for path in (outside, escape):
-        row = Source(kind=SourceKind.file, uri=str(path))
+    # Rows that bypassed the API (or a symlink swapped in since) are refused at stream
+    # time; a repository that is not configured (any more) has no file.
+    for text, code in ((uri(escape), 403), (str(outside), 403), ("ep://gone/a.mp3", 404)):
+        row = Source(kind=SourceKind.file, uri=text)
         session.add(row)
         session.flush()
         piece = make_source(client, "slice", parent_id=str(row.id), start_ms=0)
         for source_id in (row.id, piece["id"]):
-            response = client.get(f"/sources/{source_id}/stream")
-            assert response.status_code == 403, path
-            assert response.json() == {"detail": "file is outside the media roots"}
-
-
-def test_default_media_roots_are_the_library_and_watch_mounts(tmp_path: Path) -> None:
-    roots = Settings(library_dir=tmp_path).media_roots
-    assert roots == [tmp_path, Path("/watch")]
-    assert is_within_media_roots(Path("/watch/Library/a/b.flac"), roots)
-    assert is_within_media_roots(tmp_path / "x.flac", roots)
-    assert not is_within_media_roots(Path("/watchlist/b.flac"), roots)
-    assert not is_within_media_roots(Path("/watch/../etc/passwd"), roots)
+            assert client.get(f"/sources/{source_id}/stream").status_code == code, text
 
 
 def test_unique_kind_and_uri(client: TestClient, audio_dir: Path) -> None:
     """A path is indexed once and a link stored once; null-uri slices are not affected."""
-    file = make_source(client, "file", uri=str(audio_dir / "album.flac"))
+    file = make_source(client, "file", uri="ep://audio/album.flac")
     for _ in range(2):  # identical slices are allowed (uri is null: NULLs are distinct)
         make_source(client, "slice", parent_id=file["id"], start_ms=0, end_ms=1000)
     url = "https://www.youtube.com/watch?v=x"
@@ -366,8 +369,8 @@ def test_unique_kind_and_uri(client: TestClient, audio_dir: Path) -> None:
     # The same URL under another kind is a different source; the one link can be reused
     # as the parent of several derived sources.
     make_source(client, "soundcloud", uri=url)
-    make_source(client, "file", uri=str(audio_dir / "song.mp3"), parent_id=link["id"])
-    make_source(client, "file", uri=str(audio_dir / "song.m4a"), parent_id=link["id"])
+    make_source(client, "file", uri="ep://audio/song.mp3", parent_id=link["id"])
+    make_source(client, "file", uri="ep://audio/song.m4a", parent_id=link["id"])
 
 
 def test_play_states(
@@ -381,14 +384,14 @@ def test_play_states(
     )
     for position, recording in enumerate([own, ranged, excerpt, missing, link_only, nothing], 1):
         make_track(client, album, recording, position)
-    make_source(client, "file", uri=str(audio_dir / "song.mp3"), recording_id=own["id"])
-    album_file = make_source(client, "file", uri=str(audio_dir / "album.flac"))
+    make_source(client, "file", uri="ep://audio/song.mp3", recording_id=own["id"])
+    album_file = make_source(client, "file", uri="ep://audio/album.flac")
     make_source(
         client, "slice", parent_id=album_file["id"], start_ms=1000, recording_id=ranged["id"]
     )
-    episode_file = make_source(client, "file", uri=str(audio_dir / "song.m4a"))
+    episode_file = make_source(client, "file", uri="ep://audio/song.m4a")
     episode_track = make_episode_track(session, episode_file, excerpt["id"], 0)
-    gone = settings.media_roots[2] / "gone.mp3"
+    gone = settings.repositories["music"].path / "gone.mp3"
     shutil.copyfile(audio_dir / "song.mp3", gone)
     lost = make_source(client, "file", uri=str(gone), recording_id=missing["id"])
     gone.unlink()
@@ -425,7 +428,7 @@ def test_play_states(
     assert excerpt_source["will_play"] is True
 
     # Known only from an episode whose audio went missing: file missing, not no source.
-    gone_episode = settings.media_roots[2] / "episode.m4a"
+    gone_episode = settings.repositories["music"].path / "episode.m4a"
     shutil.copyfile(audio_dir / "song.m4a", gone_episode)
     lost_episode = make_source(client, "file", uri=str(gone_episode))
     make_episode_track(session, lost_episode, nothing["id"], 5000)
@@ -441,12 +444,8 @@ def test_preferred_source(client: TestClient, audio_dir: Path) -> None:
     recording = make_recording(client, make_artist(client))
     url = f"/recordings/{recording['id']}"
     # Adding a source answers with the recording's sources.
-    first = make_source(
-        client, "file", uri=str(audio_dir / "song.mp3"), recording_id=recording["id"]
-    )
-    response = client.post(
-        f"{url}/sources", json={"kind": "file", "uri": str(audio_dir / "song.m4a")}
-    )
+    first = make_source(client, "file", uri="ep://audio/song.mp3", recording_id=recording["id"])
+    response = client.post(f"{url}/sources", json={"kind": "file", "uri": "ep://audio/song.m4a"})
     assert response.status_code == 201, response.text
     second = response.json()[1]["source"]
     assert second["recording_id"] == recording["id"]

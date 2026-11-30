@@ -44,6 +44,8 @@ from ep.models import (
     Track,
 )
 from ep.notes.store import annotated, delete_annotations
+from ep.repositories import InvalidUri, NotInRepository, confined_path, managed, parse_uri
+from ep.settings import Settings
 
 
 def radio_only_recording(
@@ -216,19 +218,14 @@ def _new_slice(session: Session, track: RadioEpisodeTrack, start_ms: int | MISSI
 
 
 def delete_episode(
-    session: Session,
-    episode: RadioEpisode,
-    library_dir: Path,
-    delete_audio: bool = False,
-    protected: Iterable[Path] = (),
+    session: Session, episode: RadioEpisode, settings: Settings, delete_audio: bool = False
 ) -> list[Path]:
     """Delete an episode with its tracklist, the slices of the episode file, the file
     source and the links it came from (if nothing else derives from them), and the
     recordings only this episode knew (radio-only, in no other episode:
     ``delete_unused_recordings``). Recordings in the library otherwise only lose their
     slice. The audio file only with ``delete_audio``, and only a file EP downloaded
-    into the library (``_deletable_audio``; never under ``protected``, the watched
-    directories).
+    into the managed repository (``_deletable_audio``).
 
     Flushes; the caller commits. Returns the files (audio, the episode's image) to
     delete after the commit.
@@ -247,60 +244,52 @@ def delete_episode(
     delete_unused_slices(session, slice_ids)
     files: list[Path] = []
     if file is not None:
-        files = _delete_file_source(session, file, library_dir, delete_audio, protected)
+        files = _delete_file_source(session, file, settings, delete_audio)
     delete_unused_recordings(session, radio_only)
     delete_annotations(session, EntityType.radio_episode, episode.id)
-    if episode.image_path and Path(episode.image_path).is_relative_to(
-        covers.covers_dir(library_dir)
-    ):
-        files.append(Path(episode.image_path))
+    if episode.image_uri and (image := covers.cover_file(episode.image_uri, settings)):
+        files.append(image)
     session.delete(episode)
     session.flush()
     return files
 
 
 def delete_show(
-    session: Session,
-    show: RadioShow,
-    library_dir: Path,
-    delete_audio: bool = False,
-    protected: Iterable[Path] = (),
+    session: Session, show: RadioShow, settings: Settings, delete_audio: bool = False
 ) -> list[Path]:
     """Delete a show and its episodes (``delete_episode``). Returns the files to delete
     after the commit."""
     files: list[Path] = []
     for episode in list(show.episodes):
-        files += delete_episode(session, episode, library_dir, delete_audio, protected)
-    if show.image_path and Path(show.image_path).is_relative_to(covers.covers_dir(library_dir)):
-        files.append(Path(show.image_path))
+        files += delete_episode(session, episode, settings, delete_audio)
+    if show.image_uri and (image := covers.cover_file(show.image_uri, settings)):
+        files.append(image)
     delete_annotations(session, EntityType.radio_show, show.id)
     session.delete(show)
     session.flush()
     return files
 
 
-def _deletable_audio(file: Source, library_dir: Path, protected: Iterable[Path]) -> Path | None:
+def _deletable_audio(file: Source, settings: Settings) -> Path | None:
     """The episode file's path if EP may delete it: a ``file`` source EP downloaded
-    (``managed``), a regular file (not a symlink) whose real path is inside the library
-    directory, and not inside a watched directory (``protected``). Paths are compared
-    with symlinks and ``..`` resolved: ``managed`` and ``uri`` can be edited through the
-    API."""
+    (``managed``) into the managed repository, a regular file (not a symlink) whose real
+    path is inside that repository (``managed`` can be edited through the API)."""
     if file.kind is not SourceKind.file or not file.managed or not file.uri:
         return None
-    path = Path(file.uri)
-    if not path.is_absolute() or path.is_symlink() or not path.is_file():
+    name, library = managed(settings)
+    try:
+        if parse_uri(file.uri)[0] != name:
+            return None
+        path = confined_path(file.uri, settings)
+    except InvalidUri, NotInRepository:
         return None
-    real = path.resolve()
-    library = library_dir.resolve()
-    if real == library or not real.is_relative_to(library):
+    if path.is_symlink() or not path.is_file() or path.resolve() == library.path.resolve():
         return None
-    if any(real.is_relative_to(directory.resolve()) for directory in protected):
-        return None
-    return real
+    return path.resolve()
 
 
 def _delete_file_source(
-    session: Session, file: Source, library_dir: Path, delete_audio: bool, protected: Iterable[Path]
+    session: Session, file: Source, settings: Settings, delete_audio: bool
 ) -> list[Path]:
     """The episode file source, unless something still derives from it or plays it
     (a slice made by hand), and then its parent links that nothing else derives from."""
@@ -310,7 +299,7 @@ def _delete_file_source(
     used = select(RadioEpisode.id).where(RadioEpisode.source_id == file.id)
     if session.exec(used).first() is not None:
         return []
-    path = _deletable_audio(file, library_dir, protected) if delete_audio else None
+    path = _deletable_audio(file, settings) if delete_audio else None
     audio = [path] if path is not None else []
     parent = file.parent
     session.delete(file)

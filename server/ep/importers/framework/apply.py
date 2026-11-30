@@ -43,7 +43,6 @@ from ep.importers.proposal import (
     UndecidedTarget,
 )
 from ep.matching.normalize import normalize
-from ep.media_roots import is_within_media_roots
 from ep.metadata.musicbrainz import MBArtist
 from ep.models import Artist, ArtistCredit, Recording, ReleaseGroup, Source, SourceKind, Track
 from ep.models.catalogue import EntityType, ExternalId
@@ -348,30 +347,29 @@ class _Applier:
         return release_group
 
     def _cover(self, release: IncomingRelease, release_group: ReleaseGroup) -> None:
-        if release_group.cover_path or release.cover is None:
+        if release_group.cover_uri or release.cover is None:
             return
         data: bytes | None = None
         try:
             match release.cover:
                 case EmbeddedCover(medium_key=key):
-                    found = probe(Path(self.proposal.medium(key).path or "")).cover
+                    uri = self.proposal.medium(key).path
+                    found = probe(self.ctx.local_path(uri)).cover if uri else None
                     data = found.data if found else None
-                case FileCover(path=path):
-                    if is_within_media_roots(Path(path), self.ctx.settings.media_roots):
-                        data = Path(path).read_bytes()
-                    else:
-                        self.ctx.log(f"cover {path} is outside the media roots", LogLevel.warning)
-        except (OSError, ProbeError) as e:
+                case FileCover(path=uri):
+                    data = self.ctx.local_path(uri).read_bytes()
+        except (OSError, ProbeError, ValueError) as e:  # ValueError: not in a repository
             self.ctx.log(f"cover not read: {e}", LogLevel.warning)
         if data is None:
             return
         try:
-            covers.set_release_group_cover(release_group, data, self.ctx.settings.library_dir)
+            covers.set_release_group_cover(release_group, data, self.ctx.settings)
         except ValueError as e:
             self.ctx.log(f"cover not used: {e}", LogLevel.warning)
             return
-        written = Path(release_group.cover_path or "")
-        self.ctx.rollback_actions.append(lambda: written.unlink(missing_ok=True))
+        written = covers.cover_file(release_group.cover_uri or "", self.ctx.settings)
+        if written is not None:
+            self.ctx.rollback_actions.append(lambda: written.unlink(missing_ok=True))
 
     def sources(self) -> None:
         """File sources for the media, and slices for tracks with a time range. An
@@ -422,8 +420,9 @@ class _Applier:
 
     def _file_source(self, medium: IncomingMedium) -> Source:
         assert medium.path is not None
-        if Path(medium.path).is_relative_to(self.ctx.work_dir):
-            medium.path = str(self._place(medium, Path(medium.path)))
+        local = self.ctx.local_path(medium.path)
+        if local.is_relative_to(self.ctx.work_dir):
+            medium.path = self.ctx.uri_of(self._place(medium, local))
         found = self.session.exec(
             select(Source).where(Source.kind == SourceKind.file, Source.uri == medium.path)
         ).first()

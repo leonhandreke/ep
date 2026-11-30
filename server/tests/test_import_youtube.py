@@ -1,7 +1,6 @@
 """YouTube import end to end: saved yt-dlp output, MusicBrainz from the mock, fake downloads."""
 
 import uuid
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -29,6 +28,7 @@ from ep.models import (
     SourceKind,
     Track,
 )
+from ep.repositories import local_path
 from ep.settings import Settings
 from tests.fakes import (
     CHAPTERED_VIDEO,
@@ -138,13 +138,18 @@ def test_single_video_is_a_loose_recording(
     assert count(session, ReleaseGroup) == 0
     file = session.exec(select(Source).where(Source.kind == SourceKind.file)).one()
     assert file.recording_id == recording.id and file.managed and file.codec == "opus"
-    assert Path(file.uri or "") == settings.library_dir / "aedis" / "salt echoes.opus"
+    assert (
+        local_path(file.uri or "", settings) == settings.library_dir / "aedis" / "salt echoes.opus"
+    )
     assert file.parent is not None
     assert (file.parent.kind, file.parent.uri) == (SourceKind.youtube, SINGLE_VIDEO)
 
     # Playable: the stream endpoint serves the file.
     response = client.get(f"/sources/{file.id}/stream")
-    assert response.status_code == 200 and response.content == Path(file.uri or "").read_bytes()
+    assert (
+        response.status_code == 200
+        and response.content == local_path(file.uri or "", settings).read_bytes()
+    )
 
     # The same video again, by another URL: nothing new.
     post_video(client, "https://www.youtube.com/watch?v=GSWtPDAN3PE&feature=share")
@@ -230,7 +235,7 @@ def test_chaptered_video_is_a_single_file_album(
         "The Toad Folk II",
         "Tales Under The Oak",
     )
-    assert release_group.cover_path is not None
+    assert release_group.cover_uri is not None
     tracks = sorted(release_group.tracks, key=lambda t: t.position)
     assert len(tracks) == 9
     assert tracks[0].recording.title == "Wild Swamps"
@@ -239,7 +244,7 @@ def test_chaptered_video_is_a_single_file_album(
 
     file = session.exec(select(Source).where(Source.kind == SourceKind.file)).one()
     assert file.recording_id is None  # a container
-    assert Path(file.uri or "").relative_to(settings.library_dir).as_posix() == (
+    assert local_path(file.uri or "", settings).relative_to(settings.library_dir).as_posix() == (
         "Tales Under The Oak/The Toad Folk II/The Toad Folk II.opus"
     )
     slices = sorted(file.children, key=lambda s: s.start_ms or 0)

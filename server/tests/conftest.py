@@ -10,7 +10,7 @@ import base64
 import os
 import subprocess
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +31,7 @@ from ep.importers.nts import NtsImporter
 from ep.jobs.queue import defer_app
 from ep.main import app
 from ep.models import ImportKind, JobState
+from ep.repositories import Repository, uri_of
 from ep.settings import Settings, get_settings
 from tests.fakes import FakeYtDlp, nts_transport
 from tests.helpers import make_artist, make_recording, make_release_group, make_track, post
@@ -95,11 +96,30 @@ def library_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def settings(library_dir: Path, audio_dir: Path, tmp_path: Path) -> Settings:
-    """Media roots: the library, the generated audio and ``tmp_path / "music"`` (for
-    folders a test builds), nothing else in the temp dirs."""
+    """Repositories: ``library`` (managed), ``audio`` (the generated audio) and
+    ``music`` (``tmp_path / "music"``, watched: for folders a test builds), nothing else
+    in the temp dirs."""
     music = tmp_path / "music"
     music.mkdir()
-    return Settings(library_dir=library_dir, media_roots=[library_dir, audio_dir, music])
+    return Settings(
+        repositories={
+            "library": Repository(path=library_dir, managed=True),
+            "audio": Repository(path=audio_dir),
+            "music": Repository(path=music, watched=True),
+        }
+    )
+
+
+@pytest.fixture
+def music(settings: Settings) -> Path:
+    """The ``music`` repository's directory (empty: for folders a test builds)."""
+    return settings.repositories["music"].path
+
+
+@pytest.fixture
+def uri(settings: Settings) -> Callable[[Path], str]:
+    """The ``ep://`` URI of a path in one of the test's repositories."""
+    return lambda path: uri_of(path, settings)
 
 
 @pytest.fixture
@@ -236,7 +256,7 @@ def library(client: TestClient, audio_dir: Path) -> dict[str, Any]:
     album_file = post(
         client,
         "/sources",
-        {"kind": "file", "uri": str(audio_dir / "album.flac"), "recording_id": evangeline["id"]},
+        {"kind": "file", "uri": "ep://audio/album.flac", "recording_id": evangeline["id"]},
     )
     kozelek = make_artist(client, "Mark Kozelek")
     ruth = make_recording(client, kozelek, "Ruth Marie", length_ms=365000)
@@ -246,7 +266,7 @@ def library(client: TestClient, audio_dir: Path) -> dict[str, Any]:
         "/sources",
         {
             "kind": "file",
-            "uri": str(audio_dir / "song.mp3"),
+            "uri": "ep://audio/song.mp3",
             "parent_id": link["id"],
             "recording_id": ruth["id"],
         },
