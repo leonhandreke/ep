@@ -208,7 +208,7 @@ private struct PlaylistItemsColumn: View {
             } else if let error = store.detailErrors[id] {
                 ColumnMessage(id: "playlistItems", text: error) { store.load(id) }
             } else {
-                DelayedSkeleton(rowHeight: RowHeight.track)
+                DelayedSkeleton(rowHeight: RowHeight.playlistItem)
             }
         } else {
             Color.clear
@@ -228,7 +228,7 @@ private struct PlaylistItemsColumn: View {
                 Task { await store.move(in: playlist.id, from: source, to: destination) }
             }
         }
-        .columnList(rowHeight: RowHeight.track, focused: $focused)
+        .columnList(rowHeight: RowHeight.playlistItem, focused: $focused)
         .contextMenu(forSelectionType: String.self) { ids in
             if let item = ids.first.flatMap({ id in playlist.items.first { $0.id == id } }) {
                 Button("Play from Here") { browser.play(from: item.id) }
@@ -278,6 +278,11 @@ private struct PlaylistItemRow: View {
         return item.recording?.playability.state ?? .noSource
     }
 
+    /// The album's cover; for an episode track, that of an album its recording is on.
+    private var coverPath: String? {
+        item.releaseGroup?.coverUrl ?? item.episodeTrack?.track.coverUrl
+    }
+
     private var origin: String {
         if let radio = item.episodeTrack { return "\(radio.show.name) — \(radio.episode.name)" }
         return item.releaseGroup?.title ?? ""
@@ -288,7 +293,7 @@ private struct PlaylistItemRow: View {
         let dimmed = item.playback == nil
         TextRow(spacing: 0) {
             PlayStateIcon(state: state, emphasized: emphasized)
-                .frame(width: Metrics.trackIconColumn, height: RowHeight.track)
+                .frame(width: Metrics.trackIconColumn, height: RowHeight.playlistItem)
                 .help(state.label)
                 .centeredOnText()
             Text("\(number)")
@@ -297,6 +302,10 @@ private struct PlaylistItemRow: View {
                 .foregroundStyle(colors.tertiary)
                 .frame(width: Metrics.trackNumberColumn - 6, alignment: .trailing)
                 .padding(.trailing, 6)
+            CoverThumbnail(path: coverPath)
+                .padding(.trailing, 10)
+                .centeredOnText()
+                .accessibilityHidden(true)
             ColumnGrid(spec: Self.textColumns) {
                 Text(item.title)
                     .font(Typography.body)
@@ -321,7 +330,7 @@ private struct PlaylistItemRow: View {
                 .frame(width: Metrics.trackLengthColumn, alignment: .trailing)
         }
         .padding(.horizontal, 6)
-        .frame(height: RowHeight.track)
+        .frame(height: RowHeight.playlistItem)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("playlistItems.row.\(item.id)")

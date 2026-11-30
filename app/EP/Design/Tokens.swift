@@ -166,9 +166,11 @@ enum RowHeight {
     static let releaseGroup: CGFloat = 42
     static let track: CGFloat = 26
     static let playlist: CGFloat = 26
+    /// Playlist items and radio tracklist rows: a 32 pt cover, as in the albums column.
+    static let playlistItem: CGFloat = 42
     static let show: CGFloat = 40
     static let episode: CGFloat = 48
-    static let episodeTrack: CGFloat = 26
+    static let episodeTrack: CGFloat = 42
     static let searchHit: CGFloat = 46
     static let autocompleteAction: CGFloat = 36
     static let tagSuggestion: CGFloat = 28
