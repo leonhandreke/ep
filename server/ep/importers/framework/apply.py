@@ -20,6 +20,7 @@ from ep.importers.framework._common import (
     track_label,
 )
 from ep.importers.framework.context import Applied, Importer, JobContext
+from ep.importers.framework.paths import library_file
 from ep.importers.musicbrainz import (
     add_isrcs,
     credited_as,
@@ -464,14 +465,11 @@ class _Applier:
         nothing), else a move that is undone if the transaction fails."""
         library = self.ctx.settings.library_dir
         relative = self.importer.library_path(self.proposal, medium)
-        base = library / relative
-        if not base.resolve().is_relative_to(library.resolve()) or relative.is_absolute():
-            raise ValueError(f"library path {relative} is outside the library")
-        target = base.with_name(base.name + downloaded.suffix)
+        target = library_file(library, relative, downloaded.suffix)
         number = 1
         while target.exists() and not target.samefile(downloaded):
             number += 1
-            target = base.with_name(f"{base.name} ({number}){downloaded.suffix}")
+            target = library_file(library, relative, downloaded.suffix, number)
         target.parent.mkdir(parents=True, exist_ok=True)
         if target.exists():
             return target  # linked by an earlier, interrupted apply

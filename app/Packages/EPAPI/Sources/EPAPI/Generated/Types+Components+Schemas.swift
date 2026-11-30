@@ -5685,6 +5685,56 @@ extension Components {
             case spotify = "spotify"
             case torrent = "torrent"
         }
+        /// A file source's move to where an import would put it now (``POST
+        /// /sources/{id}/move``, ``ep.relocate``).
+        ///
+        /// - Remark: Generated from `#/components/schemas/SourceMoveRead`.
+        public struct SourceMoveRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SourceMoveRead/import_job_ids`.
+            public var importJobIds: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/SourceMoveRead/moved`.
+            public var moved: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/SourceMoveRead/new_uri`.
+            public var newUri: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SourceMoveRead/old_uri`.
+            public var oldUri: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SourceMoveRead/source`.
+            public var source: Components.Schemas.SourceRead
+            /// - Remark: Generated from `#/components/schemas/SourceMoveRead/warnings`.
+            public var warnings: [Swift.String]
+            /// Creates a new `SourceMoveRead`.
+            ///
+            /// - Parameters:
+            ///   - importJobIds:
+            ///   - moved:
+            ///   - newUri:
+            ///   - oldUri:
+            ///   - source:
+            ///   - warnings:
+            public init(
+                importJobIds: [Swift.String],
+                moved: Swift.Bool,
+                newUri: Swift.String,
+                oldUri: Swift.String,
+                source: Components.Schemas.SourceRead,
+                warnings: [Swift.String]
+            ) {
+                self.importJobIds = importJobIds
+                self.moved = moved
+                self.newUri = newUri
+                self.oldUri = oldUri
+                self.source = source
+                self.warnings = warnings
+            }
+            public enum CodingKeys: String, CodingKey {
+                case importJobIds = "import_job_ids"
+                case moved
+                case newUri = "new_uri"
+                case oldUri = "old_uri"
+                case source
+                case warnings
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/SourceRead`.
         public struct SourceRead: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/SourceRead/bit_depth`.

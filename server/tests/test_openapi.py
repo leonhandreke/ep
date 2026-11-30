@@ -18,6 +18,7 @@ def test_operation_ids_are_endpoint_names(client: TestClient) -> None:
         "update_recording_source",
         "set_preferred_source",
         "stream_source",
+        "move_source",
         "set_release_group_cover",
         "search_library",
         "resolve_entity",

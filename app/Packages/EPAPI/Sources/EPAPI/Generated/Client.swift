@@ -10517,6 +10517,162 @@ public struct Client: APIProtocol {
             }
         )
     }
+    /// Move Source
+    ///
+    /// Move a managed file to where an import would put it now, from what it plays in
+    /// the catalogue (``Artist/Release Group/NN Title.ext``, ``Artist/Release Group/Release
+    /// Group.ext`` for a single-file album, ``Artist/Title.ext`` for a recording on no
+    /// release group), and point everything that names it there (``ep.relocate``).
+    ///
+    /// The file is copied, the references committed, then the old file and the directories
+    /// it leaves empty are removed (``warnings`` if that fails: the source names the new
+    /// file already). Already in place: nothing happens (``moved`` false). ``dry_run``: only
+    /// where it would go. ``release_group_id``: the release group to place it on when its
+    /// recording is on several (422 if it does not hold it). 409, nothing changed: not a
+    /// ``managed`` file in the managed repository (watched repositories are read-only), no
+    /// file there, nothing in the catalogue to place it by, several release groups and none
+    /// named, or the target exists (on disk or as a source): it is never replaced.
+    ///
+    /// - Remark: HTTP `POST /sources/{id}/move`.
+    /// - Remark: Generated from `#/paths//sources/{id}/move/post(move_source)`.
+    public func moveSource(_ input: Operations.MoveSource.Input) async throws -> Operations.MoveSource.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.MoveSource.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/sources/{}/move",
+                    parameters: [
+                        input.path.id
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .post
+                )
+                suppressMutabilityWarning(&request)
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "dry_run",
+                    value: input.query.dryRun
+                )
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "release_group_id",
+                    value: input.query.releaseGroupId
+                )
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.MoveSource.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.SourceMoveRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                case 404:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.MoveSource.Output.NotFound.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .notFound(.init(body: body))
+                case 409:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.MoveSource.Output.Conflict.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .conflict(.init(body: body))
+                case 422:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.MoveSource.Output.UnprocessableContent.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.HTTPValidationError.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .unprocessableContent(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
     /// Stream Source
     ///
     /// The audio file a source resolves to, with HTTP Range support.

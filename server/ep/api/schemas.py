@@ -795,6 +795,22 @@ class SourceRead(Read):
     playback: PlaybackRead | None = None
 
 
+class SourceMoveRead(BaseModel):
+    """A file source's move to where an import would put it now (``POST
+    /sources/{id}/move``, ``ep.relocate``)."""
+
+    # The file's URI before, and where it belongs (equal: already in place).
+    old_uri: str
+    new_uri: str
+    # Whether the file was moved (false: a dry run, or already in place).
+    moved: bool
+    # Import jobs whose proposal named the file (their media paths were rewritten).
+    import_job_ids: list[uuid.UUID]
+    # Moved, but the old file could not be removed (it is still there).
+    warnings: list[str]
+    source: SourceRead
+
+
 class SourceRole(StrEnum):
     """What a source of a recording is, as a way to play it."""
 

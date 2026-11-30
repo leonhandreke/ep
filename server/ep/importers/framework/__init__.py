@@ -66,11 +66,12 @@ something else was downloaded: the rest is applied and the job stays in ``needs_
 Downloads: an importer only describes them (``IncomingMedium.download`` with an
 ``origin``); the work directory is ``.downloads/<job id>/`` in the managed repository (per medium),
 the file's facts are read after downloading, and on apply it is linked (or moved) to
-``Importer.library_path`` (default ``Artist/Release Group/NN Title.ext``), undone if the
-transaction fails. At worker start the work directories of done, dismissed or deleted
-jobs a stopped worker left are removed (``discard_stale_work``). Cover URLs
-(``UrlCover``) are fetched before downloading, into the work directory; a cover that
-cannot be fetched is logged, not an issue.
+``Importer.library_path`` (default ``Artist/Release Group/NN Title.ext``, built by the
+functions of ``paths``, which ``ep.relocate`` uses to move a file where an import would
+put it now), undone if the transaction fails. At worker start the work directories of
+done, dismissed or deleted jobs a stopped worker left are removed
+(``discard_stale_work``). Cover URLs (``UrlCover``) are fetched before downloading, into
+the work directory; a cover that cannot be fetched is logged, not an issue.
 
 A new importer: subclass ``Importer``, register it in ``ep.jobs.tasks.IMPORTERS``,
 describe everything as ``Proposal`` items (single-file albums: tracks with

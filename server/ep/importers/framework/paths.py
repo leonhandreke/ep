@@ -1,5 +1,9 @@
 """Where a job's files live: its work directory,
 and where a downloaded medium goes in the library.
+
+The library paths (``release_track_path``, ``release_file_path``, ``loose_track_path``,
+``library_file``) are built from names alone, so that a file can be put where an import
+would put it now from the catalogue as well as from a proposal (``ep.relocate``).
 """
 
 import re
@@ -65,20 +69,59 @@ def safe_name(text: str) -> str:
     return name.rstrip() or "_"
 
 
+def release_dir(credit: str, title: str) -> PurePath:
+    """``Artist/Release Group``: the folder of a release's files in the managed library."""
+    return PurePath(safe_name(credit), safe_name(title))
+
+
+def release_file_path(credit: str, title: str) -> PurePath:
+    """A release in one file (a single-file album): ``Artist/Release Group/Release Group``."""
+    return release_dir(credit, title) / safe_name(title)
+
+
+def release_track_path(
+    credit: str, release_title: str, disc: int, position: int, title: str, several_discs: bool
+) -> PurePath:
+    """A track of a release: ``Artist/Release Group/NN Title`` (``D-NN Title`` on a
+    release with several discs)."""
+    number = f"{position:02d}"
+    if several_discs:
+        number = f"{disc}-{number}"
+    return release_dir(credit, release_title) / safe_name(f"{number} {title}")
+
+
+def loose_track_path(credit: str, title: str) -> PurePath:
+    """A track on no release: ``Artist/Title``."""
+    return PurePath(safe_name(credit), safe_name(title))
+
+
+def library_file(library_dir: Path, relative: PurePath, suffix: str, number: int = 1) -> Path:
+    """The file ``relative`` (from the functions above, without extension) with
+    ``suffix`` in the managed library, `` (number)`` before the suffix from 2 on (the
+    second file for the same place is ``Title (2).ext``); ValueError if it would lie
+    outside the library."""
+    base = library_dir / relative
+    if not base.resolve().is_relative_to(library_dir.resolve()) or relative.is_absolute():
+        raise ValueError(f"library path {relative} is outside the library")
+    if number == 1:
+        return base.with_name(base.name + suffix)
+    return base.with_name(f"{base.name} ({number}){suffix}")
+
+
 def default_library_path(proposal: Proposal, medium: IncomingMedium) -> PurePath:
     for release in proposal.releases:
         tracks = [t for t in release.tracks if t.medium_key == medium.key]
         if not tracks:
             continue
-        folder = PurePath(safe_name(credit_name(release.credit)), safe_name(release.title))
+        credit = credit_name(release.credit)
         if len(tracks) > 1 or tracks[0].start_ms or tracks[0].end_ms:
-            return folder / safe_name(release.title)
+            return release_file_path(credit, release.title)
         [track] = tracks
-        number = f"{track.position:02d}"
-        if len({t.disc for t in release.tracks}) > 1:
-            number = f"{track.disc}-{number}"
-        return folder / safe_name(f"{number} {track.title}")
+        several_discs = len({t.disc for t in release.tracks}) > 1
+        return release_track_path(
+            credit, release.title, track.disc, track.position, track.title, several_discs
+        )
     for track in proposal.loose_tracks:
         if track.medium_key == medium.key:
-            return PurePath(safe_name(credit_name(track.credit)), safe_name(track.title))
+            return loose_track_path(credit_name(track.credit), track.title)
     return PurePath("_unsorted", safe_name(medium.key))

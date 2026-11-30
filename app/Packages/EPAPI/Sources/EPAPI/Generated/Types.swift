@@ -745,6 +745,25 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /sources/{id}`.
     /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)`.
     func deleteSource(_ input: Operations.DeleteSource.Input) async throws -> Operations.DeleteSource.Output
+    /// Move Source
+    ///
+    /// Move a managed file to where an import would put it now, from what it plays in
+    /// the catalogue (``Artist/Release Group/NN Title.ext``, ``Artist/Release Group/Release
+    /// Group.ext`` for a single-file album, ``Artist/Title.ext`` for a recording on no
+    /// release group), and point everything that names it there (``ep.relocate``).
+    ///
+    /// The file is copied, the references committed, then the old file and the directories
+    /// it leaves empty are removed (``warnings`` if that fails: the source names the new
+    /// file already). Already in place: nothing happens (``moved`` false). ``dry_run``: only
+    /// where it would go. ``release_group_id``: the release group to place it on when its
+    /// recording is on several (422 if it does not hold it). 409, nothing changed: not a
+    /// ``managed`` file in the managed repository (watched repositories are read-only), no
+    /// file there, nothing in the catalogue to place it by, several release groups and none
+    /// named, or the target exists (on disk or as a source): it is never replaced.
+    ///
+    /// - Remark: HTTP `POST /sources/{id}/move`.
+    /// - Remark: Generated from `#/paths//sources/{id}/move/post(move_source)`.
+    func moveSource(_ input: Operations.MoveSource.Input) async throws -> Operations.MoveSource.Output
     /// Stream Source
     ///
     /// The audio file a source resolves to, with HTTP Range support.
@@ -2302,6 +2321,35 @@ extension APIProtocol {
     ) async throws -> Operations.DeleteSource.Output {
         try await deleteSource(Operations.DeleteSource.Input(
             path: path,
+            headers: headers
+        ))
+    }
+    /// Move Source
+    ///
+    /// Move a managed file to where an import would put it now, from what it plays in
+    /// the catalogue (``Artist/Release Group/NN Title.ext``, ``Artist/Release Group/Release
+    /// Group.ext`` for a single-file album, ``Artist/Title.ext`` for a recording on no
+    /// release group), and point everything that names it there (``ep.relocate``).
+    ///
+    /// The file is copied, the references committed, then the old file and the directories
+    /// it leaves empty are removed (``warnings`` if that fails: the source names the new
+    /// file already). Already in place: nothing happens (``moved`` false). ``dry_run``: only
+    /// where it would go. ``release_group_id``: the release group to place it on when its
+    /// recording is on several (422 if it does not hold it). 409, nothing changed: not a
+    /// ``managed`` file in the managed repository (watched repositories are read-only), no
+    /// file there, nothing in the catalogue to place it by, several release groups and none
+    /// named, or the target exists (on disk or as a source): it is never replaced.
+    ///
+    /// - Remark: HTTP `POST /sources/{id}/move`.
+    /// - Remark: Generated from `#/paths//sources/{id}/move/post(move_source)`.
+    public func moveSource(
+        path: Operations.MoveSource.Input.Path,
+        query: Operations.MoveSource.Input.Query = .init(),
+        headers: Operations.MoveSource.Input.Headers = .init()
+    ) async throws -> Operations.MoveSource.Output {
+        try await moveSource(Operations.MoveSource.Input(
+            path: path,
+            query: query,
             headers: headers
         ))
     }

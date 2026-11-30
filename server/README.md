@@ -38,7 +38,10 @@ Every file EP knows is in a *repository*: a named directory, configured in the s
 never as paths on the server or a client: moving a repository is changing its `path` in
 the settings, but its name must not change once files in it are imported. Exactly one
 repository is `managed` (EP downloads into it and keeps covers in its `_covers/`); a
-`watched` one has new album folders imported by the watcher. Folder imports
+`watched` one has new album folders imported by the watcher. Imports name a download
+after the metadata they had (`Artist/Release Group/NN Title.ext`); once the catalogue is
+fixed, `POST /sources/{id}/move` (`dry_run=true` to preview) moves a managed file to where
+an import would put it now (`ep/relocate.py`). Watched repositories are never written. Folder imports
 (`POST /imports`, `POST /repositories/{name}/scan`) only take folders inside a
 repository. `GET /repositories` lists them.
 
@@ -194,6 +197,7 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 | `ep/metadata/` | clients: `musicbrainz`, `wikidata`, `bandcamp`, `nts`, `ytdlp`, `web` |
 | `ep/importers/` | import kinds (`folder`, `bandcamp`, `youtube`, `nts`, `musicbrainz`), `resolve` (release lookup), `proposal` (the review UI's contract) and `framework/` (the pipeline shared by all, its state machine) |
 | `ep/jobs/` | Procrastinate queue (`queue`, `tasks`), `worker` (queue worker and watcher), `watcher` |
+| `ep/relocate.py` | moving a managed file to where an import would put it now, from the catalogue, and rewriting what names it (`POST /sources/{id}/move`) |
 | `ep/radio.py`, `playlists.py`, `notes/`, `credits.py`, `external_ids.py`, `entities.py`, `service_links.py` | domain logic outside the API: radio-only rows and episode deletion, playlist items, notes, links and tags, artist credits, external IDs, entity lookup by MBID or ID, links to other services |
 | `ep/seed.py`, `scripts/bench_matching.py` | demo library; matcher and search benchmark |
 | `scripts/backfill_latin_artist_names.py` | one-off: artists imported before they were named by their Latin-script alias get that name (`--dry-run` lists the renames; run it in the `api` container, see its docstring) |

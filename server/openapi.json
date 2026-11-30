@@ -2836,6 +2836,97 @@
         }
       }
     },
+    "/sources/{id}/move": {
+      "post": {
+        "tags": [
+          "sources"
+        ],
+        "summary": "Move Source",
+        "description": "Move a managed file to where an import would put it now, from what it plays in\nthe catalogue (``Artist/Release Group/NN Title.ext``, ``Artist/Release Group/Release\nGroup.ext`` for a single-file album, ``Artist/Title.ext`` for a recording on no\nrelease group), and point everything that names it there (``ep.relocate``).\n\nThe file is copied, the references committed, then the old file and the directories\nit leaves empty are removed (``warnings`` if that fails: the source names the new\nfile already). Already in place: nothing happens (``moved`` false). ``dry_run``: only\nwhere it would go. ``release_group_id``: the release group to place it on when its\nrecording is on several (422 if it does not hold it). 409, nothing changed: not a\n``managed`` file in the managed repository (watched repositories are read-only), no\nfile there, nothing in the catalogue to place it by, several release groups and none\nnamed, or the target exists (on disk or as a source): it is never replaced.",
+        "operationId": "move_source",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "dry_run",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Dry Run"
+            }
+          },
+          {
+            "name": "release_group_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Release Group Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceMoveRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sources/{id}/stream": {
       "get": {
         "tags": [
@@ -12626,6 +12717,51 @@
           "torrent"
         ],
         "title": "SourceKind"
+      },
+      "SourceMoveRead": {
+        "properties": {
+          "old_uri": {
+            "type": "string",
+            "title": "Old Uri"
+          },
+          "new_uri": {
+            "type": "string",
+            "title": "New Uri"
+          },
+          "moved": {
+            "type": "boolean",
+            "title": "Moved"
+          },
+          "import_job_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Import Job Ids"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceRead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "old_uri",
+          "new_uri",
+          "moved",
+          "import_job_ids",
+          "warnings",
+          "source"
+        ],
+        "title": "SourceMoveRead",
+        "description": "A file source's move to where an import would put it now (``POST\n/sources/{id}/move``, ``ep.relocate``)."
       },
       "SourceRead": {
         "properties": {
