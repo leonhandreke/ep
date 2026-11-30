@@ -1,5 +1,5 @@
-"""The worker process (compose service ``worker``): ``python -m ep.jobs.worker``. With
-``EP_RUN_WORKER`` set, the API process runs it instead (``ep.main``, for development).
+"""The import worker. Normally the API process runs it (``EP_RUN_WORKER``, ``ep.main``);
+``python -m ep.jobs.worker`` runs it alone, next to an API without it. Only one may run.
 
 Runs the Procrastinate worker for the import queue with concurrency 1 (one import at a
 time: MusicBrainz is rate limited per process, and imports are I/O on the same disks)

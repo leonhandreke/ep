@@ -1,9 +1,9 @@
 """The watcher: folder import jobs for new album folders in the watched repositories
 (``watched`` in the settings: ``ep.repositories``).
 
-Runs in the worker process (``ep.jobs.worker``) next to the Procrastinate worker: it only
-reads the file system and queues jobs, and that way the three compose services of the
-plan stay as they are and the watcher stops and starts with the jobs it feeds.
+Runs with the import worker (``ep.jobs.worker``) next to the Procrastinate worker: it
+only reads the file system and queues jobs, and that way the watcher stops and starts
+with the jobs it feeds.
 
 - ``watchfiles`` in polling mode (Docker bind mounts on macOS drop file system events)
   reports changed paths; their album folders are checked once they have been quiet for

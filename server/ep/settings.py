@@ -41,8 +41,9 @@ class Settings(BaseSettings):
     # Where EP's files are: name -> repository (``ep.repositories``). Exactly one is
     # managed (read-write: downloads, covers); the others are only read.
     repositories: dict[str, Repository] = Field(default_factory=_default_repositories)
-    # Run the import worker and the watcher (``ep.jobs.worker``) inside the API process,
-    # for development: one ``uvicorn --reload`` restarts everything.
+    # Run the import worker and the watcher (``ep.jobs.worker``) inside the API process:
+    # the standard setup (compose sets it), with only one such process. When off, run
+    # ``python -m ep.jobs.worker`` next to the API.
     run_worker: bool = False
     # Watcher (``ep.jobs.watcher``): seconds between polls of the watched repositories
     # (watchfiles in polling mode), quiet time before a changed folder is imported, and

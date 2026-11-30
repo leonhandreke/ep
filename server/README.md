@@ -16,10 +16,14 @@ files; `server/`: ruff, ty, `uv lock --check`).
 | Service | What | Host port |
 |---|---|---|
 | `db` | Postgres 18, user/password/db `ep`/`ep`/`ep` | `127.0.0.1:5432` |
-| `api` | `uvicorn ep.main:app` | `8000` |
-| `worker` | `python -m ep.jobs.worker`: Procrastinate worker (import queue) + watcher | none |
+| `api` | `uvicorn ep.main:app` with `EP_RUN_WORKER=1`: API, Procrastinate worker (import queue) and watcher in one process | `8000` |
 
-`api` and `worker` share one image and these mounts:
+Run exactly one `api` process (no `uvicorn --workers`, no replicas): each would run its
+own import worker and watcher, and a starting worker re-queues jobs it thinks were
+interrupted. `python -m ep.jobs.worker` still runs the worker and the watcher alone, next
+to an API started without `EP_RUN_WORKER`.
+
+`api` has these mounts:
 
 | Host | Container | Mode |
 |---|---|---|
@@ -50,7 +54,7 @@ Environment variables, over the TOML file named by `EP_CONFIG` (same names witho
 | `EP_DATABASE_URL` | `postgresql+psycopg://ep:ep@localhost:5432/ep` | SQLAlchemy URL |
 | `EP_REPOSITORIES` | `{"library": {"path": "/library", "managed": true}}` | the repositories: name → `{"path", "managed", "watched"}` (JSON; in the file a `[repositories.<name>]` table each), merged with the file's by name |
 | `EP_TEST_DATABASE_URL` | `EP_DATABASE_URL` with database `ep_test` | used by tests only |
-| `EP_RUN_WORKER` | `false` | run the import worker and the watcher inside the API process (development: one `uvicorn --reload`) |
+| `EP_RUN_WORKER` | `false` | run the import worker and the watcher inside the API process (compose sets it; without it, run `python -m ep.jobs.worker` next to the API) |
 | `EP_WATCH_POLL_SECONDS` | `30` | watcher: seconds between polls of the watched repositories |
 | `EP_WATCH_SETTLE_SECONDS` | `60` | watcher: quiet time before a changed folder is imported |
 | `EP_WATCH_RESCAN_SECONDS` | `900` | watcher: seconds between full rescans |
@@ -65,8 +69,9 @@ curl localhost:8000/health        # {"status":"ok","database":"ok"}
 docker compose down               # stop (data stays in the db-data volume)
 ```
 
-On the host instead, with only Postgres in Docker (one process: API, import worker and
-watcher; a reload waits for a running import to finish):
+On the host instead, with only Postgres in Docker (one process, as in compose: API,
+import worker and watcher; with `--reload`, a reload waits for a running import to
+finish):
 
 ```sh
 cd server
@@ -216,7 +221,9 @@ uv run pytest                     # network tests are deselected by default
 uv run pytest -m network          # opt-in: tests that hit the network or download audio
 ```
 
-Inside the container instead: `docker compose run --rm api pytest`.
+Inside the container instead: `docker compose run --rm -e EP_RUN_WORKER=0 api pytest`
+(the test client's start-up runs the lifespan, which would otherwise start the real
+import worker against the real database).
 
 Fixtures: MusicBrainz responses are real ones in `tests/fixtures/musicbrainz/`, served by
 `tests/mock_musicbrainz.py`; Bandcamp pages (`tests/fixtures/bandcamp/`) and yt-dlp output

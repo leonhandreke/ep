@@ -1,20 +1,5 @@
 name: ep
 
-x-app: &app
-  build: .
-  image: ep-server
-  environment:
-    EP_DATABASE_URL: postgresql+psycopg://ep:ep@db:5432/ep
-    # The repositories (the mounts below) and other settings.
-    EP_CONFIG: /etc/ep/ep.toml
-  volumes:
-    - ./ep.toml:/etc/ep/ep.toml:ro
-    - ${HOME}/Music/ep-Library:/library
-    - ${HOME}/Music/Library:/watch/Library:ro
-  depends_on:
-    db:
-      condition: service_healthy
-
 services:
   db:
     image: postgres:18
@@ -32,15 +17,26 @@ services:
       timeout: 5s
       retries: 15
 
+  # One process runs the API, the import worker (Procrastinate, one job at a time) and
+  # the watcher. Keep exactly one: no uvicorn --workers and one replica, since each
+  # process would run its own worker and watcher. Stopping waits for a running import.
   api:
-    <<: *app
+    build: .
+    image: ep-server
+    environment:
+      EP_DATABASE_URL: postgresql+psycopg://ep:ep@db:5432/ep
+      # The repositories (the mounts below) and other settings.
+      EP_CONFIG: /etc/ep/ep.toml
+      EP_RUN_WORKER: "1"
+    volumes:
+      - ./ep.toml:/etc/ep/ep.toml:ro
+      - ${HOME}/Music/ep-Library:/library
+      - ${HOME}/Music/Library:/watch/Library:ro
     ports:
       - "8000:8000"
-
-  worker:
-    <<: *app
-    # Procrastinate worker for the import queue (one job at a time) plus the watcher.
-    command: ["python", "-m", "ep.jobs.worker"]
+    depends_on:
+      db:
+        condition: service_healthy
     stop_grace_period: 60s
 
 volumes:

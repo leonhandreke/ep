@@ -35,9 +35,10 @@ def _worker_stopped(task: asyncio.Task[None]) -> None:
 
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
-    """With ``EP_RUN_WORKER``, the import worker and the watcher run in this process
-    (``ep.jobs.worker``); shutting down waits for a running import to finish. If the
-    worker stops on its own, the server stops too (``_worker_stopped``)."""
+    """With ``EP_RUN_WORKER`` (the standard setup), the import worker and the watcher run
+    in this process (``ep.jobs.worker``), so run one such process only; shutting down
+    waits for a running import to finish. If the worker stops on its own, the server
+    stops too (``_worker_stopped``)."""
     if not get_settings().run_worker:
         yield
         return
