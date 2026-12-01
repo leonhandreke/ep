@@ -132,6 +132,16 @@ nonisolated struct NoteStyling: Equatable {
             taken.append(range)
         }
 
+        // Bare URLs (https://…, mailto:…), outside code, note links and Markdown links.
+        for match in Self.bareURL.matches(in: text as String, range: whole) {
+            let range = match.range
+            guard let url = match.url, url.scheme != nil, !Self.overlaps(range, taken),
+                !code.isInBlock(range.location)
+            else { continue }
+            linkSpans.append(Span(kind: .webLink(url: url.absoluteString), range: range))
+            taken.append(range)
+        }
+
         // Emphasis: may contain links and code, but not start or end inside them.
         for (pattern, kind, marker) in [
             (Self.bold, Kind.bold, 2), (Self.italicStar, .italic, 1), (Self.italicUnderscore, .italic, 1),
@@ -174,6 +184,7 @@ nonisolated struct NoteStyling: Equatable {
     private static let quote = try! NSRegularExpression(pattern: #"^ {0,3}> ?"#)
     private static let listItem = try! NSRegularExpression(pattern: #"^([ \t]*)([-*+]|\d{1,9}[.)])[ \t]+"#)
     private static let webLink = try! NSRegularExpression(pattern: #"(?<!\[)\[([^\[\]\n]+)\]\(([^()\s]+)\)"#)
+    private static let bareURL = try! NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
     private static let bold = try! NSRegularExpression(pattern: #"(\*\*|__)(?=\S)(.+?)(?<=\S)\1"#)
     private static let italicStar = try! NSRegularExpression(
         pattern: #"(?<![*\\])\*(?=[^\s*])(.+?)(?<=[^\s*\\])\*(?!\*)"#)
