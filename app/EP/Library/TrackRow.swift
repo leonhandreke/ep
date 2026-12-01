@@ -23,8 +23,12 @@ struct TrackRow: Identifiable, Hashable {
     let note: Note?
     /// The note link to the recording ("Copy Link").
     let link: String
-    /// The recording has a note (the note icon after the title).
+    /// The recording has a note (the note marker beside the play state).
     var hasNote: Bool
+    /// A radio tracklist entry is matched to the recording (the radio marker).
+    let playedOnRadio: Bool
+    /// A playlist holds the recording (the playlist marker).
+    let inPlaylist: Bool
 
     struct Note: Hashable {
         var text: String
@@ -47,6 +51,8 @@ struct TrackRow: Identifiable, Hashable {
         self.artistID = recording.artistCredit.names.first?.artistId
         link = recording.link
         hasNote = recording.hasNote
+        playedOnRadio = recording.playedOnRadio
+        inPlaylist = recording.inPlaylist
         let credit = recording.artistCredit
         note = Self.note(
             for: track.playability,
@@ -67,6 +73,8 @@ struct TrackRow: Identifiable, Hashable {
         self.artistID = recording.artistCredit.names.first?.artistId
         link = recording.link
         hasNote = recording.hasNote
+        playedOnRadio = recording.playedOnRadio
+        inPlaylist = recording.inPlaylist
         let names = recording.artistCredit.names
         let differs = names.count != 1 || names.first?.artistId != artistID
         note = Self.note(for: recording.playability, credit: differs ? recording.artistCredit.name : nil)
@@ -86,6 +94,8 @@ struct TrackRow: Identifiable, Hashable {
         self.artistID = recording.artistCredit.names.first?.artistId
         link = recording.link
         hasNote = recording.hasNote
+        playedOnRadio = recording.playedOnRadio
+        inPlaylist = recording.inPlaylist
         note = Self.note(for: recording.playability, credit: nil)
     }
 

@@ -206,8 +206,10 @@ enum Metrics {
     /// Artist filter field (height 24, radius 6) and the radio-only button beside it.
     static let filterFieldHeight: CGFloat = 24
     static let radioOnlyButton = CGSize(width: 26, height: 24)
-    /// Track row grid `22px 26px minmax(0,1fr) 160px 46px` (§3.4).
+    /// Track row grid `22px 54px 26px minmax(0,1fr) 160px 46px` (§3.4): play state, the
+    /// markers (radio, playlist, note: one 18 pt slot each), number, title, note, length.
     static let trackIconColumn: CGFloat = 22
+    static let trackMarkerSlot: CGFloat = 18
     static let trackNumberColumn: CGFloat = 26
     static let trackNoteColumn: CGFloat = 160
     static let trackLengthColumn: CGFloat = 46

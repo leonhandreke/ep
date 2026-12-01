@@ -3248,6 +3248,8 @@ extension Components {
             public var hasNote: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/PlayableRecordingRead/id`.
             public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PlayableRecordingRead/in_playlist`.
+            public var inPlaylist: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/PlayableRecordingRead/length_ms`.
             public var lengthMs: Swift.Int?
             /// The note link to this recording, with its title as display text.
@@ -3258,6 +3260,8 @@ extension Components {
             public var mbid: Swift.String?
             /// - Remark: Generated from `#/components/schemas/PlayableRecordingRead/playability`.
             public var playability: Components.Schemas.PlayabilityRead
+            /// - Remark: Generated from `#/components/schemas/PlayableRecordingRead/played_on_radio`.
+            public var playedOnRadio: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/PlayableRecordingRead/preferred_source_id`.
             public var preferredSourceId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/PlayableRecordingRead/title`.
@@ -3271,10 +3275,12 @@ extension Components {
             ///   - createdAt:
             ///   - hasNote:
             ///   - id:
+            ///   - inPlaylist:
             ///   - lengthMs:
             ///   - link: The note link to this recording, with its title as display text.
             ///   - mbid:
             ///   - playability:
+            ///   - playedOnRadio:
             ///   - preferredSourceId:
             ///   - title:
             ///   - updatedAt:
@@ -3283,10 +3289,12 @@ extension Components {
                 createdAt: Foundation.Date,
                 hasNote: Swift.Bool,
                 id: Swift.String,
+                inPlaylist: Swift.Bool,
                 lengthMs: Swift.Int? = nil,
                 link: Swift.String,
                 mbid: Swift.String? = nil,
                 playability: Components.Schemas.PlayabilityRead,
+                playedOnRadio: Swift.Bool,
                 preferredSourceId: Swift.String? = nil,
                 title: Swift.String,
                 updatedAt: Foundation.Date
@@ -3295,10 +3303,12 @@ extension Components {
                 self.createdAt = createdAt
                 self.hasNote = hasNote
                 self.id = id
+                self.inPlaylist = inPlaylist
                 self.lengthMs = lengthMs
                 self.link = link
                 self.mbid = mbid
                 self.playability = playability
+                self.playedOnRadio = playedOnRadio
                 self.preferredSourceId = preferredSourceId
                 self.title = title
                 self.updatedAt = updatedAt
@@ -3308,10 +3318,12 @@ extension Components {
                 case createdAt = "created_at"
                 case hasNote = "has_note"
                 case id
+                case inPlaylist = "in_playlist"
                 case lengthMs = "length_ms"
                 case link
                 case mbid
                 case playability
+                case playedOnRadio = "played_on_radio"
                 case preferredSourceId = "preferred_source_id"
                 case title
                 case updatedAt = "updated_at"
@@ -4667,6 +4679,8 @@ extension Components {
             public var hasNote: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/RecordingDetail/id`.
             public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RecordingDetail/in_playlist`.
+            public var inPlaylist: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/RecordingDetail/length_ms`.
             public var lengthMs: Swift.Int?
             /// The note link to this recording, with its title as display text.
@@ -4677,6 +4691,8 @@ extension Components {
             public var mbid: Swift.String?
             /// - Remark: Generated from `#/components/schemas/RecordingDetail/playability`.
             public var playability: Components.Schemas.PlayabilityRead
+            /// - Remark: Generated from `#/components/schemas/RecordingDetail/played_on_radio`.
+            public var playedOnRadio: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/RecordingDetail/preferred_source_id`.
             public var preferredSourceId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/RecordingDetail/title`.
@@ -4692,10 +4708,12 @@ extension Components {
             ///   - createdAt:
             ///   - hasNote:
             ///   - id:
+            ///   - inPlaylist:
             ///   - lengthMs:
             ///   - link: The note link to this recording, with its title as display text.
             ///   - mbid:
             ///   - playability:
+            ///   - playedOnRadio:
             ///   - preferredSourceId:
             ///   - title:
             ///   - tracks:
@@ -4705,10 +4723,12 @@ extension Components {
                 createdAt: Foundation.Date,
                 hasNote: Swift.Bool,
                 id: Swift.String,
+                inPlaylist: Swift.Bool,
                 lengthMs: Swift.Int? = nil,
                 link: Swift.String,
                 mbid: Swift.String? = nil,
                 playability: Components.Schemas.PlayabilityRead,
+                playedOnRadio: Swift.Bool,
                 preferredSourceId: Swift.String? = nil,
                 title: Swift.String,
                 tracks: [Components.Schemas.RecordingTrackRead],
@@ -4718,10 +4738,12 @@ extension Components {
                 self.createdAt = createdAt
                 self.hasNote = hasNote
                 self.id = id
+                self.inPlaylist = inPlaylist
                 self.lengthMs = lengthMs
                 self.link = link
                 self.mbid = mbid
                 self.playability = playability
+                self.playedOnRadio = playedOnRadio
                 self.preferredSourceId = preferredSourceId
                 self.title = title
                 self.tracks = tracks
@@ -4732,10 +4754,12 @@ extension Components {
                 case createdAt = "created_at"
                 case hasNote = "has_note"
                 case id
+                case inPlaylist = "in_playlist"
                 case lengthMs = "length_ms"
                 case link
                 case mbid
                 case playability
+                case playedOnRadio = "played_on_radio"
                 case preferredSourceId = "preferred_source_id"
                 case title
                 case tracks
@@ -4752,6 +4776,8 @@ extension Components {
             public var hasNote: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/RecordingRead/id`.
             public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RecordingRead/in_playlist`.
+            public var inPlaylist: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/RecordingRead/length_ms`.
             public var lengthMs: Swift.Int?
             /// The note link to this recording, with its title as display text.
@@ -4760,6 +4786,8 @@ extension Components {
             public var link: Swift.String
             /// - Remark: Generated from `#/components/schemas/RecordingRead/mbid`.
             public var mbid: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RecordingRead/played_on_radio`.
+            public var playedOnRadio: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/RecordingRead/preferred_source_id`.
             public var preferredSourceId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/RecordingRead/title`.
@@ -4773,9 +4801,11 @@ extension Components {
             ///   - createdAt:
             ///   - hasNote:
             ///   - id:
+            ///   - inPlaylist:
             ///   - lengthMs:
             ///   - link: The note link to this recording, with its title as display text.
             ///   - mbid:
+            ///   - playedOnRadio:
             ///   - preferredSourceId:
             ///   - title:
             ///   - updatedAt:
@@ -4784,9 +4814,11 @@ extension Components {
                 createdAt: Foundation.Date,
                 hasNote: Swift.Bool,
                 id: Swift.String,
+                inPlaylist: Swift.Bool,
                 lengthMs: Swift.Int? = nil,
                 link: Swift.String,
                 mbid: Swift.String? = nil,
+                playedOnRadio: Swift.Bool,
                 preferredSourceId: Swift.String? = nil,
                 title: Swift.String,
                 updatedAt: Foundation.Date
@@ -4795,9 +4827,11 @@ extension Components {
                 self.createdAt = createdAt
                 self.hasNote = hasNote
                 self.id = id
+                self.inPlaylist = inPlaylist
                 self.lengthMs = lengthMs
                 self.link = link
                 self.mbid = mbid
+                self.playedOnRadio = playedOnRadio
                 self.preferredSourceId = preferredSourceId
                 self.title = title
                 self.updatedAt = updatedAt
@@ -4807,9 +4841,11 @@ extension Components {
                 case createdAt = "created_at"
                 case hasNote = "has_note"
                 case id
+                case inPlaylist = "in_playlist"
                 case lengthMs = "length_ms"
                 case link
                 case mbid
+                case playedOnRadio = "played_on_radio"
                 case preferredSourceId = "preferred_source_id"
                 case title
                 case updatedAt = "updated_at"

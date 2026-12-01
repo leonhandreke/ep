@@ -2,7 +2,8 @@ import EPAPI
 import SwiftUI
 
 /// The tracks column (§3.4): album title and meta with Play album, disc headings, and
-/// 26 pt rows on the grid `22 26 1fr 160 46` (play state, number, title, note, length).
+/// 26 pt rows on the grid `22 54 26 1fr 160 46` (play state, markers, number, title, note,
+/// length; the markers: played on the radio, in a playlist, has a note).
 /// An album with nothing that plays gets the banner of §11.5. Double-click or Return
 /// plays the track through `LibraryBrowser.play(_:)` (stage 4).
 struct TracksColumn: View {
@@ -11,6 +12,7 @@ struct TracksColumn: View {
 
     @Environment(LibraryBrowser.self) private var browser
     @Environment(Player.self) private var player
+    @Environment(PlaylistStore.self) private var playlists
     /// The row whose sources popover is open (its state icon, or "Sources…").
     @State private var sourcesRowID: String?
     @Environment(WindowModel.self) private var window: WindowModel?
@@ -29,6 +31,8 @@ struct TracksColumn: View {
             }
             content
         }
+        // A playlist changed (here or in the Playlists view): the playlist markers follow.
+        .onChange(of: playlists.revision) { browser.reloadTracks() }
     }
 
     // MARK: - Header
@@ -201,6 +205,7 @@ private struct TrackRowView: View {
                 SourcesPopover(title: row.title, store: makeSources())
             }
             .centeredOnText()
+            TrackMarkers(row: row, emphasized: emphasized)
             TextRow(spacing: 0) {
                 Group {
                     if isPlaying {
@@ -218,17 +223,12 @@ private struct TrackRowView: View {
                 .foregroundStyle(colors.tertiary)
                 .frame(width: Metrics.trackNumberColumn - 6, alignment: .trailing)
                 .padding(.trailing, 6)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(row.title)
-                        .font(Typography.body)
-                        .italic(row.isItalic)
-                        .foregroundStyle(row.isDimmed ? colors.tertiary : colors.primary)
-                        .lineLimit(1)
-                    if row.hasNote {
-                        NoteIndicator(emphasized: emphasized).centeredOnText()
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(row.title)
+                    .font(Typography.body)
+                    .italic(row.isItalic)
+                    .foregroundStyle(row.isDimmed ? colors.tertiary : colors.primary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Group {
                     if let note = row.note {
                         Text(note.text)
@@ -265,6 +265,39 @@ private struct TrackRowView: View {
         let store = SourcesStore(recordingID: row.recordingID, connection: connection)
         store.onChange = { [weak browser] in browser?.reload() }
         return store
+    }
+}
+
+/// The markers beside the play state, each in a slot of its own so they line up down the
+/// column: played on the radio, in a playlist, has a note.
+private struct TrackMarkers: View {
+    let row: TrackRow
+    let emphasized: Bool
+
+    var body: some View {
+        HStack(spacing: 0) {
+            slot(row.playedOnRadio) {
+                marker("dot.radiowaves.left.and.right", label: String(localized: "Played on the radio"))
+            }
+            slot(row.inPlaylist) { marker("music.note.list", label: String(localized: "In a playlist")) }
+            slot(row.hasNote) { NoteIndicator(emphasized: emphasized) }
+        }
+        .centeredOnText()
+    }
+
+    @ViewBuilder private func slot(_ shown: Bool, @ViewBuilder _ content: () -> some View) -> some View {
+        Group {
+            if shown { content() } else { Color.clear.accessibilityHidden(true) }
+        }
+        .frame(width: Metrics.trackMarkerSlot, height: Metrics.playStateIcon)
+    }
+
+    private func marker(_ symbol: String, label: String) -> some View {
+        Image(systemName: symbol)
+            .font(Typography.glyphMeta)
+            .foregroundStyle(RowForeground(emphasized: emphasized).tertiary)
+            .help(label)
+            .accessibilityLabel(label)
     }
 }
 

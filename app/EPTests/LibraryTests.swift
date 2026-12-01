@@ -61,17 +61,21 @@ nonisolated enum LibraryFixtures {
             #"{"state": "\#(state)", "playback": null, "episode_track": null, "link": \#(linkJSON), "missing_file_source_id": null}"#
     }
 
-    static func recording(_ id: String, _ title: String, credit: String) -> String {
-        #"{"id": "\#(id)", \#(stamp), "mbid": null, "title": "\#(title)", "artist_credit": \#(credit), "length_ms": 245000, "preferred_source_id": null, "has_note": false, "link": "[[recording:\#(id)|\#(title)]]"}"#
+    static func recording(
+        _ id: String, _ title: String, credit: String, playedOnRadio: Bool = false, inPlaylist: Bool = false
+    ) -> String {
+        #"{"id": "\#(id)", \#(stamp), "mbid": null, "title": "\#(title)", "artist_credit": \#(credit), "length_ms": 245000, "preferred_source_id": null, "has_note": false, "played_on_radio": \#(playedOnRadio), "in_playlist": \#(inPlaylist), "link": "[[recording:\#(id)|\#(title)]]"}"#
     }
 
     static func track(
         _ id: String, _ title: String, releaseGroup: String, artist: String, state: String = "file",
-        link: String? = nil, credit: String? = nil
+        link: String? = nil, credit: String? = nil, playedOnRadio: Bool = false, inPlaylist: Bool = false
     ) -> String {
         let credit = credit ?? Self.credit("c-\(artist)", "A", artists: [artist])
+        let recording = recording(
+            "r-" + id, title, credit: credit, playedOnRadio: playedOnRadio, inPlaylist: inPlaylist)
         return
-            #"{"id": "\#(id)", \#(stamp), "release_group_id": "\#(releaseGroup)", "disc": 1, "position": 1, "title": null, "recording": \#(recording("r-" + id, title, credit: credit)), "playability": \#(playability(state, link: link))}"#
+            #"{"id": "\#(id)", \#(stamp), "release_group_id": "\#(releaseGroup)", "disc": 1, "position": 1, "title": null, "recording": \#(recording), "playability": \#(playability(state, link: link))}"#
     }
 }
 
@@ -402,8 +406,13 @@ struct LibraryBrowserTests {
 @Suite(.timeLimit(.minutes(1)))
 struct TrackRowTests {
     /// A row from a track decoded by the generated client (its date decoding).
-    private func row(_ state: String, link: String? = nil, credit: String? = nil) async throws -> TrackRow {
-        let json = F.track("t", "T", releaseGroup: "g", artist: "a", state: state, link: link, credit: credit)
+    private func row(
+        _ state: String, link: String? = nil, credit: String? = nil, playedOnRadio: Bool = false,
+        inPlaylist: Bool = false
+    ) async throws -> TrackRow {
+        let json = F.track(
+            "t", "T", releaseGroup: "g", artist: "a", state: state, link: link, credit: credit,
+            playedOnRadio: playedOnRadio, inPlaylist: inPlaylist)
         let client = Client.ep(serverURL: URL(string: "http://ep.test")!, transport: StubTransport(json: json))
         let track = try await client.getTrack(path: .init(id: "t")).ok.body.json
         return TrackRow(track: track, albumCreditID: "c-a")
@@ -430,6 +439,14 @@ struct TrackRowTests {
                 == TrackRow.Note(text: "Björk feat. Mark Bell", isCredit: true))
         // The state wins over the credit.
         #expect(try await row("no_source", credit: featuring).note?.text == "no source")
+    }
+
+    @Test func theRecordingsRadioAndPlaylistFlagsGiveTheMarkers() async throws {
+        let plain = try await row("file")
+        #expect(!plain.playedOnRadio && !plain.inPlaylist && !plain.hasNote)
+        #expect(try await row("file", playedOnRadio: true).playedOnRadio)
+        let listed = try await row("file", inPlaylist: true)
+        #expect(listed.inPlaylist && !listed.playedOnRadio)
     }
 
     @Test func formatsYearsAndLengths() {

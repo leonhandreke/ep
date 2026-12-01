@@ -174,6 +174,11 @@ final class LibraryBrowser: HistoryNavigating {
         loadAlbum()
     }
 
+    /// The tracks again (a playlist changed: their playlist markers); the rows stay meanwhile.
+    func reloadTracks() {
+        loadAlbum()
+    }
+
     /// Waits for the loads in flight (tests).
     func settle() async {
         await navigateTask?.value
