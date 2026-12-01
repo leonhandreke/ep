@@ -309,13 +309,16 @@ public protocol APIProtocol: Sendable {
     /// Import From Musicbrainz
     ///
     /// Add an artist, a release or a recording from MusicBrainz to the catalogue, as
-    /// metadata only (no files, no cover), and return it (with the link to write for it).
+    /// metadata (no files), and return it (with the link to write for it).
     ///
     /// An artist or recording with the MBID in the library is returned as it is. A
     /// release becomes a release group with its artists, recordings, tracks and ISRCs; rows
     /// with known MBIDs are reused, and importing the same release again adds only what is
-    /// missing (409 if the release group was imported from a different release). A
-    /// recording becomes a standalone recording (no track) with its artists and ISRCs.
+    /// missing (409 if the release group was imported from a different release). A release
+    /// group without a cover gets the release's front cover from the Cover Art Archive, or
+    /// its release group's if the release has none (none there, or the Cover Art Archive
+    /// not answering: no cover). A recording becomes a standalone recording (no track) with
+    /// its artists and ISRCs.
     ///
     /// - Remark: HTTP `POST /musicbrainz/import`.
     /// - Remark: Generated from `#/paths//musicbrainz/import/post(import_from_musicbrainz)`.
@@ -1427,13 +1430,16 @@ extension APIProtocol {
     /// Import From Musicbrainz
     ///
     /// Add an artist, a release or a recording from MusicBrainz to the catalogue, as
-    /// metadata only (no files, no cover), and return it (with the link to write for it).
+    /// metadata (no files), and return it (with the link to write for it).
     ///
     /// An artist or recording with the MBID in the library is returned as it is. A
     /// release becomes a release group with its artists, recordings, tracks and ISRCs; rows
     /// with known MBIDs are reused, and importing the same release again adds only what is
-    /// missing (409 if the release group was imported from a different release). A
-    /// recording becomes a standalone recording (no track) with its artists and ISRCs.
+    /// missing (409 if the release group was imported from a different release). A release
+    /// group without a cover gets the release's front cover from the Cover Art Archive, or
+    /// its release group's if the release has none (none there, or the Cover Art Archive
+    /// not answering: no cover). A recording becomes a standalone recording (no track) with
+    /// its artists and ISRCs.
     ///
     /// - Remark: HTTP `POST /musicbrainz/import`.
     /// - Remark: Generated from `#/paths//musicbrainz/import/post(import_from_musicbrainz)`.

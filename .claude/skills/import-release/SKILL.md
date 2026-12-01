@@ -73,7 +73,9 @@ curl -s "localhost:8000/musicbrainz/search?type=release&q=<artist title>"   # ty
 curl -s -X POST localhost:8000/musicbrainz/import -d '{"type":"release","mbid":"<mbid>"}'
 ```
 
-Metadata only (no audio, no cover); a release becomes a release group with its tracks.
+Metadata only (no audio); a release becomes a release group with its tracks, and its
+Cover Art Archive front cover (the release group's if the release has none) when it
+has no cover yet.
 
 ## 3. Build or fix by hand
 

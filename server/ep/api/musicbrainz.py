@@ -1,11 +1,14 @@
-"""MusicBrainz search, and adding artists, releases and recordings from it (metadata
-only): entities created by hand while writing a note, or imports tried by hand."""
+"""MusicBrainz search, and adding artists, releases and recordings from it (metadata,
+and a release's Cover Art Archive cover): entities created by hand while writing a note,
+or imports tried by hand."""
 
+import logging
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
 
-from ep.api.deps import MusicBrainzDep, SessionDep
+from ep import covers
+from ep.api.deps import MusicBrainzDep, SessionDep, SettingsDep
 from ep.api.entities import entity_reads
 from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND, not_found
 from ep.api.schemas import (
@@ -21,12 +24,17 @@ from ep.importers.musicbrainz import (
     import_release,
 )
 from ep.metadata.musicbrainz import (
+    MBRelease,
+    MusicBrainz,
     MusicBrainzError,
     MusicBrainzNotFound,
     escape_lucene,
     render_artist_credit,
 )
 from ep.models import Artist, Recording, ReleaseGroup
+from ep.settings import Settings
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/musicbrainz", tags=["musicbrainz"])
 
@@ -87,18 +95,22 @@ def search_musicbrainz(
 
 @router.post("/import", responses=NOT_FOUND | CONFLICT | BAD_GATEWAY)
 def import_from_musicbrainz(
-    body: MusicBrainzImport, session: SessionDep, musicbrainz: MusicBrainzDep
+    body: MusicBrainzImport, session: SessionDep, musicbrainz: MusicBrainzDep, settings: SettingsDep
 ) -> EntityRead:
     """Add an artist, a release or a recording from MusicBrainz to the catalogue, as
-    metadata only (no files, no cover), and return it (with the link to write for it).
+    metadata (no files), and return it (with the link to write for it).
 
     An artist or recording with the MBID in the library is returned as it is. A
     release becomes a release group with its artists, recordings, tracks and ISRCs; rows
     with known MBIDs are reused, and importing the same release again adds only what is
-    missing (409 if the release group was imported from a different release). A
-    recording becomes a standalone recording (no track) with its artists and ISRCs.
+    missing (409 if the release group was imported from a different release). A release
+    group without a cover gets the release's front cover from the Cover Art Archive, or
+    its release group's if the release has none (none there, or the Cover Art Archive
+    not answering: no cover). A recording becomes a standalone recording (no track) with
+    its artists and ISRCs.
     """
     entity: Artist | ReleaseGroup | Recording
+    release: MBRelease | None = None
     try:
         match body.type:
             case MusicBrainzSearchType.artist:
@@ -118,4 +130,20 @@ def import_from_musicbrainz(
     except MusicBrainzError as e:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(e)) from e
     session.commit()
+    if release is not None and isinstance(entity, ReleaseGroup) and entity.cover_uri is None:
+        _add_cover(entity, release, musicbrainz, settings)
+        session.commit()
     return entity_reads(session, [entity])[entity.id]
+
+
+def _add_cover(
+    release_group: ReleaseGroup, release: MBRelease, musicbrainz: MusicBrainz, settings: Settings
+) -> None:
+    """The release's Cover Art Archive cover (``MusicBrainz.release_front_cover``) for a
+    release group without one; a failure is logged, the release group stays without."""
+    try:
+        data = musicbrainz.release_front_cover(release)
+        if data is not None:
+            covers.set_release_group_cover(release_group, data, settings)
+    except (MusicBrainzError, ValueError) as e:
+        logger.warning("cover of release %s not used: %s", release.id, e)

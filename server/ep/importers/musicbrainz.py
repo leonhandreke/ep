@@ -27,7 +27,8 @@ for the artist's aliases (one request per such artist; a failure keeps the Music
 name). A library artist found by MBID keeps its names: imports never rename it.
 
 ``recordings`` raises ``RecordingConflict`` if an attached recording has another MBID.
-``POST /musicbrainz/import`` wraps the import (metadata only, no cover),
+``POST /musicbrainz/import`` wraps the import (no files; it adds the release's Cover Art
+Archive cover, or its release group's, to a release group without one),
 ``GET /musicbrainz/search`` searches MusicBrainz.
 """
 

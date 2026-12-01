@@ -15,7 +15,7 @@ from ep.importers.musicbrainz import (
 )
 from ep.main import app
 from ep.matching import Decision, MatchMethod
-from ep.metadata.musicbrainz import MBArtist, MBRelease, MusicBrainzError
+from ep.metadata.musicbrainz import MBArtist, MBRelease, MusicBrainzError, cover_art_url
 from ep.models import (
     Artist,
     ArtistCredit,
@@ -30,6 +30,7 @@ from ep.models import (
     Tag,
     Track,
 )
+from tests.fakes import png_bytes
 from tests.helpers import make_artist, make_release_group
 from tests.imports import count
 from tests.mock_musicbrainz import (
@@ -277,6 +278,22 @@ def test_import_endpoint(client: TestClient, mb: MockMusicBrainz) -> None:
     recording = tracks[0]["recording"]
     external_ids = client.get(f"/recordings/{recording['id']}/external-ids").json()
     assert [(e["scheme"], e["value"]) for e in external_ids] == [("isrc", MOVEMENT_1_ISRC)]
+    # The Cover Art Archive has no cover (the mock's 404): none.
+    caa = [str(r.url) for r in mb.requests if r.url.host == "coverartarchive.org"]
+    assert caa == [
+        cover_art_url("release", uuid.UUID(PROMISES_RELEASE)),
+        cover_art_url("release-group", uuid.UUID(PROMISES_RELEASE_GROUP)),
+    ]
+    assert body["cover_url"] is None
+
+    # Imported again once the release group has a cover there: it gets it.
+    group_cover = cover_art_url("release-group", uuid.UUID(PROMISES_RELEASE_GROUP))
+    mb.covers[group_cover] = png_bytes()
+    body = client.post(
+        "/musicbrainz/import", json={"type": "release", "mbid": PROMISES_RELEASE}
+    ).json()
+    assert body["cover_url"]
+    assert client.get(body["cover_url"]).content == png_bytes()
 
 
 def test_import_endpoint_errors(client: TestClient, mb: MockMusicBrainz) -> None:

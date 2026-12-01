@@ -542,6 +542,15 @@ class MusicBrainz:
             raise MusicBrainzError(f"Cover Art Archive returned {response.status_code} for {url}")
         return response.content
 
+    def release_front_cover(self, release: MBRelease, size: CoverArtSize = 1200) -> bytes | None:
+        """The front cover of a release, else (it has none) its release group's (that of
+        a release the Cover Art Archive picks from the group), as ``fetch_image`` falls
+        back for imports; None if neither has one."""
+        cover = self.front_cover("release", release.id, size)
+        if cover is None and release.release_group is not None:
+            cover = self.front_cover("release-group", release.release_group.id, size)
+        return cover
+
 
 def normalize_isrc(isrc: str) -> str:
     """ISRCs are 12 characters; tags often add hyphens or spaces (``US-PR3-65-00123``)."""

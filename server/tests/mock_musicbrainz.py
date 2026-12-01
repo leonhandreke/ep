@@ -122,10 +122,12 @@ def fixture_name(request: httpx2.Request) -> str | None:
 
 
 class MockMusicBrainz(MusicBrainz):
-    """Serves the fixtures; ``requests`` records what was asked."""
+    """Serves the fixtures, and the Cover Art Archive images in ``covers`` (by URL; 404
+    for others); ``requests`` records what was asked."""
 
     def __init__(self) -> None:
         self.requests: list[httpx2.Request] = []
+        self.covers: dict[str, bytes] = {}
         super().__init__(
             transport=httpx2.MockTransport(self._handle),
             limiter=RateLimiter(0),
@@ -134,6 +136,8 @@ class MockMusicBrainz(MusicBrainz):
 
     def _handle(self, request: httpx2.Request) -> httpx2.Response:
         self.requests.append(request)
+        if (cover := self.covers.get(str(request.url))) is not None:
+            return httpx2.Response(200, content=cover)
         if (name := fixture_name(request)) is None:
             return httpx2.Response(404, content=json.dumps(NOT_FOUND))
         return httpx2.Response(200, content=fixture(name))
