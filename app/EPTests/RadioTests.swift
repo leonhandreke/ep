@@ -83,7 +83,8 @@ struct RadioBrowserTests {
         #expect(radio.tracks.map(\.id) == ["t1", "t2"])
         #expect(RadioFormat.tracklistMeta(try #require(radio.episode)) == "2 tracks · 1:00 · 1 matched")
         #expect(RadioFormat.time(radio.tracks[1]) == "~0:15")
-        #expect(RadioFormat.state(radio.tracks[1]) == "not matched · est. time")
+        #expect(RadioFormat.state(radio.tracks[1]) == "not matched")
+        #expect(RadioFormat.help(radio.tracks[1]) == "Not matched\nTime estimated.")
         #expect(RadioFormat.state(radio.tracks[0]) == "in library, no file")
 
         // Selecting an episode track is not a navigation; Back goes to the show.

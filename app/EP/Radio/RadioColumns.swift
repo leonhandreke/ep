@@ -239,10 +239,10 @@ private struct EpisodeRow: View {
 // MARK: - Tracklist
 
 /// Header "14 Mar 2025 — Homage to the night shift" / "31 tracks · 2:00:00 · 22 matched";
-/// 42 pt rows on the grid `64 32 1fr 1.3fr 120`: time, the cover of the matched recording's album,
+/// 42 pt rows on the grid `12 60 32 1fr 1.3fr 120`: the playing bars, time, the cover of the matched recording's album,
 /// artist, title, state. Matched tracks'
-/// artist and title have a link icon each that shows them in the Library. Double-click or Return plays the episode
-/// from the track; the track playing now shows the bars.
+/// artist and title have a link icon each that shows them in the Library (`LibraryLinkText`). Double-click or
+/// Return plays the episode from the track; the track playing now shows the bars.
 private struct TracklistColumn: View {
     var focus: FocusState<RadioColumn?>.Binding
     let moveLeft: () -> Void
@@ -375,20 +375,22 @@ private struct TracklistRow: View {
         let colors = RowForeground(emphasized: emphasized)
         let recording = track.recording
         TextRow(spacing: 8) {
-            TextRow(spacing: 4) {
-                if isPlaying {
-                    Image(systemName: "chart.bar.fill")
-                        .font(Typography.glyphPlaying)
-                        .centeredOnText()
-                        .accessibilityHidden(true)
-                }
+            // The bars have a slot of their own, so the time keeps its width when they show.
+            TextRow(spacing: 2) {
+                Image(systemName: "chart.bar.fill")
+                    .font(Typography.glyphPlaying)
+                    .opacity(isPlaying ? 1 : 0)
+                    .frame(width: 12, alignment: .leading)
+                    .centeredOnText()
+                    .accessibilityHidden(true)
                 Text(RadioFormat.time(track))
                     .italic(track.offsetIsEstimate)
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .frame(width: 60, alignment: .leading)
             }
             .font(Typography.body)
             .foregroundStyle(colors.tertiary)
-            .frame(width: 64, alignment: .leading)
             CoverThumbnail(path: track.coverUrl)
                 .padding(.trailing, 2)
                 .centeredOnText()
