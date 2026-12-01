@@ -53,6 +53,7 @@ from tests.imports import (
 )
 from tests.mock_musicbrainz import (
     FLOATING_POINTS,
+    MISSA_HUMANA,
     MOVEMENT_1,
     MOVEMENT_1_ISRC,
     PROMISES_RELEASE,
@@ -338,8 +339,9 @@ def test_entries_get_their_musicbrainz_albums(
     responses: dict[str, httpx2.Response],
 ) -> None:
     """An entry whose recording is on a MusicBrainz album gets the album (with all its
-    tracks and its cover) as a radio-only release group; entries found but on no studio
-    release, or whose ISRC's recording does not fit the text, stay loose tracks."""
+    tracks and its cover) as a radio-only release group; entries found but on no album
+    to add, or whose ISRC's recording does not fit the text, stay loose tracks (with the
+    recording's MBID if it was found for sure)."""
     data = _episode_data()
     results = data["embeds"]["tracklist"]["results"]
     # By MBID: "Movement 1" is on "Promises" and on an older compilation.
@@ -347,6 +349,8 @@ def test_entries_get_their_musicbrainz_albums(
     results[2].pop("isrc_id", None)
     # By search: the hit fits, but MusicBrainz knows no release of it (404).
     results[0].update(artist="Floating Points & Pharoah Sanders", title="Movement 1")
+    # By search: on a Various Artists compilation only: the recording without it.
+    results[1].update(artist="Dolly Collins", title="Missa Humana (excerpt)", duration=170)
     # By ISRC: the ISRC's recording is not this text.
     results[3].update(isrc_id=MOVEMENT_1_ISRC)
     _serve(responses, data)
@@ -375,6 +379,9 @@ def test_entries_get_their_musicbrainz_albums(
         assert recording_id is not None
         assert not session.exec(select(Track).where(Track.recording_id == recording_id)).all()
     assert session.get_one(Recording, tracks[4].recording_id).mbid is None
+    # The recording found without an album: its MBID (not of a DJ-mix-only hit).
+    assert session.get_one(Recording, tracks[2].recording_id).mbid == uuid.UUID(MISSA_HUMANA)
+    assert session.get_one(Recording, tracks[1].recording_id).mbid is None
 
     # The album's artist is radio-only; its albums column has the album, marked.
     artist = session.exec(select(Artist).where(Artist.mbid == uuid.UUID(FLOATING_POINTS))).one()
@@ -397,14 +404,21 @@ def test_entries_get_their_musicbrainz_albums(
 
 def test_pick_release() -> None:
     def release(
-        id: str, primary: str | None, secondary: list[str], date: str | None, group: str
+        id: str,
+        primary: str | None,
+        secondary: list[str],
+        date: str | None,
+        group: str,
+        artist: str | None = None,
     ) -> MBRelease:
+        credit = [{"name": "A", "artist": {"id": artist, "name": "A", "sort-name": "A"}}]
         return MBRelease.model_validate(
             {
                 "id": id,
                 "title": id,
                 "status": "Official",
                 "date": date,
+                "artist-credit": credit if artist else [],
                 "release-group": {
                     "id": group,
                     "title": group,
@@ -429,6 +443,13 @@ def test_pick_release() -> None:
     # ... from a release the recording is not on: the single.
     assert pick_release(candidates, {uuid.UUID(ids[7]): uuid.UUID(ids[9])}) == single
     assert pick_release([compilation, live], {}) is None
+    # Without a studio release, a compilation of the recording's artist (not another's).
+    artist, other = uuid.UUID(int=100), uuid.UUID(int=101)
+    own = release(ids[9], "Album", ["Compilation"], "2005", ids[9], artist=str(artist))
+    others = release(ids[4], "Album", ["Compilation"], "1990", ids[8], artist=str(other))
+    assert pick_release([compilation, own, others, live], {}, {artist}) == own
+    assert pick_release([compilation, own, others, live], {}) is None
+    assert pick_release([own, album], {}, {artist}) == album
 
 
 class _DownMusicBrainz(MockMusicBrainz):

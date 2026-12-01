@@ -8,8 +8,8 @@ entry's recording as its track. Without files such a release group is radio-only
 (``ep.radio``): the library shows it under its artist, marked, and hides it from the
 lists of everything else until it has a file.
 
-Finding the MusicBrainz recording of an entry, in order (the first that has an album
-wins):
+Finding the MusicBrainz recording of an entry (``AlbumFinder``), in order (the first
+that has an album wins):
 
 1. the entry's MusicBrainz recording ID (NTS gives one for some entries), or that of
    the library recording an earlier import of the episode matched;
@@ -45,9 +45,19 @@ wins):
 
 The release (``pick_release``): an official release of an Album, EP or Single release
 group without secondary types other than Soundtrack (no compilations, live albums,
-DJ mixes, remixes), albums before EPs before singles, then the oldest release group,
-then its oldest release (undated last). A release group in the library already from a
-MusicBrainz release keeps that release: only it is used, if the recording is on it.
+DJ mixes, remixes); only if there is none, an official compilation credited to one of
+the recording's artists (not live, not a DJ mix: Popol Vuh's "Tantric Songs" for a
+track only on compilations; never a Various Artists compilation, which would bring
+every other artist's recordings and credits as radio-only rows). Albums before EPs
+before singles, then the oldest release group, then its oldest release (undated
+last). A release group in the library already from a MusicBrainz release keeps that
+release: only it is used, if the recording is on it.
+
+A recording found without an album to add still gives the entry's track its MBID (a
+new recording has it, a library recording matched by text gains it, as with an album)
+when it is surely the entry's: given by MBID, the only one of an ISRC that fits, or the
+only search hit that fits and on an official release that is not live or a DJ mix
+(``_identifies``: a song's live and DJ-mix recordings share its title).
 
 Entries are not looked up when their recording is on a release group in the library
 already (by an earlier import's match, the MBID or the ISRC). An entry whose found
@@ -74,7 +84,8 @@ warning.
 
 import re
 import uuid
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
+from dataclasses import dataclass
 
 from pydantic import ValidationError
 from sqlalchemy import exists, or_
@@ -135,6 +146,10 @@ _UNKNOWN = {"[unknown]", "[untitled]"}
 _PRIMARY_TYPES = ("Album", "EP", "Single")
 # Secondary types a studio release can have.
 _ALLOWED_SECONDARY_TYPES = {"Soundtrack"}
+_COMPILATION = "Compilation"
+# Secondary types of releases whose recordings are not what a radio station plays as
+# the track: a recording only on such releases is not taken without an album.
+_NOT_THE_PLAY = {"Live", "DJ-mix"}
 # "A, B", "A & B", "A x B", "A feat. B": the artists of the station's text, each
 # compared on its own too.
 _ARTIST_SEPARATORS = re.compile(r",|&| x | feat\.? | ft\.? | with ", re.IGNORECASE)
@@ -150,11 +165,12 @@ _THE = re.compile(r"^the\s+", re.IGNORECASE)
 
 def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None:
     """Set ``album`` on the radio entries whose recording is on a MusicBrainz album
-    (see the module docstring); the track gains the recording's MBID if it had none."""
+    (see the module docstring); the track gains the MBID of the recording found (with
+    or without an album) if it had none."""
     assert proposal.radio is not None
     tracks = {track.key: track for track in proposal.loose_tracks}
     finder = AlbumFinder(ctx.musicbrainz, ctx.mb_release, _library_releases(ctx))
-    found = 0
+    albums = 0
     failed: list[tuple[IncomingRadioEpisodeTrack, Exception]] = []
     for entry in proposal.radio.entries:
         entry.album = None
@@ -162,22 +178,22 @@ def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None
         if _in_library_album(ctx, track):
             continue
         try:
-            album = finder.album(entry, track, track.mbid or _library_mbid(ctx, track))
+            found = finder.lookup(entry, track, track.mbid or _library_mbid(ctx, track))
         except (MusicBrainzError, ValidationError) as e:
             failed.append((entry, e))
             continue
-        if album is None:
+        mb_recording, mb_release = found.recording, found.release
+        if mb_recording is not None and track.mbid is None:
+            track.mbid = mb_recording.id
+        if mb_recording is None or mb_release is None:
             continue
-        mb_release, mb_recording = album
         entry.album = IncomingRadioAlbum(
             release_mbid=mb_release.id,
             mb_track_id=_track_id(mb_release, mb_recording.id),
             label=f"{mb_release.title} — {render_artist_credit(mb_release.artist_credit)}",
             cover=IncomingImage(url=cover_art_url("release", mb_release.id)),
         )
-        if track.mbid is None:
-            track.mbid = mb_recording.id
-        found += 1
+        albums += 1
         ctx.log(f"{entry.position}. {entry.artist_text} — {entry.title_text}: {entry.album.label}")
     covers_by_url: dict[str, IncomingImage] = {}
     for entry in proposal.radio.entries:
@@ -187,8 +203,8 @@ def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None
             if cover is entry.album.cover:
                 fetch_incoming_image(ctx, importer, cover)
             entry.album.cover = cover
-    if found:
-        ctx.log(f"albums from MusicBrainz: {found} of {len(proposal.radio.entries)} entries")
+    if albums:
+        ctx.log(f"albums from MusicBrainz: {albums} of {len(proposal.radio.entries)} entries")
     if failed:
         _lookups_failed(ctx, proposal, failed)
 
@@ -300,38 +316,46 @@ class AlbumFinder:
         self.releases: dict[uuid.UUID, list[MBRelease]] = {}
         self.searches: dict[str, list[MBRecording]] = {}
         self.artist_searches: dict[str, list[MBArtist]] = {}
+        self.credits: dict[uuid.UUID, list[MBArtistCreditPart]] = {}
 
-    def album(
+    def lookup(
         self,
         entry: IncomingRadioEpisodeTrack,
         track: IncomingTrack,
         mbid: uuid.UUID | None = None,
-    ) -> tuple[MBRelease, MBRecording] | None:
-        """The release and recording of the entry, if one is found. ``mbid``: its
+    ) -> Lookup:
+        """The entry's recording and its album, as far as they are found. ``mbid``: its
         recording's MBID, if known (the track's, or the library recording's)."""
-        for mb_recording in self._recordings(entry, track, mbid or track.mbid):
-            if (release := self._release(mb_recording.id)) is not None:
-                return release, mb_recording
-        return None
+        identified: MBRecording | None = None
+        for recordings, sure in self._recordings(entry, track, mbid or track.mbid):
+            for mb_recording in recordings:
+                if (release := self._release(mb_recording)) is not None:
+                    return Lookup(mb_recording, release)
+            identified = identified or sure
+        return Lookup(identified)
 
     def _recordings(
         self, entry: IncomingRadioEpisodeTrack, track: IncomingTrack, mbid: uuid.UUID | None
-    ) -> Iterable[MBRecording]:
-        """The MusicBrainz recordings the entry may be, surest first (lazily: each is
-        only looked up if the ones before have no album)."""
+    ) -> Iterator[tuple[list[MBRecording], MBRecording | None]]:
+        """The MusicBrainz recordings the entry may be, surest first, in groups (lazily:
+        each group is only looked up if the ones before have no album), each with the
+        recording it identifies even without an album, if any: the only one that fits,
+        given by MBID or ISRC, or found by a search and on an official release that is
+        not live or a DJ mix (other recordings of the same title often are)."""
         if mbid is not None:
-            yield MBRecording(id=mbid, title=entry.title_text)
+            known = MBRecording(id=mbid, title=entry.title_text)
+            yield [known], known
             return  # the recording is known: no guessing
-        musicbrainz = self.musicbrainz
+        played_ms = track.min_length_ms
         for isrc in track.isrcs:
-            yield from (
+            hits = [
                 hit
-                for hit in musicbrainz.recordings_by_isrc(isrc)
-                if _fits(entry, hit, track.min_length_ms)
-            )
+                for hit in self.musicbrainz.recordings_by_isrc(isrc)
+                if _fit_score(entry, hit, played_ms) is not None
+            ]
+            yield hits, _only(hits)
         if {entry.artist_text, entry.title_text} & _UNKNOWN:
             return
-        played_ms = track.min_length_ms
         for query, min_artist_score in self._queries(entry):
             scored = [
                 (hit, score)
@@ -341,7 +365,9 @@ class AlbumFinder:
             ]
             if scored:
                 scored.sort(key=lambda pair: _rank(*pair, played_ms))
-                yield from (hit for hit, _ in scored[:MAX_SEARCH_HITS])
+                hits = [hit for hit, _ in scored]
+                only = _only(hits)
+                yield hits[:MAX_SEARCH_HITS], only if only and _identifies(only) else None
                 return
 
     def _queries(self, entry: IncomingRadioEpisodeTrack) -> Iterator[tuple[str, float]]:
@@ -383,23 +409,45 @@ class AlbumFinder:
                     found.append(hit.id)
         return found
 
-    def _release(self, recording_mbid: uuid.UUID) -> MBRelease | None:
+    def _release(self, mb_recording: MBRecording) -> MBRelease | None:
         """The release of ``pick_release`` for the recording, fetched in full."""
-        if recording_mbid not in self.releases:
-            self.releases[recording_mbid] = self.musicbrainz.releases_of_recording(recording_mbid)
-        chosen = pick_release(self.releases[recording_mbid], self.library_releases)
+        mbid = mb_recording.id
+        if mbid not in self.releases:
+            self.releases[mbid] = self.musicbrainz.releases_of_recording(mbid)
+        releases = self.releases[mbid]
+        artists = _artist_ids(mb_recording.artist_credit)
+        chosen = pick_release(releases, self.library_releases, artists)
+        if chosen is None and not artists and any(map(_compilation, releases)):
+            # Given by MBID: whose compilations are its artists' own needs its credit.
+            if mbid not in self.credits:
+                self.credits[mbid] = self.musicbrainz.get_recording(mbid).artist_credit
+            artists = _artist_ids(self.credits[mbid])
+            chosen = pick_release(releases, self.library_releases, artists)
         if chosen is None:
             return None
         release = self.mb_release(chosen.id)
-        return release if _has_recording(release, recording_mbid) else None
+        return release if _has_recording(release, mbid) else None
+
+
+@dataclass(frozen=True)
+class Lookup:
+    """What ``AlbumFinder.lookup`` found: the entry's recording (None if none was found
+    for sure) and the release to add for it (None if it is on none ``pick_release``
+    takes)."""
+
+    recording: MBRecording | None = None
+    release: MBRelease | None = None
 
 
 def pick_release(
-    releases: Sequence[MBRelease], library_releases: dict[uuid.UUID, uuid.UUID | None]
+    releases: Sequence[MBRelease],
+    library_releases: dict[uuid.UUID, uuid.UUID | None],
+    artists: Collection[uuid.UUID] = (),
 ) -> MBRelease | None:
     """The release to add for a recording on these releases (see the module docstring).
     ``library_releases``: MusicBrainz release group ID -> the release the library's
-    release group is from."""
+    release group is from; ``artists``: the MBIDs of the recording's artists, whose
+    own compilations are taken when the recording is on no studio release."""
 
     def usable(release: MBRelease) -> bool:
         assert release.release_group is not None
@@ -420,8 +468,11 @@ def pick_release(
             str(release.id),
         )
 
-    candidates = [release for release in releases if _studio(release) and usable(release)]
-    return min(candidates, key=order, default=None)
+    for kind in (_studio, lambda release: _own_compilation(release, artists)):
+        candidates = [release for release in releases if kind(release) and usable(release)]
+        if candidates:
+            return min(candidates, key=order)
+    return None
 
 
 def _studio(release: MBRelease) -> bool:
@@ -436,21 +487,70 @@ def _studio(release: MBRelease) -> bool:
     )
 
 
+def _compilation(release: MBRelease) -> bool:
+    """An official compilation: an Album, EP or Single with the secondary type
+    Compilation, and none other than Soundtrack (not live, not a DJ mix)."""
+    group = release.release_group
+    return (
+        release.status == "Official"
+        and group is not None
+        and group.primary_type in _PRIMARY_TYPES
+        and _COMPILATION in group.secondary_types
+        and set(group.secondary_types) <= _ALLOWED_SECONDARY_TYPES | {_COMPILATION}
+    )
+
+
+def _own_compilation(release: MBRelease, artists: Collection[uuid.UUID]) -> bool:
+    """A compilation credited to one of these artists (the recording's): not "Various
+    Artists", whose compilations would bring as many other artists' recordings."""
+    group = release.release_group
+    credit = release.artist_credit or (group.artist_credit if group is not None else [])
+    return _compilation(release) and not _artist_ids(credit).isdisjoint(artists)
+
+
+def _identifies(hit: MBRecording) -> bool:
+    """Whether a search hit, the only one that fits, is the entry's recording even
+    without an album: it is on an official release that is not live or a DJ mix (by
+    the releases the search gives with it)."""
+    return any(
+        release.status == "Official"
+        and release.release_group is not None
+        and not _NOT_THE_PLAY & set(release.release_group.secondary_types)
+        for release in hit.releases
+    )
+
+
+def _only(hits: Sequence[MBRecording]) -> MBRecording | None:
+    return hits[0] if len({hit.id for hit in hits}) == 1 else None
+
+
+def _artist_ids(credit: Iterable[MBArtistCreditPart]) -> set[uuid.UUID]:
+    return {part.artist.id for part in credit}
+
+
 def _rank(hit: MBRecording, score: float, played_ms: int | None) -> tuple:
     """The order in which fitting search hits are tried (smallest first): those on a
-    studio release (by the releases the search gives with each hit) before the others
-    (live, bootleg, compilation-only, DJ-mix recordings of the same title); then those
+    studio release (by the releases the search gives with each hit), then those on a
+    compilation of their artists, before the others (live, bootleg, DJ-mix recordings
+    of the same title, those only on other artists' compilations); then those
     not longer than the entry played; then the better fit; then the one on the oldest
     studio release (the original album rather than a later re-recording); then
     MusicBrainz's score."""
     studio = [release for release in hit.releases if _studio(release)]
+    artists = _artist_ids(hit.artist_credit)
+    # A search leaves out a release's credit when it is the recording's.
+    own = any(
+        _own_compilation(release, artists) or (_compilation(release) and not release.artist_credit)
+        for release in hit.releases
+    )
     longer = (
         hit.length is not None
         and played_ms is not None
         and hit.length > played_ms + DURATION_TOLERANCE_MS
     )
     dates = [release.date for release in studio if release.date]
-    return (not studio, longer, -score, min(dates, default="~"), -(hit.score or 0))
+    tier = 0 if studio else 1 if own else 2
+    return (tier, longer, -score, min(dates, default="~"), -(hit.score or 0))
 
 
 def _fits(entry: IncomingRadioEpisodeTrack, hit: MBRecording, played_ms: int | None) -> bool:

@@ -32,8 +32,9 @@ importer
    never an issue): applying adds it as a release group with all its tracks, the
    entry's recording as its track, and its Cover Art Archive cover (the release
    group's if the release has none). Without files it is radio-only (``ep.radio``).
-   Importing an episode again looks up the entries still without an album (how
-   episodes imported before get theirs);
+   A recording found for sure without an album to add still gives the entry's
+   recording its MBID. Importing an episode again looks up the entries still without
+   an album (how episodes imported before get theirs);
 6. ``apply`` writes the radio rows (``ep.models.radio``): the show and the episode
    (found by station + slug and by URL: importing an episode again updates it), and one
    ``radio_episode_track`` per entry with the station's text, the recording and the

@@ -52,6 +52,10 @@ exactly its query (``SEARCHES``), its recording (``BROWSE_RELEASES``) or its rel
   Jackson" (``release_am_i_the_drama``)
 - Maria Somerville, Colle, "Projections (Colle Remix)": the remix (on a remix EP
   only), and the original "Projections" (``search_recording_projections``)
+- Popol Vuh, "Listen He Who Ventures": only on compilations, the oldest "Tantric
+  Songs" (``release_tantric_songs``), credited to Popol Vuh; its lookup
+  (``recording_listen_he_who_ventures``) for its credit
+- Dolly Collins, "Missa Humana (excerpt)": only on a Various Artists compilation
 """
 
 import json
@@ -88,6 +92,9 @@ SOUNDSCAPE_1_SURROUND = "5829c913-6891-4a6b-a912-2f0e307740ed"
 PRINCIPAL = "002a00bb-5116-4172-97cc-34fce7729884"
 AM_I_THE_DRAMA = "0c22d54d-7a8c-4ec5-baaa-4dd3f3b7ad1f"
 PROJECTIONS_COLLE_REMIX = "c772698a-675f-4d44-a7a8-429afd2e100b"
+LISTEN_HE_WHO_VENTURES = "8f86258f-1cbf-4d01-afff-ed459e825851"
+TANTRIC_SONGS = "4e8656cc-7ba3-4c1e-9ab4-8f30527e8fd0"
+MISSA_HUMANA = "536bdfd7-0c31-425f-8a10-7a968ce14e51"
 
 LOOKUPS = {
     f"/ws/2/release/{PROMISES_RELEASE}": "release_promises",
@@ -99,6 +106,8 @@ LOOKUPS = {
     f"/ws/2/release/{GRAVE_NEW_WORLD}": "release_grave_new_world",
     f"/ws/2/release/{SOUNDSCAPE_1_SURROUND}": "release_soundscape_1_surround",
     f"/ws/2/release/{AM_I_THE_DRAMA}": "release_am_i_the_drama",
+    f"/ws/2/release/{TANTRIC_SONGS}": "release_tantric_songs",
+    f"/ws/2/recording/{LISTEN_HE_WHO_VENTURES}": "recording_listen_he_who_ventures",
     f"/ws/2/artist/{FLOATING_POINTS}": "artist_floating_points",
     f"/ws/2/artist/{SHINICHI_ATOBE}": "artist_shinichi_atobe",
     f"/ws/2/release-group/{PROMISES_RELEASE_GROUP}": "release_group_promises",
@@ -118,6 +127,8 @@ BROWSE_RELEASES = {
     TIME_FOREST: "browse_releases_time_forest",
     PRINCIPAL: "browse_releases_principal",
     PROJECTIONS_COLLE_REMIX: "browse_releases_projections_colle_remix",
+    LISTEN_HE_WHO_VENTURES: "browse_releases_listen_he_who_ventures",
+    MISSA_HUMANA: "browse_releases_missa_humana",
 }
 
 # Searches answered by their exact query: (path, query) -> fixture.
@@ -142,6 +153,12 @@ SEARCHES = {
         'recording:"Projections (Colle Remix)" AND (artist:"Maria Somerville" OR '
         'artist:"Colle")': "search_recording_projections_colle_remix",
         'recording:"Projections" AND artist:"Maria Somerville"': "search_recording_projections",
+        'recording:"Listen He Who Ventures" AND artist:"Popol Vuh"': (
+            "search_recording_listen_he_who_ventures"
+        ),
+        'recording:"Missa Humana (excerpt)" AND artist:"Dolly Collins"': (
+            "search_recording_missa_humana"
+        ),
     }.items()
 } | {
     ("/ws/2/artist", '"Hiroshi Yoshimura"'): "search_artist_hiroshi_yoshimura",

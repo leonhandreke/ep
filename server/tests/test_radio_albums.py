@@ -18,9 +18,12 @@ from tests.mock_musicbrainz import (
     FRAGMENTS_OF_THE_MORNING,
     GRAVE_NEW_WORLD,
     HAZE_WITH_NO_HAZE,
+    LISTEN_HE_WHO_VENTURES,
+    MISSA_HUMANA,
     PRINCIPAL,
     PROJECTIONS_COLLE_REMIX,
     SOUNDSCAPE_1_SURROUND,
+    TANTRIC_SONGS,
     TIME_FOREST,
     TRAGIC_MAGIC,
     MockMusicBrainz,
@@ -45,11 +48,19 @@ def _entry(
 
 
 def _album(
-    artist: str, title: str, played_s: int | None = None
+    artist: str,
+    title: str,
+    played_s: int | None = None,
+    musicbrainz: MockMusicBrainz | None = None,
 ) -> tuple[MBRelease, MBRecording] | None:
-    musicbrainz = MockMusicBrainz()
+    """The album found for the entry and its recording, if any."""
+    musicbrainz = musicbrainz or MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
-    return finder.album(*_entry(artist, title, played_s))
+    found = finder.lookup(*_entry(artist, title, played_s))
+    if found.release is None:
+        return None
+    assert found.recording is not None
+    return found.release, found.recording
 
 
 def test_shorter_recording_than_played_fits() -> None:
@@ -84,8 +95,7 @@ def test_recording_on_a_studio_album_is_tried_first() -> None:
     it, the one on "Blue" is the 9th. The releases the search gives with each hit put
     it first: its releases are the only ones asked for."""
     musicbrainz = MockMusicBrainz()
-    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
-    found = finder.album(*_entry("Joni Mitchell", "All I Want", played_s=230))
+    found = _album("Joni Mitchell", "All I Want", played_s=230, musicbrainz=musicbrainz)
     assert found is not None
     release, recording = found
     assert (release.id, recording.id) == (uuid.UUID(BLUE), uuid.UUID(ALL_I_WANT))
@@ -124,10 +134,9 @@ def test_remix_is_not_the_original() -> None:
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
     entry, track = _entry("Maria Somerville, Colle", "Projections (Colle Remix)")
-    assert [hit.id for hit in finder._recordings(entry, track, None)] == [
-        uuid.UUID(PROJECTIONS_COLLE_REMIX)
-    ]
-    assert finder.album(entry, track) is None
+    found = finder.lookup(entry, track)
+    assert found.recording is not None and found.release is None
+    assert found.recording.id == uuid.UUID(PROJECTIONS_COLLE_REMIX)
     originals = musicbrainz.search_recordings(
         'recording:"Projections" AND artist:"Maria Somerville"'
     )
@@ -140,10 +149,45 @@ def test_title_only_search_needs_the_artist() -> None:
     """Nothing by the station's artist: the last search, by title only, finds other
     artists' "Still My World"s, and none of them fits."""
     musicbrainz = MockMusicBrainz()
-    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
-    assert finder.album(*_entry("Two Lone Swordsmen", "Still My World")) is None
+    assert _album("Two Lone Swordsmen", "Still My World", musicbrainz=musicbrainz) is None
     assert [request.url.params["query"] for request in musicbrainz.requests] == [
         'recording:"Still My World" AND artist:"Two Lone Swordsmen"',
         '"Two Lone Swordsmen"',  # an artist search: no other artist by that alias
         'recording:"Still My World"',
     ]
+
+
+def test_compilation_of_the_artist_when_no_studio_release() -> None:
+    """Popol Vuh's "Listen He Who Ventures" is only on compilations: the oldest one
+    credited to Popol Vuh, found by search or given by MBID (then the recording's
+    credit is looked up to know whose compilation it is)."""
+    found = _album("Popol Vuh", "Listen He Who Ventures")
+    assert found is not None
+    assert (found[0].id, found[1].id) == (
+        uuid.UUID(TANTRIC_SONGS),
+        uuid.UUID(LISTEN_HE_WHO_VENTURES),
+    )
+    assert found[0].release_group is not None
+    assert found[0].release_group.secondary_types == ["Compilation"]
+
+    musicbrainz = MockMusicBrainz()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    entry, track = _entry("Popol Vuh", "Listen He Who Ventures")
+    by_mbid = finder.lookup(entry, track, uuid.UUID(LISTEN_HE_WHO_VENTURES))
+    assert by_mbid.release is not None and by_mbid.release.id == uuid.UUID(TANTRIC_SONGS)
+    assert [request.url.path for request in musicbrainz.requests] == [
+        "/ws/2/release",  # its releases
+        f"/ws/2/recording/{LISTEN_HE_WHO_VENTURES}",  # its credit
+        f"/ws/2/release/{TANTRIC_SONGS}",
+    ]
+
+
+def test_recording_found_without_an_album() -> None:
+    """Dolly Collins' "Missa Humana (excerpt)" is only on a Various Artists
+    compilation, which is not added (it would bring every other artist's recordings):
+    the recording is found all the same."""
+    musicbrainz = MockMusicBrainz()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    found = finder.lookup(*_entry("Dolly Collins", "Missa Humana (excerpt)"))
+    assert found.release is None
+    assert found.recording is not None and found.recording.id == uuid.UUID(MISSA_HUMANA)

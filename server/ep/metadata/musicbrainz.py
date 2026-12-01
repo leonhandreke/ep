@@ -612,11 +612,13 @@ class MusicBrainz:
         return _IsrcLookup.model_validate_json(content).recordings
 
     def releases_of_recording(self, mbid: uuid.UUID) -> list[MBRelease]:
-        """The releases a recording is on (up to 100), each with its release group,
-        without tracks: use ``get_release`` for those. Empty if MusicBrainz does not
-        know the recording."""
+        """The releases a recording is on (up to 100), each with its release group and
+        artist credit, without tracks: use ``get_release`` for those. Empty if
+        MusicBrainz does not know the recording."""
         try:
-            content = self._get("release", recording=str(mbid), inc="release-groups", limit=100)
+            content = self._get(
+                "release", recording=str(mbid), inc="release-groups+artist-credits", limit=100
+            )
         except MusicBrainzNotFound:
             return []
         return _ReleaseBrowse.model_validate_json(content).releases
