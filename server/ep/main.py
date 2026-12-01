@@ -11,6 +11,7 @@ from sqlalchemy.exc import DataError, IntegrityError
 from ep.api import router
 from ep.api.errors import data_error_handler, integrity_error_handler
 from ep.settings import get_settings
+from ep.subsonic import router as subsonic_router
 
 logger = logging.getLogger("ep.main")
 
@@ -65,3 +66,4 @@ app = FastAPI(title="EP", generate_unique_id_function=operation_id, lifespan=lif
 app.add_exception_handler(IntegrityError, integrity_error_handler)
 app.add_exception_handler(DataError, data_error_handler)
 app.include_router(router)
+app.include_router(subsonic_router)
