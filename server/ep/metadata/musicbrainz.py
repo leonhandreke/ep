@@ -6,8 +6,9 @@ to ``MAX_RETRIES`` times: ``429`` and ``503`` (MusicBrainz's "rate limited"), ``
 and ``504`` (its proxies), and network errors (timeouts, dropped connections). Each
 retry waits ``Retry-After`` seconds if the response says (at most
 ``MAX_RETRY_DELAY``), else ``RETRY_BACKOFF * 2**attempt`` with jitter (half to all of
-it); the wait pauses the whole process's limiter (``RateLimiter.pause``), so other
-requests back off too instead of running into the limit. Responses are parsed into
+it), with ``tenacity``; the wait pauses the whole process's limiter
+(``RateLimiter.pause``), so other requests back off too instead of running into the
+limit. Responses are parsed into
 Pydantic models that keep only what EP uses.
 
 Usage::
@@ -36,6 +37,7 @@ from types import TracebackType
 from typing import Annotated, Literal, Self
 
 import httpx2
+import tenacity
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 API_URL = "https://musicbrainz.org/ws/2"
@@ -63,6 +65,14 @@ class MusicBrainzError(Exception):
 
 class MusicBrainzNotFound(MusicBrainzError):
     """The entity does not exist in MusicBrainz."""
+
+
+class _Transient(Exception):
+    """A response worth a retry (``RETRY_STATUSES``)."""
+
+    def __init__(self, response: httpx2.Response) -> None:
+        super().__init__(response.status_code)
+        self.response = response
 
 
 # Response models. Field names follow the JSON (kebab-case via the alias generator);
@@ -332,6 +342,14 @@ class MusicBrainz:
         )
         self._limiter = limiter
         self._retry_backoff = retry_backoff
+        # The wait goes to the shared limiter (``pause``): the next ``wait`` sleeps it.
+        self._retrying = tenacity.Retrying(
+            stop=tenacity.stop_after_attempt(MAX_RETRIES + 1),
+            retry=tenacity.retry_if_exception_type((httpx2.TransportError, _Transient)),
+            wait=self._retry_delay,
+            sleep=limiter.pause,
+            reraise=True,
+        )
 
     def __enter__(self) -> Self:
         return self
@@ -350,35 +368,37 @@ class MusicBrainz:
     def _get(self, path: str, **params: str | int) -> bytes:
         """GET ``/ws/2/{path}`` as JSON; raises MusicBrainzNotFound on 404."""
         url = f"{API_URL}/{path}"
-        for attempt in range(MAX_RETRIES + 1):
-            self._limiter.wait()
-            try:
-                response = self._http.get(url, params={**params, "fmt": "json"})
-            except httpx2.TransportError as e:  # timeouts, dropped connections
-                if attempt < MAX_RETRIES:
-                    self._limiter.pause(self._retry_delay(None, attempt))
-                    continue
-                raise MusicBrainzError(f"MusicBrainz request failed: {e}") from e
-            except httpx2.HTTPError as e:
-                raise MusicBrainzError(f"MusicBrainz request failed: {e}") from e
-            if response.status_code in RETRY_STATUSES and attempt < MAX_RETRIES:
-                self._limiter.pause(self._retry_delay(response, attempt))
-                continue
-            if response.status_code == 404:
-                raise MusicBrainzNotFound(f"not found in MusicBrainz: {path}")
-            if response.status_code != 200:
-                raise MusicBrainzError(
-                    f"MusicBrainz returned {response.status_code} for {path}: {response.text[:200]}"
-                )
-            return response.content
-        raise AssertionError("unreachable")
+        try:
+            response = self._retrying(self._attempt, url, {**params, "fmt": "json"})
+        except _Transient as e:  # still failing after the last retry
+            response = e.response
+        except httpx2.HTTPError as e:
+            raise MusicBrainzError(f"MusicBrainz request failed: {e}") from e
+        if response.status_code == 404:
+            raise MusicBrainzNotFound(f"not found in MusicBrainz: {path}")
+        if response.status_code != 200:
+            raise MusicBrainzError(
+                f"MusicBrainz returned {response.status_code} for {path}: {response.text[:200]}"
+            )
+        return response.content
 
-    def _retry_delay(self, response: httpx2.Response | None, attempt: int) -> float:
-        """Seconds to wait before retry ``attempt + 1``."""
-        retry_after = response.headers.get("Retry-After", "") if response is not None else ""
-        if retry_after.isdigit():
-            return min(float(retry_after), MAX_RETRY_DELAY)
-        backoff = self._retry_backoff * 2**attempt
+    def _attempt(self, url: str, params: dict[str, str | int]) -> httpx2.Response:
+        """One request after the limiter's wait; raises _Transient for a status worth a
+        retry (and httpx2.TransportError for timeouts and dropped connections)."""
+        self._limiter.wait()
+        response = self._http.get(url, params=params)
+        if response.status_code in RETRY_STATUSES:
+            raise _Transient(response)
+        return response
+
+    def _retry_delay(self, state: tenacity.RetryCallState) -> float:
+        """Seconds to wait after attempt ``state.attempt_number`` (1 for the first)."""
+        error = state.outcome.exception() if state.outcome is not None else None
+        if isinstance(error, _Transient):
+            retry_after = error.response.headers.get("Retry-After", "")
+            if retry_after.isdigit():
+                return min(float(retry_after), MAX_RETRY_DELAY)
+        backoff = self._retry_backoff * 2 ** (state.attempt_number - 1)
         return min(backoff * random.uniform(0.5, 1.0), MAX_RETRY_DELAY)
 
     # Lookups by MBID
