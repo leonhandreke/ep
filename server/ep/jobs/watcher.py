@@ -12,8 +12,9 @@ with the jobs it feeds.
 - Every ``watch_rescan_seconds`` all watched repositories are rescanned, which catches
   anything the events or polls missed (and the time the worker was down).
 
-An *album folder* is a directory with audio files in it (a disc folder such as "CD1"
-counts as part of its parent). It is imported automatically when
+An *album folder* is a directory with audio files in it (a disc folder such as "CD1",
+"Disc 2" or "2" counts as part of its parent, unless that is the repository itself). It
+is imported automatically when
 
 - it last changed (newest mtime/ctime of the folder and everything in it, hidden entries
   left out) after the repository's ``baseline_at`` (``repository_state``: when the
@@ -57,9 +58,16 @@ logger = logging.getLogger(__name__)
 TICK_SECONDS = 5.0
 
 
+def _album_folder(path: Path, root: Path) -> Path:
+    """``album_folder`` of a file in the repository ``root``; a disc folder directly in
+    the repository is an album folder of its own."""
+    folder = album_folder(path, root)
+    return path.parent if folder == root else folder
+
+
 def album_folders(directory: Path, root: Path) -> list[Path]:
     """The album folders at or below ``directory`` (excluding the watch root itself)."""
-    return sorted({album_folder(f, root) for f in audio_files(directory)} - {root})
+    return sorted({_album_folder(f, root) for f in audio_files(directory)} - {root})
 
 
 def last_change(folder: Path) -> datetime:
@@ -187,7 +195,7 @@ class Watcher:
             if root is None:
                 continue
             if path.suffix.lower() in AUDIO_EXTENSIONS or not path.is_dir():
-                folder = album_folder(path, root)
+                folder = _album_folder(path, root)
             else:
                 folder = path
             if folder != root:

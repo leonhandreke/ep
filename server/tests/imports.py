@@ -45,6 +45,31 @@ def write_audio(
     return ffmpeg_output(path, *args)
 
 
+ADNOS_CD_TITLES = (
+    "Adnos i - iii (cd1)(flac)",
+    "Adnos i - iii(cd2)(flac)",
+    "Adnos i - iii (cd3)(flac)",
+)
+
+
+def disc_folders_album(album: Path) -> Path:
+    """An album of three discs in folders "1", "2" and "3", one untagged file each with a
+    cue sheet (as EAC writes them) and a rip log; the artwork in the album folder is for
+    the test to add. Disc ``n`` is ``n + 1`` seconds long."""
+    numerals = ("i", "ii", "iii")
+    for disc, (numeral, title) in enumerate(zip(numerals, ADNOS_CD_TITLES, strict=True), 1):
+        folder = album / str(disc)
+        write_audio(folder / f"01 - adnos {numeral}.flac", disc + 1)
+        (folder / f"adnos i - iii (cd{disc})(flac).cue").write_text(
+            f'REM DATE 2002\nPERFORMER "Radigue, Eliane"\nTITLE "{title}"\n'
+            f'FILE "01 - adnos {numeral}.wav" WAVE\n'
+            f'  TRACK 01 AUDIO\n    TITLE "adnos {numeral}"\n    INDEX 01 00:00:00\n',
+            encoding="utf-8",
+        )
+        (folder / f"radigue, eliane - adnos i - iii (cd{disc})(flac).log").write_text("EAC log")
+    return album
+
+
 def run_queued(
     session: Session,
     job_queue: InMemoryConnector,

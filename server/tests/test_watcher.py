@@ -20,7 +20,7 @@ from ep.jobs.watcher import Watcher, album_folders, last_change, watched_baselin
 from ep.models import ImportJob, JobState
 from ep.models.base import utcnow
 from ep.settings import Settings
-from tests.imports import run_queued, write_audio
+from tests.imports import disc_folders_album, run_queued, write_audio
 
 SETTLE = timedelta(seconds=60)
 
@@ -142,6 +142,27 @@ def test_disc_folders_belong_to_their_album(watched_library: Path) -> None:
         watched_library / "Old Artist" / "Old Album",
     ]
     assert last_change(album) >= last_change(album / "CD1")
+
+
+def test_numbered_disc_folders_are_one_album(
+    session: Session,
+    watching: None,
+    watcher: Watcher,
+    watched_library: Path,
+    uri: Callable[[Path], str],
+) -> None:
+    """Disc folders named by a number alone: one job for the album folder above them; a
+    numbered folder directly in the repository is an album folder of its own."""
+    album = disc_folders_album(watched_library / "Eliane Radigue - Adnos I-III (2002)")
+    (album / "cover.jpeg").write_bytes(b"")
+    write_audio(watched_library / "7" / "1.flac", 1)
+    watcher.changed(
+        {watched_library: "music"},
+        [album / "2", album / "3" / "01 - adnos iii.flac", album / "cover.jpeg"],
+    )
+    assert set(watcher.dirty) == {album, album / "2"}
+    assert [job.input for job in watcher.due(session, later())] == [uri(album)]
+    assert [job.input for job in watcher.rescan(session, later())] == [uri(watched_library / "7")]
 
 
 def test_explicit_scan_queues_existing_folders(

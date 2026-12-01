@@ -38,6 +38,7 @@ from tests.helpers import make_artist, make_recording, make_release_group, post
 from tests.imports import (
     TEST_IMPORTERS,
     count,
+    disc_folders_album,
     get_job,
     post_import,
     review,
@@ -629,6 +630,45 @@ def test_cue_sheet_album(
     stream = client.get(f"/sources/{tracks[1]['playability']['playback']['source_id']}/stream")
     assert stream.status_code == 200
     assert stream.content == (album / "live.flac").read_bytes()
+
+
+def test_cue_sheet_per_disc_folder(
+    client: TestClient,
+    session: Session,
+    music: Path,
+    run: Any,
+    cover_png: Path,
+    settings: Settings,
+    uri: Callable[[Path], str],
+) -> None:
+    """Disc folders "1", "2", "3" with a file and a cue sheet each are the discs of one
+    album, with the cover from the album folder."""
+    album = disc_folders_album(music / "Eliane Radigue - Adnos I-III (Table Of The Elements)")
+    shutil.copy(cover_png, album / "cover.png")
+    for name in ("back", "disc1", "insert1"):
+        (album / f"{name}.png").write_bytes(png_bytes())
+    job = post_import(client, album)
+    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    rg = release_group(session)
+    assert (rg.title, rg.date, rg.artist_credit.name) == (
+        "Adnos i - iii (flac)",
+        "2002",
+        "Radigue, Eliane",
+    )
+    assert rg.cover_uri and digest(local_path(rg.cover_uri, settings)) == digest(cover_png)
+    tracks = client.get(f"/release-groups/{rg.id}/tracks").json()
+    assert [(t["disc"], t["position"], t["recording"]["title"]) for t in tracks] == [
+        (1, 1, "adnos i"),
+        (2, 1, "adnos ii"),
+        (3, 1, "adnos iii"),
+    ]
+    files = session.exec(select(Source).where(Source.kind == SourceKind.file)).all()
+    played = {t["playability"]["playback"]["file_source_id"] for t in tracks}
+    assert played == {str(f.id) for f in files}
+    assert sorted(f.uri or "" for f in files) == [
+        uri(album / str(disc) / f"01 - adnos {numeral}.flac")
+        for disc, numeral in ((1, "i"), (2, "ii"), (3, "iii"))
+    ]
 
 
 def test_unreadable_file(client: TestClient, session: Session, music: Path, run: Any) -> None:

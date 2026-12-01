@@ -10,9 +10,10 @@ importer
    not hold up the job: the other files are imported, and the issue stays in the inbox
    until it is answered: retry reads the file again, skip leaves it out);
 2. groups the files into albums: by tagged MusicBrainz release, else by album tag and
-   album artist (or directory), else by directory. A directory with one cue sheet for
+   album artist (or album folder), else by album folder (a disc folder such as "CD1",
+   "Disc 2" or "2" is part of the folder above it). A directory with one cue sheet for
    one of its audio files makes that file a single-file album: one ``file`` source and a
-   ``slice`` per track;
+   ``slice`` per track; such files in the disc folders of one album folder are its discs;
 3. resolves metadata per album: a tagged release MBID is looked up (unknown to
    MusicBrainz: a ``metadata_not_found`` issue); otherwise MusicBrainz is searched by
    album, album artist and track count, and a few candidates are fetched to compare
@@ -45,7 +46,7 @@ import re
 import uuid
 from collections import Counter, defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -111,8 +112,14 @@ VARIOUS_ARTISTS = "Various Artists"
 # MusicBrainz's special purpose artist for compilations of several artists.
 VARIOUS_ARTISTS_MBID = uuid.UUID("89ad4ac3-39f7-470e-963a-56509c546377")
 UNKNOWN_ARTIST = "Unknown Artist"
-# A folder of one disc of an album ("CD1", "Disc 2"): part of the folder above it.
-_DISC_FOLDER = re.compile(r"^(?:cd|disc|disk)\s*(\d+)$", re.IGNORECASE)
+# A folder of one disc of an album ("CD1", "Disc 2", or just "2"): part of the folder
+# above it.
+_DISC_FOLDER = re.compile(r"^(?:(?:cd|disc|disk)\s*(\d+)|(\d{1,2}))$", re.IGNORECASE)
+# The disc in an album title: "Album (CD1)", "Album [Disc 2]", "Album - CD 3".
+_DISC_IN_TITLE = re.compile(
+    r"\s*[(\[]\s*(?:cd|disc|disk)\s*\d+\s*[)\]]|\s+(?:-\s*)?(?:cd|disc|disk)\s*\d+\s*$",
+    re.IGNORECASE,
+)
 # A file name that starts with a track number: "01 Title", "1-02 - Title", "03. Title".
 _NUMBERED_NAME = re.compile(r"^(?:(\d{1,2})-)?(\d{1,3})(?:\s*[-._]\s*|\s+)(\S.*)$")
 _PARTIAL_DATE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
@@ -126,12 +133,13 @@ class _Album:
     key: str
     directory: Path
     files: list[ProbeResult]
-    cue: CueSheet | None = None
+    # A cue sheet for each file (an album of one file per disc, with a sheet each), or none.
+    cues: list[CueSheet] = field(default_factory=list)
 
 
 def album_folder(path: Path, root: Path | None = None) -> Path:
     """The album folder of an audio file: its directory, or the parent of a disc folder
-    ("CD1", "Disc 2"), but not above ``root``."""
+    ("CD1", "Disc 2", "2"), but not above ``root``."""
     folder = path.parent
     if folder != root and _DISC_FOLDER.match(folder.name):
         folder = folder.parent
@@ -140,7 +148,7 @@ def album_folder(path: Path, root: Path | None = None) -> Path:
 
 def _folder_disc(path: Path) -> int | None:
     m = _DISC_FOLDER.match(path.parent.name)
-    return int(m.group(1)) if m else None
+    return int(m.group(1) or m.group(2)) if m else None
 
 
 def audio_files(directory: Path) -> list[Path]:
@@ -401,6 +409,8 @@ class FolderImporter(Importer):
         albums: list[_Album] = []
         by_path = {result.path: result for result in probed}
         used: set[Path] = set()
+        # Album folder -> its disc folders' files with their cue sheets.
+        by_disc: dict[Path, list[tuple[ProbeResult, CueSheet]]] = defaultdict(list)
         for cue_path in sorted(root.rglob("*.cue"), key=str):
             if any(part.startswith(".") for part in cue_path.relative_to(root).parts):
                 continue
@@ -417,8 +427,17 @@ class FolderImporter(Importer):
             audio = _cue_audio(cue_path, sheet.files[0].name, by_path)
             if audio is not None and audio not in used:
                 used.add(audio)
+                folder = album_folder(audio, root)
+                if folder != cue_path.parent:  # a disc folder: one album with the others
+                    by_disc[folder].append((by_path[audio], sheet))
+                    continue
                 key = f"cue|{ctx.uri_of(cue_path)}"
-                albums.append(_Album(key, cue_path.parent, [by_path[audio]], sheet))
+                albums.append(_Album(key, cue_path.parent, [by_path[audio]], [sheet]))
+        for folder, discs in by_disc.items():
+            discs.sort(key=lambda disc: (_folder_disc(disc[0].path) or 0, str(disc[0].path)))
+            key = f"cue|{ctx.uri_of(folder)}"
+            files, sheets = [file for file, _ in discs], [sheet for _, sheet in discs]
+            albums.append(_Album(key, folder, files, sheets))
         groups: dict[str, list[ProbeResult]] = defaultdict(list)
         for result in probed:
             if result.path not in used:
@@ -431,8 +450,8 @@ class FolderImporter(Importer):
 
     def _release(self, proposal: Proposal, album: _Album, settings: Settings) -> IncomingRelease:
         tags = [file.tags for file in album.files]
-        cue = album.cue
-        album_artist = (cue.performer if cue else None) or _common(t.album_artist for t in tags)
+        cues = album.cues
+        album_artist = _common(c.performer for c in cues) or _common(t.album_artist for t in tags)
         track_artists = {t.artist for t in tags if t.artist}
         if album_artist is None:
             if len(track_artists) == 1:
@@ -444,20 +463,19 @@ class FolderImporter(Importer):
         if various:
             album_artist_ids = [VARIOUS_ARTISTS_MBID]
         release_credit = [_credit_part(proposal, album_artist, album_artist_ids)]
-        title = (cue.title if cue else None) or _common(t.album for t in tags)
-        title = title or album.directory.name
+        title = _cue_title(cues) or _common(t.album for t in tags) or album.directory.name
         release = IncomingRelease(
             key=album.key,
             title=title,
             credit=release_credit,
             type=ReleaseGroupType.compilation if various else ReleaseGroupType.album,
-            date=_date((cue.date if cue else None) or _common(t.date for t in tags)),
+            date=_date(_common(c.date for c in cues) or _common(t.date for t in tags)),
             release_mbid=_common(t.mb_release_id for t in tags),
             mbid=_common(t.mb_release_group_id for t in tags),
             cover=_cover(album, settings),
             tracks=[],
         )
-        if cue is not None:
+        if cues:
             release.tracks = self._cue_tracks(proposal, album, release_credit, settings)
         else:
             release.tracks = self._file_tracks(
@@ -522,33 +540,40 @@ class FolderImporter(Importer):
         release_credit: list[IncomingCreditPart],
         settings: Settings,
     ) -> list[IncomingTrack]:
-        assert album.cue is not None
-        [file] = album.files
-        cue_tracks = sorted(album.cue.files[0].tracks, key=lambda t: t.start_ms or 0)
+        """Tracks from the cue sheets: slices of their files. A file per disc folder is
+        that disc ("CD2", "2"; in folder order if the numbers are not distinct)."""
+        discs = [_folder_disc(file.path) or 1 for file in album.files]
+        if album.directory == album.files[0].path.parent:
+            discs = [1]
+        elif len(set(discs)) != len(discs):
+            discs = list(range(1, len(album.files) + 1))
         tracks = []
-        for index, cue_track in enumerate(cue_tracks):
-            start = cue_track.start_ms or 0
-            end = cue_tracks[index + 1].start_ms if index + 1 < len(cue_tracks) else None
-            stop = end if end is not None else file.duration_ms
-            performer = cue_track.performer
-            credit = (
-                [_credit_part(proposal, performer, [])]
-                if performer and performer != album.cue.performer
-                else release_credit
-            )
-            tracks.append(
-                IncomingTrack(
-                    key=f"{uri_of(file.path, settings)}#{cue_track.number}",
-                    medium_key=uri_of(file.path, settings),
-                    start_ms=start,
-                    end_ms=end,
-                    position=cue_track.number,
-                    title=cue_track.title or f"Track {cue_track.number}",
-                    credit=credit,
-                    length_ms=stop - start if stop is not None else None,
-                    isrcs=[cue_track.isrc] if cue_track.isrc else [],
+        for file, cue, disc in zip(album.files, album.cues, discs, strict=True):
+            cue_tracks = sorted(cue.files[0].tracks, key=lambda t: t.start_ms or 0)
+            for index, cue_track in enumerate(cue_tracks):
+                start = cue_track.start_ms or 0
+                end = cue_tracks[index + 1].start_ms if index + 1 < len(cue_tracks) else None
+                stop = end if end is not None else file.duration_ms
+                performer = cue_track.performer
+                credit = (
+                    [_credit_part(proposal, performer, [])]
+                    if performer and performer != cue.performer
+                    else release_credit
                 )
-            )
+                tracks.append(
+                    IncomingTrack(
+                        key=f"{uri_of(file.path, settings)}#{cue_track.number}",
+                        medium_key=uri_of(file.path, settings),
+                        start_ms=start,
+                        end_ms=end,
+                        disc=disc,
+                        position=cue_track.number,
+                        title=cue_track.title or f"Track {cue_track.number}",
+                        credit=credit,
+                        length_ms=stop - start if stop is not None else None,
+                        isrcs=[cue_track.isrc] if cue_track.isrc else [],
+                    )
+                )
         return tracks
 
     # Metadata
@@ -612,6 +637,16 @@ def _group_key(result: ProbeResult, root: Path, settings: Settings) -> str:
         artist = tags.album_artist.casefold() if tags.album_artist else uri_of(folder, settings)
         return f"tags|{artist}|{tags.album.casefold()}"
     return f"dir|{uri_of(folder, settings)}"
+
+
+def _cue_title(cues: list[CueSheet]) -> str | None:
+    """The album title in the cue sheets: of one, its title; of one per disc, their
+    title without the disc ("Album (CD1)", "Album [Disc 2]", "Album - CD 3") if that is
+    the same for all."""
+    if len(cues) == 1:
+        return cues[0].title
+    titles = {" ".join(_DISC_IN_TITLE.sub(" ", c.title).split()) for c in cues if c.title}
+    return titles.pop() if len(titles) == 1 else None
 
 
 def _common[T](values: Iterable[T | None]) -> T | None:
