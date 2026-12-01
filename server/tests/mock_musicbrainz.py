@@ -28,6 +28,16 @@ The fixtures are real responses, recorded once (minified):
 - ``browse_releases_movement_1``: the releases of the recording "Movement 1"
   (``release?recording=``): "Promises" (``release_promises`` without tracks) and a
   made-up, older compilation; browsing another recording's releases is a 404
+
+Radio tracklist entries (``ep.importers.radio_albums``; recorded 2026-12-02, searches
+with ``limit=25``, browses with ``inc=release-groups+artist-credits``), each answering
+exactly its query (``SEARCHES``), its recording (``BROWSE_RELEASES``) or its release:
+
+- Area, "Green Light" (played 239 s): two recordings of 225 s and 226.6 s, the first
+  only on a compilation (``browse_releases_area_green_light_compilation``), the
+  second on the album "Fragments of the Morning" (``browse_releases_area_green_light``,
+  ``release_fragments_of_the_morning``)
+- Two Lone Swordsmen, "Still My World": only "Still My World (Continuous mix)", 2167 s
 """
 
 import json
@@ -48,11 +58,16 @@ FLOATING_POINTS = "69d9c5ba-7bba-4cb7-ab32-8ccc48ad4f97"
 SHINICHI_ATOBE = "5d456d0f-9d7f-4fd4-8a03-66b0d01d5b0f"
 MOVEMENT_1 = "7a98380f-91e0-4ba4-8fcb-ded1dc0c8525"
 MOVEMENT_1_ISRC = "USLB12010001"
+# Radio tracklist entries.
+AREA_GREEN_LIGHT = "3b657f64-a07f-4dc6-b844-298e8891fe6e"
+AREA_GREEN_LIGHT_COMPILATION = "1eb3fead-805f-4421-b0c0-7249a4525e1b"
+FRAGMENTS_OF_THE_MORNING = "dfde6d66-1214-3727-90f9-354702111dab"
 
 LOOKUPS = {
     f"/ws/2/release/{PROMISES_RELEASE}": "release_promises",
     f"/ws/2/release/{BIG_FUN_RELEASE}": "release_big_fun",
     f"/ws/2/release/{NEIGHBORHOODS_RELEASE}": "release_neighborhoods",
+    f"/ws/2/release/{FRAGMENTS_OF_THE_MORNING}": "release_fragments_of_the_morning",
     f"/ws/2/artist/{FLOATING_POINTS}": "artist_floating_points",
     f"/ws/2/artist/{SHINICHI_ATOBE}": "artist_shinichi_atobe",
     f"/ws/2/release-group/{PROMISES_RELEASE_GROUP}": "release_group_promises",
@@ -62,7 +77,23 @@ LOOKUPS = {
 }
 
 # Releases by recording (``release?recording=``).
-BROWSE_RELEASES = {MOVEMENT_1: "browse_releases_movement_1"}
+BROWSE_RELEASES = {
+    MOVEMENT_1: "browse_releases_movement_1",
+    AREA_GREEN_LIGHT: "browse_releases_area_green_light",
+    AREA_GREEN_LIGHT_COMPILATION: "browse_releases_area_green_light_compilation",
+}
+
+# Searches answered by their exact query: (path, query) -> fixture.
+SEARCHES = {
+    (
+        "/ws/2/recording",
+        'recording:"Green Light" AND artist:"Area"',
+    ): "search_recording_area_green_light",
+    (
+        "/ws/2/recording",
+        'recording:"Still My World" AND artist:"Two Lone Swordsmen"',
+    ): "search_recording_still_my_world",
+}
 
 NOT_FOUND = {
     "error": "Not Found",
@@ -98,6 +129,8 @@ def fixture_name(request: httpx2.Request) -> str | None:
     path, params = request.url.path, request.url.params
     if params.get("inc") == "url-rels":
         return URL_RELS.get(path)
+    if (name := SEARCHES.get((path, params.get("query", "")))) is not None:
+        return name
     if path == "/ws/2/url":
         return "url_promises" if params.get("resource") == PROMISES_BANDCAMP else None
     if path == "/ws/2/recording":

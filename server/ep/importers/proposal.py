@@ -229,9 +229,11 @@ class IncomingTrack(Model):
     # MusicBrainz recording and release track.
     mbid: uuid.UUID | None = None
     mb_track_id: uuid.UUID | None = None
-    # Known to have played this long (a radio play, perhaps cut short): recordings
-    # shorter than this are not candidates. Unlike ``length_ms``, not the recording's
-    # length.
+    # How long a radio play was detected playing (NTS: about up to the next detected
+    # entry, talk and crossfades included; a play may be cut short): not the
+    # recording's length (unlike ``length_ms``). Library matching drops fuzzy
+    # candidates shorter than this (``match_recording``); the MusicBrainz lookup of
+    # radio entries only drops recordings much longer (``ep.importers.radio_albums``).
     min_length_ms: int | None = None
     # An open issue about this track (or its artists) does not hold up the job: it
     # applies without the track and stays in the inbox until the issue is answered

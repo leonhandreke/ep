@@ -166,8 +166,10 @@ class NtsTrack(NtsModel):
 
     @property
     def detected_duration_ms(self) -> int | None:
-        """How long the track was detected playing (not an estimate): the recording is
-        at least this long."""
+        """How long the track was detected playing (not an estimate). In practice about
+        the time up to the next detected entry (checked 2026-12 with the fixture
+        episode): talk and crossfades included, and a play may be cut short, so only
+        roughly how long it played, and no bound of the recording's length."""
         return round(self.duration * 1000) if self.offset is not None and self.duration else None
 
 

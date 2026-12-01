@@ -17,8 +17,9 @@ importer
    IDs), the MusicBrainz recording MBID, and the time range, a ``slice`` of the episode
    file: the detected ``offset``/``duration``, else NTS's estimate (flagged
    ``offset_is_estimate``); an entry without either has no slice. The detected
-   duration is a lower bound for the recording's length (plays are often cut short),
-   never its length;
+   duration (``IncomingTrack.min_length_ms``) is only roughly how long the entry
+   played, never the recording's length: it runs about up to the next detected entry
+   (talk and crossfades included), and plays are often cut short;
 4. the framework matches the entries (MBID, then ISRC/Deezer/ACRCloud/NTS ids, then
    fuzzy artist + title): confident matches are used, clear misses become new
    standalone recordings (and artists), and only the uncertain middle raises an issue.

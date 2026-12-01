@@ -16,8 +16,10 @@ wins):
 2. its ISRC (``/isrc``): the recordings with it whose title and artist fit the
    station's text (``AUTO_MATCH_SCORE``);
 3. a recording search by title and artist: hits with a MusicBrainz score of at least
-   ``MIN_SEARCH_SCORE`` whose title and artist fit as well, and that are not shorter
-   than the entry played; at most ``MAX_SEARCH_HITS`` are tried.
+   ``MIN_SEARCH_SCORE`` whose title and artist fit as well, and that are
+   not much longer than the entry played (``_fits``: the time NTS detected it playing
+   is only roughly how long it played, so a shorter recording is no reason to doubt
+   it); at most ``MAX_SEARCH_HITS`` are tried.
 
 The release (``pick_release``): an official release of an Album, EP or Single release
 group without secondary types other than Soundtrack (no compilations, live albums,
@@ -50,7 +52,7 @@ warning.
 
 import re
 import uuid
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 
 from pydantic import ValidationError
 from sqlalchemy import exists, or_
@@ -81,6 +83,7 @@ from ep.metadata.musicbrainz import (
     MBArtistCreditPart,
     MBRecording,
     MBRelease,
+    MusicBrainz,
     MusicBrainzError,
     cover_art_url,
     lucene_query,
@@ -92,8 +95,12 @@ from ep.models.catalogue import EntityType
 
 # Recording search hits below this MusicBrainz score (0-100) are not considered.
 MIN_SEARCH_SCORE = 90
+# Hits of a recording search.
+SEARCH_LIMIT = 10
 # Search hits (that fit) whose releases are looked at, best first.
 MAX_SEARCH_HITS = 3
+# A recording more than this many times as long as the entry played is not it.
+MAX_LENGTH_FACTOR = 2
 # MusicBrainz's names for missing text (as the NTS importer fills them in): not searched.
 _UNKNOWN = {"[unknown]", "[untitled]"}
 # Release group types, preferred first.
@@ -110,7 +117,7 @@ def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None
     (see the module docstring); the track gains the recording's MBID if it had none."""
     assert proposal.radio is not None
     tracks = {track.key: track for track in proposal.loose_tracks}
-    finder = _Finder(ctx)
+    finder = AlbumFinder(ctx.musicbrainz, ctx.mb_release, _library_releases(ctx))
     found = 0
     failed: list[tuple[IncomingRadioEpisodeTrack, Exception]] = []
     for entry in proposal.radio.entries:
@@ -119,7 +126,7 @@ def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None
         if _in_library_album(ctx, track):
             continue
         try:
-            album = finder.album(entry, track)
+            album = finder.album(entry, track, track.mbid or _library_mbid(ctx, track))
         except (MusicBrainzError, ValidationError) as e:
             failed.append((entry, e))
             continue
@@ -238,33 +245,46 @@ def _lookups_failed(
             ctx.unavailable("the MusicBrainz album of a radio entry", e)
 
 
-class _Finder:
-    """MusicBrainz lookups for ``find_albums``, remembered for the job."""
+class AlbumFinder:
+    """MusicBrainz lookups for ``find_albums``, remembered for the job.
 
-    def __init__(self, ctx: JobContext) -> None:
-        self.ctx = ctx
+    ``mb_release``: a release in full (``JobContext.mb_release``, which keeps it for
+    applying); ``library_releases``: the library's release groups with a MusicBrainz
+    ID, each with the release it is from (``pick_release``)."""
+
+    def __init__(
+        self,
+        musicbrainz: MusicBrainz,
+        mb_release: Callable[[uuid.UUID], MBRelease],
+        library_releases: dict[uuid.UUID, uuid.UUID | None],
+    ) -> None:
+        self.musicbrainz = musicbrainz
+        self.mb_release = mb_release
+        self.library_releases = library_releases
         self.releases: dict[uuid.UUID, list[MBRelease]] = {}
-        self.library_releases = _library_releases(ctx)
 
     def album(
-        self, entry: IncomingRadioEpisodeTrack, track: IncomingTrack
+        self,
+        entry: IncomingRadioEpisodeTrack,
+        track: IncomingTrack,
+        mbid: uuid.UUID | None = None,
     ) -> tuple[MBRelease, MBRecording] | None:
-        """The release and recording of the entry, if one is found."""
-        for mb_recording in self._recordings(entry, track):
+        """The release and recording of the entry, if one is found. ``mbid``: its
+        recording's MBID, if known (the track's, or the library recording's)."""
+        for mb_recording in self._recordings(entry, track, mbid or track.mbid):
             if (release := self._release(mb_recording.id)) is not None:
                 return release, mb_recording
         return None
 
     def _recordings(
-        self, entry: IncomingRadioEpisodeTrack, track: IncomingTrack
+        self, entry: IncomingRadioEpisodeTrack, track: IncomingTrack, mbid: uuid.UUID | None
     ) -> Iterable[MBRecording]:
         """The MusicBrainz recordings the entry may be, surest first (lazily: each is
         only looked up if the ones before have no album)."""
-        mbid = track.mbid or _library_mbid(self.ctx, track)
         if mbid is not None:
             yield MBRecording(id=mbid, title=entry.title_text)
             return  # the recording is known: no guessing
-        musicbrainz = self.ctx.musicbrainz
+        musicbrainz = self.musicbrainz
         for isrc in track.isrcs:
             yield from (
                 hit
@@ -276,7 +296,7 @@ class _Finder:
         query = lucene_query(recording=entry.title_text, artist=entry.artist_text)
         hits = [
             hit
-            for hit in musicbrainz.search_recordings(query, limit=10)
+            for hit in musicbrainz.search_recordings(query, limit=SEARCH_LIMIT)
             if (hit.score or 0) >= MIN_SEARCH_SCORE and _fits(entry, hit, track.min_length_ms)
         ]
         yield from hits[:MAX_SEARCH_HITS]
@@ -284,13 +304,11 @@ class _Finder:
     def _release(self, recording_mbid: uuid.UUID) -> MBRelease | None:
         """The release of ``pick_release`` for the recording, fetched in full."""
         if recording_mbid not in self.releases:
-            self.releases[recording_mbid] = self.ctx.musicbrainz.releases_of_recording(
-                recording_mbid
-            )
+            self.releases[recording_mbid] = self.musicbrainz.releases_of_recording(recording_mbid)
         chosen = pick_release(self.releases[recording_mbid], self.library_releases)
         if chosen is None:
             return None
-        release = self.ctx.mb_release(chosen.id)
+        release = self.mb_release(chosen.id)
         return release if _has_recording(release, recording_mbid) else None
 
 
@@ -333,13 +351,20 @@ def pick_release(
     return min(candidates, key=order, default=None)
 
 
-def _fits(entry: IncomingRadioEpisodeTrack, hit: MBRecording, min_length_ms: int | None) -> bool:
+def _fits(entry: IncomingRadioEpisodeTrack, hit: MBRecording, played_ms: int | None) -> bool:
     """Whether a MusicBrainz recording is the entry: title and artist fit the station's
-    text, the same numbers in the title, not shorter than the entry played."""
+    text, the same numbers in the title, and not much longer than the entry played.
+
+    ``played_ms`` (``IncomingTrack.min_length_ms``, NTS's detected duration) is only
+    roughly how long the entry played: it runs about up to the next detected entry, so
+    it includes talk and crossfades, and a play may be cut short. A recording shorter
+    than it is therefore no reason to doubt a match; one more than ``MAX_LENGTH_FACTOR``
+    times as long (plus ``DURATION_TOLERANCE_MS``) is not what was played (a continuous
+    mix, a whole side). Entries with an estimated time have no ``played_ms``."""
     if (
         hit.length is not None
-        and min_length_ms is not None
-        and hit.length < min_length_ms - DURATION_TOLERANCE_MS
+        and played_ms is not None
+        and hit.length > MAX_LENGTH_FACTOR * played_ms + DURATION_TOLERANCE_MS
     ):
         return False
     ours, theirs = normalize_title(entry.title_text), normalize_title(hit.title)
