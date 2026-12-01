@@ -1,9 +1,14 @@
 """MusicBrainz web service client (JSON, ``/ws/2``) and Cover Art Archive covers.
 
 Requests are spaced at least one second apart across the whole process (MusicBrainz
-rate limit), sent with a descriptive User-Agent, and retried on ``503`` (which
-MusicBrainz also uses for "rate limited"). Responses are parsed into Pydantic models
-that keep only what EP uses.
+rate limit) and sent with a descriptive User-Agent. Transient failures are retried up
+to ``MAX_RETRIES`` times: ``429`` and ``503`` (MusicBrainz's "rate limited"), ``502``
+and ``504`` (its proxies), and network errors (timeouts, dropped connections). Each
+retry waits ``Retry-After`` seconds if the response says (at most
+``MAX_RETRY_DELAY``), else ``RETRY_BACKOFF * 2**attempt`` with jitter (half to all of
+it); the wait pauses the whole process's limiter (``RateLimiter.pause``), so other
+requests back off too instead of running into the limit. Responses are parsed into
+Pydantic models that keep only what EP uses.
 
 Usage::
 
@@ -19,6 +24,7 @@ front covers, as typed results. The limiter (``LIMITER``) is per process: the ``
 partial track list.
 """
 
+import random
 import re
 import threading
 import time
@@ -37,9 +43,12 @@ COVER_ART_URL = "https://coverartarchive.org"
 USER_AGENT = f"EP/{version('ep')} ( leonh@ndreke.de )"
 # Seconds between two MusicBrainz requests (https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting).
 REQUEST_INTERVAL = 1.0
-# Retries after a 503, waiting Retry-After seconds, or RETRY_BACKOFF * 2**attempt.
-MAX_RETRIES = 3
+# Retries of a transient failure (see the module docstring): Retry-After seconds (at
+# most MAX_RETRY_DELAY), else RETRY_BACKOFF * 2**attempt with jitter.
+MAX_RETRIES = 5
 RETRY_BACKOFF = 1.0
+MAX_RETRY_DELAY = 60.0
+RETRY_STATUSES = frozenset({429, 502, 503, 504})
 TIMEOUT = 30.0
 
 # Includes for a full release lookup: tracks with their recordings, credits and ISRCs,
@@ -289,6 +298,12 @@ class RateLimiter:
                 now = self._next
             self._next = now + self.interval
 
+    def pause(self, seconds: float) -> None:
+        """No call to ``wait`` returns sooner than ``seconds`` from now (a server's
+        "slow down" applies to every request, not only the one that got it)."""
+        with self._lock:
+            self._next = max(self._next, time.monotonic() + seconds)
+
 
 # One limiter per process: the MusicBrainz limit is per client IP, not per connection.
 LIMITER = RateLimiter(REQUEST_INTERVAL)
@@ -334,10 +349,15 @@ class MusicBrainz:
             self._limiter.wait()
             try:
                 response = self._http.get(url, params={**params, "fmt": "json"})
+            except httpx2.TransportError as e:  # timeouts, dropped connections
+                if attempt < MAX_RETRIES:
+                    self._limiter.pause(self._retry_delay(None, attempt))
+                    continue
+                raise MusicBrainzError(f"MusicBrainz request failed: {e}") from e
             except httpx2.HTTPError as e:
                 raise MusicBrainzError(f"MusicBrainz request failed: {e}") from e
-            if response.status_code == 503 and attempt < MAX_RETRIES:
-                time.sleep(self._retry_delay(response, attempt))
+            if response.status_code in RETRY_STATUSES and attempt < MAX_RETRIES:
+                self._limiter.pause(self._retry_delay(response, attempt))
                 continue
             if response.status_code == 404:
                 raise MusicBrainzNotFound(f"not found in MusicBrainz: {path}")
@@ -348,11 +368,13 @@ class MusicBrainz:
             return response.content
         raise AssertionError("unreachable")
 
-    def _retry_delay(self, response: httpx2.Response, attempt: int) -> float:
-        retry_after = response.headers.get("Retry-After", "")
+    def _retry_delay(self, response: httpx2.Response | None, attempt: int) -> float:
+        """Seconds to wait before retry ``attempt + 1``."""
+        retry_after = response.headers.get("Retry-After", "") if response is not None else ""
         if retry_after.isdigit():
-            return min(float(retry_after), 60.0)
-        return self._retry_backoff * 2**attempt
+            return min(float(retry_after), MAX_RETRY_DELAY)
+        backoff = self._retry_backoff * 2**attempt
+        return min(backoff * random.uniform(0.5, 1.0), MAX_RETRY_DELAY)
 
     # Lookups by MBID
 
