@@ -81,7 +81,8 @@ class Wikidata:
         }
         self._limiter.wait()
         try:
-            content = get_bytes(self._http, str(httpx2.URL(API_URL, params=params)))
+            # Not retried: the app waits for it (service links).
+            content = get_bytes(self._http, str(httpx2.URL(API_URL, params=params)), retries=0)
         except WebError as e:
             raise WikidataError(f"Wikidata request failed: {e}") from e
         try:

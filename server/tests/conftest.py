@@ -30,6 +30,7 @@ from ep.importers.framework import Importer
 from ep.importers.nts import NtsImporter
 from ep.jobs.queue import defer_app
 from ep.main import app
+from ep.metadata import web
 from ep.models import ImportKind, JobState
 from ep.repositories import Repository, uri_of
 from ep.settings import Settings, get_settings
@@ -75,6 +76,15 @@ def session(engine: Engine) -> Iterator[Session]:
         with Session(connection, join_transaction_mode="create_savepoint") as session:
             yield session
         transaction.rollback()
+
+
+@pytest.fixture(autouse=True)
+def web_sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """Retries of web requests (``ep.metadata.web``) do not sleep: the waits are
+    recorded here."""
+    sleeps: list[float] = []
+    monkeypatch.setattr(web, "sleep", sleeps.append)
+    return sleeps
 
 
 @pytest.fixture(autouse=True)

@@ -8,6 +8,7 @@ import pytest
 
 from ep.importers.download import is_downloadable
 from ep.importers.nts import time_ranges
+from ep.metadata import web
 from ep.metadata.nts import (
     EpisodeRef,
     Nts,
@@ -167,6 +168,47 @@ def test_client_errors() -> None:
         pytest.raises(NtsUnexpectedResponse, match="unexpected NTS episode response"),
     ):
         nts.get_episode(REF)
+
+
+def test_transient_failures_are_retried(web_sleeps: list[float]) -> None:
+    """Web requests (NTS, Bandcamp, covers: ``ep.metadata.web``) retry a 5xx, a 429 and
+    a timeout a few times (Retry-After honoured), never a 404 or a 403."""
+    episode = httpx2.Response(200, content=EPISODE_FILE.read_bytes())
+    answers: list[httpx2.Response | Exception] = []
+    seen: list[str] = []
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        seen.append(str(request.url))
+        answer = answers.pop(0) if answers else episode
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    with Nts(transport=httpx2.MockTransport(handle)) as nts:
+        timeout = httpx2.ReadTimeout("The read operation timed out")
+        answers[:] = [httpx2.Response(503), timeout]
+        assert nts.get_episode(REF).name.startswith("The Early Bird Show")
+        assert (len(seen), web_sleeps) == (3, [web.RETRY_BACKOFF, 2 * web.RETRY_BACKOFF])
+        seen.clear(), web_sleeps.clear()
+        answers[:] = [httpx2.Response(429, headers={"Retry-After": "7"})]
+        nts.get_episode(REF)
+        assert web_sleeps == [7.0]
+        seen.clear(), web_sleeps.clear()
+        answers[:] = [httpx2.Response(502)] * (web.RETRIES + 1)
+        with pytest.raises(NtsUnreachable, match="HTTP 502"):
+            nts.get_episode(REF)
+        assert len(seen) == web.RETRIES + 1
+        seen.clear(), web_sleeps.clear()
+        answers[:] = [httpx2.Response(503, headers={"Retry-After": "3600"})]
+        with pytest.raises(NtsUnreachable):  # not waited for
+            nts.get_episode(REF)
+        for status in 404, 403:
+            seen.clear()
+            answers[:] = [httpx2.Response(status)]
+            with pytest.raises(NtsNotFound if status == 404 else NtsUnreachable):
+                nts.get_episode(REF)
+            assert len(seen) == 1
+        assert web_sleeps == []
 
 
 def test_user_agent_is_generic() -> None:
