@@ -163,10 +163,16 @@ uv run alembic revision --autogenerate -m "add catalogue"
 document and changes nothing for the app.
 
 - Music folders **Library** and **Radio**. Library: a release group with a playable
-  track is an album (radio-only ones are left out, as in the app), an artist's loose
-  recordings are a "Loose tracks" album. Radio: a show is an artist, an episode with
-  audio an album with one song, the whole episode (tracklist entries only appear as
-  playlist items).
+  track is an album, an artist's loose recordings are a "Loose tracks" album;
+  radio-only recordings are left out, as in the app, except those a playlist holds
+  (itself or through a matched radio entry), so that players keep them in playlists:
+  they play as excerpts cut out of the episode, and their radio-only album shows only
+  them. Radio: a show is an artist, an episode with audio an album with one song, the
+  whole episode.
+- Playlists: an item is the song players synced (a matched radio entry is its
+  recording's track, and plays as the recording does: a library file if there is one);
+  saving a playlist from a player keeps the items it already had (a radio entry stays
+  one in the app).
 - Ids name what they are: `ar-`/`rs-` artist/show, `al-`/`la-`/`re-` release
   group/loose tracks/episode, `tr-` track, `rc-` recording, `es-` whole episode, `rt-`
   radio entry, `pl-` playlist, then the row's UUID.

@@ -1,21 +1,40 @@
 """Playlists: read and changed through ``ep.playlists``, as in the app.
 
-An item is a song: a recording added from an album (``track_id``, while still a track
-of it) is that track's song, another recording its own (``Kind.recording``), a radio
-tracklist entry its slice (``Kind.episode_track``). Songs added are the same: a track
-(with its album), a recording, a radio entry with a slice; a whole episode cannot be a
-playlist item. ``comment`` and ``public`` are ignored (a playlist has neither).
+An item is shown as a song players have synced (``ep.subsonic.library``), since they
+drop items they do not know: a recording added from an album (``track_id``, while still
+a track of it) is that track's song; another recording, and the recording a radio entry
+is matched to, are the song of its oldest track (else the recording's own,
+``Kind.recording``, when it is on no album). So a radio entry plays the way its
+recording plays (an excerpt, or a library file if there is one), not necessarily its own
+slice. An unmatched radio entry is its slice (``Kind.episode_track``).
+
+Songs added are the same: a track (with its album), a recording, a radio entry with a
+slice; a whole episode cannot be a playlist item. ``createPlaylist`` with a playlist id
+(how clients save an edited playlist: all its songs again) keeps the items whose song
+is in the list, so a radio entry stays one; only songs new to it become items, as
+recordings. ``comment`` and ``public`` are ignored (a playlist has neither).
 """
 
 import uuid
+from collections import defaultdict
+from collections.abc import Sequence
 from typing import Any
 
 from sqlalchemy import case, func
 from sqlalchemy.orm import aliased, selectinload
 from sqlmodel import Session, col, select
 
-from ep.models import Playlist, PlaylistItem, RadioEpisodeTrack, Recording, Source, Track, rel
-from ep.playlists import insert_item, remove_items
+from ep.models import (
+    Playlist,
+    PlaylistItem,
+    RadioEpisodeTrack,
+    Recording,
+    ReleaseGroup,
+    Source,
+    Track,
+    rel,
+)
+from ep.playlists import insert_item, remove_items, renumber
 from ep.settings import Settings
 from ep.subsonic.library import Key, load_songs
 from ep.subsonic.protocol import Kind, Params, invalid, make_id, not_found, parse_id
@@ -86,20 +105,56 @@ def _load(session: Session, id: uuid.UUID) -> Playlist:
     return playlist
 
 
-def _item_key(item: PlaylistItem) -> Key:
-    if item.episode_track_id is not None:
-        return (Kind.episode_track, item.episode_track_id)
-    assert item.recording_id is not None
-    track = item.track
-    if track is not None and track.recording_id == item.recording_id:
-        return (Kind.track, track.id)
-    return (Kind.recording, item.recording_id)
+def _song_keys(session: Session, items: Sequence[PlaylistItem]) -> list[Key]:
+    """The song of each item (see the module docstring); one statement for the tracks."""
+    entries = [item.episode_track_id for item in items if item.episode_track_id is not None]
+    matched = dict(
+        session.exec(
+            select(RadioEpisodeTrack.id, RadioEpisodeTrack.recording_id).where(
+                col(RadioEpisodeTrack.id).in_(entries)
+            )
+        ).all()
+        if entries
+        else []
+    )
+
+    def recording_of(item: PlaylistItem) -> uuid.UUID | None:
+        if item.episode_track_id is not None:
+            return matched.get(item.episode_track_id)
+        track = item.track
+        return (
+            None
+            if track is not None and track.recording_id == item.recording_id
+            else item.recording_id
+        )
+
+    needed = {id for item in items if (id := recording_of(item)) is not None}
+    first_track: dict[uuid.UUID, uuid.UUID] = {}
+    if needed:
+        for recording_id, track_id in session.exec(
+            select(Track.recording_id, Track.id)
+            .join(ReleaseGroup, col(ReleaseGroup.id) == col(Track.release_group_id))
+            .where(col(Track.recording_id).in_(needed))
+            .order_by(col(ReleaseGroup.date).asc().nulls_last(), col(Track.id))
+        ):
+            first_track.setdefault(recording_id, track_id)
+    keys: list[Key] = []
+    for item in items:
+        if (recording_id := recording_of(item)) is not None:
+            track_id = first_track.get(recording_id)
+            keys.append((Kind.track, track_id) if track_id else (Kind.recording, recording_id))
+        elif item.episode_track_id is not None:
+            keys.append((Kind.episode_track, item.episode_track_id))
+        else:
+            assert item.track_id is not None
+            keys.append((Kind.track, item.track_id))
+    return keys
 
 
 def _detail(session: Session, settings: Settings, id: uuid.UUID, owner: str) -> dict[str, Any]:
     playlist = _load(session, id)
     [summary] = _summaries(session, owner, id)
-    songs = load_songs(session, settings, [_item_key(item) for item in playlist.items])
+    songs = load_songs(session, settings, _song_keys(session, playlist.items))
     return {"playlist": summary | {"entry": songs}}
 
 
@@ -145,6 +200,35 @@ def _add(session: Session, playlist: Playlist, song_ids: list[str]) -> None:
         session.refresh(playlist, ["items"])
 
 
+def _replace(session: Session, playlist: Playlist, song_ids: list[str]) -> None:
+    """The playlist's songs become ``song_ids``: an item whose song is in the list stays
+    (each once, in list order), the others go, songs left over become new items."""
+    current = list(playlist.items)
+    free: dict[Key, list[PlaylistItem]] = defaultdict(list)
+    for item, key in zip(current, _song_keys(session, current), strict=True):
+        free[key].append(item)
+    ordered: list[PlaylistItem] = []
+    for song_id in song_ids:
+        key = parse_id(song_id)
+        if free[key]:
+            ordered.append(free[key].pop(0))
+            continue
+        recording_id, track_id, episode_track_id = _item_fields(session, song_id)
+        item = PlaylistItem(
+            playlist_id=playlist.id,
+            # Renumbered below; unique only at commit (deferred).
+            position=len(current) + len(ordered),
+            recording_id=recording_id,
+            track_id=track_id,
+            episode_track_id=episode_track_id,
+        )
+        session.add(item)
+        ordered.append(item)
+    for unused in (item for items in free.values() for item in items):
+        session.delete(unused)
+    renumber(playlist, ordered)
+
+
 def _remove(session: Session, playlist: Playlist, items: list[PlaylistItem]) -> None:
     remove_items(session, playlist, [item.id for item in items])
     session.flush()
@@ -160,12 +244,12 @@ def create_playlist(session: Session, settings: Settings, params: Params) -> dic
         playlist = _load(session, id)
         if name := params.get("name"):
             playlist.name = name
-        _remove(session, playlist, list(playlist.items))
+        _replace(session, playlist, song_ids)
     else:
         playlist = Playlist(name=params.require("name"))
         session.add(playlist)
         session.flush()
-    _add(session, playlist, song_ids)
+        _add(session, playlist, song_ids)
     session.commit()
     return _detail(session, settings, playlist.id, _owner(params))
 

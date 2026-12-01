@@ -382,3 +382,82 @@ def test_multi_artist_album(client: TestClient, session: Session) -> None:
         [found] = call(client, "getArtist", id=f"ar-{artist['id']}")["artist"]["album"]
         assert found["artist"] == "Eno & Cale" and found["artistId"] == f"ar-{a['id']}"
         assert [x["name"] for x in found["artists"]] == ["Eno", "Cale"]
+
+
+def test_radio_only_recordings_in_playlists(
+    client: TestClient, session: Session, tmp_path: Path
+) -> None:
+    """A recording only heard on the radio is a song only while a playlist holds it (as a
+    radio entry, or itself); then it streams as a cut of the episode, and its radio-only
+    album shows only that song."""
+    perry = make_artist(client, "Perry Leopold")
+    album = post(
+        client,
+        "/release-groups",
+        {"title": "Christian Lucifer", "artist_credit": [{"artist_id": perry["id"]}]},
+    )
+    paranoid = make_recording(client, perry, "The Absurd Paranoid")
+    other = make_recording(client, perry, "Christian Lucifer")
+    make_track(client, album, paranoid, 1)
+    make_track(client, album, other, 2)
+    [entry, _] = radio_episode(
+        session,
+        "ep://audio/song.m4a",
+        [
+            ("Perry Leopold", "The Absurd Paranoid", uuid.UUID(paranoid["id"]), 500, 1500),
+            ("Perry Leopold", "Christian Lucifer", uuid.UUID(other["id"]), 1500, None),
+        ],
+    )
+    assert entry.source is not None and entry.source.parent is not None
+    entry.source.parent.codec = "aac"  # as the probed episode file would say
+    session.commit()
+
+    def synced() -> set[str]:
+        return {
+            s["title"]
+            for s in search(client, "", songCount=50, artistCount=0, albumCount=0)["song"]
+        }
+
+    # Radio-only: not in the library.
+    assert synced() == {"Episode night"}
+    artists = search(client, "", artistCount=10, albumCount=0, songCount=0)["artist"]
+    assert [a["name"] for a in artists] == ["Late Night Tapes"]
+
+    # In a playlist (through the app, as a radio entry): its track is a song.
+    playlist = post(client, "/playlists", {"name": "intense spoken word"})
+    post(client, f"/playlists/{playlist['id']}/items", {"episode_track_id": str(entry.id)})
+    assert synced() == {"Episode night", "The Absurd Paranoid"}
+    [song] = call(client, "getPlaylist", id=f"pl-{playlist['id']}")["playlist"]["entry"]
+    assert song["id"].startswith("tr-") and song["title"] == "The Absurd Paranoid"
+    assert (
+        song["album"] == "Christian Lucifer" and song["suffix"] == "aac" and song["duration"] == 1
+    )
+    # Its album only has that song; its artist is in the library.
+    assert call(client, "getAlbum", id=song["albumId"])["album"]["songCount"] == 1
+    index = call(client, "getArtists", musicFolderId=1)["artists"]["index"]
+    assert [a["name"] for i in index for a in i["artist"]] == ["Perry Leopold"]
+    # It plays: the entry's slice, cut out of the episode.
+    response = client.get("/subsonic/rest/stream", params={"id": song["id"]})
+    assert response.status_code == 200 and response.headers["content-type"] == "audio/aac"
+    assert 0.9 < _probe(response.content, tmp_path, "aac")["decoded"] < 1.2
+
+    # Saving the playlist from a player (all its songs again, one more) keeps the radio
+    # entry an entry in the app; the new song is a recording item.
+    paranoid_song = call(client, "getSong", id=song["id"])["song"]["id"]
+    call(
+        client,
+        "createPlaylist",
+        playlistId=f"pl-{playlist['id']}",
+        songId=[f"rc-{other['id']}", paranoid_song],
+    )
+    items = client.get(f"/playlists/{playlist['id']}").json()["items"]
+    assert [(i["kind"], i["title"]) for i in items] == [
+        ("recording", "Christian Lucifer"),
+        ("episode_track", "The Absurd Paranoid"),
+    ]
+    assert items[1]["episode_track"]["track"]["id"] == str(entry.id)
+    assert synced() == {"Episode night", "The Absurd Paranoid", "Christian Lucifer"}
+
+    # Out of the playlist: out of the library again.
+    call(client, "deletePlaylist", id=f"pl-{playlist['id']}")
+    assert synced() == {"Episode night"}

@@ -2,14 +2,21 @@
 
 Two music folders: ``LIBRARY`` and ``RADIO``.
 
-Library: an album is a release group that is not radio-only (``ep.radio``) and has a
-playable track (its recording has a ``file`` or ``slice`` source); its songs are those
-tracks. A recording on no release group that is not radio-only and plays is a song of
-its lead artist's "Loose tracks" album. An artist is one credited on an album, or the
-lead artist of a loose recording.
+Library: a track is a song when its recording plays (has a ``file`` or ``slice``
+source) and its release group is not radio-only (``ep.radio``); an album is a release
+group with such a song, and those are its songs. A recording on no release group that
+plays and is not radio-only is a song of its lead artist's "Loose tracks" album. An
+artist is one credited on an album, or the lead artist of a loose recording.
+
+Radio-only recordings stay out, as in the app's browse lists, except those a playlist
+holds (as a recording, or through a radio entry matched to it): players drop playlist
+items that are no song they synced. Such a recording plays as a radio excerpt (cut out of
+the episode); its radio-only album has only the songs that playlists hold.
 
 Radio: a show is an artist, an episode with an audio file an album, with one song: the
-whole episode. Tracklist entries are songs only as playlist items (``Kind.episode_track``).
+whole episode. Tracklist entries are not songs of their own: a matched entry in a
+playlist is its recording's song (``ep.subsonic.playlists``); an unmatched one (that no
+player synced) is a ``Kind.episode_track`` song.
 
 Lists come from ``album_rows``, ``song_rows`` and ``artist_rows`` (one statement each,
 ``UNION ALL`` of the kinds, with the columns to filter, sort and page by); the rows are
@@ -35,6 +42,7 @@ from ep.models import (
     ArtistCreditName,
     EntityType,
     Note,
+    PlaylistItem,
     RadioEpisode,
     RadioEpisodeTrack,
     RadioShow,
@@ -71,22 +79,45 @@ def _playable(recording_id: Any) -> ColumnElement[bool]:
     )
 
 
-def _library_album(release_group_id: Any) -> ColumnElement[bool]:
-    track = aliased(Track)
-    return and_(
-        ~radio_only_release_group(release_group_id),
+def _in_playlist(recording_id: Any) -> ColumnElement[bool]:
+    """SQL: a playlist holds the recording, or a radio entry matched to it."""
+    item, entry_item, entry = (
+        aliased(PlaylistItem),
+        aliased(PlaylistItem),
+        aliased(RadioEpisodeTrack),
+    )
+    return or_(
+        exists().where(col(item.recording_id) == recording_id),
         exists().where(
-            col(track.release_group_id) == release_group_id, _playable(col(track.recording_id))
+            col(entry.recording_id) == recording_id,
+            col(entry_item.episode_track_id) == col(entry.id),
         ),
     )
+
+
+def _library_track(track: Any) -> ColumnElement[bool]:
+    """SQL: the track (``Track`` or an alias of it) is a song: it plays, and its album is
+    not radio-only unless a playlist holds the recording."""
+    return and_(
+        _playable(col(track.recording_id)),
+        or_(
+            ~radio_only_release_group(col(track.release_group_id)),
+            _in_playlist(col(track.recording_id)),
+        ),
+    )
+
+
+def _library_album(release_group_id: Any) -> ColumnElement[bool]:
+    track = aliased(Track)
+    return exists().where(col(track.release_group_id) == release_group_id, _library_track(track))
 
 
 def _loose_recording(recording_id: Any) -> ColumnElement[bool]:
     track = aliased(Track)
     return and_(
         ~exists().where(col(track.recording_id) == recording_id),
-        ~radio_only_recording(recording_id),
         _playable(recording_id),
+        or_(~radio_only_recording(recording_id), _in_playlist(recording_id)),
     )
 
 
@@ -183,7 +214,7 @@ def song_rows() -> sa.Subquery:
             literal(LIBRARY).label("folder"),
         )
         .join(library, library.c.id == col(Track.release_group_id))
-        .where(_playable(col(Track.recording_id)))
+        .where(_library_track(Track))
     )
     loose_songs = select(
         literal(Kind.recording.value, sa.Text), loose.c.recording_id, literal(LIBRARY)
@@ -419,7 +450,7 @@ def load_albums(session: Session, keys: Sequence[Key]) -> list[dict[str, Any]]:
                 .join(Recording, col(Recording.id) == col(Track.recording_id))
                 .where(
                     col(Track.release_group_id).in_(release_group_ids),
-                    _playable(col(Track.recording_id)),
+                    _library_track(Track),
                 )
                 .group_by(col(Track.release_group_id))
             )
@@ -550,7 +581,7 @@ def songs_of_album(session: Session, key: Key) -> list[Key]:
         return [(Kind.recording, recording_id) for recording_id in ids]
     ids = session.exec(
         select(Track.id)
-        .where(col(Track.release_group_id) == id, _playable(col(Track.recording_id)))
+        .where(col(Track.release_group_id) == id, _library_track(Track))
         .order_by(col(Track.disc), col(Track.position))
     )
     return [(Kind.track, track_id) for track_id in ids]
