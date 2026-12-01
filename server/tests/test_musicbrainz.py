@@ -295,9 +295,9 @@ def test_interactive_request_does_not_wait_out_a_long_pause() -> None:
 
 
 def test_after_giving_up_requests_are_tried_once() -> None:
-    """Once a request ran out of retries, the client's next requests are sent once each
-    (a job does not wait minutes per lookup while MusicBrainz is down), until one is
-    answered."""
+    """Once a patient request ran out of retries, the process's next requests are sent
+    once each (a job does not wait minutes per lookup while MusicBrainz is down), until
+    one is answered."""
     statuses: list[int] = []
     answers: list[int] = []
 
@@ -306,19 +306,28 @@ def test_after_giving_up_requests_are_tried_once() -> None:
         answers.append(status)
         return httpx2.Response(status, json=ARTIST if status == 200 else {})
 
-    client = MusicBrainz(
-        transport=httpx2.MockTransport(handle), limiter=NoWaitLimiter(), retry=PATIENT
-    )
+    limiter = NoWaitLimiter()
+    transport = httpx2.MockTransport(handle)
+    interactive = MusicBrainz(transport=transport, limiter=limiter)
+    with pytest.raises(MusicBrainzUnavailable):
+        interactive.get_artist(uuid.UUID(FLOATING_POINTS))
+    assert not limiter.unavailable  # a short policy giving up says little
+    client = MusicBrainz(transport=transport, limiter=limiter, retry=PATIENT)
     with pytest.raises(MusicBrainzUnavailable):
         client.get_artist(uuid.UUID(FLOATING_POINTS))
     answers.clear()
     with pytest.raises(MusicBrainzUnavailable):
         client.get_artist(uuid.UUID(FLOATING_POINTS))
-    assert answers == [503]  # once
+    # Another client of the process (the next job) too.
+    other = MusicBrainz(transport=transport, limiter=limiter, retry=PATIENT)
+    with pytest.raises(MusicBrainzUnavailable):
+        other.get_artist(uuid.UUID(FLOATING_POINTS))
+    assert answers == [503, 503]  # once each
+    answers.clear()
     statuses[:] = [200, 503, 200]
     client.get_artist(uuid.UUID(FLOATING_POINTS))
     client.get_artist(uuid.UUID(FLOATING_POINTS))  # retried again
-    assert answers == [503, 200, 503, 200]
+    assert answers == [200, 503, 200]
 
 
 def test_server_errors_are_unavailable() -> None:

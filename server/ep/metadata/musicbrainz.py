@@ -14,9 +14,11 @@ ten minutes. A request that would have to wait out a pause longer than its polic
 ``max_delay`` gives up at once, without being sent: an API request does not hang
 behind an import's long backoff. A failure that is worth trying again later (the
 retries ran out, a server error, the network, a pause) is ``MusicBrainzUnavailable``.
-Once a request of a client failed so, its next requests are sent once each, without
-retries, until one gets an answer: a job whose lookups all fail while MusicBrainz is
-down still tries every one, without waiting minutes for each. Responses are parsed into
+Once a ``PATIENT`` request ran out of retries, the process's next requests (of any
+client sharing the limiter: the next jobs' too, ``RateLimiter.unavailable``) are sent
+once each, without retries, until one gets an answer: while MusicBrainz is down, a job
+still tries every lookup and a queue of jobs still runs, without waiting minutes for
+each (the worker retries them later, ``ep.jobs.tasks``). Responses are parsed into
 Pydantic models that keep only what EP uses.
 
 Usage::
@@ -124,13 +126,16 @@ class RetryPolicy:
     backoff: float
     max_delay: float
     max_wait: float
+    # Running out of retries means MusicBrainz is down: the process's next requests are
+    # sent once each until one is answered (``RateLimiter.unavailable``).
+    marks_down: bool = False
 
 
 # API endpoints, which the app waits on: about ten seconds at most.
 INTERACTIVE = RetryPolicy(max_retries=3, backoff=1.0, max_delay=5.0, max_wait=10.0)
 # Import jobs and scripts: ride out a busy spell of up to ten minutes (MusicBrainz
 # answers 503 "currently busy" for minutes at a time when it is overloaded).
-PATIENT = RetryPolicy(max_retries=20, backoff=2.0, max_delay=120.0, max_wait=600.0)
+PATIENT = RetryPolicy(max_retries=20, backoff=2.0, max_delay=120.0, max_wait=600.0, marks_down=True)
 
 
 class _Transient(Exception):
@@ -398,6 +403,9 @@ class RateLimiter:
         self._lock = threading.Lock()
         self._next = 0.0
         self._paused_until = 0.0
+        # A request gave up as unavailable (``MusicBrainzUnavailable``) and none has
+        # been answered since: MusicBrainz clients send requests once each meanwhile.
+        self.unavailable = False
 
     def wait(self, max_pause: float | None = None) -> None:
         """Return when the caller's turn comes: ``interval`` after the turn before, and
@@ -448,8 +456,6 @@ class MusicBrainz:
         )
         self._limiter = limiter
         self._policy = retry
-        # A request gave up for MusicBrainzUnavailable: the next ones are sent once.
-        self._unavailable = False
         # The wait goes to the shared limiter (``pause``): the next ``wait`` sleeps it.
         self._retrying = tenacity.Retrying(
             stop=self._stop,
@@ -479,24 +485,24 @@ class MusicBrainz:
         url = f"{API_URL}/{path}"
         params = {**params, "fmt": "json"}
         try:
-            if self._unavailable:
+            if self._limiter.unavailable:
                 response = self._attempt(url, params)
             else:
                 response = self._retrying(self._attempt, url, params)
         except _Transient as e:  # still failing after the last retry
             response = e.response
         except RateLimiterPaused as e:
-            self._unavailable = True
             raise MusicBrainzUnavailable(f"MusicBrainz is busy: {e}") from e
         except httpx2.HTTPError as e:
-            self._unavailable = True
+            self._gave_up()
             raise MusicBrainzUnavailable(f"MusicBrainz request failed: {e}") from e
+        if response.status_code in RETRY_STATUSES:
+            self._gave_up()
         if response.status_code in RETRY_STATUSES or response.status_code >= 500:
-            self._unavailable = True
             raise MusicBrainzUnavailable(
                 f"MusicBrainz returned {response.status_code} for {path}: {response.text[:200]}"
             )
-        self._unavailable = False
+        self._limiter.unavailable = False
         if response.status_code == 404:
             raise MusicBrainzNotFound(f"not found in MusicBrainz: {path}")
         if response.status_code != 200:
@@ -504,6 +510,11 @@ class MusicBrainz:
                 f"MusicBrainz returned {response.status_code} for {path}: {response.text[:200]}"
             )
         return response.content
+
+    def _gave_up(self) -> None:
+        """A request ran out of retries: with a patient policy, MusicBrainz is down."""
+        if self._policy.marks_down:
+            self._limiter.unavailable = True
 
     def _attempt(self, url: str, params: dict[str, str | int]) -> httpx2.Response:
         """One request after the limiter's wait; raises _Transient for a status worth a
