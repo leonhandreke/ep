@@ -10028,6 +10028,14 @@
             "type": "boolean",
             "title": "Has Note"
           },
+          "played_on_radio": {
+            "type": "boolean",
+            "title": "Played On Radio"
+          },
+          "in_playlist": {
+            "type": "boolean",
+            "title": "In Playlist"
+          },
           "playability": {
             "$ref": "#/components/schemas/PlayabilityRead"
           },
@@ -10049,6 +10057,8 @@
           "length_ms",
           "preferred_source_id",
           "has_note",
+          "played_on_radio",
+          "in_playlist",
           "playability",
           "link"
         ],
@@ -11534,6 +11544,14 @@
             "type": "boolean",
             "title": "Has Note"
           },
+          "played_on_radio": {
+            "type": "boolean",
+            "title": "Played On Radio"
+          },
+          "in_playlist": {
+            "type": "boolean",
+            "title": "In Playlist"
+          },
           "playability": {
             "$ref": "#/components/schemas/PlayabilityRead"
           },
@@ -11562,6 +11580,8 @@
           "length_ms",
           "preferred_source_id",
           "has_note",
+          "played_on_radio",
+          "in_playlist",
           "playability",
           "tracks",
           "link"
@@ -11631,6 +11651,14 @@
             "type": "boolean",
             "title": "Has Note"
           },
+          "played_on_radio": {
+            "type": "boolean",
+            "title": "Played On Radio"
+          },
+          "in_playlist": {
+            "type": "boolean",
+            "title": "In Playlist"
+          },
           "link": {
             "type": "string",
             "title": "Link",
@@ -11649,6 +11677,8 @@
           "length_ms",
           "preferred_source_id",
           "has_note",
+          "played_on_radio",
+          "in_playlist",
           "link"
         ],
         "title": "RecordingRead"

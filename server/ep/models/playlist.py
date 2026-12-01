@@ -15,12 +15,17 @@ and ``episode_track_id`` (a check constraint), and ``track_id`` only with a reco
 recording in a playlist is never deleted as a side effect, like an annotated one; an
 episode re-imported keeps its episode tracks (by position) and so their items, a track
 NTS dropped goes.
+
+``Recording.in_playlist`` (some playlist holds it as a library item; an episode track
+matched to it does not count, like ``GET /playlists?recording_id=``) is a column property
+like ``has_note``: a correlated ``EXISTS`` on ``playlist_item.recording_id`` (indexed).
 """
 
 import uuid
 
 import sqlalchemy as sa
-from sqlmodel import Field, Relationship
+from sqlalchemy.orm import column_property
+from sqlmodel import Field, Relationship, col
 
 from ep.models.base import Base
 from ep.models.catalogue import Recording, Track
@@ -74,3 +79,16 @@ class PlaylistItem(Base, table=True):
     recording: Recording | None = Relationship()
     track: Track | None = Relationship()
     episode_track: RadioEpisodeTrack | None = Relationship()
+
+
+# An alias correlated with nothing but the recording: statements that already select
+# from ``playlist_item`` (a playlist's items) would otherwise correlate it away.
+_item = sa.table("playlist_item", sa.column("recording_id")).alias()
+# Declarative mapping: a property assigned to the class is mapped.
+setattr(  # noqa: B010
+    Recording,
+    "in_playlist",
+    column_property(
+        sa.exists().where(_item.c.recording_id == col(Recording.id)).correlate_except(_item)
+    ),
+)

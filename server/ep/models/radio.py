@@ -14,6 +14,10 @@ Tables: ``radio_show`` (station + slug unique), ``radio_episode`` (URL unique;
 station's raw artist/title text, the matched ``recording_id`` or null, the ``slice``
 source that plays the entry or null, whether the time is an estimate). The entry's time
 range is its slice's ``start_ms``/``end_ms``.
+
+``Recording.played_on_radio`` (some tracklist entry is matched to it) is a column
+property like ``has_note``: a correlated ``EXISTS`` on ``radio_episode_track.recording_id``
+(indexed) in the statement that loads the recording.
 """
 
 import uuid
@@ -21,7 +25,8 @@ from datetime import datetime
 from enum import StrEnum
 
 import sqlalchemy as sa
-from sqlmodel import Field, Relationship
+from sqlalchemy.orm import column_property
+from sqlmodel import Field, Relationship, col
 
 from ep.models.base import Base
 from ep.models.catalogue import Recording, enum_column, normalized, trigram_index
@@ -106,3 +111,16 @@ class RadioEpisodeTrack(Base, table=True):
     episode: RadioEpisode = Relationship(back_populates="tracks")
     recording: Recording | None = Relationship()
     source: Source | None = Relationship()
+
+
+# An alias correlated with nothing but the recording: statements that already select
+# from ``radio_episode_track`` (tracklists) would otherwise correlate it away.
+_entry = sa.table("radio_episode_track", sa.column("recording_id")).alias()
+# Declarative mapping: a property assigned to the class is mapped.
+setattr(  # noqa: B010
+    Recording,
+    "played_on_radio",
+    column_property(
+        sa.exists().where(_entry.c.recording_id == col(Recording.id)).correlate_except(_entry)
+    ),
+)

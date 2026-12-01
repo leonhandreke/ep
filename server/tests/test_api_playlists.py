@@ -271,3 +271,37 @@ def test_items_go_with_what_they_point_at(
     # The next write renumbers the stored positions.
     detail = add(client, night["id"], recording_id=lib["other"]["id"])
     assert [i["position"] for i in detail["items"]] == [0, 1, 2]
+
+
+def test_recordings_say_whether_on_radio_and_in_a_playlist(
+    client: TestClient, session: Session, audio_dir: Path
+) -> None:
+    """``played_on_radio`` and ``in_playlist`` on every read of a recording (the tracks
+    column's markers); an episode track in a playlist does not put its recording in one,
+    and the flags hold inside a playlist's own items and an episode's tracklist."""
+    lib = playlist_library(client, audio_dir)
+    song, other = lib["song"]["id"], lib["other"]["id"]
+    [entry] = radio_episode(
+        session, "ep://audio/album.flac", [("Nina Simone", "Sinnerman", uuid.UUID(other), 0, 1000)]
+    )
+
+    def flags() -> dict[str, tuple[bool, bool]]:
+        tracks = client.get(f"/release-groups/{lib['album']['id']}/tracks").json()
+        return {
+            t["recording"]["id"]: (t["recording"]["played_on_radio"], t["recording"]["in_playlist"])
+            for t in tracks
+        }
+
+    assert flags() == {song: (False, False), other: (True, False)}
+    night = playlist(client)
+    detail = add(client, night["id"], episode_track_id=str(entry.id))
+    assert detail["items"][0]["recording"]["played_on_radio"] is True
+    assert flags() == {song: (False, False), other: (True, False)}
+    detail = add(client, night["id"], track_id=lib["track"]["id"])
+    assert detail["items"][1]["recording"]["in_playlist"] is True
+    assert flags() == {song: (False, True), other: (True, False)}
+    recording = client.get(f"/recordings/{song}").json()
+    assert (recording["played_on_radio"], recording["in_playlist"]) == (False, True)
+
+    client.delete(f"/playlists/{night['id']}/items", params={"item_id": detail["items"][1]["id"]})
+    assert flags() == {song: (False, False), other: (True, False)}

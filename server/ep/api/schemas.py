@@ -341,6 +341,10 @@ class RecordingRead(Read):
     preferred_source_id: uuid.UUID | None
     # It has a note (``GET /notes/...``) (a track's note is its recording's).
     has_note: bool
+    # A radio tracklist entry is matched to it (``GET /recordings/{id}/radio-appearances``).
+    played_on_radio: bool
+    # A playlist holds it as a library item (``GET /playlists?recording_id=``).
+    in_playlist: bool
 
     @computed_field
     @property
