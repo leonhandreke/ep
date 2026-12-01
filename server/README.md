@@ -234,7 +234,6 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 | `ep/radio.py`, `playlists.py`, `notes/`, `credits.py`, `external_ids.py`, `entities.py`, `service_links.py` | domain logic outside the API: radio-only rows and episode deletion, playlist items, notes, links and tags, artist credits, external IDs, entity lookup by MBID or ID, links to other services |
 | `ep/seed.py`, `scripts/bench_matching.py` | demo library; matcher and search benchmark |
 | `scripts/backfill_latin_artist_names.py` | one-off: artists imported before they were named by their Latin-script alias get that name (`--dry-run` lists the renames; run it in the `api` container, see its docstring) |
-| `scripts/backfill_repository_uris.py` | one-off, after migration 0016: stored file paths (sources, covers, folder jobs, proposals, watch dirs) become `ep://` URIs of the configured repositories (`--dry-run` reports; done for the one database that had paths) |
 | `alembic/` | migrations (Procrastinate's schema is a frozen copy in `alembic/procrastinate/`) |
 
 ## Tests
