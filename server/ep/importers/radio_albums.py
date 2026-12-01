@@ -36,11 +36,12 @@ recordings on a release group by then (matching found them there: a library reco
 without the MBID or ISRC the lookup found); a release that conflicts with the library
 (``ReleaseConflict``, ``RecordingConflict``: e.g. the recording is in the library
 twice) is logged and left out, the rest of the import applies. Covers come from the
-Cover Art Archive (fetched while building, like the show's image): a release group
-added gets its cover, and so does one in the library already that the recording is a
-track of when it is the album found (imported as metadata only, or by an import that
-could not fetch its cover); a release group with a cover keeps it. A cover that cannot
-be used is a warning.
+Cover Art Archive (fetched while building, like the show's image; the release group's
+when the release has none, ``fetch_image``): a release group added gets its cover, and
+so does one in the library already that the recording is a track of when it is the
+album found (imported as metadata only, or by an import that could not fetch its
+cover); a release group with a cover keeps it. A cover that cannot be used is a
+warning.
 """
 
 import re
@@ -67,11 +68,11 @@ from ep.importers.proposal import (
 from ep.matching.match import AUTO_MATCH_SCORE, DURATION_TOLERANCE_MS, numbers, text_score
 from ep.matching.normalize import normalize_artist, normalize_title
 from ep.metadata.musicbrainz import (
-    COVER_ART_URL,
     MBArtistCreditPart,
     MBRecording,
     MBRelease,
     MusicBrainzError,
+    cover_art_url,
     lucene_query,
     normalize_isrc,
     render_artist_credit,
@@ -122,7 +123,7 @@ def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None
             release_mbid=mb_release.id,
             mb_track_id=_track_id(mb_release, mb_recording.id),
             label=f"{mb_release.title} — {render_artist_credit(mb_release.artist_credit)}",
-            cover=IncomingImage(url=f"{COVER_ART_URL}/release/{mb_release.id}/front-1200"),
+            cover=IncomingImage(url=cover_art_url("release", mb_release.id)),
         )
         if track.mbid is None:
             track.mbid = mb_recording.id

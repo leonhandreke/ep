@@ -72,7 +72,9 @@ functions of ``paths``, which ``ep.relocate`` uses to move a file where an impor
 put it now), undone if the transaction fails. At worker start the work directories of
 done, dismissed or deleted jobs a stopped worker left are removed
 (``discard_stale_work``). Cover URLs (``UrlCover``) are fetched before downloading, into
-the work directory; a cover that cannot be fetched is logged, not an issue.
+the work directory; a cover that cannot be fetched is logged, not an issue. A Cover Art
+Archive release cover that is not there falls back on the release group's
+(``fetch_image``).
 
 A new importer: subclass ``Importer`` (``ep.importers.download.YtDlpImporter`` for one that
 downloads with yt-dlp), register it in ``ep.jobs.tasks.IMPORTERS``,

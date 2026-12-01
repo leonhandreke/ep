@@ -25,7 +25,9 @@ Matching and applying are the framework's (``ep.importers.framework``). The cove
 image file named cover/folder/front next to the files (or in an artwork subfolder:
 "Artwork/Front.png"), else the only image file in the album folder, else the embedded
 picture, else (for an album found in MusicBrainz) the release's front cover from the
-Cover Art Archive; it is stored by ``ep.covers`` in the managed library.
+Cover Art Archive, or, if the release has none, its release group's (the front cover of
+another release of it, ``fetch_image``); it is stored by ``ep.covers`` in the managed
+library.
 
 Re-importing a folder also completes the albums already imported from it (their files
 are not imported again):
@@ -85,7 +87,7 @@ from ep.importers.proposal import (
     issue_id,
 )
 from ep.importers.resolve import prune_artists, search_release, skip_release, use_musicbrainz
-from ep.metadata.musicbrainz import COVER_ART_URL, MusicBrainzError, MusicBrainzNotFound
+from ep.metadata.musicbrainz import MusicBrainzError, MusicBrainzNotFound, cover_art_url
 from ep.models import (
     ImportKind,
     JobStage,
@@ -217,7 +219,7 @@ class FolderImporter(Importer):
             return None
         if release_group.release_mbid is None:
             return None
-        path = fetch_image(ctx, self, cover_art_url(release_group.release_mbid))
+        path = fetch_image(ctx, self, cover_art_url("release", release_group.release_mbid))
         return path.read_bytes() if path else None
 
     def build(self, ctx: JobContext) -> Proposal:
@@ -282,7 +284,7 @@ class FolderImporter(Importer):
     @staticmethod
     def _url_cover(release: IncomingRelease) -> None:
         if release.cover is None and release.release_mbid is not None:
-            release.cover = UrlCover(url=cover_art_url(release.release_mbid))
+            release.cover = UrlCover(url=cover_art_url("release", release.release_mbid))
 
     # Albums imported before
 
@@ -675,11 +677,6 @@ def _date(value: str | None) -> str | None:
     if _PARTIAL_DATE.match(value):
         return value
     return m.group(1) if (m := _YEAR.match(value)) else None
-
-
-def cover_art_url(release_mbid: uuid.UUID) -> str:
-    """The Cover Art Archive's front cover of a release (1200 px wide)."""
-    return f"{COVER_ART_URL}/release/{release_mbid}/front-1200"
 
 
 def _images(folder: Path) -> list[Path]:

@@ -19,7 +19,8 @@ Usage::
 
 ``MusicBrainz``: lookups by MBID, URL (a Bandcamp page resolves to its release), barcode
 and ISRC, the releases of a recording, searches (Lucene syntax, ``lucene_query`` builds
-one) and Cover Art Archive front covers, as typed results. The limiter (``LIMITER``) is
+one) and Cover Art Archive front covers, as typed results; ``cover_art_url`` is the URL
+of a release's or release group's front cover. The limiter (``LIMITER``) is
 per process: the ``api`` and
 ``worker`` processes each have one. The User-Agent is ``EP/<version> ( <contact email> )``
 (MusicBrainz asks for contact details). ``get_release`` fails rather than return a
@@ -53,6 +54,36 @@ RETRY_BACKOFF = 1.0
 MAX_RETRY_DELAY = 60.0
 RETRY_STATUSES = frozenset({429, 502, 503, 504})
 TIMEOUT = 30.0
+
+# Front cover thumbnail widths the Cover Art Archive has (None: the original image).
+type CoverArtSize = Literal[250, 500, 1200] | None
+_RELEASE_COVER = re.compile(
+    re.escape(COVER_ART_URL) + r"/release/(?P<mbid>[0-9a-fA-F-]{36})/front(?P<size>-\d+)?"
+)
+
+
+def cover_art_url(
+    entity: Literal["release", "release-group"], mbid: uuid.UUID, size: CoverArtSize = 1200
+) -> str:
+    """The Cover Art Archive's front cover of a release, or of a release group (the
+    front cover of a release the Cover Art Archive picks from the group), ``size``
+    pixels wide."""
+    return f"{COVER_ART_URL}/{entity}/{mbid}/front" + (f"-{size}" if size else "")
+
+
+def release_group_cover_url(url: str, release_group_mbid: uuid.UUID) -> str | None:
+    """For a ``cover_art_url`` of a release, that of the release group, the same size;
+    None for any other URL."""
+    if (match := _RELEASE_COVER.fullmatch(url)) is None:
+        return None
+    return f"{COVER_ART_URL}/release-group/{release_group_mbid}/front{match['size'] or ''}"
+
+
+def cover_url_release(url: str) -> uuid.UUID | None:
+    """The release MBID of a ``cover_art_url`` of a release; None for any other URL."""
+    match = _RELEASE_COVER.fullmatch(url)
+    return uuid.UUID(match["mbid"]) if match else None
+
 
 # Includes for a full release lookup: tracks with their recordings, credits and ISRCs,
 # and genres (of the release, its release group and recordings).
@@ -494,13 +525,13 @@ class MusicBrainz:
         self,
         entity: Literal["release", "release-group"],
         mbid: uuid.UUID,
-        size: Literal[250, 500, 1200] | None = 500,
+        size: CoverArtSize = 500,
     ) -> bytes | None:
         """The front cover image (JPEG or PNG) of a release or release group, or None.
 
         ``size`` is the thumbnail width; None fetches the original image.
         """
-        url = f"{COVER_ART_URL}/{entity}/{mbid}/front" + (f"-{size}" if size else "")
+        url = cover_art_url(entity, mbid, size)
         try:
             response = self._http.get(url)
         except httpx2.HTTPError as e:

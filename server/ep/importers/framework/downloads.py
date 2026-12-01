@@ -6,6 +6,7 @@ import hashlib
 import shutil
 from pathlib import Path
 
+from pydantic import ValidationError
 from sqlmodel import col, select
 
 from ep import covers
@@ -26,7 +27,8 @@ from ep.importers.proposal import (
     UrlCover,
     issue_id,
 )
-from ep.metadata.web import WebError
+from ep.metadata.musicbrainz import MusicBrainzError, cover_url_release, release_group_cover_url
+from ep.metadata.web import WebError, WebNotFound
 from ep.models import JobStage, Source, SourceKind
 from ep.probe import ProbeError, probe
 
@@ -76,16 +78,46 @@ def _download(ctx: JobContext, importer: Importer, proposal: Proposal) -> None:
 def fetch_image(ctx: JobContext, importer: Importer, url: str) -> Path | None:
     """A cover image from the web (``Importer.fetch_cover``), saved in the job's work
     directory (reused by later runs); None (logged) if it cannot be fetched or is not an
-    image: the import goes on without it."""
+    image: the import goes on without it.
+
+    A Cover Art Archive release cover (``cover_art_url``) that is not there (404: the
+    release has no front cover) falls back on its release group's: the front cover of
+    another release of the group, as the Cover Art Archive picks it. The release group
+    is that of the release (``JobContext.mb_release``, which the importer looked up
+    already)."""
+    try:
+        return _fetch_image(ctx, importer, url)
+    except WebNotFound as e:
+        if (fallback := _release_group_cover(ctx, url)) is None:
+            ctx.log(f"cover not fetched: {e}", LogLevel.warning)
+            return None
+        ctx.log(f"no front cover for the release, trying its release group's: {fallback}")
+        return fetch_image(ctx, importer, fallback)
+    except WebError as e:
+        ctx.log(f"cover not fetched: {e}", LogLevel.warning)
+        return None
+
+
+def _release_group_cover(ctx: JobContext, url: str) -> str | None:
+    """The Cover Art Archive URL of the release group's cover for one of a release;
+    None for another URL, or if the release cannot be looked up (logged)."""
+    if (release_mbid := cover_url_release(url)) is None:
+        return None
+    try:
+        group = ctx.mb_release(release_mbid).release_group
+    except (MusicBrainzError, ValidationError) as e:
+        ctx.log(f"release {release_mbid} not looked up for its cover: {e}", LogLevel.warning)
+        return None
+    return release_group_cover_url(url, group.id) if group is not None else None
+
+
+def _fetch_image(ctx: JobContext, importer: Importer, url: str) -> Path | None:
+    """``fetch_image`` of one URL; raises ``WebError``."""
     directory = ctx.work_dir / "covers"
     name = hashlib.sha256(url.encode()).hexdigest()[:16]
     if found := sorted(directory.glob(f"{name}.*")):
         return found[0]
-    try:
-        data = importer.fetch_cover(url)
-    except WebError as e:
-        ctx.log(f"cover not fetched: {e}", LogLevel.warning)
-        return None
+    data = importer.fetch_cover(url)
     if (extension := covers.image_extension(data)) is None:
         ctx.log(f"cover {url} is not a JPEG, PNG or WebP image", LogLevel.warning)
         return None

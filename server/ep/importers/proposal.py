@@ -433,7 +433,8 @@ class IncomingRadioAlbum(Model):
     mb_track_id: uuid.UUID
     # "Title — Artist", for the review.
     label: str
-    # The Cover Art Archive's front cover, fetched while building.
+    # The Cover Art Archive's front cover (the release group's if the release has none),
+    # fetched while building.
     cover: IncomingImage | None = None
 
 

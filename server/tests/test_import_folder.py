@@ -16,9 +16,9 @@ from procrastinate.testing import InMemoryConnector
 from sqlmodel import Session, select
 
 from ep.importers import resolve
-from ep.importers.folder import FolderImporter, cover_art_url
+from ep.importers.folder import FolderImporter
 from ep.importers.resolve import catalog_number_in, search_titles
-from ep.metadata.musicbrainz import MBRelease
+from ep.metadata.musicbrainz import MBRelease, cover_art_url
 from ep.models import (
     Artist,
     ExternalId,
@@ -423,7 +423,7 @@ def test_folder_cover_from_cover_art_archive(
     assert run_queued(session, job_queue, settings, importers=importers) == {
         uuid.UUID(job["id"]): JobState.done
     }
-    assert requests == [cover_art_url(uuid.UUID(PROMISES_RELEASE))]
+    assert requests == [cover_art_url("release", uuid.UUID(PROMISES_RELEASE))]
     rg = release_group(session)
     assert rg.cover_uri and local_path(rg.cover_uri, settings).read_bytes() == png_bytes()
 
@@ -435,20 +435,39 @@ def test_folder_cover_not_in_cover_art_archive(
     job_queue: InMemoryConnector,
     settings: Settings,
 ) -> None:
-    """The Cover Art Archive has no cover for the release: imported without one."""
+    """The Cover Art Archive has no cover for the release, nor for its release group:
+    imported without one. Once the release group has one (of another release of it), a
+    re-import uses it."""
     album = promises_tagged(music / "Promises", cover=None)
+    release_url = cover_art_url("release", uuid.UUID(PROMISES_RELEASE))
+    group_url = cover_art_url("release-group", uuid.UUID(PROMISES_RELEASE_GROUP))
+    requests: list[str] = []
+    group_cover = False
 
-    def not_found(request: httpx2.Request) -> httpx2.Response:
+    def release_not_found(request: httpx2.Request) -> httpx2.Response:
+        requests.append(str(request.url))
+        if str(request.url) == group_url and group_cover:
+            return httpx2.Response(200, content=png_bytes())
         return httpx2.Response(404)
 
-    transport = httpx2.MockTransport(not_found)
+    transport = httpx2.MockTransport(release_not_found)
     importers = {**TEST_IMPORTERS, ImportKind.folder: FolderImporter(transport)}
     job = post_import(client, album)
     assert run_queued(session, job_queue, settings, importers=importers) == {
         uuid.UUID(job["id"]): JobState.done
     }
+    assert requests == [release_url, group_url]
     assert release_group(session).cover_uri is None
     assert any("cover not fetched" in e["message"] for e in get_job(client, job["id"])["log"])
+
+    requests.clear()
+    group_cover = True
+    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    run_queued(session, job_queue, settings, importers=importers)
+    assert requests == [release_url, group_url]
+    rg = release_group(session)
+    session.refresh(rg)
+    assert rg.cover_uri and local_path(rg.cover_uri, settings).read_bytes() == png_bytes()
 
 
 def test_reimport_adds_missing_cover(
@@ -508,7 +527,7 @@ def test_reimport_adds_cover_from_cover_art_archive(
     assert run_queued(session, job_queue, settings, importers=importers) == {
         uuid.UUID(job["id"]): JobState.done
     }
-    assert requests == [cover_art_url(uuid.UUID(PROMISES_RELEASE))]
+    assert requests == [cover_art_url("release", uuid.UUID(PROMISES_RELEASE))]
     session.refresh(rg)
     cover_uri = release_group(session).cover_uri
     assert cover_uri and local_path(cover_uri, settings).read_bytes() == png_bytes()
