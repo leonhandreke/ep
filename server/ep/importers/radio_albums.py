@@ -15,15 +15,33 @@ wins):
    the library recording an earlier import of the episode matched;
 2. its ISRC (``/isrc``): the recordings with it whose title and artist fit the
    station's text (``AUTO_MATCH_SCORE``);
-3. a recording search by title and artist: hits with a MusicBrainz score of at least
-   ``MIN_SEARCH_SCORE`` whose title and artist fit as well, and that are
-   not much longer than the entry played (``_fits``: the time NTS detected it playing
-   is only roughly how long it played, so a shorter recording is no reason to doubt
-   it). All hits that fit (of ``SEARCH_LIMIT``) are ranked (``_rank``): recordings on
-   a studio release first, by the releases the search gives with each hit (no extra
-   requests: the live and bootleg recordings of a song often come first), then those
-   not longer than the entry played, then the best fit; the releases of at most
-   ``MAX_SEARCH_HITS`` are looked up.
+3. recording searches (``_queries``), each only if the ones before found no hit that
+   fits (at most seven requests for an entry nothing fits; each search is made once a
+   job):
+
+   a. title and artist, as the station wrote them;
+   b. the title without a featured artist ("Principal (feat. Janet Jackson)") and any
+      one of the artists (the station's "A, B" or "A & B", the featured ones, each also
+      without a leading "The"): MusicBrainz credits "Mary Lattimore & Julianna Barwick"
+      where NTS says "Julianna Barwick, Mary Lattimore", "Strawbs" for "The Strawbs";
+   c. that title and the MusicBrainz artists that have one of the station's artist
+      names as an alias or sort name (an artist search each, at most
+      ``MAX_ARTIST_SEARCHES``): "Hiroshi Yoshimura" is credited as 吉村弘, which a
+      recording search by artist name does not find;
+   d. that title only, its hits accepted only if the artist fits on its own at least
+      ``STRONG_ARTIST_SCORE``.
+
+   A hit counts if MusicBrainz scores it at least ``MIN_SEARCH_SCORE`` and it fits the
+   entry (``_fit_score``) whichever search found it: the same numbers in the title,
+   title and artist (the credit's names, its artists' names and their aliases) fit the
+   station's full text (``AUTO_MATCH_SCORE``; "Projections (Colle Remix)" is not
+   "Projections"), and not much longer than the entry played (the time NTS detected it
+   playing is only roughly how long it played, so a shorter recording is no reason to
+   doubt it). All hits that fit (of ``SEARCH_LIMIT``) are ranked (``_rank``):
+   recordings on a studio release first, by the releases the search gives with each
+   hit (no extra requests: the live and bootleg recordings of a song often come first),
+   then those not longer than the entry played, then the best fit, then the oldest
+   studio release; the releases of at most ``MAX_SEARCH_HITS`` are looked up.
 
 The release (``pick_release``): an official release of an Album, EP or Single release
 group without secondary types other than Soundtrack (no compilations, live albums,
@@ -56,7 +74,7 @@ warning.
 
 import re
 import uuid
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 
 from pydantic import ValidationError
 from sqlalchemy import exists, or_
@@ -84,6 +102,7 @@ from ep.importers.proposal import (
 from ep.matching.match import AUTO_MATCH_SCORE, DURATION_TOLERANCE_MS, numbers, text_score
 from ep.matching.normalize import normalize_artist, normalize_title
 from ep.metadata.musicbrainz import (
+    MBArtist,
     MBArtistCreditPart,
     MBRecording,
     MBRelease,
@@ -104,6 +123,10 @@ SEARCH_LIMIT = 25
 # Search hits (that fit) whose releases are looked at, best first (each is a request,
 # and one more for the release picked).
 MAX_SEARCH_HITS = 3
+# A hit of a search by title only must fit the station's artist this well on its own.
+STRONG_ARTIST_SCORE = 95.0
+# Artists of an entry looked up by alias (an artist search each).
+MAX_ARTIST_SEARCHES = 3
 # A recording more than this many times as long as the entry played is not it.
 MAX_LENGTH_FACTOR = 2
 # MusicBrainz's names for missing text (as the NTS importer fills them in): not searched.
@@ -115,6 +138,14 @@ _ALLOWED_SECONDARY_TYPES = {"Soundtrack"}
 # "A, B", "A & B", "A x B", "A feat. B": the artists of the station's text, each
 # compared on its own too.
 _ARTIST_SEPARATORS = re.compile(r",|&| x | feat\.? | ft\.? | with ", re.IGNORECASE)
+# A featured artist in a title: "Principal (feat. Janet Jackson)", "Song ft. X".
+_TITLE_FEATURED = re.compile(
+    r"\s*[(\[]\s*(?:feat|ft|featuring)\b\.?\s*([^)\]]*)[)\]]"
+    r"|\s+(?:feat|ft|featuring)\b\.?\s+([^(\[]*)",
+    re.IGNORECASE,
+)
+# "The Strawbs": MusicBrainz knows them as "Strawbs".
+_THE = re.compile(r"^the\s+", re.IGNORECASE)
 
 
 def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None:
@@ -267,6 +298,8 @@ class AlbumFinder:
         self.mb_release = mb_release
         self.library_releases = library_releases
         self.releases: dict[uuid.UUID, list[MBRelease]] = {}
+        self.searches: dict[str, list[MBRecording]] = {}
+        self.artist_searches: dict[str, list[MBArtist]] = {}
 
     def album(
         self,
@@ -298,16 +331,57 @@ class AlbumFinder:
             )
         if {entry.artist_text, entry.title_text} & _UNKNOWN:
             return
-        query = lucene_query(recording=entry.title_text, artist=entry.artist_text)
         played_ms = track.min_length_ms
-        scored = [
-            (hit, score)
-            for hit in musicbrainz.search_recordings(query, limit=SEARCH_LIMIT)
-            if (hit.score or 0) >= MIN_SEARCH_SCORE
-            and (score := _fit_score(entry, hit, played_ms)) is not None
-        ]
-        scored.sort(key=lambda pair: _rank(*pair, played_ms))
-        yield from (hit for hit, _ in scored[:MAX_SEARCH_HITS])
+        for query, min_artist_score in self._queries(entry):
+            scored = [
+                (hit, score)
+                for hit in self._search(query)
+                if (hit.score or 0) >= MIN_SEARCH_SCORE
+                and (score := _fit_score(entry, hit, played_ms, min_artist_score)) is not None
+            ]
+            if scored:
+                scored.sort(key=lambda pair: _rank(*pair, played_ms))
+                yield from (hit for hit, _ in scored[:MAX_SEARCH_HITS])
+                return
+
+    def _queries(self, entry: IncomingRadioEpisodeTrack) -> Iterator[tuple[str, float]]:
+        """The recording searches for the entry, in order (lazily: the first one with
+        hits that fit is the last), each with the artist score a hit must reach on its
+        own (see the module docstring)."""
+        title, artist = entry.title_text, entry.artist_text
+        yield lucene_query(recording=title, artist=artist), 0.0
+        core, featured = _split_featured(title)
+        artists = list(dict.fromkeys([*_artists(artist), *featured]))
+        names = list(dict.fromkeys(n for a in artists for n in (a, _THE.sub("", a)) if n))
+        recording = lucene_query(recording=core)
+        if (core, names) != (title, [artist]):
+            yield f"{recording} AND ({' OR '.join(lucene_query(artist=n) for n in names)})", 0.0
+        if ids := self._artists_by_alias(artists[:MAX_ARTIST_SEARCHES]):
+            yield f"{recording} AND ({' OR '.join(f'arid:{id}' for id in ids)})", 0.0
+        yield recording, STRONG_ARTIST_SCORE
+
+    def _search(self, query: str) -> list[MBRecording]:
+        if query not in self.searches:
+            self.searches[query] = self.musicbrainz.search_recordings(query, limit=SEARCH_LIMIT)
+        return self.searches[query]
+
+    def _artists_by_alias(self, names: Sequence[str]) -> list[uuid.UUID]:
+        """The MusicBrainz artists that have one of these names only as an alias or sort
+        name ("Hiroshi Yoshimura" for 吉村弘): an artist search finds them by it, a
+        recording search by artist name does not."""
+        found: list[uuid.UUID] = []
+        for name in names:
+            if name not in self.artist_searches:
+                query = '"' + name.replace("\\", "\\\\").replace('"', '\\"') + '"'
+                self.artist_searches[name] = self.musicbrainz.search_artists(query, limit=10)
+            ours = normalize_artist(name)
+            for hit in self.artist_searches[name]:
+                if normalize_artist(hit.name) == ours or hit.id in found:
+                    continue  # found by name already
+                others = [hit.sort_name, *(alias.name for alias in hit.aliases)]
+                if any(text_score(ours, normalize_artist(o)) >= AUTO_MATCH_SCORE for o in others):
+                    found.append(hit.id)
+        return found
 
     def _release(self, recording_mbid: uuid.UUID) -> MBRelease | None:
         """The release of ``pick_release`` for the recording, fetched in full."""
@@ -366,13 +440,17 @@ def _rank(hit: MBRecording, score: float, played_ms: int | None) -> tuple:
     """The order in which fitting search hits are tried (smallest first): those on a
     studio release (by the releases the search gives with each hit) before the others
     (live, bootleg, compilation-only, DJ-mix recordings of the same title); then those
-    not longer than the entry played; then the better fit, then MusicBrainz's score."""
+    not longer than the entry played; then the better fit; then the one on the oldest
+    studio release (the original album rather than a later re-recording); then
+    MusicBrainz's score."""
+    studio = [release for release in hit.releases if _studio(release)]
     longer = (
         hit.length is not None
         and played_ms is not None
         and hit.length > played_ms + DURATION_TOLERANCE_MS
     )
-    return (not any(map(_studio, hit.releases)), longer, -score, -(hit.score or 0))
+    dates = [release.date for release in studio if release.date]
+    return (not studio, longer, -score, min(dates, default="~"), -(hit.score or 0))
 
 
 def _fits(entry: IncomingRadioEpisodeTrack, hit: MBRecording, played_ms: int | None) -> bool:
@@ -380,7 +458,10 @@ def _fits(entry: IncomingRadioEpisodeTrack, hit: MBRecording, played_ms: int | N
 
 
 def _fit_score(
-    entry: IncomingRadioEpisodeTrack, hit: MBRecording, played_ms: int | None
+    entry: IncomingRadioEpisodeTrack,
+    hit: MBRecording,
+    played_ms: int | None,
+    min_artist_score: float = 0.0,
 ) -> float | None:
     """How well a MusicBrainz recording fits the entry (``AUTO_MATCH_SCORE`` to 100), or
     None if it is not the entry: title and artist fit the station's text, the same
@@ -401,22 +482,44 @@ def _fit_score(
     ours, theirs = normalize_title(entry.title_text), normalize_title(hit.title)
     if numbers(ours) != numbers(theirs):
         return None
-    score = text_score(ours, theirs) * _artist_score(entry.artist_text, hit.artist_credit) / 100
+    artist_score = _artist_score(entry.artist_text, hit.artist_credit)
+    if artist_score < min_artist_score:
+        return None
+    score = text_score(ours, theirs) * artist_score / 100
     return score if score >= AUTO_MATCH_SCORE else None
 
 
 def _artist_score(text: str, credit: list[MBArtistCreditPart]) -> float:
     """How well the station's artist text fits a credit: whole, or any one artist on
-    either side (radio often names only some of them)."""
+    either side (radio often names only some of them), by the name credited, the
+    artist's name or one of its aliases (which recording searches give: "Hiroshi
+    Yoshimura" for 吉村弘)."""
     queries = {normalize_artist(part) for part in [text, *_ARTIST_SEPARATORS.split(text)]}
     names = {render_artist_credit(credit)}
     for part in credit:
-        names |= {part.name, part.artist.name}
+        names |= {part.name, part.artist.name, *(alias.name for alias in part.artist.aliases)}
     names = {normalize_artist(name) for name in names}
     return max(
         (text_score(query, name) for query in queries - {""} for name in names - {""}),
         default=0.0,
     )
+
+
+def _artists(text: str) -> list[str]:
+    """The artists named in the station's text ("A, B", "A & B", ...)."""
+    return [part.strip() for part in _ARTIST_SEPARATORS.split(text) if part.strip()]
+
+
+def _split_featured(title: str) -> tuple[str, list[str]]:
+    """The title without a featured artist, and the featured artists:
+    "Principal (feat. Janet Jackson)" -> ("Principal", ["Janet Jackson"])."""
+    featured = [
+        artist
+        for match in _TITLE_FEATURED.finditer(title)
+        for artist in _artists(match.group(1) or match.group(2) or "")
+    ]
+    core = " ".join(_TITLE_FEATURED.sub(" ", title).split())
+    return (core, featured) if core else (title, [])
 
 
 def _track_id(release: MBRelease, recording_mbid: uuid.UUID) -> uuid.UUID:

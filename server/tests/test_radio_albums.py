@@ -4,14 +4,25 @@ were not found before (``tests.mock_musicbrainz``: "Radio tracklist entries").""
 
 import uuid
 
+import pytest
+
 from ep.importers.proposal import IncomingRadioEpisodeTrack, IncomingTrack
 from ep.importers.radio_albums import AlbumFinder, _fits
 from ep.metadata.musicbrainz import MBRecording, MBRelease
 from tests.mock_musicbrainz import (
     ALL_I_WANT,
+    AM_I_THE_DRAMA,
     AREA_GREEN_LIGHT,
+    BENEDICTUS,
     BLUE,
     FRAGMENTS_OF_THE_MORNING,
+    GRAVE_NEW_WORLD,
+    HAZE_WITH_NO_HAZE,
+    PRINCIPAL,
+    PROJECTIONS_COLLE_REMIX,
+    SOUNDSCAPE_1_SURROUND,
+    TIME_FOREST,
+    TRAGIC_MAGIC,
     MockMusicBrainz,
 )
 
@@ -79,3 +90,60 @@ def test_recording_on_a_studio_album_is_tried_first() -> None:
     release, recording = found
     assert (release.id, recording.id) == (uuid.UUID(BLUE), uuid.UUID(ALL_I_WANT))
     assert len(musicbrainz.requests) == 3  # the search, the releases, the release
+
+
+@pytest.mark.parametrize(
+    ("artist", "title", "recording", "release"),
+    [
+        # Several artists: searched for each ("Mary Lattimore & Julianna Barwick").
+        (
+            "Julianna Barwick, Mary Lattimore",
+            "Haze With No Haze",
+            HAZE_WITH_NO_HAZE,
+            TRAGIC_MAGIC,
+        ),
+        # "Strawbs" on MusicBrainz; of 14 recordings, the one on the oldest album.
+        ("The Strawbs", "Benedictus", BENEDICTUS, GRAVE_NEW_WORLD),
+        # Credited 吉村弘: found by the artist whose alias the station's text is.
+        ("Hiroshi Yoshimura", "Time Forest", TIME_FOREST, SOUNDSCAPE_1_SURROUND),
+        # The featured artist out of the title: "Cardi B feat. Janet Jackson".
+        ("Cardi B", "Principal (feat. Janet Jackson)", PRINCIPAL, AM_I_THE_DRAMA),
+    ],
+)
+def test_searches_beyond_the_station_text(
+    artist: str, title: str, recording: str, release: str
+) -> None:
+    found = _album(artist, title)
+    assert found is not None
+    assert (found[1].id, found[0].id) == (uuid.UUID(recording), uuid.UUID(release))
+
+
+def test_remix_is_not_the_original() -> None:
+    """ "Projections (Colle Remix)" is found as the remix (on a remix EP only: no
+    album), never as the original "Projections"."""
+    musicbrainz = MockMusicBrainz()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    entry, track = _entry("Maria Somerville, Colle", "Projections (Colle Remix)")
+    assert [hit.id for hit in finder._recordings(entry, track, None)] == [
+        uuid.UUID(PROJECTIONS_COLLE_REMIX)
+    ]
+    assert finder.album(entry, track) is None
+    originals = musicbrainz.search_recordings(
+        'recording:"Projections" AND artist:"Maria Somerville"'
+    )
+    assert {hit.title for hit in originals} == {"Projections", "Projections (Colle remix)"}
+    for hit in originals:
+        assert _fits(entry, hit, None) == (hit.id == uuid.UUID(PROJECTIONS_COLLE_REMIX))
+
+
+def test_title_only_search_needs_the_artist() -> None:
+    """Nothing by the station's artist: the last search, by title only, finds other
+    artists' "Still My World"s, and none of them fits."""
+    musicbrainz = MockMusicBrainz()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    assert finder.album(*_entry("Two Lone Swordsmen", "Still My World")) is None
+    assert [request.url.params["query"] for request in musicbrainz.requests] == [
+        'recording:"Still My World" AND artist:"Two Lone Swordsmen"',
+        '"Two Lone Swordsmen"',  # an artist search: no other artist by that alias
+        'recording:"Still My World"',
+    ]

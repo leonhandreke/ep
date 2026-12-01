@@ -41,6 +41,17 @@ exactly its query (``SEARCHES``), its recording (``BROWSE_RELEASES``) or its rel
 - Joni Mitchell, "All I Want": 15 hits, the first ones bootleg and live recordings
   (and one on "Blue" of unknown status), the recording on the album "Blue" the 9th
   (``browse_releases_all_i_want``, ``release_blue``)
+- Julianna Barwick, Mary Lattimore, "Haze With No Haze": credited "Mary Lattimore &
+  Julianna Barwick", found searching for each artist (``release_tragic_magic``)
+- The Strawbs, "Benedictus": "Strawbs" on MusicBrainz, 14 recordings, the one on
+  "Grave New World" (1972, ``release_grave_new_world``) the 12th
+- Hiroshi Yoshimura, "Time Forest": credited 吉村弘, "Hiroshi Yoshimura" an alias (and
+  the name of another artist), found by the artist's MBID
+  (``search_artist_hiroshi_yoshimura``, ``release_soundscape_1_surround``)
+- Cardi B, "Principal (feat. Janet Jackson)": "Principal" by "Cardi B feat. Janet
+  Jackson" (``release_am_i_the_drama``)
+- Maria Somerville, Colle, "Projections (Colle Remix)": the remix (on a remix EP
+  only), and the original "Projections" (``search_recording_projections``)
 """
 
 import json
@@ -67,6 +78,16 @@ AREA_GREEN_LIGHT_COMPILATION = "1eb3fead-805f-4421-b0c0-7249a4525e1b"
 FRAGMENTS_OF_THE_MORNING = "dfde6d66-1214-3727-90f9-354702111dab"
 ALL_I_WANT = "f085a8df-24f6-4120-852a-5ad0d6ddb80d"
 BLUE = "008a8b2e-3b20-3d77-999b-4f27378bf868"
+HAZE_WITH_NO_HAZE = "5e669214-f9d0-450a-bb3b-2c06eb4aaae1"
+TRAGIC_MAGIC = "5315e659-412e-4852-8911-815e9452823e"
+BENEDICTUS = "c2d84bbd-63af-4155-8688-9113b7db344b"
+GRAVE_NEW_WORLD = "14b21502-c038-4d58-9a6c-68234774ef90"
+YOSHIMURA = "9a197894-1a40-4650-89a2-928dcfcd1ef6"
+TIME_FOREST = "3517f092-5db5-4cb1-a65c-8467daabf04d"
+SOUNDSCAPE_1_SURROUND = "5829c913-6891-4a6b-a912-2f0e307740ed"
+PRINCIPAL = "002a00bb-5116-4172-97cc-34fce7729884"
+AM_I_THE_DRAMA = "0c22d54d-7a8c-4ec5-baaa-4dd3f3b7ad1f"
+PROJECTIONS_COLLE_REMIX = "c772698a-675f-4d44-a7a8-429afd2e100b"
 
 LOOKUPS = {
     f"/ws/2/release/{PROMISES_RELEASE}": "release_promises",
@@ -74,6 +95,10 @@ LOOKUPS = {
     f"/ws/2/release/{NEIGHBORHOODS_RELEASE}": "release_neighborhoods",
     f"/ws/2/release/{FRAGMENTS_OF_THE_MORNING}": "release_fragments_of_the_morning",
     f"/ws/2/release/{BLUE}": "release_blue",
+    f"/ws/2/release/{TRAGIC_MAGIC}": "release_tragic_magic",
+    f"/ws/2/release/{GRAVE_NEW_WORLD}": "release_grave_new_world",
+    f"/ws/2/release/{SOUNDSCAPE_1_SURROUND}": "release_soundscape_1_surround",
+    f"/ws/2/release/{AM_I_THE_DRAMA}": "release_am_i_the_drama",
     f"/ws/2/artist/{FLOATING_POINTS}": "artist_floating_points",
     f"/ws/2/artist/{SHINICHI_ATOBE}": "artist_shinichi_atobe",
     f"/ws/2/release-group/{PROMISES_RELEASE_GROUP}": "release_group_promises",
@@ -88,22 +113,39 @@ BROWSE_RELEASES = {
     AREA_GREEN_LIGHT: "browse_releases_area_green_light",
     AREA_GREEN_LIGHT_COMPILATION: "browse_releases_area_green_light_compilation",
     ALL_I_WANT: "browse_releases_all_i_want",
+    HAZE_WITH_NO_HAZE: "browse_releases_haze_with_no_haze",
+    BENEDICTUS: "browse_releases_benedictus",
+    TIME_FOREST: "browse_releases_time_forest",
+    PRINCIPAL: "browse_releases_principal",
+    PROJECTIONS_COLLE_REMIX: "browse_releases_projections_colle_remix",
 }
 
 # Searches answered by their exact query: (path, query) -> fixture.
 SEARCHES = {
-    (
-        "/ws/2/recording",
-        'recording:"Green Light" AND artist:"Area"',
-    ): "search_recording_area_green_light",
-    (
-        "/ws/2/recording",
-        'recording:"Still My World" AND artist:"Two Lone Swordsmen"',
-    ): "search_recording_still_my_world",
-    (
-        "/ws/2/recording",
-        'recording:"All I Want" AND artist:"Joni Mitchell"',
-    ): "search_recording_all_i_want",
+    ("/ws/2/recording", query): name
+    for query, name in {
+        'recording:"Green Light" AND artist:"Area"': "search_recording_area_green_light",
+        'recording:"Still My World" AND artist:"Two Lone Swordsmen"': (
+            "search_recording_still_my_world"
+        ),
+        'recording:"Still My World"': "search_recording_still_my_world_title",
+        'recording:"All I Want" AND artist:"Joni Mitchell"': "search_recording_all_i_want",
+        'recording:"Haze With No Haze" AND (artist:"Julianna Barwick" OR '
+        'artist:"Mary Lattimore")': "search_recording_haze_with_no_haze",
+        'recording:"Benedictus" AND (artist:"The Strawbs" OR artist:"Strawbs")': (
+            "search_recording_benedictus"
+        ),
+        f'recording:"Time Forest" AND (arid:{YOSHIMURA})': "search_recording_time_forest",
+        'recording:"Principal" AND (artist:"Cardi B" OR artist:"Janet Jackson")': (
+            "search_recording_principal"
+        ),
+        'recording:"Projections (Colle Remix)" AND (artist:"Maria Somerville" OR '
+        'artist:"Colle")': "search_recording_projections_colle_remix",
+        'recording:"Projections" AND artist:"Maria Somerville"': "search_recording_projections",
+    }.items()
+} | {
+    ("/ws/2/artist", '"Hiroshi Yoshimura"'): "search_artist_hiroshi_yoshimura",
+    ("/ws/2/artist", '"Two Lone Swordsmen"'): "search_artist_two_lone_swordsmen",
 }
 
 NOT_FOUND = {
