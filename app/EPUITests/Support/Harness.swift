@@ -134,6 +134,9 @@ enum Seed {
     static let nightShift = "4e3839f0-c397-555a-abbb-202f0d909084"
     static let nightShiftTrack1 = "0fecbb61-cf41-5537-852e-f8963eb84e43"
     static let nightShiftTrack2 = "a4eb9251-3de0-5ef4-bfb0-ef05e1c85668"
+    static let nightShiftTrack3 = "275e67ef-4a95-567a-89ef-0a84c2636d8b"
+    /// Beverly Glenn-Copeland's "Ever New": a loose recording known only from radio.
+    static let everNew = "607437a7-2a29-579c-ac2f-eb83e36dd468"
     /// The tag "strings" (Homogenic, Jóga, Vespertine).
     static let stringsTag = "29734eee-8a42-579d-9c51-07f68f4f9b80"
     /// Import jobs, one per state: Agora running (downloading 3 of 5), Bunny Rabbit queued

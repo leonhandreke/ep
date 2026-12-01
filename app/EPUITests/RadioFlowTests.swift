@@ -34,4 +34,25 @@ final class RadioFlowTests: EPUITestCase {
         app.typeKey(" ", modifierFlags: [])
         waitForText("Play (Space)", in: player.element("player.playPause"))
     }
+
+    /// A matched entry's title link shows its recording in the Library: entry 3, "Ever
+    /// New", a loose recording known only from radio, under its artist's Loose tracks,
+    /// selected (the radio-only toggle off: it only filters the artists column).
+    func testTheTitleLinkShowsTheTrackInTheLibrary() throws {
+        let app = try launchConnected()
+        app.element("toolbar.section").radioButtons["Radio"].click()
+        waitFor(app.row("shows", id: Seed.lateNightTapes)).click()
+        waitFor(app.row("episodes", id: Seed.nightShift)).click()
+        // The links are folded into the row for VoiceOver (actions), so the title's link
+        // icon is clicked where it is drawn: after "Ever New", 432 pt into the row at the
+        // harness's window size.
+        let entry = waitFor(app.row("tracklist", id: Seed.nightShiftTrack3))
+        entry.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5)).withOffset(CGVector(dx: 432, dy: 0)).click()
+
+        waitForText("Beverly Glenn-Copeland", in: app.element("releaseGroups.header"))
+        waitFor(app.element("releaseGroups.row.looseTracks"))
+        waitForText("Loose tracks", in: app.element("tracks.header"))
+        waitFor(app.row("tracks", id: Seed.everNew))
+        waitForText("Ever New", in: app.element("detail.track.title"))
+    }
 }
