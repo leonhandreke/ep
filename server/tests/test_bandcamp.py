@@ -56,6 +56,14 @@ def test_label_page_album_is_by_its_artist_not_the_page_owner() -> None:
     assert release.hidden_tracks == 0
 
 
+def test_apostrophe_left_unescaped_in_data_attribute() -> None:
+    """A ``'`` inside the double-quoted ``data-tralbum`` (legal HTML) is part of the value."""
+    text = with_tralbum(page("knotwilg_leitmotiv-2.html"), {"current": {"title": "Don't Go"}})
+    text = text.replace("&#x27;", "'")
+    assert "Don't Go" in text
+    assert parse_release_page(text, KNOTWILG).title == "Don't Go"
+
+
 def test_artist_page_album() -> None:
     release = parse_release_page(page("floatingpoints_promises.html"), PROMISES)
     assert release.artist == "Floating Points, Pharoah Sanders & The London Symphony Orchestra"

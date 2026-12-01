@@ -18,7 +18,6 @@ The artist is never taken from the subdomain or the page owner: on
 the label.
 """
 
-import html
 import json
 import re
 import unicodedata
@@ -28,6 +27,7 @@ from typing import Any, Literal, Self
 from urllib.parse import urljoin, urlsplit
 
 import httpx2
+from bs4 import BeautifulSoup, Tag
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ep.metadata.web import WebError, WebNotFound, client, get_bytes
@@ -174,30 +174,29 @@ def canonical_url(url: str) -> str | None:
 # Parsing
 
 
-def _data_attribute(page: str, key: str) -> str | None:
+def _attribute(tag: Tag | None, name: str) -> str | None:
+    value = tag.get(name) if tag is not None else None
+    return value if isinstance(value, str) else None
+
+
+def _data_attribute(soup: BeautifulSoup, key: str) -> str | None:
     """The value of the first ``data-<key>`` attribute, entities decoded (Harmony's
     ``extractDataAttribute``)."""
-    m = re.search(rf"data-{key}=[\"'](.+?)[\"']", page, re.IGNORECASE | re.DOTALL)
-    return html.unescape(m.group(1)) if m else None
+    return _attribute(soup.find(True, attrs={f"data-{key}": True}), f"data-{key}")
 
 
-def _meta(page: str, name: str) -> str | None:
-    m = re.search(
-        rf"<meta(?=[^>]+?(?:name|property)=[\"']{re.escape(name)}[\"'])[^>]+?content=[\"'](.+?)[\"']",
-        page,
-        re.IGNORECASE,
-    )
-    return html.unescape(m.group(1)) if m else None
+def _meta(soup: BeautifulSoup, name: str) -> str | None:
+    """The content of the ``<meta>`` tag with this ``property`` or ``name``."""
+    tag = soup.find("meta", attrs={"property": name}) or soup.find("meta", attrs={"name": name})
+    return _attribute(tag, "content")
 
 
-def _json_ld(page: str) -> dict[str, Any]:
-    m = re.search(
-        r"<script[^>]+type=[\"']application/ld\+json[\"'][^>]*>(.+?)</script>", page, re.DOTALL
-    )
-    if m is None:
+def _json_ld(soup: BeautifulSoup) -> dict[str, Any]:
+    tag = soup.find("script", attrs={"type": "application/ld+json"})
+    if tag is None or tag.string is None:
         return {}
     try:
-        data = json.loads(m.group(1))
+        data = json.loads(tag.string)
     except json.JSONDecodeError:
         return {}
     return data if isinstance(data, dict) else {}
@@ -288,7 +287,8 @@ def _tags(json_ld: dict[str, Any]) -> list[str]:
 
 def parse_release_page(page: str, url: str) -> BandcampRelease:
     """The release on an album or track page. ``url`` is the page's URL (canonical)."""
-    tralbum_json, band_json = _data_attribute(page, "tralbum"), _data_attribute(page, "band")
+    soup = BeautifulSoup(page, "html.parser")
+    tralbum_json, band_json = _data_attribute(soup, "tralbum"), _data_attribute(soup, "band")
     if tralbum_json is None or band_json is None:
         if _CHALLENGE in page:
             raise BandcampBlocked(
@@ -309,7 +309,7 @@ def parse_release_page(page: str, url: str) -> BandcampRelease:
     if current.type == "track" and current.isrc and tracks:
         tracks[0] = tracks[0].model_copy(update={"isrc": current.isrc})
     hidden = 0
-    description = _meta(page, "og:description") or ""
+    description = _meta(soup, "og:description") or ""
     if m := re.search(r"(\d+) track", description, re.IGNORECASE):
         hidden = max(int(m.group(1)) - len(tracks), 0)
     album_url = None
@@ -325,7 +325,7 @@ def parse_release_page(page: str, url: str) -> BandcampRelease:
         date=_release_date(current),
         barcode=_barcode(tralbum),
         cover_url=COVER_URL.format(art_id=tralbum.art_id) if tralbum.art_id else None,
-        tags=_tags(_json_ld(page)),
+        tags=_tags(_json_ld(soup)),
         tracks=tracks,
         album_url=album_url,
         hidden_tracks=hidden,
