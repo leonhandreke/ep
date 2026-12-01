@@ -21,4 +21,10 @@ struct ColumnGridTests {
         #expect(ColumnGrid.widths(total: 1232, spec: .playerBar) == [360, 600, 240])
         #expect(ColumnSpec.playerBar.minimumWidth == 912)
     }
+
+    @Test func mergesSpannedColumnsWithTheGapsBetween() {
+        #expect(ColumnGrid.widths(total: 2000, spec: .library, spans: [2, 1]) == [1100, 900])
+        #expect(ColumnGrid.widths(total: 1232, spec: .playerBar, spans: [1, 2]) == [360, 856])
+        #expect(ColumnGrid.widths(total: 2000, spec: .library, spans: nil) == [500, 600, 900])
+    }
 }

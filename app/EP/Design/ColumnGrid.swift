@@ -5,9 +5,18 @@ import SwiftUI
 /// the lists, the detail panels and the player bar. Rows that use the same spec at the
 /// same width line up, so each detail panel sits under its column. Cells are centred
 /// vertically (a cell that fills the height is unaffected), and the grid's first text
-/// baseline is its first cell's, so a grid of texts lines up in a `TextRow`.
+/// baseline is its first cell's, so a grid of texts lines up in a `TextRow`. `spans`
+/// lets a subview take several columns (and the gaps between them), so a row of fewer
+/// cells still lines up with the columns above it.
 nonisolated struct ColumnGrid: Layout {
     var spec: ColumnSpec
+    /// How many columns each subview takes, in order; nil: one each.
+    var spans: [Int]?
+
+    init(spec: ColumnSpec, spans: [Int]? = nil) {
+        self.spec = spec
+        self.spans = spans
+    }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? spec.minimumWidth
@@ -18,7 +27,7 @@ nonisolated struct ColumnGrid: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let widths = Self.widths(total: bounds.width, spec: spec)
+        let widths = cellWidths(total: bounds.width)
         var x = bounds.minX
         for (subview, width) in zip(subviews, widths) {
             subview.place(
@@ -36,9 +45,27 @@ nonisolated struct ColumnGrid: Layout {
         guard guide == .firstTextBaseline || guide == .lastTextBaseline, let first = subviews.first else {
             return nil
         }
-        let width = Self.widths(total: bounds.width, spec: spec).first ?? bounds.width
+        let width = cellWidths(total: bounds.width).first ?? bounds.width
         let dimensions = first.dimensions(in: ProposedViewSize(width: width, height: bounds.height))
         return bounds.midY - dimensions.height / 2 + dimensions[guide]
+    }
+
+    private func cellWidths(total: CGFloat) -> [CGFloat] {
+        Self.widths(total: total, spec: spec, spans: spans)
+    }
+
+    /// The cells' widths: the column widths, merged by `spans` (with the gaps between).
+    static func widths(total: CGFloat, spec: ColumnSpec, spans: [Int]?) -> [CGFloat] {
+        let columns = widths(total: total, spec: spec)
+        guard let spans else { return columns }
+        var widths: [CGFloat] = []
+        var start = 0
+        for span in spans where start < columns.count {
+            let end = min(start + span, columns.count)
+            widths.append(columns[start..<end].reduce(0, +) + spec.gap * CGFloat(end - start - 1))
+            start = end
+        }
+        return widths
     }
 
     /// Column widths for a total width: free space is shared by fraction; a column whose
