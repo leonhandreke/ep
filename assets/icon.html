@@ -9,10 +9,15 @@
 <style>
 html, body { margin: 0; background: transparent; }
 .icon { width: 1024px; height: 1024px; position: relative; overflow: hidden; }
+/* The artwork, scaled so its solid part (about 621 x 550 px at 1:1) fills the 824 px
+   body of Apple's macOS icon grid, centred; shadows reach into the 100 px margin. */
+.art { width: 1024px; height: 1024px; position: absolute; left: 0; top: 0;
+       transform-origin: 0 0; transform: translate(-154px, -161px) scale(1.32); }
 </style>
 </head>
 <body>
 <div class="icon">
+<div class="art">
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" aria-hidden="true" style="position: absolute; left: 0; top: 0">
 <defs>
 <radialGradient id="vinyl" cx="0.5" cy="0.5" r="0.5"><stop offset="0.35" stop-color="#1C1A1F"/><stop offset="1" stop-color="#0C0B0D"/></radialGradient>
@@ -39,6 +44,7 @@ html, body { margin: 0; background: transparent; }
 <div style="position: absolute; left: 0; right: 0; top: 94px; height: 3px; background: #E08A7A"></div>
 <div style="font-family: 'Courier New', Courier, monospace; font-weight: 700; font-size: 92px; line-height: 92px; color: #3E2A1C; letter-spacing: -2px">[[ ]]</div>
 <div style="font-family: Caveat, cursive; font-weight: 500; font-size: 40px; line-height: 45px; color: #2B3A67; margin-top: 2px; padding-left: 6px">flea market, sat.<br>B2 → see [[Ernest Hood]]<br>play loud on a sunday</div>
+</div>
 </div>
 </div>
 </body>
