@@ -19,7 +19,11 @@ wins):
    ``MIN_SEARCH_SCORE`` whose title and artist fit as well, and that are
    not much longer than the entry played (``_fits``: the time NTS detected it playing
    is only roughly how long it played, so a shorter recording is no reason to doubt
-   it); at most ``MAX_SEARCH_HITS`` are tried.
+   it). All hits that fit (of ``SEARCH_LIMIT``) are ranked (``_rank``): recordings on
+   a studio release first, by the releases the search gives with each hit (no extra
+   requests: the live and bootleg recordings of a song often come first), then those
+   not longer than the entry played, then the best fit; the releases of at most
+   ``MAX_SEARCH_HITS`` are looked up.
 
 The release (``pick_release``): an official release of an Album, EP or Single release
 group without secondary types other than Soundtrack (no compilations, live albums,
@@ -95,9 +99,10 @@ from ep.models.catalogue import EntityType
 
 # Recording search hits below this MusicBrainz score (0-100) are not considered.
 MIN_SEARCH_SCORE = 90
-# Hits of a recording search.
-SEARCH_LIMIT = 10
-# Search hits (that fit) whose releases are looked at, best first.
+# Hits of a recording search: all that fit are ranked (``_rank``).
+SEARCH_LIMIT = 25
+# Search hits (that fit) whose releases are looked at, best first (each is a request,
+# and one more for the release picked).
 MAX_SEARCH_HITS = 3
 # A recording more than this many times as long as the entry played is not it.
 MAX_LENGTH_FACTOR = 2
@@ -294,12 +299,15 @@ class AlbumFinder:
         if {entry.artist_text, entry.title_text} & _UNKNOWN:
             return
         query = lucene_query(recording=entry.title_text, artist=entry.artist_text)
-        hits = [
-            hit
+        played_ms = track.min_length_ms
+        scored = [
+            (hit, score)
             for hit in musicbrainz.search_recordings(query, limit=SEARCH_LIMIT)
-            if (hit.score or 0) >= MIN_SEARCH_SCORE and _fits(entry, hit, track.min_length_ms)
+            if (hit.score or 0) >= MIN_SEARCH_SCORE
+            and (score := _fit_score(entry, hit, played_ms)) is not None
         ]
-        yield from hits[:MAX_SEARCH_HITS]
+        scored.sort(key=lambda pair: _rank(*pair, played_ms))
+        yield from (hit for hit, _ in scored[:MAX_SEARCH_HITS])
 
     def _release(self, recording_mbid: uuid.UUID) -> MBRelease | None:
         """The release of ``pick_release`` for the recording, fetched in full."""
@@ -318,15 +326,6 @@ def pick_release(
     """The release to add for a recording on these releases (see the module docstring).
     ``library_releases``: MusicBrainz release group ID -> the release the library's
     release group is from."""
-
-    def studio(release: MBRelease) -> bool:
-        group = release.release_group
-        return (
-            release.status == "Official"
-            and group is not None
-            and group.primary_type in _PRIMARY_TYPES
-            and set(group.secondary_types) <= _ALLOWED_SECONDARY_TYPES
-        )
 
     def usable(release: MBRelease) -> bool:
         assert release.release_group is not None
@@ -347,13 +346,45 @@ def pick_release(
             str(release.id),
         )
 
-    candidates = [release for release in releases if studio(release) and usable(release)]
+    candidates = [release for release in releases if _studio(release) and usable(release)]
     return min(candidates, key=order, default=None)
 
 
+def _studio(release: MBRelease) -> bool:
+    """An official studio release: an Album, EP or Single without secondary types other
+    than Soundtrack."""
+    group = release.release_group
+    return (
+        release.status == "Official"
+        and group is not None
+        and group.primary_type in _PRIMARY_TYPES
+        and set(group.secondary_types) <= _ALLOWED_SECONDARY_TYPES
+    )
+
+
+def _rank(hit: MBRecording, score: float, played_ms: int | None) -> tuple:
+    """The order in which fitting search hits are tried (smallest first): those on a
+    studio release (by the releases the search gives with each hit) before the others
+    (live, bootleg, compilation-only, DJ-mix recordings of the same title); then those
+    not longer than the entry played; then the better fit, then MusicBrainz's score."""
+    longer = (
+        hit.length is not None
+        and played_ms is not None
+        and hit.length > played_ms + DURATION_TOLERANCE_MS
+    )
+    return (not any(map(_studio, hit.releases)), longer, -score, -(hit.score or 0))
+
+
 def _fits(entry: IncomingRadioEpisodeTrack, hit: MBRecording, played_ms: int | None) -> bool:
-    """Whether a MusicBrainz recording is the entry: title and artist fit the station's
-    text, the same numbers in the title, and not much longer than the entry played.
+    return _fit_score(entry, hit, played_ms) is not None
+
+
+def _fit_score(
+    entry: IncomingRadioEpisodeTrack, hit: MBRecording, played_ms: int | None
+) -> float | None:
+    """How well a MusicBrainz recording fits the entry (``AUTO_MATCH_SCORE`` to 100), or
+    None if it is not the entry: title and artist fit the station's text, the same
+    numbers in the title, and not much longer than the entry played.
 
     ``played_ms`` (``IncomingTrack.min_length_ms``, NTS's detected duration) is only
     roughly how long the entry played: it runs about up to the next detected entry, so
@@ -366,12 +397,12 @@ def _fits(entry: IncomingRadioEpisodeTrack, hit: MBRecording, played_ms: int | N
         and played_ms is not None
         and hit.length > MAX_LENGTH_FACTOR * played_ms + DURATION_TOLERANCE_MS
     ):
-        return False
+        return None
     ours, theirs = normalize_title(entry.title_text), normalize_title(hit.title)
     if numbers(ours) != numbers(theirs):
-        return False
+        return None
     score = text_score(ours, theirs) * _artist_score(entry.artist_text, hit.artist_credit) / 100
-    return score >= AUTO_MATCH_SCORE
+    return score if score >= AUTO_MATCH_SCORE else None
 
 
 def _artist_score(text: str, credit: list[MBArtistCreditPart]) -> float:

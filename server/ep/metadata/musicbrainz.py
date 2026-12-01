@@ -261,6 +261,9 @@ class MBRecording(MBModel):
     artist_credit: list[MBArtistCreditPart] = Field(default_factory=list)
     isrcs: list[str] = Field(default_factory=list)
     first_release_date: EmptyIsNone = None
+    # Recording searches only: the releases it is on, each with its release group (its
+    # types, without dates) and status.
+    releases: list[MBRelease] = Field(default_factory=list)
     score: int | None = None
 
 

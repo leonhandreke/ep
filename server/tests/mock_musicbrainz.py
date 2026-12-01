@@ -38,6 +38,9 @@ exactly its query (``SEARCHES``), its recording (``BROWSE_RELEASES``) or its rel
   second on the album "Fragments of the Morning" (``browse_releases_area_green_light``,
   ``release_fragments_of_the_morning``)
 - Two Lone Swordsmen, "Still My World": only "Still My World (Continuous mix)", 2167 s
+- Joni Mitchell, "All I Want": 15 hits, the first ones bootleg and live recordings
+  (and one on "Blue" of unknown status), the recording on the album "Blue" the 9th
+  (``browse_releases_all_i_want``, ``release_blue``)
 """
 
 import json
@@ -62,12 +65,15 @@ MOVEMENT_1_ISRC = "USLB12010001"
 AREA_GREEN_LIGHT = "3b657f64-a07f-4dc6-b844-298e8891fe6e"
 AREA_GREEN_LIGHT_COMPILATION = "1eb3fead-805f-4421-b0c0-7249a4525e1b"
 FRAGMENTS_OF_THE_MORNING = "dfde6d66-1214-3727-90f9-354702111dab"
+ALL_I_WANT = "f085a8df-24f6-4120-852a-5ad0d6ddb80d"
+BLUE = "008a8b2e-3b20-3d77-999b-4f27378bf868"
 
 LOOKUPS = {
     f"/ws/2/release/{PROMISES_RELEASE}": "release_promises",
     f"/ws/2/release/{BIG_FUN_RELEASE}": "release_big_fun",
     f"/ws/2/release/{NEIGHBORHOODS_RELEASE}": "release_neighborhoods",
     f"/ws/2/release/{FRAGMENTS_OF_THE_MORNING}": "release_fragments_of_the_morning",
+    f"/ws/2/release/{BLUE}": "release_blue",
     f"/ws/2/artist/{FLOATING_POINTS}": "artist_floating_points",
     f"/ws/2/artist/{SHINICHI_ATOBE}": "artist_shinichi_atobe",
     f"/ws/2/release-group/{PROMISES_RELEASE_GROUP}": "release_group_promises",
@@ -81,6 +87,7 @@ BROWSE_RELEASES = {
     MOVEMENT_1: "browse_releases_movement_1",
     AREA_GREEN_LIGHT: "browse_releases_area_green_light",
     AREA_GREEN_LIGHT_COMPILATION: "browse_releases_area_green_light_compilation",
+    ALL_I_WANT: "browse_releases_all_i_want",
 }
 
 # Searches answered by their exact query: (path, query) -> fixture.
@@ -93,6 +100,10 @@ SEARCHES = {
         "/ws/2/recording",
         'recording:"Still My World" AND artist:"Two Lone Swordsmen"',
     ): "search_recording_still_my_world",
+    (
+        "/ws/2/recording",
+        'recording:"All I Want" AND artist:"Joni Mitchell"',
+    ): "search_recording_all_i_want",
 }
 
 NOT_FOUND = {
