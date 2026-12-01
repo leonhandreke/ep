@@ -1,12 +1,11 @@
 import AppKit
 import SwiftUI
 
-// Design tokens from docs/history/frontend-design.md §2, in one place. Views use these, never
-// literal colours, sizes or fonts. Hex values are the design's CSS custom properties
-// (light / dark); selection and accent follow the system accent colour (plan decision 2),
-// with the design's blue as what the default accent looks like.
+// Design tokens, in one place. Views use these, never literal colours, sizes or fonts. Hex
+// values are the design's CSS custom properties (light / dark); selection and accent follow
+// the system accent colour, with the design's blue as what the default accent looks like.
 
-// MARK: - Colours (§2.1)
+// MARK: - Colours
 
 enum Palette {
     /// `--bg`: content background, cards, buttons.
@@ -78,7 +77,7 @@ struct PopoverShadow: ViewModifier {
     }
 }
 
-// MARK: - Typography (§2.2)
+// MARK: - Typography
 
 enum Typography {
     /// 13 regular: body (macOS body size).
@@ -137,7 +136,7 @@ enum Typography {
     static let mono = Font.system(size: 11, design: .monospaced)
 }
 
-// MARK: - Spacing, radii, sizes (§2.3)
+// MARK: - Spacing, radii, sizes
 
 enum Radius {
     /// List rows (artist, track).
@@ -206,16 +205,16 @@ enum Metrics {
     /// Artist filter field (height 24, radius 6) and the radio-only button beside it.
     static let filterFieldHeight: CGFloat = 24
     static let radioOnlyButton = CGSize(width: 26, height: 24)
-    /// Track row grid `22px 54px 26px minmax(0,1fr) 160px 46px` (§3.4): play state, the
+    /// Track row grid `22px 54px 26px minmax(0,1fr) 160px 46px`: play state, the
     /// markers (radio, playlist, note: one 18 pt slot each), number, title, note, length.
     static let trackIconColumn: CGFloat = 22
     static let trackMarkerSlot: CGFloat = 18
     static let trackNumberColumn: CGFloat = 26
     static let trackNoteColumn: CGFloat = 160
     static let trackLengthColumn: CGFloat = 46
-    /// Play-state icons (§3.5).
+    /// Play-state icons.
     static let playStateIcon: CGFloat = 14
-    /// Loading skeletons appear only for loads slower than this (§11.3).
+    /// Loading skeletons appear only for loads slower than this.
     static let skeletonDelay: Duration = .milliseconds(300)
     /// Type-to-select keeps typed letters together for this long.
     static let typeSelectTimeout: Duration = .seconds(1)
@@ -228,13 +227,13 @@ nonisolated struct ColumnSpec: Equatable {
     /// Space between columns (CSS `gap`).
     var gap: CGFloat = 0
 
-    /// Library lists and detail panels: 25/30/45, at least 300/340/460 (§3).
+    /// Library lists and detail panels: 25/30/45, at least 300/340/460.
     static let library = ColumnSpec(fractions: [25, 30, 45], minimums: [300, 340, 460])
-    /// Radio lists: 17/26/57, at least 200/280/380 (§6).
+    /// Radio lists: 17/26/57, at least 200/280/380.
     static let radio = ColumnSpec(fractions: [17, 26, 57], minimums: [200, 280, 380])
     /// Playlists: the playlists and the chosen playlist's items, 22/78, at least 220/600.
     static let playlists = ColumnSpec(fractions: [22, 78], minimums: [220, 600])
-    /// Player bar: 3/5/2, at least 280/420/180, 16 apart (§3.8): the left column holds the
+    /// Player bar: 3/5/2, at least 280/420/180, 16 apart: the left column holds the
     /// cover and an episode's context line; the right only the queue and volume.
     static let playerBar = ColumnSpec(fractions: [3, 5, 2], minimums: [280, 420, 180], gap: 16)
 
@@ -242,7 +241,7 @@ nonisolated struct ColumnSpec: Equatable {
 }
 
 enum WindowMetrics {
-    /// Plan decision 5: the window's minimum width is the sum of the column minimums.
+    /// Narrow windows: the window's minimum width is the sum of the column minimums.
     static let minimumWidth = max(ColumnSpec.library.minimumWidth, ColumnSpec.radio.minimumWidth)
     static let minimumHeight: CGFloat = 640
     static let minimumListsHeight: CGFloat = 160

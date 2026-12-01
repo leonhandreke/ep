@@ -2,7 +2,7 @@ import EPAPI
 import Foundation
 import Observation
 
-/// The artists column (§3.2): artists by sort name, filtered on the server as you type,
+/// The artists column: artists by sort name, filtered on the server as you type,
 /// with or without the radio-only ones, loaded a page at a time.
 ///
 /// `GET /artists` pages by offset and reports the whole list's length (`X-Total-Count`),

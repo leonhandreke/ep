@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The player bar (§3.8, board 3): 60 pt in every state; `--bar`, top border, on the
+/// The player bar: 60 pt in every state; `--bar`, top border, on the
 /// 3fr/5fr/2fr grid. Left: the cover filling the bar's corner, context line, title, artist
 /// and album (each navigates). Centre: transport over the scrubber with elapsed and
 /// remaining time. Right: queue, volume. Instead of what plays it can show why a track did

@@ -2,7 +2,7 @@ import EPAPI
 import Observation
 import SwiftUI
 
-/// One main window's state and actions (decision 13: each window has its own): its
+/// One main window's state and actions (each window has its own): its
 /// navigation history, the Library, Radio and Playlists browsers, the detail panels, the
 /// search palette, the sheet and the playlist name prompt over it, and what the window
 /// does (open a target here or in a new window, show playing, search, present sheets,
@@ -136,7 +136,7 @@ final class WindowModel {
 
     /// Opens a link, backlink, search result, radio appearance or the player's title: here
     /// (the view switches with the navigation, one entry of the window's history), or in a
-    /// new main window with its own history (⌥⌘-click, decision 13).
+    /// new main window with its own history (⌥⌘-click).
     func open(_ target: OpenTarget, newWindow: Bool = false) {
         if newWindow {
             openWindow?(id: "main", value: WindowTarget(target: target))
@@ -180,8 +180,7 @@ final class WindowModel {
         searchOpen = true
     }
 
-    /// A click on a tag chip: the palette filtered to the tag, with nothing typed
-    /// (decision 7).
+    /// A click on a tag chip: the palette filtered to the tag, with nothing typed.
     func showTag(_ tag: Components.Schemas.TagRead) {
         search.update("")
         search.filter(by: tag)

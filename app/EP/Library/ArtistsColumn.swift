@@ -1,7 +1,7 @@
 import EPAPI
 import SwiftUI
 
-/// The artists column (§3.2): filter field with the live count, the radio-only toggle,
+/// The artists column: filter field with the live count, the radio-only toggle,
 /// and the artists by sort name, 22 pt rows: one row per artist in the list, loaded a
 /// page at a time as rows appear. Type-to-select selects the first artist that sorts at
 /// or after what was typed; the selected artist (also one shown by navigation) is

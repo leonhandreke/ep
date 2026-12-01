@@ -32,7 +32,7 @@ struct EPApp: App {
     @State private var settings: AppSettings
     @State private var connection: ServerConnection
     @State private var covers: CoverImages
-    /// The one player all windows share (decision 13).
+    /// The one player all windows share.
     @State private var player: Player
     /// The import queue all windows share (toolbar button, toasts, sheets).
     @State private var imports: ImportStore
@@ -132,14 +132,14 @@ struct AppCommands: Commands {
             Button("Import Link from Clipboard") { window?.importClipboardLink() }
                 .disabled(window == nil)
         }
-        // Decision 6: ⌘E edits the selection of the focused list.
+        // ⌘E edits the selection of the focused list.
         CommandGroup(after: .pasteboard) {
             Divider()
             Button("Edit…") { editSelection?() }
                 .keyboardShortcut("e", modifiers: .command)
                 .disabled(editSelection == nil)
         }
-        // Decision 9: ⌘K and ⌘F both open the search palette (in place of the text
+        // ⌘K and ⌘F both open the search palette (in place of the text
         // Find commands, which no view here uses).
         CommandGroup(replacing: .textEditing) {
             Button("Search…") { window?.openSearch() }

@@ -2,7 +2,7 @@ import EPAPI
 import Foundation
 import Observation
 
-/// The review sheet (design 7.2, decision 10): every issue of a job as a question row,
+/// The review sheet: every issue of a job as a question row,
 /// whatever its kind, with the options its `choices` and `candidates` give; the default
 /// preselected, so only the uncertain rows need attention. Keyboard: ↑↓ question, 1–9
 /// candidate, N new, U leave out, K keep as entered, R try again, ↩ accept & next,

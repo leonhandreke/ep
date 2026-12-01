@@ -2,7 +2,7 @@ import EPAPI
 import Foundation
 import Observation
 
-/// A recording's sources (board 5, decision 6): every file, range and link it can be
+/// A recording's sources: every file, range and link it can be
 /// played or fetched from, which one is preferred, and the changes the popover makes:
 /// choosing the preferred source (or back to the default) and adding a link (files come
 /// and go with imports on the server). Each change answers with the recording's sources (which one

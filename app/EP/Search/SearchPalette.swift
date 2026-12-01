@@ -2,11 +2,11 @@ import AppKit
 import EPAPI
 import SwiftUI
 
-/// The search palette (§8, ⌘K and ⌘F, decision 9): a 640 pt card 56 pt below the top of
+/// The search palette (⌘K and ⌘F): a 640 pt card 56 pt below the top of
 /// the window, over its content. Typing searches the library; results are grouped (TOP
 /// HIT, TRACKS, ALBUMS, ARTISTS, RADIO) with covers. ↑↓ choose, ↩ opens, ⌘↩ plays, ⌥↩
 /// plays next, ⌘C copies the link, esc (or a click outside) closes. A tag click opens it
-/// filtered to that tag (decision 7); ⌫ in the empty field removes the filter.
+/// filtered to that tag; ⌫ in the empty field removes the filter.
 struct SearchPalette: View {
     let store: SearchStore
     let close: () -> Void

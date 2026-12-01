@@ -75,7 +75,7 @@ extension Components.Schemas.ImportKind {
 }
 
 extension Components.Schemas.ImportStep {
-    /// The four segments of the active job's progress strip (design 7.1).
+    /// The four segments of the active job's progress strip.
     var title: String {
         switch self {
         case .metadata: String(localized: "Fetching metadata")

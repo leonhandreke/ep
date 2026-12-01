@@ -2,7 +2,7 @@ import EPAPI
 import Foundation
 import Observation
 
-/// The server's repositories (Settings §10): the named directories its files live in, set
+/// The server's repositories: the named directories its files live in, set
 /// in the server's settings and shown read-only (`GET /repositories`). A scan
 /// (`POST /repositories/{name}/scan`) queues imports of the album folders in one that are
 /// not imported yet. One store for the app, loaded when Settings shows it.
@@ -65,7 +65,7 @@ final class Repositories {
 }
 
 extension Components.Schemas.LibraryCountsRead {
-    /// Nothing in the library and no radio either: the first launch (§11.1).
+    /// Nothing in the library and no radio either: the first launch.
     var isEmptyLibrary: Bool {
         artists + radioOnlyArtists + releaseGroups + radioOnlyReleaseGroups + recordings + radioShows + radioEpisodes
             == 0

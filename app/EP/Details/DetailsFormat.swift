@@ -4,7 +4,7 @@ import SwiftUI
 // What the detail panels show of the generated types (shared formatting: Design/Format.swift).
 
 extension Components.Schemas.EntityType {
-    /// The user-facing kind (design §13.21): ARTIST, ALBUM, TRACK, SHOW, EPISODE (shown uppercase).
+    /// The user-facing kind: ARTIST, ALBUM, TRACK, SHOW, EPISODE (shown uppercase).
     var kindLabel: String {
         switch self {
         case .artist: String(localized: "Artist")

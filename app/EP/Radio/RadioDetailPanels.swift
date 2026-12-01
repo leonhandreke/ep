@@ -1,7 +1,7 @@
 import EPAPI
 import SwiftUI
 
-/// The Radio view's detail panels (§6, decision 1), on the lists' column grid: the
+/// The Radio view's detail panels, on the lists' column grid: the
 /// selected episode, or the show when no episode is selected, under the shows and
 /// episodes ("Late Night Tapes · 14 Mar 2025 · London"); the selected tracklist entry's
 /// recording under the tracklist, as the Library's track panel shows it. Each stacks its

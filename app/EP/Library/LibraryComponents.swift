@@ -6,7 +6,7 @@ enum LibraryColumn: Hashable {
     case artists, releaseGroups, tracks
 }
 
-/// The 14 pt play-state icon (§3.5): its shape carries the state, colour only adds to it
+/// The 14 pt play-state icon: its shape carries the state, colour only adds to it
 /// (radio excerpt in `--warn`, file missing in `--danger`).
 struct PlayStateIcon: View {
     let state: Components.Schemas.PlayState

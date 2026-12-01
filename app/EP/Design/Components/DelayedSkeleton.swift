@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Loading skeleton rows (§11.3), shown only once a load has taken longer than
+/// Loading skeleton rows, shown only once a load has taken longer than
 /// `Metrics.skeletonDelay`, so fast loads never flash.
 struct DelayedSkeleton: View {
     var rowHeight: CGFloat

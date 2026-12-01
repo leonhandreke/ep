@@ -1,7 +1,7 @@
 import EPAPI
 import SwiftUI
 
-/// The Radio view's three list columns (§6): shows, the show's episodes, the episode's
+/// The Radio view's three list columns: shows, the show's episodes, the episode's
 /// tracklist. Keyboard as in the Library: ← and → move between the columns; moving right
 /// into a column with nothing selected selects its first row; Return plays from the
 /// selected episode track.

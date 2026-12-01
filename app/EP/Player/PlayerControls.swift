@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The queue button and volume (plan decision 3).
+/// The queue button and volume.
 struct PlayerControls: View {
     @Environment(Player.self) private var player
     @State private var showsQueue = false
@@ -47,7 +47,7 @@ struct PlayerControls: View {
     }
 }
 
-/// The queue (plan decision 8): what comes next, each removable, and Clear.
+/// The queue: what comes next, each removable, and Clear.
 private struct QueuePopover: View {
     @Environment(Player.self) private var player
 

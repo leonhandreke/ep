@@ -3,7 +3,7 @@ import EPAPI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The Import sheet (design 7.1): paste or drop a link (the server says what it is); below, every job — running ones with their stages and log, the rest
+/// The Import sheet: paste or drop a link (the server says what it is); below, every job — running ones with their stages and log, the rest
 /// with what they are waiting for and their actions. Imports keep running after it closes.
 struct ImportSheet: View {
     /// A link to start with (⌘V, a link-only track's Import…).

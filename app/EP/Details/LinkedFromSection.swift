@@ -18,7 +18,7 @@ struct LinkedFromSection: View {
             if !details.backlinks.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
                     if isWide {
-                        // The Radio panel (§6): "NOTES THAT LINK HERE", rows on a 200 | snippet grid.
+                        // The Radio panel: "NOTES THAT LINK HERE", rows on a 200 | snippet grid.
                         Text("Notes that link here").sectionLabelStyle()
                             .padding(.vertical, 4)
                             .accessibilityAddTraits(.isHeader)

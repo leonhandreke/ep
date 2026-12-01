@@ -153,7 +153,7 @@ names).
 ## Conventions
 
 - **Tokens**: every colour, font, radius, row height and size comes from
-  `EP/Design/Tokens.swift` (design §2). Add a token there rather than a literal in a view.
+  `EP/Design/Tokens.swift`. Add a token there rather than a literal in a view.
   Selection and accent follow the system accent colour.
 - **Layout**: list columns, detail panels and the player bar use `ColumnGrid` with a
   `ColumnSpec` (the design's CSS `minmax(min, fr)` grids), so panels line up with columns.
@@ -229,10 +229,10 @@ the review sheet `review` (`.sheet`, `.title`, `.headline`, `.filter`, `.questio
   `LibraryBrowser.navigate(to:)`, radio shows, episodes and entries through
   `RadioBrowser.navigate(to:)`, or a new main window (⌥⌘-click;
   `WindowGroup(for: WindowTarget.self)`). A tag click calls `showTag(_:)`: the search
-  palette filtered to the tag (decision 7). Sheets (edit, create by hand, MusicBrainz,
+  palette filtered to the tag. Sheets (edit, create by hand, MusicBrainz,
   import, review) go through `present(_:)` / `openImport(link:)` (`WindowSheet`); ⌘E edits
   the focused list's selection (`editSelection`), the track's state icon or
-  "Sources…" opens the sources popover (decision 6).
+  "Sources…" opens the sources popover.
 - **Edits**: forms (`EditForms.swift`) compare with what was loaded and send only what
   changed; a cleared nullable field is an explicit `null` (`withExplicitNulls` with the
   form's list of keys). Audio files are never written; the window reloads after a save.
@@ -277,7 +277,7 @@ the review sheet `review` (`.sheet`, `.title`, `.headline`, `.filter`, `.questio
   countdown to the next attempt (`ServerConnection.retryAt`) and keeps what it loaded
   at 55 % opacity; notes are read-only. A cold start without a server has no data
   (nothing is cached). A connected server whose counts are all zero shows the empty
-  library (§11.1) in place of the Library's columns. Lists show a skeleton only after
+  library in place of the Library's columns. Lists show a skeleton only after
   300 ms (`DelayedSkeleton`, the note's own).
 - **Selection**: every list's table always holds the true selection (`shownSelection`; handing
   it none while unfocused lost clicks); the unfocused list's selected row also draws

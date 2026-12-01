@@ -2,10 +2,10 @@ import EPAPI
 import Foundation
 import Observation
 
-/// One window's Library selection and what it shows (§3.3–3.4): the selected artist with
+/// One window's Library selection and what it shows: the selected artist with
 /// its release groups (and those it appears on), the selected album (or loose tracks) with its tracks. Its
 /// location is the Library's part of the window's one navigation history (`WindowNavigation`,
-/// shared with the Radio view; decision 13: each window has its own).
+/// shared with the Radio view; each window has its own).
 ///
 /// Selection flows left to right: choosing an artist clears the album and track,
 /// choosing an album clears the track. Everything that changes the location goes through

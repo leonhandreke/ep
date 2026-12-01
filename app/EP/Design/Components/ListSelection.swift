@@ -3,7 +3,7 @@ import SwiftUI
 /// A list's selection binding. The table keeps the true selection at all times (handing it
 /// none while another column has the focus lost clicks: the table and the browser
 /// disagreed for a moment and the stale value won); the unfocused list's selected row
-/// additionally draws `--selsoft` itself (§3.4 "selection colour logic", `softSelection`).
+/// additionally draws `--selsoft` itself (`softSelection`).
 func shownSelection<ID: Hashable>(
     _ selection: @escaping @autoclosure () -> ID?, set: @escaping (ID?) -> Void
 ) -> Binding<ID?> {

@@ -1,7 +1,7 @@
 import EPAPI
 import SwiftUI
 
-/// Review uncertain matches (design 7.2, decision 10): questions on the left, the selected
+/// Review uncertain matches: questions on the left, the selected
 /// one on the right with the incoming item next to the candidate and its options as a
 /// radio group. Driven by the keyboard (`ReviewModel`); defaults are preselected, so
 /// Confirm all (⌘↩) is enough when they are right.

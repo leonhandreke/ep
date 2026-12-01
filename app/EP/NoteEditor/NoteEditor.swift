@@ -2,10 +2,10 @@ import AppKit
 import EPAPI
 import SwiftUI
 
-/// The note editor (§5, board 2): `NoteTextView` in SwiftUI, sized to its text (the panel
+/// The note editor: `NoteTextView` in SwiftUI, sized to its text (the panel
 /// scrolls, not the editor). Edits go to the `NoteDocument`, which saves them; `[[` opens
 /// the link suggestions; ⌘-click on a link opens its target. Read-only while the server
-/// cannot be reached (decision 12).
+/// cannot be reached.
 struct NoteEditor: View {
     let document: NoteDocument
     let id: String

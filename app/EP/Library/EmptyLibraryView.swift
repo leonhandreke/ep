@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The empty library on first launch (§11.1): "Nothing here yet", with Import… and
+/// The empty library on first launch: "Nothing here yet", with Import… and
 /// Repositories… (Settings: scan what is in the server's repositories), and the ⌘V hint. Shown in place of the Library's columns and panels
 /// while the server reports nothing in the library.
 struct EmptyLibraryView: View {

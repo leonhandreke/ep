@@ -39,7 +39,7 @@ nonisolated struct LinkQuery: Equatable {
     }
 }
 
-/// The `[[` link suggestions (board 2): library search results for what is typed, or the
+/// The `[[` link suggestions: library search results for what is typed, or the
 /// no-match actions. The text view feeds it the query and its keys; a choice comes back
 /// through `onChoose`.
 @Observable

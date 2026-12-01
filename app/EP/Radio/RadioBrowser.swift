@@ -10,7 +10,7 @@ nonisolated struct RadioLocation: NavigationLocation {
     var trackID: String?
 }
 
-/// One window's Radio view (§6): the shows, the selected show's episodes, the selected
+/// One window's Radio view: the shows, the selected show's episodes, the selected
 /// episode with its tracklist; its location is in the window's one history
 /// (`WindowNavigation`, shared with the Library). Selection flows left
 /// to right like the Library's (`LibraryBrowser`); `navigate(to:)` shows a show, an

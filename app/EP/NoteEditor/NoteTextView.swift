@@ -355,7 +355,7 @@ nonisolated final class NoteDecoration: NSObject, @unchecked Sendable {
     }
 }
 
-/// Fonts and paragraph styles of the note body (design §3.7 and board 2; decision 4).
+/// Fonts and paragraph styles of the note body.
 enum NoteAttributes {
     static let bodyFont = NSFont.systemFont(ofSize: Typography.noteSizes.body)
     static let code = NSFont.monospacedSystemFont(ofSize: Typography.noteSizes.code, weight: .regular)

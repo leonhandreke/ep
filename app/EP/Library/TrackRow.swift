@@ -33,7 +33,7 @@ struct TrackRow: Identifiable, Hashable {
     struct Note: Hashable {
         var text: String
         var isDanger = false
-        /// A differing artist credit (12 pt `--text2` in board 5) rather than a state.
+        /// A differing artist credit (12 pt `--text2`) rather than a state.
         var isCredit = false
     }
 

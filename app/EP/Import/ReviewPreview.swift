@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Space in the review sheet (design 7.2, "space preview audio"): plays the selected
+/// Space in the review sheet ("space preview audio"): plays the selected
 /// incoming track from the job's files (its `stream_urls` entry), its
 /// range of the medium's file, through an engine of its own. The app's player pauses
 /// meanwhile; the preview stops at the end of the track, on Space, or when the sheet

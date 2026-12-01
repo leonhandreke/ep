@@ -31,7 +31,7 @@ nonisolated struct WindowTarget: Hashable, Codable, Sendable {
     var token = UUID()
 }
 
-/// The main window (design §3): toolbar, the unreachable banner, three list columns, the
+/// The main window: toolbar, the unreachable banner, three list columns, the
 /// divider, the detail panels and the player bar. Layout only: the window's state and
 /// actions are its `WindowModel`, which this view puts into the environment (and into the
 /// focused scene values for the menu commands) and calls on connect, activation and
@@ -109,14 +109,14 @@ struct MainWindow: View {
                 EmptyLibraryView(importer: { model.openImport(link: nil) })
             } else {
                 listsAndPanels
-                    // §11.2: what was last loaded stays visible, at 55 % opacity.
+                    // Unreachable: what was last loaded stays visible, at 55 % opacity.
                     .opacity(connection.isOffline ? 0.55 : 1)
             }
             PlayerBar(showPlaying: model.showPlaying)
         }
     }
 
-    /// §11.1: a library with nothing in it (first launch) shows how to bring music in,
+    /// A library with nothing in it (first launch) shows how to bring music in,
     /// in place of the Library's columns and panels.
     private var showsEmptyLibrary: Bool {
         guard section == .library, case .connected(let server) = connection.state else { return false }

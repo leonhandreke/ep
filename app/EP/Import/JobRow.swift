@@ -87,7 +87,7 @@ struct JobRow: View {
                 Button("Show existing") { showExisting(EntityRef(type: existing._type, id: existing.id)) }
                     .accessibilityIdentifier("import.job.\(job.id).showExisting")
             }
-            // Decision 11: Retry and Dismiss on a job that failed or waits; a done job
+            // Retry and Dismiss on a job that failed or waits; a done job
             // can be retried through the API, but the row does not offer it.
             if job.actions.contains(.retry), job.state != .done {
                 Button(job.counts.failed > 0 ? "Retry \(job.counts.failed)" : "Retry") {
@@ -137,7 +137,7 @@ struct JobRow: View {
         }
     }
 
-    /// The second line, by state (design 7.1's table).
+    /// The second line, by state.
     private var detail: (text: String, color: Color) {
         switch job.state.known {
         case .needsReview where job.onlyFailures:

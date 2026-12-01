@@ -10,7 +10,7 @@ import Observation
 /// Times are milliseconds in the file (`positionMS`), as the API gives ranges.
 @Observable
 final class Player {
-    /// Why the bar shows a message instead of what plays (board 3, "tried to play").
+    /// Why the bar shows a message instead of what plays ("tried to play").
     enum Notice: Equatable {
         case linkOnly(title: String, kind: Components.Schemas.SourceKind, url: URL)
         case fileMissing(title: String)

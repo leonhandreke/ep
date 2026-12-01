@@ -2,7 +2,7 @@ import AppKit
 import EPAPI
 import SwiftUI
 
-/// The sources popover (board 5, §3.6; decision 6: the track's state icon or "Sources…"):
+/// The sources popover (the track's state icon or "Sources…"):
 /// "Sources for “Jóga”", a radio group of the recording's sources (kind, codec chip,
 /// provenance; path, episode range or link), the chosen one on `--selsoft`. Links cannot
 /// be the playing source. Add source… (a link) at the bottom.

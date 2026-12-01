@@ -5,7 +5,7 @@ import Foundation
 
 extension Components.Schemas.RepositoryRead {
     /// "managed", "watched since 17 Nov 2026" (since its baseline: what was there before is
-    /// imported only by a scan), "managed · watched", "" (§10).
+    /// imported only by a scan), "managed · watched", "".
     var roleText: String {
         let watching = watched ? (baselineText ?? String(localized: "watched")) : nil
         return [managed ? String(localized: "managed") : nil, watching].compactMap(\.self).joined(separator: " · ")

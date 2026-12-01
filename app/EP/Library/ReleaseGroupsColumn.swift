@@ -1,13 +1,13 @@
 import EPAPI
 import SwiftUI
 
-/// The release-groups column (§3.3): "Artist · N releases · by date" (a radio-only artist:
-/// "Artist · known from radio only", §11.4), the artist's albums oldest first with cover,
+/// The release-groups column: "Artist · N releases · by date" (a radio-only artist:
+/// "Artist · known from radio only"), the artist's albums oldest first with cover,
 /// title and "1997 · Album", then the "Loose tracks" entry, then "Appears on": albums by
 /// others with a track crediting the artist, with their artist ("Bonobo · 2017 · Album").
 /// Radio-only albums and loose tracks are always listed (the artists column's radio-only
 /// toggle only filters artists), the albums marked with the radio glyph. An artist with
-/// none of these gets the "no releases" state (§11.4).
+/// none of these gets the "no releases" state.
 struct ReleaseGroupsColumn: View {
     var focus: FocusState<LibraryColumn?>.Binding
     let moveLeft: () -> Void
@@ -170,7 +170,7 @@ private struct ReleaseGroupRow: View {
 
 /// A radio-only album (`ep.radio`): known only because a radio episode played one of its
 /// tracks, none of which has a file or link. The radio glyph in `--warn`, as a radio
-/// excerpt's play state (§3.5).
+/// excerpt's play state.
 private struct RadioOnlyIndicator: View {
     /// On a focused selection everything is `--seltext`.
     let emphasized: Bool
@@ -224,8 +224,8 @@ private struct LooseTracksRow: View {
     }
 }
 
-/// An artist with no albums and no loose tracks (§11.4): "No albums in your library.
-/// Played in N radio episodes." with Add album by hand… and Import….
+/// An artist with no albums and no loose tracks: "No albums in your library.
+/// Played in N radio episodes." with Add album by hand… and Import…
 private struct NoReleasesView: View {
     let artist: Components.Schemas.ArtistDetail
 

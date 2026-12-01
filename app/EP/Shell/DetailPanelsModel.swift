@@ -2,7 +2,7 @@ import EPAPI
 import Foundation
 import Observation
 
-/// A window's detail panels (§3.7): the Library's three (artist, album, track) and the
+/// A window's detail panels: the Library's three (artist, album, track) and the
 /// Radio view's two (the episode or show, and the selected tracklist entry's recording),
 /// each an `EntityDetails` following the selection. A note saved in one panel may link to
 /// what another of its view shows, so the others reload ("Linked from"); a note saved or

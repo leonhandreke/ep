@@ -5,7 +5,7 @@ import OpenAPIRuntime
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// What an edit sheet edits (context menu "Edit…", ⌘E on the selection; decision 6).
+/// What an edit sheet edits (context menu "Edit…", ⌘E on the selection).
 nonisolated enum EditTarget: Hashable, Sendable {
     case artist(String)
     case releaseGroup(String)
@@ -20,7 +20,7 @@ struct NewCover: Equatable {
     var type: UTType
 }
 
-/// The album sheet (board 9): the release group's fields, its tracks (order, credits,
+/// The album sheet: the release group's fields, its tracks (order, credits,
 /// "+ Track") and its cover. Save sends only what changed: the PATCH, the cover, each
 /// changed credit, the new tracks, then the order.
 @Observable

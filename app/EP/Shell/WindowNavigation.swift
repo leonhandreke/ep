@@ -10,8 +10,8 @@ nonisolated struct WindowLocation: NavigationLocation {
     var playlists = PlaylistLocation()
 }
 
-/// A window's one navigation history, across the Library and the Radio view (decision 13:
-/// each window has its own). Selections in either view, links, search results, Show
+/// A window's one navigation history, across the Library and the Radio view (each
+/// window has its own). Selections in either view, links, search results, Show
 /// playing and switching views all record here, so Back walks what the window really
 /// showed: from an album opened by a tracklist link, Back returns to the Radio view at
 /// that entry. The browsers read their location from here (`LibraryBrowser.location`,

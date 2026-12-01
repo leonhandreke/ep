@@ -2,7 +2,7 @@ import EPAPI
 import Foundation
 import Observation
 
-/// The import queue for the whole app (design §7): the toolbar button's state from
+/// The import queue for the whole app: the toolbar button's state from
 /// `GET /imports/summary`, the job list, logs, the job actions, and the toast when a job
 /// finishes or needs review.
 ///
@@ -15,7 +15,7 @@ final class ImportStore {
     typealias Job = Components.Schemas.ImportJobSummary
     typealias Summary = Components.Schemas.ImportsSummaryRead
 
-    /// The toolbar button's badge (board 11).
+    /// The toolbar button's badge.
     enum Badge: Equatable {
         case none
         /// Jobs waiting for a decision: a count in `--warn`.

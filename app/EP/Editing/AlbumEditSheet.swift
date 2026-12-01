@@ -73,7 +73,7 @@ private struct AlbumEditBody: View {
                 }
                 .frame(width: 180, height: 180)
                 .clipShape(RoundedRectangle(cornerRadius: 6))
-                // Only while an image is dragged over the cover (board 9 shows that state).
+                // Only while an image is dragged over the cover.
                 if dropTargeted {
                     Text("Drop image to replace")
                         .font(Typography.meta)

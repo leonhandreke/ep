@@ -3,7 +3,7 @@ import EPAPI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The edit sheet for an artist, an album or a track (board 9; decision 6). Saving sends
+/// The edit sheet for an artist, an album or a track. Saving sends
 /// only what changed; `onSaved` reloads what the window shows.
 struct EditSheet: View {
     let target: EditTarget

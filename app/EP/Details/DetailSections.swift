@@ -1,7 +1,7 @@
 import EPAPI
 import SwiftUI
 
-/// The body of a detail panel (§3.7): Note, Tags (a track: Playlists; an artist or album:
+/// The body of a detail panel: Note, Tags (a track: Playlists; an artist or album:
 /// Links), Linked from and, for a track, Sources at the bottom, stacked 22 pt apart,
 /// scrolling together. `id` prefixes the identifiers (`detail.artist`, …). The Radio
 /// view's panels (an episode or show, a tracklist entry's recording) are the same.
@@ -53,7 +53,7 @@ struct DetailPanelBody: View {
     }
 }
 
-/// Which panel the sections are in: the headings differ (§3.7).
+/// Which panel the sections are in: the headings differ.
 enum DetailKind {
     case artist(name: String?), album, track, show, episode
 
@@ -96,7 +96,7 @@ extension DetailSection where Accessory == EmptyView {
     }
 }
 
-/// The note skeleton (§11.3): a 12 pt bar at 40 % and 9 pt bars at 92 % and 78 %, shown
+/// The note skeleton: a 12 pt bar at 40 % and 9 pt bars at 92 % and 78 %, shown
 /// only after 300 ms.
 private struct NoteSkeleton: View {
     @State private var visible = false

@@ -1,11 +1,11 @@
 import EPAPI
 import SwiftUI
 
-/// The tracks column (§3.4): album title and meta with Play album, disc headings, and
+/// The tracks column: album title and meta with Play album, disc headings, and
 /// 26 pt rows on the grid `22 54 26 1fr 160 46` (play state, markers, number, title, note,
 /// length; the markers: played on the radio, in a playlist, has a note).
-/// An album with nothing that plays gets the banner of §11.5. Double-click or Return
-/// plays the track through `LibraryBrowser.play(_:)` (stage 4).
+/// An album with nothing that plays gets a banner saying so. Double-click or Return
+/// plays the track through `LibraryBrowser.play(_:)`.
 struct TracksColumn: View {
     var focus: FocusState<LibraryColumn?>.Binding
     let moveLeft: () -> Void
@@ -126,7 +126,7 @@ struct TracksColumn: View {
                 }
             }
             .columnList(rowHeight: RowHeight.track, focus: focus, equals: .tracks, moveLeft: moveLeft)
-            // ⌥↩ on a link-only track offers Import (§3.5): the import sheet with its link.
+            // ⌥↩ on a link-only track offers Import: the import sheet with its link.
             .onKeyPress(.return, phases: .down) { press in
                 guard press.modifiers == .option, let row = browser.selectedTrack, row.playState == .linkOnly,
                     let link = row.playability.link?.url, let window
@@ -301,7 +301,7 @@ private struct TrackMarkers: View {
     }
 }
 
-/// "None of these 8 tracks play here. 6 have a Spotify link." with Import… (§11.5).
+/// "None of these 8 tracks play here. 6 have a Spotify link." with Import…
 private struct NoPlayableBanner: View {
     let text: String
     let importLink: () -> Void

@@ -1,7 +1,7 @@
 import EPAPI
 import SwiftUI
 
-/// An artist credit as tokens (board 9): a chip per artist, the joining text between
+/// An artist credit as tokens: a chip per artist, the joining text between
 /// them as an editable dashed token (" feat. "), and "+ artist", which searches the
 /// library's artists (or creates a new one). ⌥, in the artist field goes to the joining
 /// text before it.

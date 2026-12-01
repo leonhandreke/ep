@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The toolbar's Import button (design §3.1, board 11): a plus in a ring whose accent arc
+/// The toolbar's Import button: a plus in a ring whose accent arc
 /// is the running job's progress, and a badge: the number of jobs waiting for review
 /// (`--warn`) or "!" for a failed job (`--danger`). A plain view with a tap, not a
 /// `Button`: a custom-label button collapses to nothing in a macOS toolbar item.
@@ -72,7 +72,7 @@ private struct BadgeView: View {
     }
 }
 
-/// The toast (board 11, 7.3): "Late Night Tapes is ready for review" with Review, or a
+/// The toast: "Late Night Tapes is ready for review" with Review, or a
 /// job done or failed with Show. Bottom right of the window, above the player bar, for
 /// eight seconds (the design gives neither place nor time).
 struct ImportToast: View {

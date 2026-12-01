@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The `[[` link suggestions (board 2, listbox "Link suggestions"): width 420, radius 10,
+/// The `[[` link suggestions (listbox "Link suggestions"): width 420, radius 10,
 /// rows of 46 pt (image, name, second line, type pill) or the no-match actions (36 pt),
 /// then the key hints.
 struct LinkSuggestionList: View {

@@ -2,7 +2,7 @@ import EPAPI
 import Foundation
 import Observation
 
-/// The "+ Add tag" field's suggestions (§3.7): existing tags starting with what is typed,
+/// The "+ Add tag" field's suggestions: existing tags starting with what is typed,
 /// most used first (`GET /tags?prefix=&sort=count`, with their counts), without the ones the entity has, then
 /// "Create “#…”" unless a tag has that name. ↑↓ move, Return adds the highlighted row.
 @Observable

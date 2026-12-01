@@ -8,7 +8,7 @@ import OpenAPIURLSession
 ///
 /// Stores get the client from here (`connection.client`). `connect()` asks the server
 /// for `GET /server`; a failure makes the state `.unreachable` until the next attempt.
-/// While unreachable it tries again by itself (decision 12, §11.2), after 5, 10, 20, then
+/// While unreachable it tries again by itself, after 5, 10, 20, then
 /// every 30 seconds; `retryAt` says when, for the banner's countdown.
 @Observable
 final class ServerConnection {

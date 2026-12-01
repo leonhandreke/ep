@@ -1,7 +1,7 @@
 import EPAPI
 import SwiftUI
 
-/// Settings (§10): one pane. Server address with its connection status, the server's
+/// Settings: one pane. Server address with its connection status, the server's
 /// version and library counts (`GET /server`), and the server's repositories (read-only,
 /// set in the server's settings), each with Scan.
 struct SettingsView: View {

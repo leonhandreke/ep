@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Can’t reach host:port. Retrying in 8 s." under the toolbar (§11.2, decision 12), with
+/// "Can’t reach host:port. Retrying in 8 s." under the toolbar, with
 /// Retry and Settings…. What was loaded stays visible behind it (dimmed by the window);
 /// notes are read-only and server files do not play until the server answers again.
 struct UnreachableBanner: View {

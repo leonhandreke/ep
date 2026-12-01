@@ -1,7 +1,7 @@
 import EPAPI
 import SwiftUI
 
-/// The detail panels under the lists (§3.7, decision 1). Library: three panels side by
+/// The detail panels under the lists. Library: three panels side by
 /// side on the column grid (artist, album, track), each with stacked Note / Tags /
 /// Linked from sections. Radio: the episode (or the show when no episode is selected)
 /// under the shows and episodes, and the selected tracklist entry's recording under the

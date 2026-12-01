@@ -1,6 +1,6 @@
 import AppKit
 
-/// Space plays and pauses (§12), except while typing: a key-down monitor that leaves the
+/// Space plays and pauses, except while typing: a key-down monitor that leaves the
 /// key to text views (SwiftUI's text fields edit through one) and to sheets. A menu key equivalent
 /// would take Space from text fields too.
 enum PlaybackKeys {

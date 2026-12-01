@@ -4,7 +4,7 @@ import Foundation
 // What the Library shows of the generated types (shared formatting: Design/Format.swift).
 
 extension Components.Schemas.PlayState {
-    /// The row tooltip and the icon's VoiceOver label (board 5).
+    /// The row tooltip and the icon's VoiceOver label.
     var label: String {
         switch self {
         case .file: String(localized: "Playable from its own file")

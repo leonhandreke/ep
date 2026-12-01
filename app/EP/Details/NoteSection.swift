@@ -2,7 +2,7 @@ import EPAPI
 import SwiftUI
 
 /// NOTE: the entity's note in the live-preview editor, with the save status at the right
-/// of the section label ("Editing…", board 2) and, after a 409, the conflict banner.
+/// of the section label ("Editing…") and, after a 409, the conflict banner.
 struct NoteSection: View {
     let details: EntityDetails
     let id: String

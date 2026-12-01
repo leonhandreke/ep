@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The main window's toolbar (design §3.1): back, forward, import; the Library | Radio
+/// The main window's toolbar: back, forward, import; the Library | Radio
 /// switch centred; the search field on the right.
 struct MainToolbar: ToolbarContent {
     @Binding var section: AppSection
@@ -48,7 +48,7 @@ struct MainToolbar: ToolbarContent {
     }
 }
 
-/// Looks like a search field; opens the search palette (⌘K and ⌘F, decision 9). A plain
+/// Looks like a search field; opens the search palette (⌘K and ⌘F). A plain
 /// view with a tap, not a `Button`: a custom-label button collapses to nothing in a macOS
 /// toolbar item.
 private struct SearchFieldButton: View {

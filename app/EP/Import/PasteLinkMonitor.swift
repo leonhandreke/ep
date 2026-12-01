@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// ⌘V anywhere in the main window (§12): with a web link on the pasteboard, and no text
+/// ⌘V anywhere in the main window: with a web link on the pasteboard, and no text
 /// field taking the paste, opens the import sheet with the link. A key-down monitor on
 /// this view's window, like Space for playback (`PlaybackKeys`).
 struct PasteLinkMonitor: NSViewRepresentable {
