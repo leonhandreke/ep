@@ -42,6 +42,12 @@ extension Components {
             public var looseRecordings: Swift.Int
             /// - Remark: Generated from `#/components/schemas/ArtistCountsRead/radio_episodes`.
             public var radioEpisodes: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/ArtistCountsRead/radio_only_appearances`.
+            public var radioOnlyAppearances: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/ArtistCountsRead/radio_only_loose_recordings`.
+            public var radioOnlyLooseRecordings: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/ArtistCountsRead/radio_only_release_groups`.
+            public var radioOnlyReleaseGroups: Swift.Int
             /// - Remark: Generated from `#/components/schemas/ArtistCountsRead/release_groups`.
             public var releaseGroups: Swift.Int
             /// Creates a new `ArtistCountsRead`.
@@ -50,22 +56,34 @@ extension Components {
             ///   - appearances:
             ///   - looseRecordings:
             ///   - radioEpisodes:
+            ///   - radioOnlyAppearances:
+            ///   - radioOnlyLooseRecordings:
+            ///   - radioOnlyReleaseGroups:
             ///   - releaseGroups:
             public init(
                 appearances: Swift.Int,
                 looseRecordings: Swift.Int,
                 radioEpisodes: Swift.Int,
+                radioOnlyAppearances: Swift.Int,
+                radioOnlyLooseRecordings: Swift.Int,
+                radioOnlyReleaseGroups: Swift.Int,
                 releaseGroups: Swift.Int
             ) {
                 self.appearances = appearances
                 self.looseRecordings = looseRecordings
                 self.radioEpisodes = radioEpisodes
+                self.radioOnlyAppearances = radioOnlyAppearances
+                self.radioOnlyLooseRecordings = radioOnlyLooseRecordings
+                self.radioOnlyReleaseGroups = radioOnlyReleaseGroups
                 self.releaseGroups = releaseGroups
             }
             public enum CodingKeys: String, CodingKey {
                 case appearances
                 case looseRecordings = "loose_recordings"
                 case radioEpisodes = "radio_episodes"
+                case radioOnlyAppearances = "radio_only_appearances"
+                case radioOnlyLooseRecordings = "radio_only_loose_recordings"
+                case radioOnlyReleaseGroups = "radio_only_release_groups"
                 case releaseGroups = "release_groups"
             }
         }
@@ -401,6 +419,109 @@ extension Components {
                 case name
                 case originalName = "original_name"
                 case sortName = "sort_name"
+                case _type = "type"
+                case updatedAt = "updated_at"
+            }
+        }
+        /// A release group in an artist's lists (``/artists/{id}/release-groups``,
+        /// ``/appearances``).
+        ///
+        /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead`.
+        public struct ArtistReleaseGroupRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/artist_credit`.
+            public var artistCredit: Components.Schemas.ArtistCreditRead
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/barcode`.
+            public var barcode: Swift.String?
+            /// Path of the cover image (``GET /covers/release-group/{id}``, with a version
+            /// that changes with the image), if there is one.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/cover_url`.
+            public var coverUrl: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/created_at`.
+            public var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/date`.
+            public var date: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/has_note`.
+            public var hasNote: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/id`.
+            public var id: Swift.String
+            /// The note link to this release group, with its title as display text.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/link`.
+            public var link: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/mbid`.
+            public var mbid: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/radio_only`.
+            public var radioOnly: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/release_mbid`.
+            public var releaseMbid: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/title`.
+            public var title: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/type`.
+            public var _type: Components.Schemas.ReleaseGroupType
+            /// - Remark: Generated from `#/components/schemas/ArtistReleaseGroupRead/updated_at`.
+            public var updatedAt: Foundation.Date
+            /// Creates a new `ArtistReleaseGroupRead`.
+            ///
+            /// - Parameters:
+            ///   - artistCredit:
+            ///   - barcode:
+            ///   - coverUrl: Path of the cover image (``GET /covers/release-group/{id}``, with a version
+            ///   - createdAt:
+            ///   - date:
+            ///   - hasNote:
+            ///   - id:
+            ///   - link: The note link to this release group, with its title as display text.
+            ///   - mbid:
+            ///   - radioOnly:
+            ///   - releaseMbid:
+            ///   - title:
+            ///   - _type:
+            ///   - updatedAt:
+            public init(
+                artistCredit: Components.Schemas.ArtistCreditRead,
+                barcode: Swift.String? = nil,
+                coverUrl: Swift.String? = nil,
+                createdAt: Foundation.Date,
+                date: Swift.String? = nil,
+                hasNote: Swift.Bool,
+                id: Swift.String,
+                link: Swift.String,
+                mbid: Swift.String? = nil,
+                radioOnly: Swift.Bool,
+                releaseMbid: Swift.String? = nil,
+                title: Swift.String,
+                _type: Components.Schemas.ReleaseGroupType,
+                updatedAt: Foundation.Date
+            ) {
+                self.artistCredit = artistCredit
+                self.barcode = barcode
+                self.coverUrl = coverUrl
+                self.createdAt = createdAt
+                self.date = date
+                self.hasNote = hasNote
+                self.id = id
+                self.link = link
+                self.mbid = mbid
+                self.radioOnly = radioOnly
+                self.releaseMbid = releaseMbid
+                self.title = title
+                self._type = _type
+                self.updatedAt = updatedAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case artistCredit = "artist_credit"
+                case barcode
+                case coverUrl = "cover_url"
+                case createdAt = "created_at"
+                case date
+                case hasNote = "has_note"
+                case id
+                case link
+                case mbid
+                case radioOnly = "radio_only"
+                case releaseMbid = "release_mbid"
+                case title
                 case _type = "type"
                 case updatedAt = "updated_at"
             }
@@ -1761,6 +1882,45 @@ extension Components {
                 case show
             }
         }
+        /// A MusicBrainz release a radio entry plays a track of: applying adds it as a
+        /// release group (radio-only until it has files, ``ep.radio``), with the entry's
+        /// recording as that track.
+        ///
+        /// - Remark: Generated from `#/components/schemas/IncomingRadioAlbum`.
+        public struct IncomingRadioAlbum: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioAlbum/cover`.
+            public var cover: Components.Schemas.IncomingImage?
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioAlbum/label`.
+            public var label: Swift.String
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioAlbum/mb_track_id`.
+            public var mbTrackId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioAlbum/release_mbid`.
+            public var releaseMbid: Swift.String
+            /// Creates a new `IncomingRadioAlbum`.
+            ///
+            /// - Parameters:
+            ///   - cover:
+            ///   - label:
+            ///   - mbTrackId:
+            ///   - releaseMbid:
+            public init(
+                cover: Components.Schemas.IncomingImage? = nil,
+                label: Swift.String,
+                mbTrackId: Swift.String,
+                releaseMbid: Swift.String
+            ) {
+                self.cover = cover
+                self.label = label
+                self.mbTrackId = mbTrackId
+                self.releaseMbid = releaseMbid
+            }
+            public enum CodingKeys: String, CodingKey {
+                case cover
+                case label
+                case mbTrackId = "mb_track_id"
+                case releaseMbid = "release_mbid"
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisode`.
         public struct IncomingRadioEpisode: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisode/broadcast_at`.
@@ -1832,6 +1992,8 @@ extension Components {
         ///
         /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack`.
         public struct IncomingRadioEpisodeTrack: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/album`.
+            public var album: Components.Schemas.IncomingRadioAlbum?
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/artist_text`.
             public var artistText: Swift.String
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/end_ms`.
@@ -1849,6 +2011,7 @@ extension Components {
             /// Creates a new `IncomingRadioEpisodeTrack`.
             ///
             /// - Parameters:
+            ///   - album:
             ///   - artistText:
             ///   - endMs:
             ///   - offsetIsEstimate:
@@ -1857,6 +2020,7 @@ extension Components {
             ///   - titleText:
             ///   - trackKey:
             public init(
+                album: Components.Schemas.IncomingRadioAlbum? = nil,
                 artistText: Swift.String,
                 endMs: Swift.Int? = nil,
                 offsetIsEstimate: Swift.Bool,
@@ -1865,6 +2029,7 @@ extension Components {
                 titleText: Swift.String,
                 trackKey: Swift.String
             ) {
+                self.album = album
                 self.artistText = artistText
                 self.endMs = endMs
                 self.offsetIsEstimate = offsetIsEstimate
@@ -1874,6 +2039,7 @@ extension Components {
                 self.trackKey = trackKey
             }
             public enum CodingKeys: String, CodingKey {
+                case album
                 case artistText = "artist_text"
                 case endMs = "end_ms"
                 case offsetIsEstimate = "offset_is_estimate"
@@ -2439,6 +2605,8 @@ extension Components {
             public var radioEpisodes: Swift.Int
             /// - Remark: Generated from `#/components/schemas/LibraryCountsRead/radio_only_artists`.
             public var radioOnlyArtists: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/LibraryCountsRead/radio_only_release_groups`.
+            public var radioOnlyReleaseGroups: Swift.Int
             /// - Remark: Generated from `#/components/schemas/LibraryCountsRead/radio_shows`.
             public var radioShows: Swift.Int
             /// - Remark: Generated from `#/components/schemas/LibraryCountsRead/recordings`.
@@ -2453,6 +2621,7 @@ extension Components {
             ///   - artists:
             ///   - radioEpisodes:
             ///   - radioOnlyArtists:
+            ///   - radioOnlyReleaseGroups:
             ///   - radioShows:
             ///   - recordings:
             ///   - releaseGroups:
@@ -2461,6 +2630,7 @@ extension Components {
                 artists: Swift.Int,
                 radioEpisodes: Swift.Int,
                 radioOnlyArtists: Swift.Int,
+                radioOnlyReleaseGroups: Swift.Int,
                 radioShows: Swift.Int,
                 recordings: Swift.Int,
                 releaseGroups: Swift.Int,
@@ -2469,6 +2639,7 @@ extension Components {
                 self.artists = artists
                 self.radioEpisodes = radioEpisodes
                 self.radioOnlyArtists = radioOnlyArtists
+                self.radioOnlyReleaseGroups = radioOnlyReleaseGroups
                 self.radioShows = radioShows
                 self.recordings = recordings
                 self.releaseGroups = releaseGroups
@@ -2478,6 +2649,7 @@ extension Components {
                 case artists
                 case radioEpisodes = "radio_episodes"
                 case radioOnlyArtists = "radio_only_artists"
+                case radioOnlyReleaseGroups = "radio_only_release_groups"
                 case radioShows = "radio_shows"
                 case recordings
                 case releaseGroups = "release_groups"
@@ -4961,6 +5133,8 @@ extension Components {
             public var mbid: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ReleaseGroupDetail/play_states`.
             public var playStates: Components.Schemas.PlayStateCountsRead
+            /// - Remark: Generated from `#/components/schemas/ReleaseGroupDetail/radio_only`.
+            public var radioOnly: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/ReleaseGroupDetail/release_mbid`.
             public var releaseMbid: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ReleaseGroupDetail/title`.
@@ -4987,6 +5161,7 @@ extension Components {
             ///   - linkKinds:
             ///   - mbid:
             ///   - playStates:
+            ///   - radioOnly:
             ///   - releaseMbid:
             ///   - title:
             ///   - trackCount:
@@ -5006,6 +5181,7 @@ extension Components {
                 linkKinds: [Components.Schemas.SourceKind],
                 mbid: Swift.String? = nil,
                 playStates: Components.Schemas.PlayStateCountsRead,
+                radioOnly: Swift.Bool,
                 releaseMbid: Swift.String? = nil,
                 title: Swift.String,
                 trackCount: Swift.Int,
@@ -5025,6 +5201,7 @@ extension Components {
                 self.linkKinds = linkKinds
                 self.mbid = mbid
                 self.playStates = playStates
+                self.radioOnly = radioOnly
                 self.releaseMbid = releaseMbid
                 self.title = title
                 self.trackCount = trackCount
@@ -5045,6 +5222,7 @@ extension Components {
                 case linkKinds = "link_kinds"
                 case mbid
                 case playStates = "play_states"
+                case radioOnly = "radio_only"
                 case releaseMbid = "release_mbid"
                 case title
                 case trackCount = "track_count"

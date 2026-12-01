@@ -25,9 +25,12 @@ final class LibraryBrowser: HistoryNavigating {
     var location: LibraryLocation { navigation.location.library }
 
     private(set) var artist: Components.Schemas.ArtistDetail?
-    private(set) var releaseGroups: [Components.Schemas.ReleaseGroupRead] = []
-    /// Albums by others with a track crediting the artist ("Appears on").
-    private(set) var appearances: [Components.Schemas.ReleaseGroupRead] = []
+    /// The artist's albums, radio-only ones included whatever the artists column's
+    /// radio-only toggle says (it only decides which artists are listed).
+    private(set) var releaseGroups: [Components.Schemas.ArtistReleaseGroupRead] = []
+    /// Albums by others with a track crediting the artist ("Appears on"), radio-only ones
+    /// included.
+    private(set) var appearances: [Components.Schemas.ArtistReleaseGroupRead] = []
     private(set) var releaseGroupsPhase = LoadPhase.idle
 
     private(set) var releaseGroup: Components.Schemas.ReleaseGroupDetail?
@@ -218,8 +221,8 @@ final class LibraryBrowser: HistoryNavigating {
             async let detail = client.getArtist(path: .init(id: id)).ok.body.json
             let releaseGroups = try await client.allArtistReleaseGroups(id)
             let artist = try await detail
-            var appearances: [Components.Schemas.ReleaseGroupRead] = []
-            if artist.counts.appearances > 0 {
+            var appearances: [Components.Schemas.ArtistReleaseGroupRead] = []
+            if artist.counts.shownAppearances > 0 {
                 appearances = try await client.allArtistAppearances(id)
             }
             guard !Task.isCancelled, id == location.artistID else { return }

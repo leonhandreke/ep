@@ -36,17 +36,23 @@ nonisolated enum LibraryFixtures {
     }
 
     static func artistDetail(
-        _ id: String, _ name: String, releaseGroups: Int = 1, loose: Int = 0, appearances: Int = 0
+        _ id: String, _ name: String, releaseGroups: Int = 1, loose: Int = 0, appearances: Int = 0,
+        radioOnlyReleaseGroups: Int = 0, radioOnlyLoose: Int = 0, radioOnlyAppearances: Int = 0, radioOnly: Bool = false
     ) -> String {
-        #"{"id": "\#(id)", \#(stamp), "mbid": null, "name": "\#(name)", "sort_name": "\#(name)", "disambiguation": "", "type": null, "counts": {"release_groups": \#(releaseGroups), "loose_recordings": \#(loose), "appearances": \#(appearances), "radio_episodes": 0}, "radio_only": false, "has_note": false, "link": "l"}"#
+        #"{"id": "\#(id)", \#(stamp), "mbid": null, "name": "\#(name)", "sort_name": "\#(name)", "disambiguation": "", "type": null, "counts": {"release_groups": \#(releaseGroups), "loose_recordings": \#(loose), "appearances": \#(appearances), "radio_only_release_groups": \#(radioOnlyReleaseGroups), "radio_only_loose_recordings": \#(radioOnlyLoose), "radio_only_appearances": \#(radioOnlyAppearances), "radio_episodes": 0}, "radio_only": \#(radioOnly), "has_note": false, "link": "l"}"#
     }
 
     static func releaseGroup(_ id: String, _ title: String, artist: String) -> String {
         #"{"id": "\#(id)", \#(stamp), "mbid": null, "release_mbid": null, "title": "\#(title)", "artist_credit": \#(credit("c-" + artist, "A", artists: [artist])), "type": "album", "date": "1997-09-22", "barcode": null, "cover_url": null, "has_note": false, "link": "l"}"#
     }
 
+    /// An album as an artist's lists return it (`ArtistReleaseGroupRead`).
+    static func artistReleaseGroup(_ id: String, _ title: String, artist: String, radioOnly: Bool = false) -> String {
+        #"{"id": "\#(id)", \#(stamp), "mbid": null, "release_mbid": null, "title": "\#(title)", "artist_credit": \#(credit("c-" + artist, "A", artists: [artist])), "type": "album", "date": "1997-09-22", "barcode": null, "cover_url": null, "has_note": false, "link": "l", "radio_only": \#(radioOnly)}"#
+    }
+
     static func releaseGroupDetail(_ id: String, _ title: String, artist: String) -> String {
-        #"{"id": "\#(id)", \#(stamp), "mbid": null, "release_mbid": null, "title": "\#(title)", "artist_credit": \#(credit("c-" + artist, "A", artists: [artist])), "type": "album", "date": "1997-09-22", "barcode": null, "track_count": 1, "disc_count": 1, "length_ms": 4000, "play_states": {"file": 1, "slice": 0, "radio_excerpt": 0, "file_missing": 0, "link_only": 0, "no_source": 0}, "link_kinds": [], "cover_url": null, "has_note": false, "link": "l"}"#
+        #"{"id": "\#(id)", \#(stamp), "mbid": null, "release_mbid": null, "title": "\#(title)", "artist_credit": \#(credit("c-" + artist, "A", artists: [artist])), "type": "album", "date": "1997-09-22", "barcode": null, "track_count": 1, "disc_count": 1, "length_ms": 4000, "play_states": {"file": 1, "slice": 0, "radio_excerpt": 0, "file_missing": 0, "link_only": 0, "no_source": 0}, "link_kinds": [], "cover_url": null, "has_note": false, "link": "l", "radio_only": false}"#
     }
 
     static func playability(_ state: String, link: String? = nil) -> String {
@@ -176,7 +182,7 @@ struct PagingTests {
 struct LibraryBrowserTests {
     static let routes: [String: String] = [
         "/artists/a1": F.artistDetail("a1", "Björk"),
-        "/artists/a1/release-groups": "[\(F.releaseGroup("g1", "Homogenic", artist: "a1"))]",
+        "/artists/a1/release-groups": "[\(F.artistReleaseGroup("g1", "Homogenic", artist: "a1"))]",
         "/release-groups/g1": F.releaseGroupDetail("g1", "Homogenic", artist: "a1"),
         "/release-groups/g1/tracks": "[\(F.track("t1", "Jóga", releaseGroup: "g1", artist: "a1"))]",
         "/tracks/t1": F.track("t1", "Jóga", releaseGroup: "g1", artist: "a1"),
@@ -212,7 +218,7 @@ struct LibraryBrowserTests {
             Self.routes.merging([
                 "/artists/a2": F.artistDetail("a2", "Rhye", releaseGroups: 0, appearances: 1),
                 "/artists/a2/release-groups": "[]",
-                "/artists/a2/appearances": "[\(F.releaseGroup("g1", "Homogenic", artist: "a1"))]",
+                "/artists/a2/appearances": "[\(F.artistReleaseGroup("g1", "Homogenic", artist: "a1"))]",
             ]) { $1 }
         )
         let browser = LibraryBrowser(connection: connection(server))
@@ -230,6 +236,40 @@ struct LibraryBrowserTests {
         await browser.settle()
         #expect(browser.appearances.isEmpty)
         #expect(queries(server, path: "/artists/a1/appearances").isEmpty)
+    }
+
+    @Test func aRadioOnlyArtistListsItsRadioOnlyAlbumsAppearancesAndLooseTracks() async throws {
+        let loose = PlaylistFixtures.playableRecording("r9", "Heard once", playability: F.playability("radio_excerpt"))
+        let server = StubServer(
+            Self.routes.merging([
+                "/artists/a3": F.artistDetail(
+                    "a3", "Floating Points", releaseGroups: 0, radioOnlyReleaseGroups: 1, radioOnlyLoose: 1,
+                    radioOnlyAppearances: 1, radioOnly: true
+                ),
+                "/artists/a3/release-groups":
+                    "[\(F.artistReleaseGroup("g3", "Promises", artist: "a3", radioOnly: true))]",
+                "/artists/a3/appearances": "[\(F.artistReleaseGroup("g4", "Elaenia", artist: "a1", radioOnly: true))]",
+                "/artists/a3/recordings": "[\(loose)]",
+            ]) { $1 }
+        )
+        let browser = LibraryBrowser(connection: connection(server))
+
+        browser.select(artist: "a3")
+        await browser.settle()
+        #expect(browser.releaseGroups.map(\.title) == ["Promises"])
+        #expect(browser.releaseGroups.first?.radioOnly == true)
+        #expect(browser.appearances.map(\.title) == ["Elaenia"])
+        #expect(browser.artist?.counts.shownLooseRecordings == 1)
+        browser.select(album: .looseTracks)
+        await browser.settle()
+        #expect(browser.tracks.map(\.title) == ["Heard once"])
+
+        // Whatever the artists column's radio-only toggle says: the artist's lists always
+        // include the radio-only ones.
+        for path in ["/artists/a3/release-groups", "/artists/a3/appearances", "/artists/a3/recordings"] {
+            #expect(queries(server, path: path).allSatisfy { $0.contains("include_radio_only=true") })
+            #expect(!queries(server, path: path).isEmpty)
+        }
     }
 
     @Test func historyGoesBackAndForwardAndForgetsForwardOnANewPath() async throws {
@@ -408,7 +448,7 @@ struct EmptyLibraryTests {
             try JSONDecoder().decode(Components.Schemas.LibraryCountsRead.self, from: Data(json.utf8))
         }
         let empty =
-            #"{"artists": 0, "radio_only_artists": 0, "release_groups": 0, "recordings": 0, "tracks": 0, "radio_shows": 0, "radio_episodes": 0}"#
+            #"{"artists": 0, "radio_only_artists": 0, "release_groups": 0, "radio_only_release_groups": 0, "recordings": 0, "tracks": 0, "radio_shows": 0, "radio_episodes": 0}"#
         #expect(try decode(empty).isEmptyLibrary)
         #expect(
             try !decode(empty.replacingOccurrences(of: #""radio_shows": 0"#, with: #""radio_shows": 1"#)).isEmptyLibrary

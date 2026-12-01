@@ -29,3 +29,14 @@ extension Components.Schemas.ReleaseGroupType {
         }
     }
 }
+
+extension Components.Schemas.ArtistCountsRead {
+    /// What the albums column lists for the artist: its own release groups, loose
+    /// recordings and appearances, each with the radio-only ones (`radio_only_*`), which
+    /// the server counts apart. The artists column's radio-only toggle only decides which
+    /// artists are listed; an artist's albums column always shows everything, radio-only
+    /// albums marked.
+    var shownReleaseGroups: Int { releaseGroups + radioOnlyReleaseGroups }
+    var shownLooseRecordings: Int { looseRecordings + radioOnlyLooseRecordings }
+    var shownAppearances: Int { appearances + radioOnlyAppearances }
+}

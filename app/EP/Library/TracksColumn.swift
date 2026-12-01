@@ -48,7 +48,7 @@ struct TracksColumn: View {
                     .accessibilityIdentifier("tracks.playAlbum")
             }
         case .looseTracks:
-            let count = browser.artist?.counts.looseRecordings
+            let count = browser.artist?.counts.shownLooseRecordings
             ColumnHeader(
                 id: "tracks", title: String(localized: "Loose tracks"),
                 meta: count.map {
@@ -63,7 +63,8 @@ struct TracksColumn: View {
         }
     }
 
-    /// "1997 · Album · 10 tracks · 43:35".
+    /// "1997 · Album · 10 tracks · 43:35", a radio-only album (`ep.radio`) ending in
+    /// "· known from radio only" like a radio-only artist's header.
     static func meta(_ group: Components.Schemas.ReleaseGroupDetail) -> String {
         let tracks =
             group.trackCount == 1
@@ -71,6 +72,7 @@ struct TracksColumn: View {
         return [
             Format.year(group.date), group._type.displayName, tracks,
             group.lengthMs > 0 ? Format.duration(ms: group.lengthMs) : nil,
+            group.radioOnly ? String(localized: "known from radio only") : nil,
         ]
         .compactMap(\.self).joined(separator: " · ")
     }

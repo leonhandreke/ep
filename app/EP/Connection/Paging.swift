@@ -31,28 +31,38 @@ extension Client {
         }
     }
 
-    nonisolated func allArtistReleaseGroups(_ id: String) async throws -> [Components.Schemas.ReleaseGroupRead] {
+    /// An artist's release groups, radio-only ones included (marked `radioOnly`).
+    nonisolated func allArtistReleaseGroups(_ id: String) async throws
+        -> [Components.Schemas.ArtistReleaseGroupRead]
+    {
         try await allPages { limit, offset in
-            let ok = try await listArtistReleaseGroups(path: .init(id: id), query: .init(limit: limit, offset: offset))
-                .ok
+            let ok = try await listArtistReleaseGroups(
+                path: .init(id: id), query: .init(includeRadioOnly: true, limit: limit, offset: offset)
+            ).ok
             return (try ok.body.json, ok.headers.xTotalCount)
         }
     }
 
-    nonisolated func allArtistAppearances(_ id: String) async throws -> [Components.Schemas.ReleaseGroupRead] {
+    /// The release groups an artist appears on, radio-only ones included (marked `radioOnly`).
+    nonisolated func allArtistAppearances(_ id: String) async throws
+        -> [Components.Schemas.ArtistReleaseGroupRead]
+    {
         try await allPages { limit, offset in
-            let ok = try await listArtistAppearances(path: .init(id: id), query: .init(limit: limit, offset: offset)).ok
+            let ok = try await listArtistAppearances(
+                path: .init(id: id), query: .init(includeRadioOnly: true, limit: limit, offset: offset)
+            ).ok
             return (try ok.body.json, ok.headers.xTotalCount)
         }
     }
 
-    /// An artist's recordings on no release group (`standalone`).
+    /// An artist's recordings on no release group (`standalone`), radio-only ones included.
     nonisolated func allArtistLooseRecordings(_ id: String) async throws
         -> [Components.Schemas.PlayableRecordingRead]
     {
         try await allPages { limit, offset in
             let ok = try await listArtistRecordings(
-                path: .init(id: id), query: .init(standalone: true, limit: limit, offset: offset)
+                path: .init(id: id),
+                query: .init(standalone: true, includeRadioOnly: true, limit: limit, offset: offset)
             ).ok
             return (try ok.body.json, ok.headers.xTotalCount)
         }

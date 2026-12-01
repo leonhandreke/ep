@@ -28,7 +28,7 @@ struct LibraryColumns: View {
             if browser.location.album == nil {
                 if let first = browser.releaseGroups.first {
                     browser.select(album: .releaseGroup(first.id))
-                } else if (browser.artist?.counts.looseRecordings ?? 0) > 0 {
+                } else if (browser.artist?.counts.shownLooseRecordings ?? 0) > 0 {
                     browser.select(album: .looseTracks)
                 } else if let first = browser.appearances.first {
                     browser.select(album: .releaseGroup(first.id))
