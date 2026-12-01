@@ -363,6 +363,17 @@ def test_match_release_group(session: Session) -> None:
     assert without_artist.decision is Decision.needs_review
 
 
+def test_match_release_group_disc_numbers_must_agree(session: Session) -> None:
+    """One disc of an album imported as an album of its own is not another disc."""
+    radigue = artist(session, "Radigue, Eliane")
+    cd1 = release_group(session, "Adnos i - iii (cd1)(flac)", radigue)
+    result = match_release_group(session, "Adnos i - iii(cd2)(flac)", artist="Radigue, Eliane")
+    assert result.decision is Decision.needs_review
+    assert result.candidates[0].entity is cd1
+    same = match_release_group(session, "Adnos i - iii (CD 1) (flac)", artist="Radigue, Eliane")
+    assert same.match is cd1
+
+
 def test_match_release_group_year(session: Session) -> None:
     nina = artist(session, "Nina Simone")
     pastel = release_group(session, "Pastel Blues", nina, date="1965-10")

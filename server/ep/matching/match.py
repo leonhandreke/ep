@@ -145,11 +145,20 @@ def text_score(a: str, b: str) -> float:
 
 # Arabic numbers and Roman numerals up to 39 (after normalisation: lowercase words).
 _NUMBER = re.compile(r"^(?:\d+|(?=[ivx])x{0,3}(?:ix|iv|v?i{0,3}))$")
+# A disc number written as one word: "cd1", "disc2".
+_DISC_NUMBER = re.compile(r"^(?:cd|disc|disk)(\d+)$")
 
 
 def numbers(normalized: str) -> list[str]:
-    """The numbers in a normalised title, in order: "part ii 2" -> ["ii", "2"]."""
-    return [word for word in normalized.split() if _NUMBER.match(word)]
+    """The numbers in a normalised title, in order: "part ii 2" -> ["ii", "2"]; a disc
+    number counts too ("album cd2" -> ["2"])."""
+    found = []
+    for word in normalized.split():
+        if _NUMBER.match(word):
+            found.append(word)
+        elif m := _DISC_NUMBER.match(word):
+            found.append(m.group(1))
+    return found
 
 
 def name_edit_budget(length: int) -> int:
