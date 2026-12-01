@@ -30,8 +30,8 @@ by word similarity + similarity of the query to "<artist credit> <title>" or "<t
 Without a query, ``tagged`` lists the entities with a tag, by type and then name.
 
 Release groups and recordings are loaded with their artist credits, episodes with their
-show (for the hit's subtitle). Artists and recordings only known from radio tracklists
-(``ep.radio``) are left out unless ``include_radio_only``.
+show (for the hit's subtitle). Artists, release groups and recordings only known from
+radio (``ep.radio``) are left out unless ``include_radio_only``.
 """
 
 import re
@@ -58,7 +58,7 @@ from ep.models import (
     ReleaseGroup,
     rel,
 )
-from ep.radio import visible_artists, visible_recordings
+from ep.radio import visible_artists, visible_recordings, visible_release_groups
 
 # Word similarity (0-1) a value needs to be a hit when no word starts with the query.
 SEARCH_MIN_SIMILARITY = 0.5
@@ -121,6 +121,8 @@ def _visible(entity_type: EntityType, include_radio_only: bool) -> ColumnElement
             return visible_artists(include_radio_only)
         case EntityType.recording:
             return visible_recordings(include_radio_only)
+        case EntityType.release_group:
+            return visible_release_groups(include_radio_only)
     return None
 
 

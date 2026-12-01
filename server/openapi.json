@@ -305,7 +305,7 @@
           "artists"
         ],
         "summary": "Get Artist",
-        "description": "An artist with counts: release groups, loose recordings (not radio-only), release\ngroups they appear on (``/appearances``), radio episodes that played them; and\nwhether the artist is known only from radio.",
+        "description": "An artist with counts: release groups, loose recordings and release groups they\nappear on (``/appearances``), each without and with only the radio-only ones\n(``ep.radio``); radio episodes that played them; and whether the artist is known\nonly from radio.",
         "operationId": "get_artist",
         "parameters": [
           {
@@ -485,7 +485,7 @@
           "artists"
         ],
         "summary": "List Artist Release Groups",
-        "description": "Release groups whose artist credit includes this artist, oldest first.",
+        "description": "Release groups whose artist credit includes this artist, oldest first. Radio-only\nones (``ep.radio``) are left out unless ``include_radio_only``.",
         "operationId": "list_artist_release_groups",
         "parameters": [
           {
@@ -496,6 +496,16 @@
               "type": "string",
               "format": "uuid",
               "title": "Id"
+            }
+          },
+          {
+            "name": "include_radio_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Radio Only"
             }
           },
           {
@@ -530,7 +540,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ReleaseGroupRead"
+                    "$ref": "#/components/schemas/ArtistReleaseGroupRead"
                   },
                   "title": "Response List Artist Release Groups"
                 }
@@ -575,7 +585,7 @@
           "artists"
         ],
         "summary": "List Artist Appearances",
-        "description": "Release groups the artist appears on without being credited on them: a track's\nrecording credits the artist (\"Bonobo feat. Rhye\" on Bonobo's album), oldest first.",
+        "description": "Release groups the artist appears on without being credited on them: a track's\nrecording credits the artist (\"Bonobo feat. Rhye\" on Bonobo's album), oldest first.\nRadio-only ones (``ep.radio``) are left out unless ``include_radio_only``.",
         "operationId": "list_artist_appearances",
         "parameters": [
           {
@@ -586,6 +596,16 @@
               "type": "string",
               "format": "uuid",
               "title": "Id"
+            }
+          },
+          {
+            "name": "include_radio_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Radio Only"
             }
           },
           {
@@ -620,7 +640,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ReleaseGroupRead"
+                    "$ref": "#/components/schemas/ArtistReleaseGroupRead"
                   },
                   "title": "Response List Artist Appearances"
                 }
@@ -1084,7 +1104,7 @@
           "release groups"
         ],
         "summary": "Get Release Group",
-        "description": "A release group with what its tracks add up to: their number, discs, total\nlength, how many are in each play state, and the kinds of link the link-only ones\nhave.",
+        "description": "A release group with what its tracks add up to: their number, discs, total\nlength, how many are in each play state, and the kinds of link the link-only ones\nhave; and whether it is known only from radio (``ep.radio``).",
         "operationId": "get_release_group",
         "parameters": [
           {
@@ -4537,7 +4557,7 @@
           "search"
         ],
         "summary": "Search Library",
-        "description": "Artists, release groups, recordings, radio shows and radio episodes matching\n``q``, best first.\n\nAccent- and case-insensitive; finds prefixes (\"bjo\" finds \"Björk\"), tolerates small\ntypos, and matches artist and title together (\"nina simone sinnerman\"). ``types``\n(repeatable) limits the entity types; default all. ``per_type`` caps the hits of\neach type (for results grouped by type), ``limit`` all of them. ``tag_id``: only\nentities with that tag. Give ``q``, ``tag_id`` or both: without ``q``, everything\nwith the tag, by type (artists, release groups, recordings, radio shows, radio\nepisodes) and then by name, with ``score`` null, in pages (``limit``, ``offset``;\n``X-Total-Count`` is the length of the whole list). A search with ``q`` is ranked and\nnot paged: ``offset`` must be 0 and ``X-Total-Count`` is the number of hits.\nArtists and recordings only known from radio tracklists are left out unless\n``include_radio_only``.\n\nRadio episodes are also found by what they played: an episode that played a\nmatching recording, or a track of a matching release group, is a hit with\n``radio_match`` (the episode track and its time). Release group hits carry their track\ncount, artist hits their release group and loose recording counts. Each hit\ncarries the link to write for it (``link``: ``[[type:uuid|Title]]``, the UUID being\nthe MBID if there is one, else the id).",
+        "description": "Artists, release groups, recordings, radio shows and radio episodes matching\n``q``, best first.\n\nAccent- and case-insensitive; finds prefixes (\"bjo\" finds \"Björk\"), tolerates small\ntypos, and matches artist and title together (\"nina simone sinnerman\"). ``types``\n(repeatable) limits the entity types; default all. ``per_type`` caps the hits of\neach type (for results grouped by type), ``limit`` all of them. ``tag_id``: only\nentities with that tag. Give ``q``, ``tag_id`` or both: without ``q``, everything\nwith the tag, by type (artists, release groups, recordings, radio shows, radio\nepisodes) and then by name, with ``score`` null, in pages (``limit``, ``offset``;\n``X-Total-Count`` is the length of the whole list). A search with ``q`` is ranked and\nnot paged: ``offset`` must be 0 and ``X-Total-Count`` is the number of hits.\nArtists, release groups and recordings only known from radio (``ep.radio``) are left\nout unless ``include_radio_only``.\n\nRadio episodes are also found by what they played: an episode that played a\nmatching recording, or a track of a matching release group, is a hit with\n``radio_match`` (the episode track and its time). Release group hits carry their track\ncount, artist hits their release group and loose recording counts. Each hit\ncarries the link to write for it (``link``: ``[[type:uuid|Title]]``, the UUID being\nthe MBID if there is one, else the id).",
         "operationId": "search_library",
         "parameters": [
           {
@@ -6535,13 +6555,25 @@
             "type": "integer",
             "title": "Release Groups"
           },
+          "radio_only_release_groups": {
+            "type": "integer",
+            "title": "Radio Only Release Groups"
+          },
           "loose_recordings": {
             "type": "integer",
             "title": "Loose Recordings"
           },
+          "radio_only_loose_recordings": {
+            "type": "integer",
+            "title": "Radio Only Loose Recordings"
+          },
           "appearances": {
             "type": "integer",
             "title": "Appearances"
+          },
+          "radio_only_appearances": {
+            "type": "integer",
+            "title": "Radio Only Appearances"
           },
           "radio_episodes": {
             "type": "integer",
@@ -6551,8 +6583,11 @@
         "type": "object",
         "required": [
           "release_groups",
+          "radio_only_release_groups",
           "loose_recordings",
+          "radio_only_loose_recordings",
           "appearances",
+          "radio_only_appearances",
           "radio_episodes"
         ],
         "title": "ArtistCountsRead"
@@ -6931,6 +6966,127 @@
           "link"
         ],
         "title": "ArtistRead"
+      },
+      "ArtistReleaseGroupRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "mbid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mbid"
+          },
+          "release_mbid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Mbid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "artist_credit": {
+            "$ref": "#/components/schemas/ArtistCreditRead"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ReleaseGroupType"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "barcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Barcode"
+          },
+          "has_note": {
+            "type": "boolean",
+            "title": "Has Note"
+          },
+          "radio_only": {
+            "type": "boolean",
+            "title": "Radio Only"
+          },
+          "cover_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Url",
+            "description": "Path of the cover image (``GET /covers/release-group/{id}``, with a version\nthat changes with the image), if there is one.",
+            "readOnly": true
+          },
+          "link": {
+            "type": "string",
+            "title": "Link",
+            "description": "The note link to this release group, with its title as display text.",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "mbid",
+          "release_mbid",
+          "title",
+          "artist_credit",
+          "type",
+          "date",
+          "barcode",
+          "has_note",
+          "radio_only",
+          "cover_url",
+          "link"
+        ],
+        "title": "ArtistReleaseGroupRead",
+        "description": "A release group in an artist's lists (``/artists/{id}/release-groups``,\n``/appearances``)."
       },
       "ArtistType": {
         "type": "string",
@@ -9070,6 +9226,10 @@
             "type": "integer",
             "title": "Release Groups"
           },
+          "radio_only_release_groups": {
+            "type": "integer",
+            "title": "Radio Only Release Groups"
+          },
           "recordings": {
             "type": "integer",
             "title": "Recordings"
@@ -9092,6 +9252,7 @@
           "artists",
           "radio_only_artists",
           "release_groups",
+          "radio_only_release_groups",
           "recordings",
           "tracks",
           "radio_shows",
@@ -11880,6 +12041,10 @@
             "type": "boolean",
             "title": "Has Note"
           },
+          "radio_only": {
+            "type": "boolean",
+            "title": "Radio Only"
+          },
           "track_count": {
             "type": "integer",
             "title": "Track Count"
@@ -11935,6 +12100,7 @@
           "date",
           "barcode",
           "has_note",
+          "radio_only",
           "track_count",
           "disc_count",
           "length_ms",

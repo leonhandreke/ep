@@ -44,6 +44,7 @@ from ep.metadata.musicbrainz import MusicBrainzError
 from ep.models import EntityType, ReleaseGroup, Track, rel
 from ep.notes.store import delete_annotations
 from ep.playback import PlayState, playabilities
+from ep.radio import radio_only_release_group
 from ep.service_links import release_group_links
 from ep.settings import Settings
 
@@ -67,16 +68,16 @@ def get_release_group(
 ) -> ReleaseGroupDetail:
     """A release group with what its tracks add up to: their number, discs, total
     length, how many are in each play state, and the kinds of link the link-only ones
-    have."""
-    release_group = session.exec(
-        select(ReleaseGroup)
+    have; and whether it is known only from radio (``ep.radio``)."""
+    row = session.exec(
+        select(ReleaseGroup, radio_only_release_group(col(ReleaseGroup.id)))
         .where(ReleaseGroup.id == id)
         .options(
             with_credit(ReleaseGroup.artist_credit),
             selectinload(rel(ReleaseGroup.tracks)).joinedload(rel(Track.recording)),
         )
     ).one_or_none()
-    release_group = found_or_404(release_group, ReleaseGroup, id)
+    release_group, radio_only = found_or_404(row, ReleaseGroup, id)
     tracks = release_group.tracks
     found = playabilities(session, {t.recording.id: t.recording for t in tracks}.values(), settings)
     states = Counter(found[t.recording_id].state for t in tracks)
@@ -87,6 +88,7 @@ def get_release_group(
     }
     return ReleaseGroupDetail.from_row(
         release_group,
+        radio_only=radio_only,
         track_count=len(tracks),
         disc_count=len({t.disc for t in tracks}),
         length_ms=sum(t.recording.length_ms or 0 for t in tracks),

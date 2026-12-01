@@ -16,10 +16,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
 from fastapi.exceptions import RequestValidationError
-from sqlalchemy import ColumnElement, and_, exists, literal, tuple_
+from sqlalchemy import ColumnElement, ScalarSelect, Select, and_, exists, literal, tuple_
 from sqlalchemy import select as sa_select
 from sqlalchemy.orm import aliased
-from sqlmodel import col, func, select
+from sqlmodel import Session, col, func, select
 
 from ep.api.deps import (
     PAGED,
@@ -41,10 +41,10 @@ from ep.api.schemas import (
     ArtistDetail,
     ArtistPositionRead,
     ArtistRead,
+    ArtistReleaseGroupRead,
     ArtistUpdate,
     PlayableRecordingRead,
     RadioAppearanceRead,
-    ReleaseGroupRead,
     ServiceLinkRead,
 )
 from ep.credits import with_credit
@@ -64,8 +64,10 @@ from ep.playback import playabilities
 from ep.radio import (
     radio_only_artist,
     radio_only_recording,
+    radio_only_release_group,
     visible_artists,
     visible_recordings,
+    visible_release_groups,
 )
 from ep.service_links import artist_links
 
@@ -204,14 +206,22 @@ def create_artist(body: ArtistCreate, session: SessionDep) -> ArtistRead:
 
 @router.get("/{id}", responses=NOT_FOUND)
 def get_artist(id: uuid.UUID, session: SessionDep) -> ArtistDetail:
-    """An artist with counts: release groups, loose recordings (not radio-only), release
-    groups they appear on (``/appearances``), radio episodes that played them; and
-    whether the artist is known only from radio."""
+    """An artist with counts: release groups, loose recordings and release groups they
+    appear on (``/appearances``), each without and with only the radio-only ones
+    (``ep.radio``); radio episodes that played them; and whether the artist is known
+    only from radio."""
     credits = _credit_ids(id)
+
+    def split(query: Select, radio_only: ColumnElement[bool]) -> tuple[ScalarSelect, ...]:
+        """(rows that are not radio-only, rows that are) of a count query."""
+        return (
+            query.where(~radio_only).scalar_subquery(),
+            query.where(radio_only).scalar_subquery(),
+        )
+
     loose = select(func.count(col(Recording.id))).where(
         col(Recording.artist_credit_id).in_(credits),
         ~exists().where(col(Track.recording_id) == col(Recording.id)),
-        ~radio_only_recording(col(Recording.id)),
     )
     episodes = (
         select(func.count(func.distinct(col(RadioEpisodeTrack.episode_id))))
@@ -222,28 +232,41 @@ def get_artist(id: uuid.UUID, session: SessionDep) -> ArtistDetail:
         col(ReleaseGroup.artist_credit_id).in_(credits)
     )
     appearances = select(func.count(col(ReleaseGroup.id))).where(*_appearances(id))
+    radio_only_rg = radio_only_release_group(col(ReleaseGroup.id))
     artist = get_or_404(session, Artist, id)
     # sqlmodel's ``select`` (and ``session.exec``) are typed for at most four columns.
     row = (
         session.connection()
         .execute(
             sa_select(
-                release_groups.scalar_subquery(),
-                loose.scalar_subquery(),
-                appearances.scalar_subquery(),
+                *split(release_groups, radio_only_rg),
+                *split(loose, radio_only_recording(col(Recording.id))),
+                *split(appearances, radio_only_rg),
                 episodes.scalar_subquery(),
                 radio_only_artist(literal(id)),
             )
         )
         .one()
     )
-    n_release_groups, n_loose, n_appearances, n_episodes, radio_only = row
+    (
+        n_release_groups,
+        n_radio_release_groups,
+        n_loose,
+        n_radio_loose,
+        n_appearances,
+        n_radio_appearances,
+        n_episodes,
+        radio_only,
+    ) = row
     return ArtistDetail.from_row(
         artist,
         counts=ArtistCountsRead(
             release_groups=n_release_groups,
+            radio_only_release_groups=n_radio_release_groups,
             loose_recordings=n_loose,
+            radio_only_loose_recordings=n_radio_loose,
             appearances=n_appearances,
+            radio_only_appearances=n_radio_appearances,
             radio_episodes=n_episodes,
         ),
         radio_only=radio_only,
@@ -272,33 +295,47 @@ def delete_artist(id: uuid.UUID, session: SessionDep) -> None:
 
 @router.get("/{id}/release-groups", responses=NOT_FOUND | PAGED)
 def list_artist_release_groups(
-    id: uuid.UUID, session: SessionDep, page: PageDep
-) -> list[ReleaseGroupRead]:
-    """Release groups whose artist credit includes this artist, oldest first."""
+    id: uuid.UUID, session: SessionDep, page: PageDep, include_radio_only: bool = False
+) -> list[ArtistReleaseGroupRead]:
+    """Release groups whose artist credit includes this artist, oldest first. Radio-only
+    ones (``ep.radio``) are left out unless ``include_radio_only``."""
     get_or_404(session, Artist, id)
-    query = select(ReleaseGroup).where(col(ReleaseGroup.artist_credit_id).in_(_credit_ids(id)))
-    release_groups = session.exec(
-        page.apply(session, query)
-        .order_by(*release_group_order)
-        .options(with_credit(ReleaseGroup.artist_credit))
-    )
-    return [ReleaseGroupRead.model_validate(rg) for rg in release_groups]
+    where = col(ReleaseGroup.artist_credit_id).in_(_credit_ids(id))
+    return _release_group_list(session, page, [where], include_radio_only)
 
 
 @router.get("/{id}/appearances", responses=NOT_FOUND | PAGED)
 def list_artist_appearances(
-    id: uuid.UUID, session: SessionDep, page: PageDep
-) -> list[ReleaseGroupRead]:
+    id: uuid.UUID, session: SessionDep, page: PageDep, include_radio_only: bool = False
+) -> list[ArtistReleaseGroupRead]:
     """Release groups the artist appears on without being credited on them: a track's
-    recording credits the artist ("Bonobo feat. Rhye" on Bonobo's album), oldest first."""
+    recording credits the artist ("Bonobo feat. Rhye" on Bonobo's album), oldest first.
+    Radio-only ones (``ep.radio``) are left out unless ``include_radio_only``."""
     get_or_404(session, Artist, id)
-    query = select(ReleaseGroup).where(*_appearances(id))
-    release_groups = session.exec(
+    return _release_group_list(session, page, _appearances(id), include_radio_only)
+
+
+def _release_group_list(
+    session: Session,
+    page: PageDep,
+    where: list[ColumnElement[bool]],
+    include_radio_only: bool,
+) -> list[ArtistReleaseGroupRead]:
+    """A page of the release groups with these conditions, oldest first, each with
+    whether it is radio-only."""
+    if (visible := visible_release_groups(include_radio_only)) is not None:
+        where = [*where, visible]
+    radio_only = radio_only_release_group(col(ReleaseGroup.id)).label("radio_only")
+    query = select(ReleaseGroup, radio_only).where(*where)
+    rows = session.exec(
         page.apply(session, query)
         .order_by(*release_group_order)
         .options(with_credit(ReleaseGroup.artist_credit))
-    )
-    return [ReleaseGroupRead.model_validate(rg) for rg in release_groups]
+    ).all()
+    return [
+        ArtistReleaseGroupRead.from_row(release_group, radio_only=is_radio_only)
+        for release_group, is_radio_only in rows
+    ]
 
 
 @router.get("/{id}/recordings", responses=NOT_FOUND | PAGED)

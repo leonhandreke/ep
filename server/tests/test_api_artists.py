@@ -33,8 +33,11 @@ def test_create_and_get_artist(client: TestClient) -> None:
         **artist,
         "counts": {
             "release_groups": 0,
+            "radio_only_release_groups": 0,
             "loose_recordings": 0,
+            "radio_only_loose_recordings": 0,
             "appearances": 0,
+            "radio_only_appearances": 0,
             "radio_episodes": 0,
         },
         "radio_only": False,
@@ -274,14 +277,18 @@ def test_artist_detail_filter_and_server_counts(
     detail = client.get(f"/artists/{bjork['id']}").json()
     assert detail["counts"] == {
         "release_groups": 1,
+        "radio_only_release_groups": 0,
         "loose_recordings": 1,
+        "radio_only_loose_recordings": 0,
         "appearances": 0,
+        "radio_only_appearances": 0,
         "radio_episodes": 0,
     }
     radio_detail = client.get(f"/artists/{radio['id']}").json()
     assert radio_detail["radio_only"] is True
     assert radio_detail["counts"]["radio_episodes"] == 1
-    assert radio_detail["counts"]["loose_recordings"] == 0  # radio-only ones are hidden
+    assert radio_detail["counts"]["loose_recordings"] == 0  # radio-only ones are apart
+    assert radio_detail["counts"]["radio_only_loose_recordings"] == 1
 
     names = [a["name"] for a in client.get("/artists", params={"q": "BJORK"}).json()]
     assert names == ["Björk", "Brant Bjork"]
@@ -294,6 +301,7 @@ def test_artist_detail_filter_and_server_counts(
         "artists": 3,
         "radio_only_artists": 1,
         "release_groups": 1,
+        "radio_only_release_groups": 0,
         "recordings": 2,
         "tracks": 0,
         "radio_shows": 1,
@@ -307,3 +315,64 @@ def test_artist_detail_filter_and_server_counts(
 def test_timestamps_have_milliseconds_in_utc(client: TestClient) -> None:
     artist = make_artist(client)
     assert TIMESTAMP.match(artist["created_at"]) and TIMESTAMP.match(artist["updated_at"])
+
+
+def test_radio_only_release_groups(client: TestClient, session: Session, audio_dir: Path) -> None:
+    """An album the radio played a track of, without files (as an NTS import adds it from
+    MusicBrainz), is radio-only, with its unplayed tracks; so is its artist. A library
+    source on any of its recordings makes it (and its artist) a library album."""
+    artist = make_artist(client, "Laurel Halo")
+    album = make_release_group(client, artist, "Atlas")
+    played = make_recording(client, artist, "Belleville")
+    unplayed = make_recording(client, artist, "Sick Eros")
+    make_track(client, album, played, 1)
+    make_track(client, album, unplayed, 2)
+    guest = make_artist(client, "Bergsonist")
+    featured = make_recording(client, guest, "Guest Spot")
+    make_track(client, album, featured, 3)
+    by_hand = make_release_group(client, make_artist(client, "Hand Made"), "No Files")
+    make_track(client, by_hand, make_recording(client, guest, "Untouched"), 1)
+    episode_file = make_source(client, "file", uri=str(audio_dir / "song.m4a"))
+    make_episode_track(session, episode_file, played["id"], 0)
+
+    detail = client.get(f"/artists/{artist['id']}").json()
+    assert detail["radio_only"] is True
+    assert detail["counts"]["release_groups"] == 0
+    assert detail["counts"]["radio_only_release_groups"] == 1
+    url = f"/artists/{artist['id']}/release-groups"
+    assert client.get(url).json() == []
+    [listed] = client.get(url, params={"include_radio_only": True}).json()
+    assert (listed["id"], listed["radio_only"]) == (album["id"], True)
+    assert client.get(f"/release-groups/{album['id']}").json()["radio_only"] is True
+    # The release group without files that no radio played stays a library album.
+    assert client.get(f"/release-groups/{by_hand['id']}").json()["radio_only"] is False
+    # The featured artist appears only on the radio-only album.
+    guest_url = f"/artists/{guest['id']}/appearances"
+    assert [rg["id"] for rg in client.get(guest_url).json()] == [by_hand["id"]]
+    appearances = client.get(guest_url, params={"include_radio_only": True}).json()
+    assert {(rg["id"], rg["radio_only"]) for rg in appearances} == {
+        (album["id"], True),
+        (by_hand["id"], False),
+    }
+    guest_counts = client.get(f"/artists/{guest['id']}").json()["counts"]
+    assert (guest_counts["appearances"], guest_counts["radio_only_appearances"]) == (1, 1)
+    # Hidden from lists and search, unless asked for; the unplayed track too.
+    assert "Laurel Halo" not in {a["name"] for a in client.get("/artists").json()}
+    assert not [h for h in client.get("/search?q=atlas").json() if h["type"] == "release_group"]
+    hits = client.get("/search?q=atlas&include_radio_only=true").json()
+    assert [h["id"] for h in hits if h["type"] == "release_group"] == [album["id"]]
+    assert not [h for h in client.get("/search?q=sick eros").json() if h["type"] == "recording"]
+    counts = client.get("/server").json()["counts"]
+    assert (counts["release_groups"], counts["radio_only_release_groups"]) == (1, 1)
+
+    # A file for the unplayed track: a library album, with every track of it.
+    make_source(client, "file", uri=str(audio_dir / "album.flac"), recording_id=unplayed["id"])
+    detail = client.get(f"/artists/{artist['id']}").json()
+    assert detail["radio_only"] is False
+    assert detail["counts"]["release_groups"] == 1
+    assert [rg["radio_only"] for rg in client.get(url).json()] == [False]
+    assert "Laurel Halo" in {a["name"] for a in client.get("/artists").json()}
+    assert [r["title"] for r in client.get(f"/artists/{artist['id']}/recordings").json()] == [
+        "Belleville",
+        "Sick Eros",
+    ]

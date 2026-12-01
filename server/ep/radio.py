@@ -1,20 +1,33 @@
 """Radio material in the catalogue: what is radio-only, and deleting episodes.
 
-A recording is *radio-only* when it is known only from radio tracklists: it appears in
-one (a ``radio_episode_track`` points at it), it is not a track of any release group,
-and every one of its sources is a tracklist entry's slice. An artist is radio-only when
-it is credited on no release group, is credited on at least one recording and all its
-recordings are radio-only. (The "appears in one" and "at least one" conditions keep
-hand-made rows without sources from counting as radio-only.) Browse lists and
-``/search`` hide radio-only rows unless ``include_radio_only`` is set. Both are SQL
-expressions (correlated ``EXISTS``), computed in the query, never stored.
+A *radio slice* is a source a tracklist entry plays (``radio_episode_track.source_id``).
+A recording has a *library source* when it has a source that is not a radio slice (a
+file, a link). Everything below is a SQL expression (correlated ``EXISTS``), computed in
+the query, never stored:
+
+- a release group is radio-only when a radio tracklist plays one of its recordings and
+  none of its recordings has a library source: an album an NTS import added from
+  MusicBrainz because the radio played a track of it (``ep.importers.nts``). A
+  release group whose tracks have no sources at all and that no tracklist plays (added
+  by hand) is not;
+- a recording is radio-only when it has no library source and is either in a tracklist
+  and on no release group (a loose radio track), or a track only of radio-only release
+  groups (played or not);
+- an artist is radio-only when it is credited on no release group and no recording
+  that is not radio-only, and on at least one of them.
+
+(The "plays one" and "at least one" conditions keep hand-made rows without sources from
+counting as radio-only.) Browse lists and ``/search`` hide radio-only rows unless
+``include_radio_only`` is set: ``GET /artists``, ``/artists/{id}/release-groups``,
+``/artists/{id}/appearances``, ``/artists/{id}/recordings`` and ``/search`` use
+``visible_artists``, ``visible_release_groups`` and ``visible_recordings``; reads
+say which rows are radio-only (``radio_only``) and the counts keep them apart.
 
 Playback (``ep.playback.playabilities``) prefers a library source to a radio slice.
-``GET /artists``, ``/artists/{id}/recordings`` and ``/search`` use ``visible_artists`` and
-``visible_recordings``. Cost of the filter (synthetic 70k artists, 560k recordings, 110k
-tracklist entries): ``/artists`` first page 3 ms (index on the browse order), but ~1 s at
-offset 40000 (each skipped artist is tested); ``/search`` adds up to ~1 s when a query
-hits tens of thousands of rows.
+Cost of the filter (synthetic 70k artists, 560k recordings, 110k tracklist entries,
+before release groups were radio-only): ``/artists`` first page 3 ms (index on the
+browse order), but ~1 s at offset 40000 (each skipped artist is tested); ``/search``
+adds up to ~1 s when a query hits tens of thousands of rows.
 """
 
 import uuid
@@ -22,7 +35,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from pydantic import MISSING
-from sqlalchemy import ColumnElement, and_, exists
+from sqlalchemy import ColumnElement, and_, exists, or_
 from sqlalchemy.orm import Mapped, aliased
 from sqlmodel import Session, col, select
 
@@ -48,41 +61,86 @@ from ep.repositories import InvalidUri, NotInRepository, confined_path, managed,
 from ep.settings import Settings
 
 
+def _library_source(
+    recording_id: Mapped[uuid.UUID] | ColumnElement[uuid.UUID],
+) -> ColumnElement[bool]:
+    """SQL: the recording has a source that is not a radio slice."""
+    source, radio_slice = aliased(Source), aliased(RadioEpisodeTrack)
+    return exists().where(
+        col(source.recording_id) == recording_id,
+        ~exists().where(col(radio_slice.source_id) == col(source.id)),
+    )
+
+
+def _in_radio(recording_id: Mapped[uuid.UUID] | ColumnElement[uuid.UUID]) -> ColumnElement[bool]:
+    """SQL: a radio tracklist entry plays the recording."""
+    entry = aliased(RadioEpisodeTrack)
+    return exists().where(col(entry.recording_id) == recording_id)
+
+
+def radio_only_release_group(
+    release_group_id: Mapped[uuid.UUID] | ColumnElement[uuid.UUID],
+) -> ColumnElement[bool]:
+    """SQL: the release group with this id (a column of the enclosing query) is
+    radio-only. (Aliases throughout: these expressions nest in each other and in queries
+    on the same tables, which must not correlate.)"""
+    played, sourced = aliased(Track), aliased(Track)
+    return and_(
+        exists().where(
+            col(played.release_group_id) == release_group_id, _in_radio(col(played.recording_id))
+        ),
+        ~exists().where(
+            col(sourced.release_group_id) == release_group_id,
+            _library_source(col(sourced.recording_id)),
+        ),
+    )
+
+
 def radio_only_recording(
     recording_id: Mapped[uuid.UUID] | ColumnElement[uuid.UUID],
 ) -> ColumnElement[bool]:
     """SQL: the recording with this id (a column of the enclosing query) is radio-only."""
-    radio_slice = aliased(RadioEpisodeTrack)
-    in_radio = exists().where(col(RadioEpisodeTrack.recording_id) == recording_id)
-    has_track = exists().where(col(Track.recording_id) == recording_id)
-    other_source = exists().where(
-        col(Source.recording_id) == recording_id,
-        ~exists().where(col(radio_slice.source_id) == col(Source.id)),
+    track, library_track = aliased(Track), aliased(Track)
+    has_track = exists().where(col(track.recording_id) == recording_id)
+    on_library_release_group = exists().where(
+        col(library_track.recording_id) == recording_id,
+        ~radio_only_release_group(col(library_track.release_group_id)),
     )
-    return and_(in_radio, ~has_track, ~other_source)
+    return and_(
+        or_(_in_radio(recording_id), has_track),
+        ~_library_source(recording_id),
+        ~on_library_release_group,
+    )
 
 
 def radio_only_artist(
     artist_id: Mapped[uuid.UUID] | ColumnElement[uuid.UUID],
 ) -> ColumnElement[bool]:
     """SQL: the artist with this id (a column of the enclosing query) is radio-only."""
+    credit_name = aliased(ArtistCreditName)
     credits = (
-        select(ArtistCreditName.artist_credit_id)
-        .where(col(ArtistCreditName.artist_id) == artist_id)
-        .correlate_except(ArtistCreditName)  # nested in EXISTS: correlate to the artist
+        select(credit_name.artist_credit_id)
+        .where(col(credit_name.artist_id) == artist_id)
+        .correlate_except(credit_name)  # nested in EXISTS: correlate to the artist
     )
-    recording = aliased(Recording)
-    has_release_group = exists().where(col(ReleaseGroup.artist_credit_id).in_(credits))
-    has_recording = exists().where(col(recording.artist_credit_id).in_(credits))
-    other_recording = exists().where(
-        col(recording.artist_credit_id).in_(credits), ~radio_only_recording(col(recording.id))
+    release_group, recording = aliased(ReleaseGroup), aliased(Recording)
+    credited_release_group = col(release_group.artist_credit_id).in_(credits)
+    credited_recording = col(recording.artist_credit_id).in_(credits)
+    return and_(
+        or_(exists().where(credited_release_group), exists().where(credited_recording)),
+        ~exists().where(credited_release_group, ~radio_only_release_group(col(release_group.id))),
+        ~exists().where(credited_recording, ~radio_only_recording(col(recording.id))),
     )
-    return and_(~has_release_group, has_recording, ~other_recording)
 
 
 def visible_recordings(include_radio_only: bool) -> ColumnElement[bool] | None:
     """A filter on ``Recording`` for browse lists (None: no filter)."""
     return None if include_radio_only else ~radio_only_recording(col(Recording.id))
+
+
+def visible_release_groups(include_radio_only: bool) -> ColumnElement[bool] | None:
+    """A filter on ``ReleaseGroup`` for browse lists (None: no filter)."""
+    return None if include_radio_only else ~radio_only_release_group(col(ReleaseGroup.id))
 
 
 def visible_artists(include_radio_only: bool) -> ColumnElement[bool] | None:

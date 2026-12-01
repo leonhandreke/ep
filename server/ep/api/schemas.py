@@ -191,14 +191,21 @@ class ArtistRead(Read):
 
 
 class ArtistCountsRead(BaseModel):
-    # Release groups the artist is credited on.
+    # Release groups the artist is credited on, radio-only ones (``ep.radio``) left out.
     release_groups: int
+    # Release groups the artist is credited on that are radio-only (albums an NTS import
+    # added because the radio played a track of them).
+    radio_only_release_groups: int
     # Recordings credited to the artist that are on no release group (loose tracks),
     # radio-only ones left out.
     loose_recordings: int
+    # Loose recordings that are radio-only (known only from radio tracklists).
+    radio_only_loose_recordings: int
     # Release groups not credited to the artist with a track whose recording is
-    # (featured appearances, "Appears on").
+    # (featured appearances, "Appears on"), radio-only ones left out.
     appearances: int
+    # Such release groups that are radio-only.
+    radio_only_appearances: int
     # Radio episodes that played something credited to the artist.
     radio_episodes: int
 
@@ -278,7 +285,17 @@ class PlayStateCountsRead(BaseModel):
     no_source: int
 
 
+class ArtistReleaseGroupRead(ReleaseGroupRead):
+    """A release group in an artist's lists (``/artists/{id}/release-groups``,
+    ``/appearances``)."""
+
+    # Known only from radio (``ep.radio``): hidden unless ``include_radio_only``.
+    radio_only: bool
+
+
 class ReleaseGroupDetail(ReleaseGroupRead):
+    # Known only from radio (``ep.radio``).
+    radio_only: bool
     track_count: int
     disc_count: int
     # Sum of the tracks' recording lengths (those known).
@@ -1315,7 +1332,9 @@ class LibraryCountsRead(BaseModel):
     # Artists shown by default, and those known only from radio (hidden by default).
     artists: int
     radio_only_artists: int
+    # Release groups that are not radio-only, and those that are (``ep.radio``).
     release_groups: int
+    radio_only_release_groups: int
     recordings: int
     tracks: int
     radio_shows: int
