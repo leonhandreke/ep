@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/AppIcon/icon_256x256@2x.png" width="200" alt="EP app icon: a record sliding out of its sleeve, a handwritten note card on top">
+  <img src="assets/AppIcon/icon_256x256@2x.png" width="250" alt="EP app icon: a record sliding out of its sleeve, a handwritten note card on top">
 </p>
 
 <h1 align="center">EP</h1>
