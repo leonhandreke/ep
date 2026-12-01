@@ -1,11 +1,6 @@
 import EPAPI
 import SwiftUI
 
-/// The three Library list columns, for focus and arrow-key movement between them.
-enum LibraryColumn: Hashable {
-    case artists, releaseGroups, tracks
-}
-
 /// The 14 pt play-state icon: its shape carries the state, colour only adds to it
 /// (radio excerpt in `--warn`, file missing in `--danger`).
 struct PlayStateIcon: View {

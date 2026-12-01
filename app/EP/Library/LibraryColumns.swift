@@ -1,6 +1,11 @@
 import EPAPI
 import SwiftUI
 
+/// The three Library list columns, for focus and arrow-key movement between them.
+enum LibraryColumn: Hashable {
+    case artists, releaseGroups, tracks
+}
+
 /// The Library's three columns. ← and → move the focus between them; moving right into
 /// a column with nothing selected selects its first row.
 struct LibraryColumns: View {

@@ -1,5 +1,29 @@
 import Foundation
 import Observation
+import SwiftUI
+
+/// The three views of the main window, switched in the toolbar.
+nonisolated enum AppSection: String, CaseIterable, Identifiable {
+    case library, radio, playlists
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .library: "Library"
+        case .radio: "Radio"
+        case .playlists: "Playlists"
+        }
+    }
+
+    var columns: ColumnSpec {
+        switch self {
+        case .library: .library
+        case .radio: .radio
+        case .playlists: .playlists
+        }
+    }
+}
 
 /// Where a main window is: the view it shows and where each view is. One entry of the
 /// window's navigation history.

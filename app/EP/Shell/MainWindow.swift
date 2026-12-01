@@ -1,36 +1,6 @@
 import EPAPI
 import SwiftUI
 
-/// The three views of the main window, switched in the toolbar.
-nonisolated enum AppSection: String, CaseIterable, Identifiable {
-    case library, radio, playlists
-
-    var id: Self { self }
-
-    var title: LocalizedStringKey {
-        switch self {
-        case .library: "Library"
-        case .radio: "Radio"
-        case .playlists: "Playlists"
-        }
-    }
-
-    var columns: ColumnSpec {
-        switch self {
-        case .library: .library
-        case .radio: .radio
-        case .playlists: .playlists
-        }
-    }
-}
-
-/// What a new main window opens to (⌥⌘-click). The token makes every request a new
-/// window, even for a target another window was opened to.
-nonisolated struct WindowTarget: Hashable, Codable, Sendable {
-    var target: OpenTarget
-    var token = UUID()
-}
-
 /// The main window: toolbar, the unreachable banner, three list columns, the
 /// divider, the detail panels and the player bar. Layout only: the window's state and
 /// actions are its `WindowModel`, which this view puts into the environment (and into the

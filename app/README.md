@@ -20,13 +20,16 @@ EP/                   the app target
                       (a sheet's) and ServerConnection.load (cancel the load before, run,
                       drop stale failures, report); allPages (every page of a paged list)
   Design/             Tokens.swift (all colours, fonts, sizes), ColumnGrid layout, RowAlignment,
-                      Format (display formatting several features share), RepositoryURI
-                      (an ep:// URI as its repository and decoded path)
+                      Format (display formatting several features share)
     Components/       what several features share: ColumnHeader, ColumnMessage, DelayedSkeleton,
                       ColumnList (ColumnContent: skeleton / failure / empty text / list by load
                       phase; columnList, columnRow: a list column's List and row setup),
                       RowForeground, ListSelection (shownSelection, softSelection), HoverRowStyle,
-                      SmallBorderedButtonStyle, FlowLayout, HairlineDivider
+                      SmallBorderedButtonStyle, FlowLayout, HairlineDivider, FloatingPopup
+                      (suggestion lists over the window)
+  Model/              value types every feature passes around: EntityRef (an entity's type and
+                      ID), OpenTarget (what a link opens; WindowTarget, what a new window opens
+                      to), RepositoryURI (an ep:// URI as its repository and decoded path)
   Settings/           AppSettings (UserDefaults + launch overrides), Settings window,
                       Repositories (/repositories: the server's, read-only, with Scan)
   Shell/              main window: WindowModel (per window: its stores, sheet, prompt, search
@@ -42,13 +45,13 @@ EP/                   the app target
   Details/            detail panels: EntityDetails (one entity's note, tags, backlinks, radio
                       appearances from GET /entity-details), the Note / Tags / Linked from
                       sections (stacked in the Library's and the Radio view's panels; Links: ServiceLinks), tag suggestions,
-                      FloatingPopup (suggestion lists over the window), OpenTarget
+                      EntitySummary (an entity as a mixed-type row shows it)
   NoteEditor/         the note editor: NoteLinks, NoteStyling, LinkQuery (pure, UTF-16
                       NSRange), NoteDocument (autosave, 409), LinkAutocomplete, NoteTextView
                       (TextKit 2) and its SwiftUI wrapper
   Radio/              RadioBrowser (per window: shows, episodes, tracklist, history,
-                      navigate(to:), re-pointing entries), the three columns, the tabbed
-                      panel, the re-point sheet
+                      navigate(to:), re-pointing entries), the three columns, the two
+                      detail panels, the re-point sheet
   Playlists/          PlaylistStore (one for the app: the playlists, their items, every change),
                       PlaylistBrowser (per window: the playlist shown), the two columns, the
                       "Add to Playlist" menu, the name prompt and the track panel's Playlists section
