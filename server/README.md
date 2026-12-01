@@ -119,8 +119,10 @@ uv run alembic revision --autogenerate -m "add catalogue"
   documents it, `tests/test_openapi.py` checks that every endpoint with `offset` does).
 - The OpenAPI document is committed as `openapi.json` (clients are generated from it):
   `uv run python -m ep.openapi` rewrites it, `--check` tells whether it is current, and
-  `tests/test_openapi.py` fails when it is stale. Operation IDs are the endpoint function
-  names (`list_artists`, ...): keep them unique. Request and response bodies are named
+  `tests/test_openapi.py` fails when it is stale. It is generated (about 14,000 lines, left
+  out of searches by the root `.ignore`): read a part of it with `jq`
+  (`jq '.paths["/playlists"]' openapi.json`) rather than the whole file. Operation IDs are
+  the endpoint function names (`list_artists`, ...): keep them unique. Request and response bodies are named
   schemas (no generated `Body_...`); uploads are the raw file
   (`PUT /covers/release-group/{id}` with `Content-Type: image/png`, ...).
 - `PATCH` bodies default every field to `pydantic.MISSING`: an omitted field is left

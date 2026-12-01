@@ -129,6 +129,13 @@ names).
   document or the generator's inputs (normalizer, configuration, Package.resolved)
   changed. Never edit
   the generated files.
+- Never read the generated files either (about 45,000 lines; the root `.ignore` keeps them
+  out of searches): an API schema `PlaylistRead` is `Components.Schemas.PlaylistRead`
+  (fields in camelCase, `type` as `_type`), an operation `list_playlists` is
+  `client.listPlaylists(...)` with `Operations.ListPlaylists.Input`/`Output`. What a schema
+  holds is in `server/ep/api/schemas.py`, or
+  `jq '.components.schemas.PlaylistRead' server/openapi.json`; an endpoint is in its
+  router (`server/ep/api/playlists.py`), or `jq '.paths["/playlists"]' server/openapi.json`.
 - swift-openapi-generator 1.x supports nullability only as `type: [X, "null"]` and leaves
   out every property or parameter written `anyOf: [X, {"type": "null"}]` (how the server
   writes nullable values, with a generation warning). The script therefore runs

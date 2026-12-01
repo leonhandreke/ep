@@ -1,0 +1,5 @@
+# Generated files, kept out of searches (ripgrep and tools built on it read this file;
+# `rg --no-ignore` searches them anyway). Look things up as app/README.md ("The API
+# client") says instead of reading them.
+app/Packages/EPAPI/Sources/EPAPI/Generated/
+server/openapi.json
