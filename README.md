@@ -1,5 +1,7 @@
 # EP
 
+<img src="assets/AppIcon/icon_256x256@2x.png" width="128" alt="EP app icon: a record sliding out of its sleeve, a handwritten note card on top">
+
 A music library manager with Obsidian-style notes and links: a FastAPI/Postgres server
 (`server/`) and a native macOS app (`app/`). Imports from folders, Bandcamp, YouTube and
 NTS radio episodes, matched against MusicBrainz; audio files are never modified.
