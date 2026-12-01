@@ -11,8 +11,9 @@ framework does the rest, identically for every kind:
   MBID is first looked up in MusicBrainz (``ep.importers.artist_lookup``, by a title
   it is credited on): found, it takes the MBID, so it matches the library by MBID (or
   a row without MBID by name, which gains it) and never a homonym with another MBID.
-  Lookups are cached for the run; a MusicBrainz error is logged and ends lookups for
-  the run, and the artists are matched by name. An issue offers its choices most
+  Lookups are cached for the run; an artist whose lookup fails is matched by name,
+  the others are still looked up, and a warning names them (a retry looks them up).
+  An issue offers its choices most
   likely first (``issue_choices``);
 - ``run_job``: the job state machine. A job with open (blocking) issues stops at
   ``needs_review``; answers (``record_answers``) re-run it from the start, each stage
@@ -20,7 +21,10 @@ framework does the rest, identically for every kind:
   applies. Issues about ``optional`` tracks (radio tracklist entries), failed downloads
   and unreadable files do not block: the job applies without what they concern and
   stays in ``needs_review`` until they are answered (re-running it then adds it;
-  everything else is reused);
+  everything else is reused). A run that a service held up (it failed with
+  ``MusicBrainzUnavailable``, left lookups out for it, ``JobContext.left_out``, or has
+  an open ``fetch_failed`` issue) is reported to ``retry_later``: the worker runs it
+  again later by itself (``ep.jobs.tasks``);
 - downloads (``_download``): cover URLs are fetched (``Importer.fetch_cover``) and
   each pending medium something needs (``Proposal.used_media``: a track not skipped, or
   the radio episode, even when no entry has a time on it) is downloaded into its own work

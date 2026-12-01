@@ -68,3 +68,17 @@ def enqueue_import(session: Session, job_id: uuid.UUID) -> bool:
     except AlreadyEnqueued:
         return False
     return True
+
+
+def schedule_retry(
+    session: Session, job_id: uuid.UUID, delay: float, auto_retry: int, stamp: str
+) -> None:
+    """Queue an automatic retry of the job ``delay`` seconds from now, in the session's
+    transaction (``ep.jobs.tasks.run_import`` with ``auto_retry`` and ``stamp``). No
+    queueing lock: it must not hold up a retry the user asks for meanwhile, and once
+    the job has changed (``stamp``) it does nothing."""
+    connection = session.connection().connection.driver_connection
+    deferrer = defer_app.configure_task(
+        RUN_IMPORT, queue=IMPORT_QUEUE, schedule_in={"seconds": delay}, connection=connection
+    )
+    deferrer.defer(job_id=str(job_id), auto_retry=auto_retry, stamp=stamp)

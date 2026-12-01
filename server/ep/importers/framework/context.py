@@ -23,7 +23,7 @@ from ep.importers.proposal import (
     Proposal,
 )
 from ep.metadata import web
-from ep.metadata.musicbrainz import MBArtist, MBRelease, MusicBrainz
+from ep.metadata.musicbrainz import MBArtist, MBRelease, MusicBrainz, MusicBrainzUnavailable
 from ep.models import (
     Artist,
     Base,
@@ -82,9 +82,11 @@ class JobContext:
         # MusicBrainz releases fetched in this run, by release MBID.
         self.mb_releases: dict[uuid.UUID, MBRelease] = {}
         # MusicBrainz artists looked up for incoming artists without MBID in this run,
-        # by normalised name (None: not found); no more lookups once one failed.
+        # by normalised name (None: not found, or the lookup failed).
         self.mb_artists: dict[str, MBArtist | None] = {}
-        self.mb_artist_lookups = True
+        # What this run left out because a service could not be asked for now
+        # (``MusicBrainzUnavailable``): the worker runs the job again later.
+        self.left_out: list[str] = []
         self.in_transaction = False
         # Undo actions for files written in the apply transaction (run if it fails).
         self.rollback_actions: list[Callable[[], None]] = []
@@ -167,6 +169,12 @@ class JobContext:
         """Whether an open issue about the incoming item ``key`` is raised: matching
         leaves the item (and what is in it) alone until it is answered."""
         return any(i.subject.key == key and i.answer is None for i in self.issues)
+
+    def unavailable(self, what: str, error: Exception) -> None:
+        """Note that ``what`` was left out because of ``error``, if it is a service that
+        could not be asked for now (``left_out``)."""
+        if isinstance(error, MusicBrainzUnavailable):
+            self.left_out.append(what)
 
     def mb_release(self, mbid: uuid.UUID) -> MBRelease:
         if mbid not in self.mb_releases:

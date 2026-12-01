@@ -39,8 +39,12 @@ from ep.importers.proposal import (
     Target,
 )
 from ep.jobs.queue import create_import, defer_app
-from ep.jobs.tasks import recover_interrupted_jobs
-from ep.metadata.musicbrainz import MBRelease, MusicBrainz, MusicBrainzError
+from ep.jobs.tasks import recover_interrupted_jobs, run_import_job
+from ep.metadata.musicbrainz import (
+    MBRelease,
+    MusicBrainz,
+    MusicBrainzUnavailable,
+)
 from ep.models import (
     Artist,
     ImportJob,
@@ -51,6 +55,7 @@ from ep.models import (
     Source,
     SourceKind,
 )
+from ep.models.base import utcnow
 from ep.settings import Settings
 from tests.helpers import make_artist
 from tests.imports import count, get_job, review, run_queued
@@ -556,6 +561,71 @@ def test_worker_start_with_queued_jobs_on_postgres(session: Session) -> None:
         assert recover_interrupted_jobs(session) == [lost.id]
 
 
+def test_job_held_up_by_musicbrainz_is_retried_later(
+    session: Session,
+    job: ImportJob,
+    fake: FakeImporter,
+    settings: Settings,
+    job_queue: InMemoryConnector,
+) -> None:
+    """A run that failed because MusicBrainz could not be asked is retried by the worker
+    by itself after ``AUTO_RETRY_DELAYS``, until it gets through or the delays run out;
+    one scheduled before the job changed does nothing."""
+    unavailable = ImportFailed("MusicBrainz search failed: busy")
+    unavailable.__cause__ = MusicBrainzUnavailable("MusicBrainz returned 503")
+    fake.fail = unavailable
+    importers: dict[ImportKind, Importer] = {ImportKind.youtube: fake}
+
+    def run(**retry: Any) -> JobState | None:
+        job_queue.jobs.clear()
+        return run_import_job(session, job.id, importers, MockMusicBrainz(), settings, **retry)
+
+    def scheduled() -> dict[str, Any]:
+        [entry] = job_queue.jobs.values()
+        delay = entry["scheduled_at"] - utcnow()
+        assert entry["queueing_lock"] is None
+        args = dict(entry["args"])
+        assert args.pop("job_id") == str(job.id)
+        return {"delay": round(delay.total_seconds() / 60), **args}
+
+    assert run() is JobState.failed
+    retry = scheduled()
+    assert (retry.pop("delay"), retry["auto_retry"]) == (15, 1)
+    assert "retrying automatically in 15 minutes" in job.log[-1]["message"]
+    assert run(**retry) is JobState.failed
+    assert any("retrying automatically (1 of 3)" in entry["message"] for entry in job.log)
+    retry = scheduled()
+    assert (retry.pop("delay"), retry["auto_retry"]) == (60, 2)
+
+    # The user changed the job meanwhile: the retry scheduled before does nothing.
+    stale = dict(retry)
+    job.error = "looked at"
+    session.commit()
+    assert run(**stale) is None
+    assert job.state is JobState.failed and fake.builds == 2
+
+    job.state = JobState.queued  # the user's retry: the delays start again
+    session.commit()
+    assert run() is JobState.failed
+    retry = scheduled()
+    del retry["delay"]
+    fake.fail = None
+    assert run(**retry) is JobState.done
+    assert job_queue.jobs == {}  # nothing held it up
+
+    fake.fail = ImportFailed("not a YouTube URL")  # not worth an automatic retry
+    job.state = JobState.queued
+    session.commit()
+    assert run() is JobState.failed
+    assert job_queue.jobs == {}
+    fake.fail = unavailable
+    job.state = JobState.queued
+    session.commit()
+    assert run(auto_retry=3, stamp=None) is JobState.failed  # the last one
+    assert job_queue.jobs == {}
+    assert "not retried automatically any more" in job.log[-1]["message"]
+
+
 # Incoming artists without MBID: MusicBrainz first, then strict names
 
 
@@ -570,7 +640,7 @@ class ArtistSearchMusicBrainz(MockMusicBrainz):
     def search_releases(self, query: str, limit: int = 25) -> list[MBRelease]:
         self.searches += 1
         if self.fail:
-            raise MusicBrainzError("MusicBrainz request failed: timed out")
+            raise MusicBrainzUnavailable("MusicBrainz request failed: timed out")
         nina = {"id": str(NINA), "name": "Nina Simone", "sort-name": "Simone, Nina"}
         hit = {
             "id": str(uuid.uuid4()),
@@ -623,6 +693,27 @@ def test_musicbrainz_errors_fall_back_to_names(
     [issue] = read["proposal"]["issues"]
     assert issue["kind"] == "uncertain_artist"
     assert any("artist lookup failed" in entry["message"] for entry in read["log"])
+
+
+def test_lookups_left_out_are_retried_later(
+    client: TestClient,
+    session: Session,
+    job: ImportJob,
+    fake: FakeImporter,
+    settings: Settings,
+    job_queue: InMemoryConnector,
+) -> None:
+    """A run that went through without some MusicBrainz lookups (here the artist's) is
+    retried later as well, to do them."""
+    job_queue.jobs.clear()
+    mb = ArtistSearchMusicBrainz(fail=True)
+    importers: dict[ImportKind, Importer] = {ImportKind.youtube: fake}
+    assert run_import_job(session, job.id, importers, mb, settings) is JobState.done
+    [entry] = job_queue.jobs.values()
+    assert entry["args"]["auto_retry"] == 1
+    messages = [entry["message"] for entry in get_job(client, str(job.id))["log"]]
+    assert "artist lookup failed for 1 artist(s), matched by name: 'Nina Simone'" in messages[-3]
+    assert messages[-1].startswith("1 MusicBrainz lookup(s) left out")
 
 
 def test_close_name_offers_new_first(

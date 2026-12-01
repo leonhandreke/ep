@@ -121,12 +121,13 @@ def _used_artist_keys(ctx: JobContext, proposal: Proposal) -> dict[str, bool]:
 def _match_artists(ctx: JobContext, proposal: Proposal) -> None:
     used = _used_artist_keys(ctx, proposal)
     ctx.job.progress_total = ctx.job.progress_done + len(proposal.artists)
+    failed: list[str] = []  # artists whose MusicBrainz lookup failed
     for artist in proposal.artists:
         if artist.key not in used:
             artist.target = SKIP
         elif artist.target.kind is TargetKind.undecided:
             if artist.mbid is None:
-                _identify_artist(ctx, proposal, artist)
+                _identify_artist(ctx, proposal, artist, failed)
             elif artist.key == mb_artist_key(artist.mbid):
                 _name_mb_artist(ctx, artist)
             label = artist.name + (f" ({artist.disambiguation})" if artist.disambiguation else "")
@@ -141,6 +142,12 @@ def _match_artists(ctx: JobContext, proposal: Proposal) -> None:
                 blocking=not used[artist.key],
             )
         ctx.advance()
+    if failed:
+        ctx.log(
+            f"MusicBrainz artist lookup failed for {len(failed)} artist(s), matched by name: "
+            f"{', '.join(repr(name) for name in failed)}; a retry of the job looks them up",
+            LogLevel.warning,
+        )
 
 
 def _name_mb_artist(ctx: JobContext, artist: IncomingArtist) -> None:
@@ -154,6 +161,7 @@ def _name_mb_artist(ctx: JobContext, artist: IncomingArtist) -> None:
         aliases = ctx.musicbrainz.get_artist(artist.mbid).aliases
     except (MusicBrainzError, ValidationError) as e:
         ctx.log(f"aliases of artist {artist.name!r} not read, name kept: {e}", LogLevel.warning)
+        ctx.unavailable(f"the aliases of artist {artist.name!r}", e)
         return
     mb_artist = MBArtist(
         id=artist.mbid, name=artist.name, sort_name=artist.sort_name or "", aliases=aliases
@@ -170,13 +178,16 @@ def _name_mb_artist(ctx: JobContext, artist: IncomingArtist) -> None:
     )
 
 
-def _identify_artist(ctx: JobContext, proposal: Proposal, artist: IncomingArtist) -> None:
+def _identify_artist(
+    ctx: JobContext, proposal: Proposal, artist: IncomingArtist, failed: list[str]
+) -> None:
     """Give an incoming artist without MBID the MBID of its MusicBrainz artist, if
     ``find_mb_artist`` is sure, with the titles it is credited on as context; it also
     takes MusicBrainz's sort name, disambiguation and type where it has none, and
-    keeps its name."""
+    keeps its name. A failed lookup is logged (the first) and added to ``failed``; the
+    artist is matched by name, and the other artists are still looked up."""
     key = normalize_artist(artist.name)
-    if not key or not ctx.mb_artist_lookups:
+    if not key:
         return
     if key not in ctx.mb_artists:
 
@@ -191,11 +202,14 @@ def _identify_artist(ctx: JobContext, proposal: Proposal, artist: IncomingArtist
                 recording_titles=[t.title for t in proposal.all_tracks() if credits(t)],
             )
         except (MusicBrainzError, ValidationError) as e:
-            ctx.mb_artist_lookups = False
-            ctx.log(
-                f"MusicBrainz artist lookup failed, matching artists by name: {e}",
-                LogLevel.warning,
-            )
+            if not failed:
+                ctx.log(
+                    f"MusicBrainz artist lookup failed, matching {artist.name!r} by name: {e}",
+                    LogLevel.warning,
+                )
+            failed.append(artist.name)
+            ctx.mb_artists[key] = None
+            ctx.unavailable(f"the MusicBrainz artist of {artist.name!r}", e)
             return
     found = ctx.mb_artists[key]
     if found is None:

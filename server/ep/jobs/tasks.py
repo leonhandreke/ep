@@ -5,22 +5,32 @@ the worker runs one job at a time, and the process-wide rate limiter
 (``ep.metadata.musicbrainz.LIMITER``) keeps it at one request per second. Jobs retry
 MusicBrainz patiently (``PATIENT``: a busy spell of minutes), the API's endpoints
 briefly (``INTERACTIVE``).
+
+A run that a service held up (MusicBrainz busy or down for longer than the client's
+retries ride out, a page that could not be fetched: ``run_job``'s ``retry_later``) is
+retried by the worker by itself, after ``AUTO_RETRY_DELAYS`` (15 minutes, 1 hour, 4
+hours), each logged in the job; after the last one the job waits for the user as
+before. An automatic retry does nothing if the job changed since it was scheduled (the
+user retried, reviewed or dismissed it: their run counts from the first delay again).
 """
 
 import uuid
+from datetime import datetime
 
 from sqlmodel import Session, col, select
 
 from ep.db import get_engine
 from ep.importers.bandcamp import BandcampImporter
 from ep.importers.folder import FolderImporter
-from ep.importers.framework import Importer, requeue, run_job
+from ep.importers.framework import RETRYABLE, Importer, requeue, run_job
 from ep.importers.nts import NtsImporter
+from ep.importers.proposal import LogEntry, LogLevel
 from ep.importers.youtube import YouTubeImporter
-from ep.jobs.queue import IMPORT_QUEUE, RUN_IMPORT, app, enqueue_import
+from ep.jobs.queue import IMPORT_QUEUE, RUN_IMPORT, app, enqueue_import, schedule_retry
 from ep.metadata.musicbrainz import PATIENT, MusicBrainz
 from ep.models import ImportJob, ImportKind, JobState
-from ep.settings import get_settings
+from ep.models.base import utcnow
+from ep.settings import Settings, get_settings
 
 IMPORTERS: dict[ImportKind, Importer] = {
     ImportKind.folder: FolderImporter(),
@@ -30,10 +40,62 @@ IMPORTERS: dict[ImportKind, Importer] = {
 }
 
 
+# Seconds before each automatic retry of a run a service held up.
+AUTO_RETRY_DELAYS = (15 * 60, 60 * 60, 4 * 60 * 60)
+
+
 @app.task(name=RUN_IMPORT, queue=IMPORT_QUEUE)
-def run_import(job_id: str) -> None:
+def run_import(job_id: str, auto_retry: int = 0, stamp: str | None = None) -> None:
     with Session(get_engine()) as session, MusicBrainz(retry=PATIENT) as musicbrainz:
-        run_job(session, uuid.UUID(job_id), IMPORTERS, musicbrainz, get_settings())
+        run_import_job(
+            session, uuid.UUID(job_id), IMPORTERS, musicbrainz, get_settings(), auto_retry, stamp
+        )
+
+
+def run_import_job(
+    session: Session,
+    job_id: uuid.UUID,
+    importers: dict[ImportKind, Importer],
+    musicbrainz: MusicBrainz,
+    settings: Settings,
+    auto_retry: int = 0,
+    stamp: str | None = None,
+) -> JobState | None:
+    """Run a queued job (``run_job``) and schedule its next automatic retry if a
+    service held it up. Automatic retry number ``auto_retry`` (``stamp``: the job's
+    ``updated_at`` when it was scheduled) first queues the job again, unless the job
+    changed since or cannot be retried (then it does nothing and returns None)."""
+    if stamp is not None:
+        job = session.get(ImportJob, job_id, with_for_update=True)
+        if (
+            job is None
+            or job.state not in RETRYABLE
+            or job.updated_at != datetime.fromisoformat(stamp)
+        ):
+            session.rollback()
+            return None
+        _log(job, f"retrying automatically ({auto_retry} of {len(AUTO_RETRY_DELAYS)})")
+        requeue(job)
+        session.commit()
+
+    def retry_later(reason: str) -> None:
+        job = session.get_one(ImportJob, job_id)
+        if auto_retry >= len(AUTO_RETRY_DELAYS):
+            _log(job, f"{reason}; not retried automatically any more", LogLevel.warning)
+            session.commit()
+            return
+        delay = AUTO_RETRY_DELAYS[auto_retry]
+        _log(job, f"{reason}; retrying automatically in {delay // 60} minutes")
+        session.commit()
+        schedule_retry(session, job_id, delay, auto_retry + 1, job.updated_at.isoformat())
+        session.commit()
+
+    return run_job(session, job_id, importers, musicbrainz, settings, retry_later)
+
+
+def _log(job: ImportJob, message: str, level: LogLevel = LogLevel.info) -> None:
+    entry = LogEntry(at=utcnow(), level=level, message=message)
+    job.log = [*job.log, entry.model_dump(mode="json")]
 
 
 def recover_interrupted_jobs(session: Session) -> list[uuid.UUID]:

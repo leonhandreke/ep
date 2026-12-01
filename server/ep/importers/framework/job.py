@@ -4,6 +4,7 @@ download and apply to its final state.
 
 import traceback
 import uuid
+from collections.abc import Callable
 
 from sqlalchemy import update
 from sqlmodel import Session, col
@@ -14,7 +15,7 @@ from ep.importers.framework.downloads import _download
 from ep.importers.framework.match import match_proposal
 from ep.importers.framework.paths import discard_work
 from ep.importers.proposal import IssueKind, LogEntry, LogLevel, Proposal
-from ep.metadata.musicbrainz import MusicBrainz
+from ep.metadata.musicbrainz import MusicBrainz, MusicBrainzUnavailable
 from ep.models import ImportJob, ImportKind, JobStage, JobState
 from ep.models.base import utcnow
 from ep.settings import Settings
@@ -50,13 +51,19 @@ def run_job(
     importers: dict[ImportKind, Importer],
     musicbrainz: MusicBrainz,
     settings: Settings,
+    retry_later: Callable[[str], None] | None = None,
 ) -> JobState | None:
     """Run a queued job to ``needs_review``, ``done`` or ``failed``; returns the new state
-    (None if the job was not queued)."""
+    (None if the job was not queued).
+
+    ``retry_later`` is called, after the job's last commit, with the reason when a
+    service that could not be asked for now held the run up (``unavailable_reason``):
+    the caller may run the job again later (``ep.jobs.tasks``)."""
     job = claim(session, job_id)
     if job is None:
         return None
     ctx = JobContext(session, job, musicbrainz, settings)
+    error: Exception | None = None
     try:
         ctx.load_answers()
         ctx.log("started" if not ctx.answers else f"started with {len(ctx.answers)} answer(s)")
@@ -89,12 +96,41 @@ def run_job(
         session.commit()
         discard_work(settings.library_dir, job_id)
     except Exception as e:  # the job fails; it stays in the inbox for a retry
+        error = e
         _fail(ctx, job_id, e)
     else:
         # Failed downloads keep their partial files for the retry.
         if not any(i.kind is IssueKind.download_failed for i in proposal.open_issues()):
             discard_work(settings.library_dir, job_id)
-    return session.get_one(ImportJob, job_id).state
+    job = session.get_one(ImportJob, job_id)
+    if retry_later is not None and (reason := unavailable_reason(ctx, job, error)):
+        retry_later(reason)
+    return job.state
+
+
+def unavailable_reason(ctx: JobContext, job: ImportJob, error: Exception | None) -> str | None:
+    """Why the run is worth repeating later by itself, if it is: it failed because
+    MusicBrainz could not be asked for now (``MusicBrainzUnavailable``), it left
+    something out for that reason (``JobContext.left_out``), or something could not be
+    fetched (an open ``fetch_failed`` issue: the network, a server error, a bot check).
+    None otherwise, and for a job that did not end ``failed``, ``needs_review`` or
+    ``done`` (cancelled)."""
+    if job.state not in (JobState.failed, JobState.needs_review, JobState.done):
+        return None
+    if job.state is JobState.failed:
+        cause: BaseException | None = error
+        while cause is not None:
+            if isinstance(cause, MusicBrainzUnavailable):
+                return f"failed: {cause}"
+            cause = cause.__cause__
+        return None
+    if ctx.left_out:
+        return f"{len(ctx.left_out)} MusicBrainz lookup(s) left out ({ctx.left_out[0]}, ...)"
+    proposal = Proposal.model_validate(job.proposal) if job.proposal is not None else None
+    for issue in proposal.open_issues() if proposal is not None else []:
+        if issue.kind is IssueKind.fetch_failed:
+            return f"{issue.subject.label} could not be fetched"
+    return None
 
 
 def _stop_for_review(ctx: JobContext, proposal: Proposal) -> bool:

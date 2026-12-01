@@ -13,7 +13,7 @@ from ep.importers.framework import Importer
 from ep.importers.musicbrainz import import_release
 from ep.importers.nts import NtsImporter
 from ep.importers.radio_albums import pick_release
-from ep.metadata.musicbrainz import MBRelease
+from ep.metadata.musicbrainz import PATIENT, MBRelease
 from ep.models import (
     Artist,
     EntityType,
@@ -432,11 +432,18 @@ def test_pick_release() -> None:
 
 
 class _DownMusicBrainz(MockMusicBrainz):
-    """MusicBrainz answering every request with a server error."""
+    """MusicBrainz answering every request with 503 "busy" (``down``), else as the
+    fixtures."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.down = True
 
     def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        if not self.down:
+            return super()._handle(request)
         self.requests.append(request)
-        return httpx2.Response(500, content=b"down")
+        return httpx2.Response(503, json={"error": "The MusicBrainz web server is busy."})
 
 
 def test_episode_imports_without_albums_when_musicbrainz_fails(
@@ -446,18 +453,76 @@ def test_episode_imports_without_albums_when_musicbrainz_fails(
     settings: Settings,
     ytdlp: FakeYtDlp,
     library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
 ) -> None:
+    """MusicBrainz down: every entry is still looked up (once each, once the client's
+    retries ran out), the episode imports without albums, and a non-blocking issue
+    says so; a retry once MusicBrainz is back adds the albums."""
+    data = _episode_data()
+    entry = data["embeds"]["tracklist"]["results"][2]
+    entry.update(artist="Floating Points", title="Movement 1", musicbrainz_track_id=MOVEMENT_1)
+    entry.pop("isrc_id", None)
+    _serve(responses, data)
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
+    }
     musicbrainz = _DownMusicBrainz()
-    importers: dict[ImportKind, Importer] = {ImportKind.nts: NtsImporter(ytdlp, nts_transport())}
     job = start(client)
     run_queued(session, job_queue, settings, musicbrainz, importers)
     job = get_job(client, job["id"])
-    assert job["state"] == "needs_review"  # the Limbo entry, as without MusicBrainz
+    assert job["state"] == "needs_review"
     assert count(session, RadioEpisodeTrack) == ENTRIES
     assert count(session, ReleaseGroup) == 1  # the library's
-    lookups = [r for r in musicbrainz.requests if r.url.path.startswith("/ws/2/release")]
-    assert len(lookups) <= 1  # stopped after the first failure
-    assert any("importing without albums" in entry["message"] for entry in job["log"])
+    # Every entry was tried (the library's Evangeline is on its album already): the
+    # first request rode out the client's retries, then each was sent once.
+    looked_up = ENTRIES - 1
+    assert len(musicbrainz.limiter.pauses) == PATIENT.max_retries or (
+        sum(musicbrainz.limiter.pauses) > PATIENT.max_wait / 2
+    )
+    assert any(
+        f"album lookup failed for {looked_up} of {ENTRIES} entries" in entry["message"]
+        for entry in job["log"]
+    )
+    [issue] = [i for i in job["proposal"]["issues"] if i["kind"] == "fetch_failed"]
+    assert (issue["blocking"], issue["choices"]) == (False, ["retry", "skip"])
+    assert issue["subject"] == {
+        "type": "radio_episode",
+        "key": NTS_EPISODE,
+        "label": "MusicBrainz albums",
+    }
+
+    musicbrainz.down = False
+    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    run_queued(session, job_queue, settings, musicbrainz, importers)
+    job = get_job(client, job["id"])
+    assert not [i for i in job["proposal"]["issues"] if i["kind"] == "fetch_failed"]
+    session.expire_all()
+    [track] = session.exec(
+        select(Track).where(Track.recording_id == episode_tracks(session)[3].recording_id)
+    ).all()
+    assert track.release_group.mbid == uuid.UUID(PROMISES_RELEASE_GROUP)
+
+
+def test_album_lookups_left_out_can_be_skipped(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+) -> None:
+    importers: dict[ImportKind, Importer] = {ImportKind.nts: NtsImporter(ytdlp, nts_transport())}
+    job = start(client)
+    run_queued(session, job_queue, settings, _DownMusicBrainz(), importers)
+    [issue] = [
+        i for i in get_job(client, job["id"])["proposal"]["issues"] if i["kind"] == "fetch_failed"
+    ]
+    review(client, job["id"], {"issue_id": issue["id"], "choice": "skip"})
+    run_queued(session, job_queue, settings, _DownMusicBrainz(), importers)
+    [issue] = [
+        i for i in get_job(client, job["id"])["proposal"]["issues"] if i["kind"] == "fetch_failed"
+    ]
+    assert issue["answer"]["choice"] == "skip"
 
 
 class _NoReleasesMusicBrainz(MockMusicBrainz):

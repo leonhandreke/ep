@@ -27,9 +27,13 @@ MusicBrainz release keeps that release: only it is used, if the recording is on 
 
 Entries are not looked up when their recording is on a release group in the library
 already (by an earlier import's match, the MBID or the ISRC). An entry whose found
-recording is a track of the release twice takes the first. A MusicBrainz request that
-fails stops the lookups for the rest of the job (logged); the episode imports
-without albums.
+recording is a track of the release twice takes the first. An entry whose lookup fails
+(after the MusicBrainz client's retries) is left without an album, and the others are
+still looked up (once MusicBrainz is down, the client tries each request once). The
+episode imports with the albums found; a warning says how many entries were not looked
+up, and a non-blocking ``fetch_failed`` issue about the episode keeps the job in the
+inbox: a retry looks them up again (the worker also retries it later by itself,
+``ep.jobs.tasks``), ``skip`` leaves them without albums.
 
 ``add_albums`` leaves out entries without a recording (waiting for review) and
 recordings on a release group by then (matching found them there: a library recording
@@ -57,13 +61,19 @@ from ep.importers.framework import Applied, Importer, JobContext
 from ep.importers.framework.downloads import fetch_incoming_image
 from ep.importers.musicbrainz import RecordingConflict, ReleaseConflict, import_release
 from ep.importers.proposal import (
+    Choice,
     ExistingTarget,
     IncomingImage,
     IncomingRadioAlbum,
     IncomingRadioEpisodeTrack,
     IncomingTrack,
+    Issue,
+    IssueKind,
     LogLevel,
     Proposal,
+    Subject,
+    SubjectType,
+    issue_id,
 )
 from ep.matching.match import AUTO_MATCH_SCORE, DURATION_TOLERANCE_MS, numbers, text_score
 from ep.matching.normalize import normalize_artist, normalize_title
@@ -102,19 +112,16 @@ def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None
     tracks = {track.key: track for track in proposal.loose_tracks}
     finder = _Finder(ctx)
     found = 0
+    failed: list[tuple[IncomingRadioEpisodeTrack, Exception]] = []
     for entry in proposal.radio.entries:
         entry.album = None
         track = tracks[entry.track_key]
-        if finder.failed or _in_library_album(ctx, track):
+        if _in_library_album(ctx, track):
             continue
         try:
             album = finder.album(entry, track)
         except (MusicBrainzError, ValidationError) as e:
-            finder.failed = True
-            ctx.log(
-                f"MusicBrainz album lookup failed, importing without albums: {e}",
-                LogLevel.warning,
-            )
+            failed.append((entry, e))
             continue
         if album is None:
             continue
@@ -139,6 +146,8 @@ def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None
             entry.album.cover = cover
     if found:
         ctx.log(f"albums from MusicBrainz: {found} of {len(proposal.radio.entries)} entries")
+    if failed:
+        _lookups_failed(ctx, proposal, failed)
 
 
 def add_albums(
@@ -197,12 +206,43 @@ def add_albums(
     return added
 
 
+def _lookups_failed(
+    ctx: JobContext,
+    proposal: Proposal,
+    failed: list[tuple[IncomingRadioEpisodeTrack, Exception]],
+) -> None:
+    """Tell of the entries whose album lookup failed: a warning, and a non-blocking
+    ``fetch_failed`` issue about the episode (retry, or skip: no albums for them)."""
+    assert proposal.radio is not None
+    error = failed[0][1]
+    positions = ", ".join(str(entry.position) for entry, _ in failed)
+    what = f"{len(failed)} of {len(proposal.radio.entries)} entries"
+    ctx.log(
+        f"MusicBrainz album lookup failed for {what} (not looked up: {positions}): {error}",
+        LogLevel.warning,
+    )
+    url = proposal.radio.episode.url
+    issue = Issue(
+        id=issue_id(IssueKind.fetch_failed, f"musicbrainz-albums|{url}"),
+        kind=IssueKind.fetch_failed,
+        message=(
+            f"MusicBrainz could not be asked for the albums of {what} ({error}). The "
+            "episode is imported without them: retry to look them up, or skip them."
+        ),
+        subject=Subject(type=SubjectType.radio_episode, key=url, label="MusicBrainz albums"),
+        choices=[Choice.retry, Choice.skip],
+        blocking=False,
+    )
+    if ctx.raise_issue(issue) is None:  # not skipped: worth looking up again later
+        for _, e in failed:
+            ctx.unavailable("the MusicBrainz album of a radio entry", e)
+
+
 class _Finder:
     """MusicBrainz lookups for ``find_albums``, remembered for the job."""
 
     def __init__(self, ctx: JobContext) -> None:
         self.ctx = ctx
-        self.failed = False
         self.releases: dict[uuid.UUID, list[MBRelease]] = {}
         self.library_releases = _library_releases(ctx)
 
