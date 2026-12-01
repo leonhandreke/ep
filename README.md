@@ -1,6 +1,8 @@
-# EP
+<p align="center">
+  <img src="assets/AppIcon/icon_256x256@2x.png" width="200" alt="EP app icon: a record sliding out of its sleeve, a handwritten note card on top">
+</p>
 
-<img src="assets/AppIcon/icon_256x256@2x.png" width="128" alt="EP app icon: a record sliding out of its sleeve, a handwritten note card on top">
+<h1 align="center">EP</h1>
 
 A music library manager with Obsidian-style notes and links: a FastAPI/Postgres server
 (`server/`) and a native macOS app (`app/`). Imports from folders, Bandcamp, YouTube and
