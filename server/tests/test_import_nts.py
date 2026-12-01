@@ -1,5 +1,6 @@
 """NTS import end to end: the saved API responses, fake downloads and radio rows."""
 
+import json
 import uuid
 from typing import Any
 
@@ -9,6 +10,7 @@ from procrastinate.testing import InMemoryConnector
 from sqlmodel import Session, select
 
 from ep.importers.framework import Importer
+from ep.importers.musicbrainz import import_release
 from ep.importers.nts import NtsImporter
 from ep.importers.radio_albums import pick_release
 from ep.metadata.musicbrainz import MBRelease
@@ -482,6 +484,8 @@ def test_reimport_adds_albums_to_entries_imported_before(
     entry.update(artist="Floating Points", title="Movement 1", musicbrainz_track_id=MOVEMENT_1)
     entry.pop("isrc_id", None)
     _serve(responses, data)
+    cover_url = f"https://coverartarchive.org/release/{PROMISES_RELEASE}/front-1200"
+    responses[cover_url] = httpx2.Response(200, content=png_bytes())
     importers: dict[ImportKind, Importer] = {
         ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
     }
@@ -499,4 +503,77 @@ def test_reimport_adds_albums_to_entries_imported_before(
     assert episode_tracks(session)[3].recording_id == recording_id
     [track] = session.exec(select(Track).where(Track.recording_id == recording_id)).all()
     assert track.release_group.mbid == uuid.UUID(PROMISES_RELEASE_GROUP)
+    assert track.release_group.cover_uri is not None
     assert count(session, ReleaseGroup) == 2
+
+
+class _SearchFindsMovement1(MockMusicBrainz):
+    """MusicBrainz whose recording search's best hit is "Movement 1" of "Promises"."""
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        response = super()._handle(request)
+        query = request.url.params.get("query", "").lower()
+        if request.url.path == "/ws/2/recording" and "movement" in query:
+            hits = json.loads(response.content)
+            hits["recordings"][0]["id"] = MOVEMENT_1
+            return httpx2.Response(200, content=json.dumps(hits).encode())
+        return response
+
+
+def test_album_in_the_library_without_cover_gets_it(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """The album of an entry found by search is in the library already, without a
+    cover (imported as metadata only, or by an earlier import that could not fetch
+    it): the entry's recording is its track already, and the album gets the cover
+    the import fetched."""
+    musicbrainz = _SearchFindsMovement1()
+    promises = import_release(session, musicbrainz.get_release(uuid.UUID(PROMISES_RELEASE)))
+    data = _episode_data()
+    entry = data["embeds"]["tracklist"]["results"][2]
+    entry.update(artist="Floating Points", title="Movement 1", musicbrainz_track_id=None)
+    entry.pop("isrc_id", None)
+    _serve(responses, data)
+    cover_url = f"https://coverartarchive.org/release/{PROMISES_RELEASE}/front-1200"
+    responses[cover_url] = httpx2.Response(200, content=png_bytes())
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
+    }
+    start(client)
+    run_queued(session, job_queue, settings, musicbrainz, importers)
+    session.expire_all()
+    movement = session.get_one(Recording, episode_tracks(session)[3].recording_id)
+    assert movement.mbid == uuid.UUID(MOVEMENT_1)
+    assert [track.release_group_id for track in movement.tracks] == [promises.id]
+    assert promises.cover_uri is not None
+    assert count(session, ReleaseGroup) == 2
+
+
+def test_album_cover_not_fetched_is_a_warning(
+    client: TestClient,
+    session: Session,
+    run_nts: Any,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    data = _episode_data()
+    entry = data["embeds"]["tracklist"]["results"][2]
+    entry.update(artist="Floating Points", title="Movement 1", musicbrainz_track_id=MOVEMENT_1)
+    entry.pop("isrc_id", None)
+    _serve(responses, data)
+    cover_url = f"https://coverartarchive.org/release/{PROMISES_RELEASE}/front-1200"
+    responses[cover_url] = httpx2.Response(503, content=b"busy")
+    job = start(client)
+    run_nts()
+    [promises] = session.exec(
+        select(ReleaseGroup).where(ReleaseGroup.mbid == uuid.UUID(PROMISES_RELEASE_GROUP))
+    ).all()
+    assert promises.cover_uri is None
+    warnings = [e["message"] for e in get_job(client, job["id"])["log"] if e["level"] == "warning"]
+    assert "cover of 'Promises' not used: it could not be fetched" in warnings

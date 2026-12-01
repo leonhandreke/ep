@@ -32,11 +32,15 @@ fails stops the lookups for the rest of the job (logged); the episode imports
 without albums.
 
 ``add_albums`` leaves out entries without a recording (waiting for review) and
-recordings on a release group by then; a release that conflicts with the library
+recordings on a release group by then (matching found them there: a library recording
+without the MBID or ISRC the lookup found); a release that conflicts with the library
 (``ReleaseConflict``, ``RecordingConflict``: e.g. the recording is in the library
 twice) is logged and left out, the rest of the import applies. Covers come from the
-Cover Art Archive (fetched while building, like the show's image); a release group
-with a cover keeps it.
+Cover Art Archive (fetched while building, like the show's image): a release group
+added gets its cover, and so does one in the library already that the recording is a
+track of when it is the album found (imported as metadata only, or by an import that
+could not fetch its cover); a release group with a cover keeps it. A cover that cannot
+be used is a warning.
 """
 
 import re
@@ -44,7 +48,7 @@ import uuid
 from collections.abc import Iterable, Sequence
 
 from pydantic import ValidationError
-from sqlalchemy import exists
+from sqlalchemy import exists, or_
 from sqlmodel import col, select
 
 from ep import covers
@@ -144,10 +148,23 @@ def add_albums(
     session = ctx.session
     releases: dict[uuid.UUID, dict[uuid.UUID, Recording]] = {}
     cover_of: dict[uuid.UUID, IncomingImage | None] = {}
+    # Releases in the library already, as the release group the entry's recording is on.
+    in_library: dict[uuid.UUID, ReleaseGroup] = {}
     for entry in entries:
         album = entry.album
         recording = applied.recordings.get(entry.track_key)
-        if album is None or recording is None or _on_release_group(ctx, recording.id):
+        if album is None or recording is None:
+            continue
+        if _on_release_group(ctx, recording.id):
+            release_group = _album_of(ctx, recording.id, album.release_mbid)
+            if release_group is not None:
+                in_library[album.release_mbid] = release_group
+                cover_of[album.release_mbid] = album.cover
+            else:
+                ctx.log(
+                    f"{entry.position}. {entry.title_text}: {album.label} not added, the "
+                    "recording is on another release group"
+                )
             continue
         tracks = releases.setdefault(album.release_mbid, {})
         if tracks.setdefault(album.mb_track_id, recording) is not recording:
@@ -171,6 +188,11 @@ def add_albums(
             continue
         added += 1
         _cover(ctx, release_group, cover_of.get(release_mbid))
+    # An album in the library already (imported without its cover, or by an import
+    # that could not fetch it) gets the cover now.
+    for release_mbid, release_group in in_library.items():
+        if release_mbid not in releases:
+            _cover(ctx, release_group, cover_of.get(release_mbid))
     return added
 
 
@@ -362,9 +384,31 @@ def _on_release_group(ctx: JobContext, recording_id: uuid.UUID) -> bool:
     return ctx.session.exec(on_album).first() is not None
 
 
+def _album_of(
+    ctx: JobContext, recording_id: uuid.UUID, release_mbid: uuid.UUID
+) -> ReleaseGroup | None:
+    """The release group of the release (or of its MusicBrainz release group) that the
+    recording is a track of, if any."""
+    group = ctx.mb_release(release_mbid).release_group
+    same = col(ReleaseGroup.release_mbid) == release_mbid
+    if group is not None:
+        same = or_(same, col(ReleaseGroup.mbid) == group.id)
+    return ctx.session.exec(
+        select(ReleaseGroup)
+        .join(Track, col(Track.release_group_id) == col(ReleaseGroup.id))
+        .where(col(Track.recording_id) == recording_id, same)
+    ).first()
+
+
 def _cover(ctx: JobContext, release_group: ReleaseGroup, image: IncomingImage | None) -> None:
-    """The release's Cover Art Archive cover, for a release group without one."""
-    if release_group.cover_uri or image is None or image.path is None:
+    """The release's Cover Art Archive cover, for a release group without one; a
+    warning if it has none and the cover cannot be used."""
+    if release_group.cover_uri or image is None:
+        return
+    if image.path is None:
+        ctx.log(
+            f"cover of {release_group.title!r} not used: it could not be fetched", LogLevel.warning
+        )
         return
     try:
         data = ctx.local_path(image.path).read_bytes()
