@@ -35,7 +35,7 @@ from pathlib import Path
 
 import httpx2
 
-from ep.metadata.musicbrainz import MusicBrainz, RateLimiter
+from ep.metadata.musicbrainz import PATIENT, MusicBrainz, RateLimiter
 
 FIXTURES = Path(__file__).parent / "fixtures" / "musicbrainz"
 
@@ -121,17 +121,29 @@ def fixture_name(request: httpx2.Request) -> str | None:
     return LOOKUPS.get(path)
 
 
+class NoWaitLimiter(RateLimiter):
+    """A limiter that never sleeps: ``pauses`` records the pauses asked for (retry
+    waits, Retry-After)."""
+
+    def __init__(self) -> None:
+        super().__init__(0)
+        self.pauses: list[float] = []
+
+    def pause(self, seconds: float) -> None:
+        self.pauses.append(seconds)
+
+
 class MockMusicBrainz(MusicBrainz):
     """Serves the fixtures, and the Cover Art Archive images in ``covers`` (by URL; 404
-    for others); ``requests`` records what was asked."""
+    for others); ``requests`` records what was asked. Retries as an import job's client
+    does (``PATIENT``), without sleeping (``limiter.pauses``)."""
 
     def __init__(self) -> None:
         self.requests: list[httpx2.Request] = []
         self.covers: dict[str, bytes] = {}
+        self.limiter = NoWaitLimiter()
         super().__init__(
-            transport=httpx2.MockTransport(self._handle),
-            limiter=RateLimiter(0),
-            retry_backoff=0,
+            transport=httpx2.MockTransport(self._handle), limiter=self.limiter, retry=PATIENT
         )
 
     def _handle(self, request: httpx2.Request) -> httpx2.Response:

@@ -21,6 +21,7 @@ from tests.mock_musicbrainz import (
     PROMISES_RELEASE,
     PROMISES_RELEASE_GROUP,
     MockMusicBrainz,
+    NoWaitLimiter,
 )
 
 FLOATING_POINTS_LINKS = [
@@ -41,9 +42,7 @@ class Services:
 
     def get_musicbrainz(self) -> MusicBrainz:
         if self.musicbrainz_down:
-            return MusicBrainz(
-                transport=httpx2.MockTransport(down), limiter=RateLimiter(0), retry_backoff=0
-            )
+            return MusicBrainz(transport=httpx2.MockTransport(down), limiter=NoWaitLimiter())
         return self.musicbrainz
 
     def get_wikidata(self) -> Wikidata:

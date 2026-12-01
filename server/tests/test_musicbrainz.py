@@ -1,25 +1,31 @@
+import email.utils
 import json
 import time
 import uuid
+from datetime import UTC, datetime, timedelta
 
 import httpx2
 import pytest
 
 from ep.metadata.musicbrainz import (
-    MAX_RETRIES,
-    MAX_RETRY_DELAY,
+    INTERACTIVE,
+    MAX_RETRY_AFTER,
+    PATIENT,
     USER_AGENT,
     MBAlias,
     MusicBrainz,
     MusicBrainzError,
     MusicBrainzNotFound,
+    MusicBrainzUnavailable,
     RateLimiter,
+    RetryPolicy,
     escape_lucene,
     is_latin,
     latin_alias,
     lucene_query,
     normalize_isrc,
     render_artist_credit,
+    retry_after,
 )
 from tests.mock_musicbrainz import (
     BIG_FUN_RELEASE,
@@ -31,6 +37,7 @@ from tests.mock_musicbrainz import (
     PROMISES_RELEASE_GROUP,
     SHINICHI_ATOBE,
     MockMusicBrainz,
+    NoWaitLimiter,
     fixture,
 )
 
@@ -160,85 +167,176 @@ def test_not_found(mb: MockMusicBrainz) -> None:
     assert mb.recordings_by_isrc("XX0000000000") == []
 
 
-def _client(*responses: httpx2.Response) -> tuple[MusicBrainz, list[httpx2.Request]]:
+def _client(
+    *responses: httpx2.Response,
+    retry: RetryPolicy = INTERACTIVE,
+    limiter: RateLimiter | None = None,
+) -> tuple[MusicBrainz, list[httpx2.Request]]:
+    """A client answered by ``responses`` in turn (the last one again once they run
+    out), with a limiter that never sleeps unless one is given."""
     requests: list[httpx2.Request] = []
     queue = list(responses)
 
     def handle(request: httpx2.Request) -> httpx2.Response:
         requests.append(request)
-        return queue.pop(0)
+        return queue.pop(0) if len(queue) > 1 else queue[0]
 
     client = MusicBrainz(
-        transport=httpx2.MockTransport(handle), limiter=RateLimiter(0), retry_backoff=0
+        transport=httpx2.MockTransport(handle), limiter=limiter or NoWaitLimiter(), retry=retry
     )
     return client, requests
 
 
+ARTIST = {"id": FLOATING_POINTS, "name": "Floating Points", "sort-name": "Floating Points"}
+
+
 def test_retries_on_503() -> None:
     busy = httpx2.Response(503, json={"error": "busy"})
-    artist = {"id": FLOATING_POINTS, "name": "Floating Points", "sort-name": "Floating Points"}
-    client, requests = _client(busy, busy, httpx2.Response(200, json=artist))
+    client, requests = _client(busy, busy, httpx2.Response(200, json=ARTIST))
     assert client.get_artist(uuid.UUID(FLOATING_POINTS)).name == "Floating Points"
     assert len(requests) == 3
 
 
 @pytest.mark.parametrize("status", [429, 502, 503, 504])
 def test_retries_transient_statuses(status: int) -> None:
-    artist = {"id": FLOATING_POINTS, "name": "Floating Points", "sort-name": "Floating Points"}
-    client, requests = _client(httpx2.Response(status), httpx2.Response(200, json=artist))
+    client, requests = _client(httpx2.Response(status), httpx2.Response(200, json=ARTIST))
     assert client.get_artist(uuid.UUID(FLOATING_POINTS)).name == "Floating Points"
     assert len(requests) == 2
 
 
 def test_retries_network_errors() -> None:
-    artist = {"id": FLOATING_POINTS, "name": "Floating Points", "sort-name": "Floating Points"}
     attempts: list[httpx2.Request] = []
 
     def handle(request: httpx2.Request) -> httpx2.Response:
         attempts.append(request)
         if len(attempts) < 3:
-            raise httpx2.ReadTimeout("timed out", request=request)
-        return httpx2.Response(200, json=artist)
+            raise httpx2.ReadTimeout("The read operation timed out", request=request)
+        return httpx2.Response(200, json=ARTIST)
 
-    client = MusicBrainz(
-        transport=httpx2.MockTransport(handle), limiter=RateLimiter(0), retry_backoff=0
-    )
+    client = MusicBrainz(transport=httpx2.MockTransport(handle), limiter=NoWaitLimiter())
     assert client.get_artist(uuid.UUID(FLOATING_POINTS)).name == "Floating Points"
     assert len(attempts) == 3
 
 
 def test_gives_up_after_retries() -> None:
-    client, requests = _client(*[httpx2.Response(503, json={"error": "busy"})] * 6)
-    with pytest.raises(MusicBrainzError, match="503"):
+    client, requests = _client(httpx2.Response(503, json={"error": "busy"}))
+    with pytest.raises(MusicBrainzUnavailable, match="503"):
         client.get_artist(uuid.uuid4())
-    assert len(requests) == MAX_RETRIES + 1
+    assert len(requests) == INTERACTIVE.max_retries + 1
 
 
 def test_retry_waits_pause_the_whole_limiter() -> None:
-    """Retry-After (capped) or exponential backoff with jitter, applied to the shared
-    limiter: every request backs off, not only the one that was told to."""
-    pauses: list[float] = []
-
-    class Recording(RateLimiter):
-        def pause(self, seconds: float) -> None:
-            pauses.append(seconds)
-
-    artist = {"id": FLOATING_POINTS, "name": "Floating Points", "sort-name": "Floating Points"}
-    responses = [
+    """Retry-After (seconds or a date) or exponential backoff with jitter, applied to the
+    shared limiter: every request backs off, not only the one that was told to."""
+    limiter = NoWaitLimiter()
+    in_30_seconds = email.utils.format_datetime(
+        datetime.now(UTC) + timedelta(seconds=30), usegmt=True
+    )
+    client, _ = _client(
         httpx2.Response(429, headers={"Retry-After": "7"}),
-        httpx2.Response(503, headers={"Retry-After": "3600"}),
+        httpx2.Response(503, headers={"Retry-After": in_30_seconds}),
         httpx2.Response(503),
         httpx2.Response(502),
-        httpx2.Response(200, json=artist),
-    ]
-    client = MusicBrainz(
-        transport=httpx2.MockTransport(lambda request: responses.pop(0)),
-        limiter=Recording(0),
-        retry_backoff=1.0,
+        httpx2.Response(200, json=ARTIST),
+        retry=PATIENT,
+        limiter=limiter,
     )
     client.get_artist(uuid.UUID(FLOATING_POINTS))
-    assert pauses[:2] == [7.0, MAX_RETRY_DELAY]
-    assert 2.0 <= pauses[2] <= 4.0 and 4.0 <= pauses[3] <= 8.0  # attempts 2 and 3
+    # Retry-After pauses the limiter when it comes, and again as the retry's wait.
+    assert limiter.pauses[:2] == [7.0, 7.0]
+    assert all(28 <= pause <= 30 for pause in limiter.pauses[2:4])
+    assert 4.0 <= limiter.pauses[4] <= 8.0 and 8.0 <= limiter.pauses[5] <= 16.0  # tries 3, 4
+
+
+def test_patient_client_rides_out_a_busy_spell() -> None:
+    """An import job's client keeps trying through minutes of 503s, within its budget."""
+    limiter = NoWaitLimiter()
+    busy = [httpx2.Response(503, json={"error": "busy"})] * 8
+    client, requests = _client(
+        *busy, httpx2.Response(200, json=ARTIST), retry=PATIENT, limiter=limiter
+    )
+    assert client.get_artist(uuid.UUID(FLOATING_POINTS)).name == "Floating Points"
+    assert len(requests) == 9
+    assert 180 <= sum(limiter.pauses) <= PATIENT.max_wait
+    assert max(limiter.pauses) <= PATIENT.max_delay
+
+    limiter = NoWaitLimiter()
+    client, requests = _client(httpx2.Response(503), retry=PATIENT, limiter=limiter)
+    with pytest.raises(MusicBrainzUnavailable):
+        client.get_artist(uuid.UUID(FLOATING_POINTS))
+    assert PATIENT.max_wait / 2 <= sum(limiter.pauses) <= PATIENT.max_wait
+
+
+def test_long_retry_after_ends_an_interactive_request() -> None:
+    """A Retry-After longer than the policy waits for: no retry, but the limiter is
+    paused for it."""
+    limiter = NoWaitLimiter()
+    client, requests = _client(httpx2.Response(503, headers={"Retry-After": "60"}), limiter=limiter)
+    with pytest.raises(MusicBrainzUnavailable, match="503"):
+        client.get_artist(uuid.UUID(FLOATING_POINTS))
+    assert len(requests) == 1
+    assert limiter.pauses == [60.0]
+
+
+def test_interactive_request_does_not_wait_out_a_long_pause() -> None:
+    """An API request fails at once, unsent, while an import's backoff pauses the
+    process's limiter for longer than it would wait; an import's request waits."""
+    limiter = RateLimiter(0)
+    limiter.pause(60)
+    client, requests = _client(httpx2.Response(200, json=ARTIST), limiter=limiter)
+    with pytest.raises(MusicBrainzUnavailable, match="busy"):
+        client.get_artist(uuid.UUID(FLOATING_POINTS))
+    assert requests == []
+
+    limiter = RateLimiter(0)
+    limiter.pause(0.05)
+    client, requests = _client(httpx2.Response(200, json=ARTIST), retry=PATIENT, limiter=limiter)
+    assert client.get_artist(uuid.UUID(FLOATING_POINTS)).name == "Floating Points"
+
+
+def test_after_giving_up_requests_are_tried_once() -> None:
+    """Once a request ran out of retries, the client's next requests are sent once each
+    (a job does not wait minutes per lookup while MusicBrainz is down), until one is
+    answered."""
+    statuses: list[int] = []
+    answers: list[int] = []
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        status = statuses.pop(0) if statuses else 503
+        answers.append(status)
+        return httpx2.Response(status, json=ARTIST if status == 200 else {})
+
+    client = MusicBrainz(
+        transport=httpx2.MockTransport(handle), limiter=NoWaitLimiter(), retry=PATIENT
+    )
+    with pytest.raises(MusicBrainzUnavailable):
+        client.get_artist(uuid.UUID(FLOATING_POINTS))
+    answers.clear()
+    with pytest.raises(MusicBrainzUnavailable):
+        client.get_artist(uuid.UUID(FLOATING_POINTS))
+    assert answers == [503]  # once
+    statuses[:] = [200, 503, 200]
+    client.get_artist(uuid.UUID(FLOATING_POINTS))
+    client.get_artist(uuid.UUID(FLOATING_POINTS))  # retried again
+    assert answers == [503, 200, 503, 200]
+
+
+def test_server_errors_are_unavailable() -> None:
+    client, requests = _client(httpx2.Response(500, text="oops"))
+    with pytest.raises(MusicBrainzUnavailable, match="500"):
+        client.get_artist(uuid.uuid4())
+    assert len(requests) == 1  # not retried at once: a job is retried later
+
+
+def test_retry_after() -> None:
+    def seconds(value: str) -> float | None:
+        return retry_after(httpx2.Response(503, headers={"Retry-After": value}))
+
+    assert seconds("7") == 7.0
+    assert seconds("86400") == MAX_RETRY_AFTER
+    assert seconds("Wed, 21 Oct 2015 07:28:00 GMT") == 0.0  # past
+    assert seconds("soon") is None
+    assert retry_after(httpx2.Response(503)) is None
 
 
 def test_rate_limiter_pause_delays_every_wait() -> None:
@@ -255,9 +353,10 @@ def test_rate_limiter_pause_delays_every_wait() -> None:
 
 def test_other_errors_are_not_retried() -> None:
     client, requests = _client(httpx2.Response(400, json={"error": "bad query"}))
-    with pytest.raises(MusicBrainzError, match="400"):
+    with pytest.raises(MusicBrainzError, match="400") as error:
         client.search_artists("(")
     assert len(requests) == 1
+    assert not isinstance(error.value, MusicBrainzUnavailable)
 
 
 def test_rate_limiter_spaces_requests() -> None:

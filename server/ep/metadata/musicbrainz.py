@@ -1,14 +1,22 @@
 """MusicBrainz web service client (JSON, ``/ws/2``) and Cover Art Archive covers.
 
 Requests are spaced at least one second apart across the whole process (MusicBrainz
-rate limit) and sent with a descriptive User-Agent. Transient failures are retried up
-to ``MAX_RETRIES`` times: ``429`` and ``503`` (MusicBrainz's "rate limited"), ``502``
-and ``504`` (its proxies), and network errors (timeouts, dropped connections). Each
-retry waits ``Retry-After`` seconds if the response says (at most
-``MAX_RETRY_DELAY``), else ``RETRY_BACKOFF * 2**attempt`` with jitter (half to all of
-it), with ``tenacity``; the wait pauses the whole process's limiter
+rate limit) and sent with a descriptive User-Agent. Transient failures are retried, with
+``tenacity``, as the client's ``RetryPolicy`` says: ``429`` and ``503`` (MusicBrainz's
+"rate limited" and "busy"), ``502`` and ``504`` (its proxies), and network errors
+(timeouts, dropped connections). Each retry waits the response's ``Retry-After``
+(seconds or an HTTP date), else ``backoff * 2**attempt`` with jitter (half to all of
+it); the wait, and any ``Retry-After``, pauses the whole process's limiter
 (``RateLimiter.pause``), so other requests back off too instead of running into the
-limit. Responses are parsed into
+limit. ``INTERACTIVE`` (the default, for API endpoints the app waits on) gives up after
+about ten seconds; ``PATIENT`` (import jobs, scripts) rides out a busy spell of up to
+ten minutes. A request that would have to wait out a pause longer than its policy's
+``max_delay`` gives up at once, without being sent: an API request does not hang
+behind an import's long backoff. A failure that is worth trying again later (the
+retries ran out, a server error, the network, a pause) is ``MusicBrainzUnavailable``.
+Once a request of a client failed so, its next requests are sent once each, without
+retries, until one gets an answer: a job whose lookups all fail while MusicBrainz is
+down still tries every one, without waiting minutes for each. Responses are parsed into
 Pydantic models that keep only what EP uses.
 
 Usage::
@@ -27,12 +35,15 @@ per process: the ``api`` and
 partial track list.
 """
 
+import email.utils
 import random
 import re
 import threading
 import time
 import unicodedata
 import uuid
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from importlib.metadata import version
 from types import TracebackType
 from typing import Annotated, Literal, Self
@@ -47,12 +58,9 @@ COVER_ART_URL = "https://coverartarchive.org"
 USER_AGENT = f"EP/{version('ep')} ( leonh@ndreke.de )"
 # Seconds between two MusicBrainz requests (https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting).
 REQUEST_INTERVAL = 1.0
-# Retries of a transient failure (see the module docstring): Retry-After seconds (at
-# most MAX_RETRY_DELAY), else RETRY_BACKOFF * 2**attempt with jitter.
-MAX_RETRIES = 5
-RETRY_BACKOFF = 1.0
-MAX_RETRY_DELAY = 60.0
 RETRY_STATUSES = frozenset({429, 502, 503, 504})
+# A longer Retry-After is taken as this (the limiter is paused for the whole process).
+MAX_RETRY_AFTER = 600.0
 TIMEOUT = 30.0
 
 # Front cover thumbnail widths the Cover Art Archive has (None: the original image).
@@ -98,12 +106,58 @@ class MusicBrainzNotFound(MusicBrainzError):
     """The entity does not exist in MusicBrainz."""
 
 
+class MusicBrainzUnavailable(MusicBrainzError):
+    """MusicBrainz could not be asked for now (busy, a server or network error, the
+    retries ran out): asking again later may work."""
+
+
+@dataclass(frozen=True)
+class RetryPolicy:
+    """How a request rides out transient failures: it waits ``backoff * 2**n`` seconds
+    with jitter (or the response's ``Retry-After``), each wait at most ``max_delay``,
+    and gives up after ``max_retries`` retries or ``max_wait`` seconds of waiting in
+    all. A ``Retry-After`` longer than ``max_delay`` ends the retries at once (it still
+    pauses the limiter), and so does a limiter pause that ends later than ``max_delay``
+    from now (the request is not sent)."""
+
+    max_retries: int
+    backoff: float
+    max_delay: float
+    max_wait: float
+
+
+# API endpoints, which the app waits on: about ten seconds at most.
+INTERACTIVE = RetryPolicy(max_retries=3, backoff=1.0, max_delay=5.0, max_wait=10.0)
+# Import jobs and scripts: ride out a busy spell of up to ten minutes (MusicBrainz
+# answers 503 "currently busy" for minutes at a time when it is overloaded).
+PATIENT = RetryPolicy(max_retries=20, backoff=2.0, max_delay=120.0, max_wait=600.0)
+
+
 class _Transient(Exception):
     """A response worth a retry (``RETRY_STATUSES``)."""
 
     def __init__(self, response: httpx2.Response) -> None:
         super().__init__(response.status_code)
         self.response = response
+
+
+def retry_after(response: httpx2.Response) -> float | None:
+    """The response's ``Retry-After`` in seconds (given as seconds or as an HTTP date),
+    at most ``MAX_RETRY_AFTER``; None without a valid one."""
+    value = response.headers.get("Retry-After", "").strip()
+    if not value:
+        return None
+    if value.isdigit():
+        seconds = float(value)
+    else:
+        try:
+            when = email.utils.parsedate_to_datetime(value)
+        except TypeError, ValueError:
+            return None
+        if when.tzinfo is None:
+            return None
+        seconds = max((when - datetime.now(UTC)).total_seconds(), 0.0)
+    return min(seconds, MAX_RETRY_AFTER)
 
 
 # Response models. Field names follow the JSON (kebab-case via the alias generator);
@@ -328,6 +382,14 @@ def lucene_query(text: str | None = None, **fields: str | None) -> str:
 # Rate limiting
 
 
+class RateLimiterPaused(Exception):
+    """``RateLimiter.wait`` would have to wait out a pause longer than it was allowed."""
+
+    def __init__(self, seconds: float) -> None:
+        super().__init__(f"requests are held back for {seconds:.0f} s more")
+        self.seconds = seconds
+
+
 class RateLimiter:
     """Spaces calls to ``wait`` at least ``interval`` seconds apart, across threads."""
 
@@ -335,20 +397,30 @@ class RateLimiter:
         self.interval = interval
         self._lock = threading.Lock()
         self._next = 0.0
+        self._paused_until = 0.0
 
-    def wait(self) -> None:
+    def wait(self, max_pause: float | None = None) -> None:
+        """Return when the caller's turn comes: ``interval`` after the turn before, and
+        not before a pause ends. With ``max_pause``, raise ``RateLimiterPaused`` instead
+        of waiting for a pause that ends later than that from now. Callers sleep
+        outside the lock: one waiting out a pause does not hold up another's check."""
         with self._lock:
             now = time.monotonic()
-            if self._next > now:
-                time.sleep(self._next - now)
-                now = self._next
-            self._next = now + self.interval
+            paused = self._paused_until - now
+            if max_pause is not None and paused > max_pause:
+                raise RateLimiterPaused(paused)
+            turn = max(self._next, now)
+            self._next = turn + self.interval
+        if turn > now:
+            time.sleep(turn - now)
 
     def pause(self, seconds: float) -> None:
         """No call to ``wait`` returns sooner than ``seconds`` from now (a server's
         "slow down" applies to every request, not only the one that got it)."""
         with self._lock:
-            self._next = max(self._next, time.monotonic() + seconds)
+            until = time.monotonic() + seconds
+            self._paused_until = max(self._paused_until, until)
+            self._next = max(self._next, until)
 
 
 # One limiter per process: the MusicBrainz limit is per client IP, not per connection.
@@ -356,14 +428,17 @@ LIMITER = RateLimiter(REQUEST_INTERVAL)
 
 
 class MusicBrainz:
-    """A MusicBrainz client. Use as a context manager, or call ``close``."""
+    """A MusicBrainz client. Use as a context manager, or call ``close``.
+
+    ``retry``: how long requests ride out transient failures (``INTERACTIVE`` for API
+    endpoints, ``PATIENT`` for import jobs and scripts; see the module docstring)."""
 
     def __init__(
         self,
         *,
         transport: httpx2.BaseTransport | None = None,
         limiter: RateLimiter = LIMITER,
-        retry_backoff: float = RETRY_BACKOFF,
+        retry: RetryPolicy = INTERACTIVE,
     ) -> None:
         self._http = httpx2.Client(
             headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
@@ -372,10 +447,12 @@ class MusicBrainz:
             transport=transport,
         )
         self._limiter = limiter
-        self._retry_backoff = retry_backoff
+        self._policy = retry
+        # A request gave up for MusicBrainzUnavailable: the next ones are sent once.
+        self._unavailable = False
         # The wait goes to the shared limiter (``pause``): the next ``wait`` sleeps it.
         self._retrying = tenacity.Retrying(
-            stop=tenacity.stop_after_attempt(MAX_RETRIES + 1),
+            stop=self._stop,
             retry=tenacity.retry_if_exception_type((httpx2.TransportError, _Transient)),
             wait=self._retry_delay,
             sleep=limiter.pause,
@@ -397,14 +474,29 @@ class MusicBrainz:
         self._http.close()
 
     def _get(self, path: str, **params: str | int) -> bytes:
-        """GET ``/ws/2/{path}`` as JSON; raises MusicBrainzNotFound on 404."""
+        """GET ``/ws/2/{path}`` as JSON; raises MusicBrainzNotFound on 404,
+        MusicBrainzUnavailable for a failure worth trying again later."""
         url = f"{API_URL}/{path}"
+        params = {**params, "fmt": "json"}
         try:
-            response = self._retrying(self._attempt, url, {**params, "fmt": "json"})
+            if self._unavailable:
+                response = self._attempt(url, params)
+            else:
+                response = self._retrying(self._attempt, url, params)
         except _Transient as e:  # still failing after the last retry
             response = e.response
+        except RateLimiterPaused as e:
+            self._unavailable = True
+            raise MusicBrainzUnavailable(f"MusicBrainz is busy: {e}") from e
         except httpx2.HTTPError as e:
-            raise MusicBrainzError(f"MusicBrainz request failed: {e}") from e
+            self._unavailable = True
+            raise MusicBrainzUnavailable(f"MusicBrainz request failed: {e}") from e
+        if response.status_code in RETRY_STATUSES or response.status_code >= 500:
+            self._unavailable = True
+            raise MusicBrainzUnavailable(
+                f"MusicBrainz returned {response.status_code} for {path}: {response.text[:200]}"
+            )
+        self._unavailable = False
         if response.status_code == 404:
             raise MusicBrainzNotFound(f"not found in MusicBrainz: {path}")
         if response.status_code != 200:
@@ -415,22 +507,32 @@ class MusicBrainz:
 
     def _attempt(self, url: str, params: dict[str, str | int]) -> httpx2.Response:
         """One request after the limiter's wait; raises _Transient for a status worth a
-        retry (and httpx2.TransportError for timeouts and dropped connections)."""
-        self._limiter.wait()
+        retry (and httpx2.TransportError for timeouts and dropped connections), after
+        pausing the limiter for its Retry-After."""
+        self._limiter.wait(max_pause=self._policy.max_delay)
         response = self._http.get(url, params=params)
         if response.status_code in RETRY_STATUSES:
+            if (seconds := retry_after(response)) is not None:
+                self._limiter.pause(seconds)
             raise _Transient(response)
         return response
 
     def _retry_delay(self, state: tenacity.RetryCallState) -> float:
         """Seconds to wait after attempt ``state.attempt_number`` (1 for the first)."""
         error = state.outcome.exception() if state.outcome is not None else None
-        if isinstance(error, _Transient):
-            retry_after = error.response.headers.get("Retry-After", "")
-            if retry_after.isdigit():
-                return min(float(retry_after), MAX_RETRY_DELAY)
-        backoff = self._retry_backoff * 2 ** (state.attempt_number - 1)
-        return min(backoff * random.uniform(0.5, 1.0), MAX_RETRY_DELAY)
+        if isinstance(error, _Transient) and (seconds := retry_after(error.response)) is not None:
+            return seconds  # longer than max_delay: ``_stop`` gives up
+        backoff = self._policy.backoff * 2 ** (state.attempt_number - 1)
+        return min(backoff * random.uniform(0.5, 1.0), self._policy.max_delay)
+
+    def _stop(self, state: tenacity.RetryCallState) -> bool:
+        """Whether to give up instead of waiting ``state.upcoming_sleep`` for a retry."""
+        policy = self._policy
+        return (
+            state.attempt_number > policy.max_retries
+            or state.upcoming_sleep > policy.max_delay
+            or state.idle_for + state.upcoming_sleep > policy.max_wait
+        )
 
     # Lookups by MBID
 
