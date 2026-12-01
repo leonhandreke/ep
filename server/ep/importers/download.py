@@ -2,7 +2,10 @@
 
 from pathlib import Path
 
-from ep.importers.framework import DownloadError, JobContext
+import httpx2
+
+from ep.importers.framework import DownloadError, Importer, JobContext
+from ep.importers.proposal import IncomingMedium
 from ep.metadata import bandcamp, nts
 from ep.metadata.ytdlp import (
     DOWNLOAD_TIMEOUT,
@@ -75,3 +78,22 @@ def ytdlp_download(
         raise DownloadError(str(e)) from e
     ctx.log(f"downloaded {url}: {path.name}, {_size(path.stat().st_size)}")
     return path
+
+
+class YtDlpImporter(Importer):
+    """An import kind that downloads its media with yt-dlp (Bandcamp, YouTube, NTS): each
+    pending medium's origin URL, killed after ``download_timeout`` seconds."""
+
+    download_timeout: float = DOWNLOAD_TIMEOUT
+
+    def __init__(
+        self, ytdlp: YtDlp | None = None, transport: httpx2.BaseTransport | None = None
+    ) -> None:
+        super().__init__(transport)
+        self.ytdlp = ytdlp or YtDlp()
+
+    def download(self, ctx: JobContext, medium: IncomingMedium, directory: Path) -> Path:
+        assert medium.origin is not None
+        return ytdlp_download(
+            ctx, self.ytdlp, medium.origin.uri, directory, timeout=self.download_timeout
+        )

@@ -59,17 +59,15 @@ download both work; a bot check would be a ``fetch_failed``/``download_failed`` 
 with retry, never worked around.
 """
 
-from pathlib import Path, PurePath
+from pathlib import PurePath
 
-import httpx2
 from sqlalchemy.orm import selectinload
 from sqlmodel import select
 
 from ep import covers
-from ep.importers.download import ytdlp_download
+from ep.importers.download import YtDlpImporter
 from ep.importers.framework import (
     Applied,
-    Importer,
     ImportFailed,
     JobContext,
     existing,
@@ -98,7 +96,6 @@ from ep.importers.proposal import (
     issue_id,
 )
 from ep.importers.radio_albums import add_albums, find_albums
-from ep.metadata import web
 from ep.metadata.nts import (
     EpisodeRef,
     Nts,
@@ -110,7 +107,6 @@ from ep.metadata.nts import (
     NtsUnreachable,
     episode_ref,
 )
-from ep.metadata.ytdlp import YtDlp
 from ep.models import (
     EntityType,
     ImportKind,
@@ -173,14 +169,9 @@ def time_ranges(tracklist: list[NtsTrack]) -> list[tuple[int | None, int | None]
     return ranges
 
 
-class NtsImporter(Importer):
+class NtsImporter(YtDlpImporter):
     kind = ImportKind.nts
-
-    def __init__(
-        self, ytdlp: YtDlp | None = None, transport: httpx2.BaseTransport | None = None
-    ) -> None:
-        self.ytdlp = ytdlp or YtDlp()
-        self.transport = transport  # NTS's API and images (tests)
+    download_timeout = EPISODE_DOWNLOAD_TIMEOUT
 
     def build(self, ctx: JobContext) -> Proposal:
         ref = episode_ref(ctx.job.input)
@@ -350,15 +341,6 @@ class NtsImporter(Importer):
         for track in episode.tracks if episode else []:
             known.setdefault((track.artist_text, track.title_text), []).append(track)
         return known
-
-    def fetch_cover(self, url: str) -> bytes:
-        return web.fetch(url, self.transport)
-
-    def download(self, ctx: JobContext, medium: IncomingMedium, directory: Path) -> Path:
-        assert medium.origin is not None
-        return ytdlp_download(
-            ctx, self.ytdlp, medium.origin.uri, directory, timeout=EPISODE_DOWNLOAD_TIMEOUT
-        )
 
     def library_path(self, proposal: Proposal, medium: IncomingMedium) -> PurePath:
         assert proposal.radio is not None

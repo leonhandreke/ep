@@ -32,13 +32,8 @@ then wants browser impersonation (``curl_cffi``). From macOS both work. The job 
 ``BandcampBlocked``) whose only choice is retry; EP does not try to get around the check.
 """
 
-from pathlib import Path
-
-import httpx2
-
-from ep.importers.download import ytdlp_download
+from ep.importers.download import YtDlpImporter
 from ep.importers.framework import (
-    Importer,
     ImportFailed,
     JobContext,
     credit_name,
@@ -62,7 +57,6 @@ from ep.importers.proposal import (
     issue_id,
 )
 from ep.importers.resolve import first_fitting, prune_artists, search_release, use_musicbrainz
-from ep.metadata import web
 from ep.metadata.bandcamp import (
     Bandcamp,
     BandcampError,
@@ -72,7 +66,6 @@ from ep.metadata.bandcamp import (
     similar_names,
 )
 from ep.metadata.musicbrainz import MusicBrainzError
-from ep.metadata.ytdlp import YtDlp
 from ep.models import ImportKind, JobStage, ReleaseGroupType, SourceKind
 
 _VARIOUS = {"various artists", "various", "v/a", "va"}
@@ -87,14 +80,8 @@ def artist_credit(proposal: Proposal, name: str) -> list[IncomingCreditPart]:
     return [IncomingCreditPart(artist_key=key, credited_name=name)]
 
 
-class BandcampImporter(Importer):
+class BandcampImporter(YtDlpImporter):
     kind = ImportKind.bandcamp
-
-    def __init__(
-        self, ytdlp: YtDlp | None = None, transport: httpx2.BaseTransport | None = None
-    ) -> None:
-        self.ytdlp = ytdlp or YtDlp()
-        self.transport = transport  # for the page and the cover (tests)
 
     def build(self, ctx: JobContext) -> Proposal:
         url = ctx.job.input
@@ -237,13 +224,6 @@ class BandcampImporter(Importer):
             )
         if mb_release is not None:
             use_musicbrainz(ctx, proposal, release, mb_release)
-
-    def fetch_cover(self, url: str) -> bytes:
-        return web.fetch(url, self.transport)
-
-    def download(self, ctx: JobContext, medium: IncomingMedium, directory: Path) -> Path:
-        assert medium.origin is not None
-        return ytdlp_download(ctx, self.ytdlp, medium.origin.uri, directory)
 
 
 def _type(page: BandcampRelease) -> ReleaseGroupType:

@@ -37,13 +37,9 @@ the channel.
 import re
 from collections import Counter
 from collections.abc import Sequence
-from pathlib import Path
 
-import httpx2
-
-from ep.importers.download import ytdlp_download
+from ep.importers.download import YtDlpImporter
 from ep.importers.framework import (
-    Importer,
     ImportFailed,
     JobContext,
     credit_name,
@@ -80,7 +76,6 @@ from ep.importers.resolve import (
 )
 from ep.matching.match import AUTO_MATCH_SCORE, DURATION_TOLERANCE_MS, text_score
 from ep.matching.normalize import normalize_artist, normalize_title
-from ep.metadata import web
 from ep.metadata.musicbrainz import (
     MBRecording,
     MBRelease,
@@ -92,7 +87,6 @@ from ep.metadata.ytdlp import (
     PlaylistInfo,
     VideoInfo,
     YouTubeKind,
-    YtDlp,
     YtDlpError,
     youtube_url,
 )
@@ -249,14 +243,8 @@ def _recording_candidate(hit: MBRecording) -> IssueCandidate:
     )
 
 
-class YouTubeImporter(Importer):
+class YouTubeImporter(YtDlpImporter):
     kind = ImportKind.youtube
-
-    def __init__(
-        self, ytdlp: YtDlp | None = None, transport: httpx2.BaseTransport | None = None
-    ) -> None:
-        self.ytdlp = ytdlp or YtDlp()
-        self.transport = transport  # for covers (tests)
 
     def build(self, ctx: JobContext) -> Proposal:
         parsed = youtube_url(ctx.job.input)
@@ -540,13 +528,6 @@ class YouTubeImporter(Importer):
         proposal.loose_tracks.append(track)
         if answer is not None and answer.choice is Choice.skip:
             track.target = SKIP
-
-    def fetch_cover(self, url: str) -> bytes:
-        return web.fetch(url, self.transport)
-
-    def download(self, ctx: JobContext, medium: IncomingMedium, directory: Path) -> Path:
-        assert medium.origin is not None
-        return ytdlp_download(ctx, self.ytdlp, medium.origin.uri, directory)
 
 
 def _search_artist(release: IncomingRelease) -> str | None:

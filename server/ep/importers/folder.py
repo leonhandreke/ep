@@ -49,7 +49,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote
 
-import httpx2
 from sqlmodel import Session, col, func, select
 
 from ep import covers
@@ -85,7 +84,6 @@ from ep.importers.proposal import (
     issue_id,
 )
 from ep.importers.resolve import prune_artists, search_release, skip_release, use_musicbrainz
-from ep.metadata import web
 from ep.metadata.musicbrainz import COVER_ART_URL, MusicBrainzError, MusicBrainzNotFound
 from ep.models import (
     ImportKind,
@@ -172,12 +170,6 @@ def _label(uri: str) -> str:
 
 class FolderImporter(Importer):
     kind = ImportKind.folder
-
-    def __init__(self, transport: httpx2.BaseTransport | None = None) -> None:
-        self.transport = transport  # for Cover Art Archive covers (tests)
-
-    def fetch_cover(self, url: str) -> bytes:
-        return web.fetch(url, self.transport)
 
     def apply(self, ctx: JobContext, proposal: Proposal, applied: Applied) -> None:
         """Albums imported from this folder before that have no cover get one."""

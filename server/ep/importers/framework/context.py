@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 
+import httpx2
 from sqlalchemy import update
 from sqlmodel import Session, col
 
@@ -214,9 +215,15 @@ class Applied:
 
 class Importer:
     """One import kind. Subclasses implement ``build``; kinds that download also
-    ``download``; kinds with rows outside the catalogue (radio) also ``apply``."""
+    ``download`` (those with yt-dlp: ``ep.importers.download.YtDlpImporter``); kinds with
+    rows outside the catalogue (radio) also ``apply``."""
 
     kind: ImportKind
+    # The transport of the importer's web requests (covers, pages, APIs): a mock in tests.
+    transport: httpx2.BaseTransport | None = None
+
+    def __init__(self, transport: httpx2.BaseTransport | None = None) -> None:
+        self.transport = transport
 
     def build(self, ctx: JobContext) -> Proposal:
         """Fetch the input and resolve metadata: the incoming items, with targets set
@@ -238,7 +245,7 @@ class Importer:
     def fetch_cover(self, url: str) -> bytes:
         """The image at a cover URL (``UrlCover``), fetched before applying; raise
         ``WebError`` on failure."""
-        return web.fetch(url)
+        return web.fetch(url, self.transport)
 
     def library_path(self, proposal: Proposal, medium: IncomingMedium) -> PurePath:
         """Where a downloaded medium goes in the managed library, relative to it and

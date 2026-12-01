@@ -74,7 +74,8 @@ done, dismissed or deleted jobs a stopped worker left are removed
 (``discard_stale_work``). Cover URLs (``UrlCover``) are fetched before downloading, into
 the work directory; a cover that cannot be fetched is logged, not an issue.
 
-A new importer: subclass ``Importer``, register it in ``ep.jobs.tasks.IMPORTERS``,
+A new importer: subclass ``Importer`` (``ep.importers.download.YtDlpImporter`` for one that
+downloads with yt-dlp), register it in ``ep.jobs.tasks.IMPORTERS``,
 describe everything as ``Proposal`` items (single-file albums: tracks with
 ``start_ms``/``end_ms`` on one medium; MusicBrainz credits through ``mb_credit``). Rows
 outside the catalogue (radio) go in further ``Proposal`` fields and ``Importer.apply``,
