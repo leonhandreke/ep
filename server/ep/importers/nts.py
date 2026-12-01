@@ -421,7 +421,7 @@ class NtsImporter(YtDlpImporter):
         if dropped := delete_unused_recordings(session, old_recordings):
             ctx.log(f"radio: {dropped} recording(s) no tracklist entry plays any more deleted")
         session.flush()
-        albums = add_albums(ctx, radio.entries, applied)
+        albums = add_albums(ctx, radio.entries, applied, radio.library_covers)
         matched = sum(applied.recordings.get(e.track_key) is not None for e in radio.entries)
         ctx.log(
             f"radio: {show.name!r} / {episode.name!r}, {len(radio.entries)} entries, "

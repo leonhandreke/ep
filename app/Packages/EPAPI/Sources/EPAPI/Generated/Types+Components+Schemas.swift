@@ -1853,6 +1853,8 @@ extension Components {
             public var entries: [Components.Schemas.IncomingRadioEpisodeTrack]
             /// - Remark: Generated from `#/components/schemas/IncomingRadio/episode`.
             public var episode: Components.Schemas.IncomingRadioEpisode
+            /// - Remark: Generated from `#/components/schemas/IncomingRadio/library_covers`.
+            public var libraryCovers: [Components.Schemas.IncomingRadioCover]
             /// - Remark: Generated from `#/components/schemas/IncomingRadio/medium_key`.
             public var mediumKey: Swift.String
             /// - Remark: Generated from `#/components/schemas/IncomingRadio/show`.
@@ -1862,22 +1864,26 @@ extension Components {
             /// - Parameters:
             ///   - entries:
             ///   - episode:
+            ///   - libraryCovers:
             ///   - mediumKey:
             ///   - show:
             public init(
                 entries: [Components.Schemas.IncomingRadioEpisodeTrack],
                 episode: Components.Schemas.IncomingRadioEpisode,
+                libraryCovers: [Components.Schemas.IncomingRadioCover],
                 mediumKey: Swift.String,
                 show: Components.Schemas.IncomingRadioShow
             ) {
                 self.entries = entries
                 self.episode = episode
+                self.libraryCovers = libraryCovers
                 self.mediumKey = mediumKey
                 self.show = show
             }
             public enum CodingKeys: String, CodingKey {
                 case entries
                 case episode
+                case libraryCovers = "library_covers"
                 case mediumKey = "medium_key"
                 case show
             }
@@ -1919,6 +1925,39 @@ extension Components {
                 case label
                 case mbTrackId = "mb_track_id"
                 case releaseMbid = "release_mbid"
+            }
+        }
+        /// The Cover Art Archive cover for a library release group without one that a radio
+        /// entry's recording is a track of (``ep.importers.radio_albums``), fetched while
+        /// building; applying sets it if the release group still has none.
+        ///
+        /// - Remark: Generated from `#/components/schemas/IncomingRadioCover`.
+        public struct IncomingRadioCover: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioCover/cover`.
+            public var cover: Components.Schemas.IncomingImage
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioCover/label`.
+            public var label: Swift.String
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioCover/release_group_id`.
+            public var releaseGroupId: Swift.String
+            /// Creates a new `IncomingRadioCover`.
+            ///
+            /// - Parameters:
+            ///   - cover:
+            ///   - label:
+            ///   - releaseGroupId:
+            public init(
+                cover: Components.Schemas.IncomingImage,
+                label: Swift.String,
+                releaseGroupId: Swift.String
+            ) {
+                self.cover = cover
+                self.label = label
+                self.releaseGroupId = releaseGroupId
+            }
+            public enum CodingKeys: String, CodingKey {
+                case cover
+                case label
+                case releaseGroupId = "release_group_id"
             }
         }
         /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisode`.

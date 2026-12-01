@@ -641,6 +641,42 @@ def test_album_in_the_library_without_cover_gets_it(
     assert count(session, ReleaseGroup) == 2
 
 
+def test_library_album_of_a_known_recording_gets_its_cover(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """The entry's recording (by MBID) is on a library album without a cover: it is not
+    looked up again, but the album gets its Cover Art Archive cover."""
+    musicbrainz = MockMusicBrainz()
+    promises = import_release(session, musicbrainz.get_release(uuid.UUID(PROMISES_RELEASE)))
+    assert promises.cover_uri is None
+    data = _episode_data()
+    entry = data["embeds"]["tracklist"]["results"][2]
+    entry.update(artist="Floating Points", title="Movement 1", musicbrainz_track_id=MOVEMENT_1)
+    entry.pop("isrc_id", None)
+    _serve(responses, data)
+    cover_url = f"https://coverartarchive.org/release/{PROMISES_RELEASE}/front-1200"
+    responses[cover_url] = httpx2.Response(200, content=png_bytes())
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
+    }
+    job = start(client)
+    run_queued(session, job_queue, settings, musicbrainz, importers)
+    session.expire_all()
+    assert episode_tracks(session)[3].recording_id == promises.tracks[0].recording_id
+    assert promises.cover_uri is not None
+    assert count(session, ReleaseGroup) == 2
+    browsed = {r.url.params.get("recording") for r in musicbrainz.requests}
+    assert MOVEMENT_1 not in browsed  # not looked up: on the library's album already
+    [library_cover] = get_job(client, job["id"])["proposal"]["radio"]["library_covers"]
+    assert library_cover["release_group_id"] == str(promises.id)
+
+
 def test_album_cover_not_fetched_is_a_warning(
     client: TestClient,
     session: Session,

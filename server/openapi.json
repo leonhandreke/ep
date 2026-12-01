@@ -8526,6 +8526,13 @@
             },
             "type": "array",
             "title": "Entries"
+          },
+          "library_covers": {
+            "items": {
+              "$ref": "#/components/schemas/IncomingRadioCover"
+            },
+            "type": "array",
+            "title": "Library Covers"
           }
         },
         "type": "object",
@@ -8533,7 +8540,8 @@
           "show",
           "episode",
           "medium_key",
-          "entries"
+          "entries",
+          "library_covers"
         ],
         "title": "IncomingRadio"
       },
@@ -8573,6 +8581,30 @@
         ],
         "title": "IncomingRadioAlbum",
         "description": "A MusicBrainz release a radio entry plays a track of: applying adds it as a\nrelease group (radio-only until it has files, ``ep.radio``), with the entry's\nrecording as that track."
+      },
+      "IncomingRadioCover": {
+        "properties": {
+          "release_group_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Release Group Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "cover": {
+            "$ref": "#/components/schemas/IncomingImage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "release_group_id",
+          "label",
+          "cover"
+        ],
+        "title": "IncomingRadioCover",
+        "description": "The Cover Art Archive cover for a library release group without one that a radio\nentry's recording is a track of (``ep.importers.radio_albums``), fetched while\nbuilding; applying sets it if the release group still has none."
       },
       "IncomingRadioEpisode": {
         "properties": {

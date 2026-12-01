@@ -440,12 +440,25 @@ class IncomingRadioAlbum(Model):
     cover: IncomingImage | None = None
 
 
+class IncomingRadioCover(Model):
+    """The Cover Art Archive cover for a library release group without one that a radio
+    entry's recording is a track of (``ep.importers.radio_albums``), fetched while
+    building; applying sets it if the release group still has none."""
+
+    release_group_id: uuid.UUID
+    # The release group's title, for the review.
+    label: str
+    cover: IncomingImage
+
+
 class IncomingRadio(Model):
     show: IncomingRadioShow
     episode: IncomingRadioEpisode
     # The episode's audio (``Proposal.media``).
     medium_key: str
     entries: list[IncomingRadioEpisodeTrack] = Field(default_factory=list)
+    # Covers for library release groups the entries' recordings are on.
+    library_covers: list[IncomingRadioCover] = Field(default_factory=list)
 
 
 class Proposal(Model):

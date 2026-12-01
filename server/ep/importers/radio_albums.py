@@ -60,7 +60,9 @@ only search hit that fits and on an official release that is not live or a DJ mi
 (``_identifies``: a song's live and DJ-mix recordings share its title).
 
 Entries are not looked up when their recording is on a release group in the library
-already (by an earlier import's match, the MBID or the ISRC). An entry whose found
+already (by an earlier import's match, the MBID or the ISRC); such a release group
+without a cover gets the Cover Art Archive's (``IncomingRadio.library_covers``: its
+release's, else its release group's, as for albums added). An entry whose found
 recording is a track of the release twice takes the first. An entry whose lookup fails
 (after the MusicBrainz client's retries) is left without an album, and the others are
 still looked up (once MusicBrainz is down, the client tries each request once). The
@@ -100,6 +102,7 @@ from ep.importers.proposal import (
     ExistingTarget,
     IncomingImage,
     IncomingRadioAlbum,
+    IncomingRadioCover,
     IncomingRadioEpisodeTrack,
     IncomingTrack,
     Issue,
@@ -175,7 +178,12 @@ def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None
     for entry in proposal.radio.entries:
         entry.album = None
         track = tracks[entry.track_key]
-        if _in_library_album(ctx, track):
+        if on_albums := _library_albums(ctx, track):
+            for release_group in on_albums:
+                if (cover := _library_cover(release_group)) is not None and not any(
+                    c.release_group_id == release_group.id for c in proposal.radio.library_covers
+                ):
+                    proposal.radio.library_covers.append(cover)
             continue
         try:
             found = finder.lookup(entry, track, track.mbid or _library_mbid(ctx, track))
@@ -196,13 +204,19 @@ def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None
         albums += 1
         ctx.log(f"{entry.position}. {entry.artist_text} — {entry.title_text}: {entry.album.label}")
     covers_by_url: dict[str, IncomingImage] = {}
+
+    def fetch(image: IncomingImage) -> IncomingImage:
+        # One fetch per release (``fetch_image`` reuses the file of an earlier run).
+        cover = covers_by_url.setdefault(image.url, image)
+        if cover is image:
+            fetch_incoming_image(ctx, importer, cover)
+        return cover
+
     for entry in proposal.radio.entries:
         if entry.album is not None and entry.album.cover is not None:
-            # One fetch per release (``fetch_image`` reuses the file of an earlier run).
-            cover = covers_by_url.setdefault(entry.album.cover.url, entry.album.cover)
-            if cover is entry.album.cover:
-                fetch_incoming_image(ctx, importer, cover)
-            entry.album.cover = cover
+            entry.album.cover = fetch(entry.album.cover)
+    for library_cover in proposal.radio.library_covers:
+        library_cover.cover = fetch(library_cover.cover)
     if albums:
         ctx.log(f"albums from MusicBrainz: {albums} of {len(proposal.radio.entries)} entries")
     if failed:
@@ -210,10 +224,14 @@ def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None
 
 
 def add_albums(
-    ctx: JobContext, entries: Iterable[IncomingRadioEpisodeTrack], applied: Applied
+    ctx: JobContext,
+    entries: Iterable[IncomingRadioEpisodeTrack],
+    applied: Applied,
+    library_covers: Iterable[IncomingRadioCover] = (),
 ) -> int:
     """Add the albums found for the entries (``find_albums``) as release groups, each
-    entry's recording as its track; returns how many releases were added."""
+    entry's recording as its track, and the covers found for library release groups
+    without one; returns how many releases were added."""
     session = ctx.session
     releases: dict[uuid.UUID, dict[uuid.UUID, Recording]] = {}
     cover_of: dict[uuid.UUID, IncomingImage | None] = {}
@@ -262,6 +280,9 @@ def add_albums(
     for release_mbid, release_group in in_library.items():
         if release_mbid not in releases:
             _cover(ctx, release_group, cover_of.get(release_mbid))
+    for library_cover in library_covers:
+        if (release_group := session.get(ReleaseGroup, library_cover.release_group_id)) is not None:
+            _cover(ctx, release_group, library_cover.cover)
     return added
 
 
@@ -654,10 +675,10 @@ def _library_mbid(ctx: JobContext, track: IncomingTrack) -> uuid.UUID | None:
     return None
 
 
-def _in_library_album(ctx: JobContext, track: IncomingTrack) -> bool:
-    """Whether the entry's recording is on a release group already: the one an
-    earlier import matched, or one with its MBID or ISRC (matching will find it)."""
-    on_album = exists().where(col(Track.recording_id) == col(Recording.id))
+def _library_albums(ctx: JobContext, track: IncomingTrack) -> list[ReleaseGroup]:
+    """The release groups the entry's recording is on already: the recording an
+    earlier import matched, else one with its MBID, else one with its ISRC (matching
+    will find it)."""
     conditions = []
     if isinstance(track.target, ExistingTarget):
         conditions.append(col(Recording.id) == track.target.id)
@@ -674,9 +695,35 @@ def _in_library_album(ctx: JobContext, track: IncomingTrack) -> bool:
             )
         )
     for condition in conditions:
-        if ctx.session.exec(select(Recording.id).where(condition, on_album)).first():
-            return True
-    return False
+        release_groups = ctx.session.exec(
+            select(ReleaseGroup)
+            .join(Track, col(Track.release_group_id) == col(ReleaseGroup.id))
+            .join(Recording, col(Recording.id) == col(Track.recording_id))
+            .where(condition)
+            .distinct()
+        ).all()
+        if release_groups:
+            return list(release_groups)
+    return []
+
+
+def _library_cover(release_group: ReleaseGroup) -> IncomingRadioCover | None:
+    """The Cover Art Archive cover to fetch for a library release group without one:
+    its release's (``fetch_image`` falls back on the release group's), else, without a
+    release, its release group's; None if it has a cover or no MusicBrainz ID."""
+    if release_group.cover_uri is not None:
+        return None
+    if release_group.release_mbid is not None:
+        url = cover_art_url("release", release_group.release_mbid)
+    elif release_group.mbid is not None:
+        url = cover_art_url("release-group", release_group.mbid)
+    else:
+        return None
+    return IncomingRadioCover(
+        release_group_id=release_group.id,
+        label=release_group.title,
+        cover=IncomingImage(url=url),
+    )
 
 
 def _on_release_group(ctx: JobContext, recording_id: uuid.UUID) -> bool:

@@ -164,7 +164,7 @@ def test_import_schemas_describe_issues_and_choices(client: TestClient) -> None:
     assert set(schemas["UrlCover"]["required"]) == {"kind", "url"}
     # The radio part of the proposal (NTS).
     radio = schemas["IncomingRadio"]
-    assert set(radio["required"]) == {"show", "episode", "medium_key", "entries"}
+    assert set(radio["required"]) == {"show", "episode", "medium_key", "entries", "library_covers"}
     assert "radio" in schemas["Proposal"]["required"]
 
 

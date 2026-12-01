@@ -94,7 +94,7 @@ nonisolated enum ImportFixtures {
                 answer: #"{"choice": "create_new", "candidate_id": null}"#),
         ]
         return
-            #"{"media": [], "artists": [], "releases": [], "loose_tracks": [\#(tracks.joined(separator: ","))], "radio": {"show": {"station": "nts", "slug": "s", "name": "Late Night Tapes", "description": "", "image": null}, "episode": {"slug": "e", "name": "Turiya and friends", "description": "", "broadcast_at": null, "location": null, "url": "https://nts.live/x", "image": null, "genres": [], "moods": []}, "medium_key": "ep", "entries": [\#(entries.joined(separator: ","))]}, "issues": [\#(issues.joined(separator: ","))]}"#
+            #"{"media": [], "artists": [], "releases": [], "loose_tracks": [\#(tracks.joined(separator: ","))], "radio": {"show": {"station": "nts", "slug": "s", "name": "Late Night Tapes", "description": "", "image": null}, "episode": {"slug": "e", "name": "Turiya and friends", "description": "", "broadcast_at": null, "location": null, "url": "https://nts.live/x", "image": null, "genres": [], "moods": []}, "medium_key": "ep", "entries": [\#(entries.joined(separator: ","))], "library_covers": []}, "issues": [\#(issues.joined(separator: ","))]}"#
     }()
 
     /// A folder job whose one issue has a kind the app has no words for.
