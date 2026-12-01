@@ -8537,6 +8537,43 @@
         ],
         "title": "IncomingRadio"
       },
+      "IncomingRadioAlbum": {
+        "properties": {
+          "release_mbid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Release Mbid"
+          },
+          "mb_track_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Mb Track Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "cover": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IncomingImage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "release_mbid",
+          "mb_track_id",
+          "label",
+          "cover"
+        ],
+        "title": "IncomingRadioAlbum",
+        "description": "A MusicBrainz release a radio entry plays a track of: applying adds it as a\nrelease group (radio-only until it has files, ``ep.radio``), with the entry's\nrecording as that track."
+      },
       "IncomingRadioEpisode": {
         "properties": {
           "slug": {
@@ -8662,6 +8699,16 @@
             "type": "boolean",
             "title": "Offset Is Estimate",
             "default": false
+          },
+          "album": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IncomingRadioAlbum"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -8672,7 +8719,8 @@
           "title_text",
           "start_ms",
           "end_ms",
-          "offset_is_estimate"
+          "offset_is_estimate",
+          "album"
         ],
         "title": "IncomingRadioEpisodeTrack",
         "description": "A radio episode track (a tracklist row): the station's text, and the loose\ntrack (``track_key``) that maps it to a recording and, with a time range, to a\nslice of the episode file."

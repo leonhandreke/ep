@@ -26,7 +26,13 @@ importer
    unmatched (its row and slice exist, without a recording), and the job stays in
    ``needs_review`` until the issue is answered; running it again with the answer adds
    the recording and reuses everything else;
-5. ``apply`` writes the radio rows (``ep.models.radio``): the show and the episode
+5. looks up the MusicBrainz album of each entry not on a library album yet
+   (``ep.importers.radio_albums``: by MBID, ISRC, else a confident search; quietly,
+   never an issue): applying adds it as a release group with all its tracks, the
+   entry's recording as its track, and its Cover Art Archive cover. Without files it
+   is radio-only (``ep.radio``). Importing an episode again looks up the entries still
+   without an album (how episodes imported before get theirs);
+6. ``apply`` writes the radio rows (``ep.models.radio``): the show and the episode
    (found by station + slug and by URL: importing an episode again updates it), and one
    ``radio_episode_track`` per entry with the station's text, the recording and the
    slice. Entries already in the library from an earlier import (same text) keep their
@@ -91,6 +97,7 @@ from ep.importers.proposal import (
     SubjectType,
     issue_id,
 )
+from ep.importers.radio_albums import add_albums, find_albums
 from ep.metadata import web
 from ep.metadata.nts import (
     EpisodeRef,
@@ -218,6 +225,7 @@ class NtsImporter(Importer):
             medium_key=medium.key,
         )
         self._tracklist(ctx, proposal, ref, episode, medium.key)
+        find_albums(ctx, self, proposal)
         for image in (proposal.radio.show.image, proposal.radio.episode.image):
             if image is not None:
                 fetch_incoming_image(ctx, self, image)
@@ -427,10 +435,12 @@ class NtsImporter(Importer):
         delete_unused_slices(session, old_slices)
         if dropped := delete_unused_recordings(session, old_recordings):
             ctx.log(f"radio: {dropped} recording(s) no tracklist entry plays any more deleted")
+        session.flush()
+        albums = add_albums(ctx, radio.entries, applied)
         matched = sum(applied.recordings.get(e.track_key) is not None for e in radio.entries)
         ctx.log(
             f"radio: {show.name!r} / {episode.name!r}, {len(radio.entries)} entries, "
-            f"{matched} with a recording"
+            f"{matched} with a recording, {albums} album(s) added from MusicBrainz"
         )
 
     def _image(

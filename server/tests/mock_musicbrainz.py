@@ -25,6 +25,9 @@ The fixtures are real responses, recorded once (minified):
 - ``search_recording_empty``: a recording search without hits (``recording:"salt
   echoes" AND artist:"aedis"``), answering recording searches that do not mention
   "movement"
+- ``browse_releases_movement_1``: the releases of the recording "Movement 1"
+  (``release?recording=``): "Promises" (``release_promises`` without tracks) and a
+  made-up, older compilation; browsing another recording's releases is a 404
 """
 
 import json
@@ -57,6 +60,9 @@ LOOKUPS = {
     f"/ws/2/isrc/{MOVEMENT_1_ISRC}": "isrc_movement_1",
     "/ws/2/artist": "search_artist_bjork",
 }
+
+# Releases by recording (``release?recording=``).
+BROWSE_RELEASES = {MOVEMENT_1: "browse_releases_movement_1"}
 
 NOT_FOUND = {
     "error": "Not Found",
@@ -97,6 +103,8 @@ def fixture_name(request: httpx2.Request) -> str | None:
     if path == "/ws/2/recording":
         query = params["query"].lower()
         return "search_recording_movement" if "movement" in query else "search_recording_empty"
+    if path == "/ws/2/release" and "recording" in params:
+        return BROWSE_RELEASES.get(params["recording"])
     if path == "/ws/2/release":
         query = params["query"]
         if "neighborhoods" in query.lower():

@@ -12,7 +12,7 @@ Usage::
         releases = mb.lookup_url("https://artist.bandcamp.com/album/title")
 
 ``MusicBrainz``: lookups by MBID, URL (a Bandcamp page resolves to its release), barcode
-and ISRC, searches (Lucene syntax, ``lucene_query`` builds one) and Cover Art Archive
+and ISRC, the releases of a recording, searches (Lucene syntax, ``lucene_query`` builds one) and Cover Art Archive
 front covers, as typed results. The limiter (``LIMITER``) is per process: the ``api`` and
 ``worker`` processes each have one. The User-Agent is ``EP/<version> ( <contact email> )``
 (MusicBrainz asks for contact details). ``get_release`` fails rather than return a
@@ -243,6 +243,10 @@ class _IsrcLookup(MBModel):
     recordings: list[MBRecording]
 
 
+class _ReleaseBrowse(MBModel):
+    releases: list[MBRelease]
+
+
 # Search queries
 
 _LUCENE_SPECIAL = re.compile(r'([+\-&|!(){}\[\]^"~*?:\\/])')
@@ -416,6 +420,16 @@ class MusicBrainz:
         except MusicBrainzNotFound:
             return []
         return _IsrcLookup.model_validate_json(content).recordings
+
+    def releases_of_recording(self, mbid: uuid.UUID) -> list[MBRelease]:
+        """The releases a recording is on (up to 100), each with its release group,
+        without tracks: use ``get_release`` for those. Empty if MusicBrainz does not
+        know the recording."""
+        try:
+            content = self._get("release", recording=str(mbid), inc="release-groups", limit=100)
+        except MusicBrainzNotFound:
+            return []
+        return _ReleaseBrowse.model_validate_json(content).releases
 
     # Search (Lucene query syntax; see ``lucene_query``)
 
