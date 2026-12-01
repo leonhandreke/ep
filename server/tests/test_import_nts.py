@@ -5,18 +5,26 @@ from typing import Any
 
 import httpx2
 from fastapi.testclient import TestClient
+from procrastinate.testing import InMemoryConnector
 from sqlmodel import Session, select
 
+from ep.importers.framework import Importer
+from ep.importers.nts import NtsImporter
+from ep.importers.radio_albums import pick_release
+from ep.metadata.musicbrainz import MBRelease
 from ep.models import (
     Artist,
     EntityType,
     ExternalId,
+    ImportKind,
     RadioEpisode,
     RadioEpisodeTrack,
     RadioShow,
     Recording,
+    ReleaseGroup,
     Source,
     SourceKind,
+    Track,
 )
 from ep.repositories import local_path
 from ep.settings import Settings
@@ -25,16 +33,29 @@ from tests.fakes import (
     NTS_EPISODE_API,
     NTS_SOUNDCLOUD,
     FakeYtDlp,
+    nts_transport,
+    png_bytes,
 )
 from tests.imports import (
     ENTRIES,
     EVANGELINE_ISRC,
     LIMBO_POSITION,
+    _episode_data,
+    _serve,
     count,
     episode_tracks,
     get_job,
     review,
+    run_queued,
     start,
+)
+from tests.mock_musicbrainz import (
+    FLOATING_POINTS,
+    MOVEMENT_1,
+    MOVEMENT_1_ISRC,
+    PROMISES_RELEASE,
+    PROMISES_RELEASE_GROUP,
+    MockMusicBrainz,
 )
 
 
@@ -277,3 +298,177 @@ def test_download_failure_is_an_issue(
     run_nts()
     assert get_job(client, job["id"])["state"] == "done"
     assert count(session, RadioEpisodeTrack) == ENTRIES
+
+
+def test_entries_get_their_musicbrainz_albums(
+    client: TestClient,
+    session: Session,
+    run_nts: Any,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """An entry whose recording is on a MusicBrainz album gets the album (with all its
+    tracks and its cover) as a radio-only release group; entries found but on no studio
+    release, or whose ISRC's recording does not fit the text, stay loose tracks."""
+    data = _episode_data()
+    results = data["embeds"]["tracklist"]["results"]
+    # By MBID: "Movement 1" is on "Promises" and on an older compilation.
+    results[2].update(artist="Floating Points", title="Movement 1", musicbrainz_track_id=MOVEMENT_1)
+    results[2].pop("isrc_id", None)
+    # By search: the hit fits, but MusicBrainz knows no release of it (404).
+    results[0].update(artist="Floating Points & Pharoah Sanders", title="Movement 1")
+    # By ISRC: the ISRC's recording is not this text.
+    results[3].update(isrc_id=MOVEMENT_1_ISRC)
+    _serve(responses, data)
+    cover_url = f"https://coverartarchive.org/release/{PROMISES_RELEASE}/front-1200"
+    responses[cover_url] = httpx2.Response(200, content=png_bytes())
+    start(client)
+    run_nts()
+
+    tracks = episode_tracks(session)
+    movement = session.get_one(Recording, tracks[3].recording_id)
+    assert movement.mbid == uuid.UUID(MOVEMENT_1)
+    [promises] = session.exec(
+        select(ReleaseGroup).where(ReleaseGroup.mbid == uuid.UUID(PROMISES_RELEASE_GROUP))
+    ).all()
+    assert promises.release_mbid == uuid.UUID(PROMISES_RELEASE)
+    assert len(promises.tracks) == 9
+    first = next(t for t in promises.tracks if (t.disc, t.position) == (1, 1))
+    assert first.recording_id == movement.id
+    assert promises.cover_uri is not None
+    detail = client.get(f"/release-groups/{promises.id}").json()
+    assert detail["radio_only"] is True and detail["cover_url"]
+    # The other entries stay loose: no other release group was added.
+    assert count(session, ReleaseGroup) == 2  # and the library's Cocteau Twins album
+    for position in (1, 4):
+        recording_id = tracks[position].recording_id
+        assert recording_id is not None
+        assert not session.exec(select(Track).where(Track.recording_id == recording_id)).all()
+    assert session.get_one(Recording, tracks[4].recording_id).mbid is None
+
+    # The album's artist is radio-only; its albums column has the album, marked.
+    artist = session.exec(select(Artist).where(Artist.mbid == uuid.UUID(FLOATING_POINTS))).one()
+    assert client.get(f"/artists/{artist.id}").json()["radio_only"] is True
+    url = f"/artists/{artist.id}/release-groups?include_radio_only=true"
+    assert [(rg["id"], rg["radio_only"]) for rg in client.get(url).json()] == [
+        (str(promises.id), True)
+    ]
+    # The tracklist shows the album's cover for the entry.
+    episode = client.get(f"/radio/episodes/{tracks[3].episode_id}").json()
+    assert episode["tracks"][2]["cover_url"] == detail["cover_url"]
+
+    # Importing again adds nothing.
+    counts = {model: count(session, model) for model in (ReleaseGroup, Track, Recording, Artist)}
+    start(client, NTS_EPISODE)
+    run_nts()
+    for model, before in counts.items():
+        assert count(session, model) == before, model
+
+
+def test_pick_release() -> None:
+    def release(
+        id: str, primary: str | None, secondary: list[str], date: str | None, group: str
+    ) -> MBRelease:
+        return MBRelease.model_validate(
+            {
+                "id": id,
+                "title": id,
+                "status": "Official",
+                "date": date,
+                "release-group": {
+                    "id": group,
+                    "title": group,
+                    "primary-type": primary,
+                    "secondary-types": secondary,
+                    "first-release-date": date,
+                },
+            }
+        )
+
+    ids = [str(uuid.UUID(int=n)) for n in range(10)]
+    single = release(ids[0], "Single", [], "2001", ids[5])
+    compilation = release(ids[1], "Album", ["Compilation"], "1999", ids[6])
+    album = release(ids[2], "Album", [], "2003", ids[7])
+    reissue = release(ids[3], "Album", [], "2010", ids[7])
+    live = release(ids[4], "Album", ["Live"], "2000", ids[8])
+    candidates = [single, compilation, reissue, album, live]
+    # Albums before singles, never compilations or live albums, the oldest release.
+    assert pick_release(candidates, {}) == album
+    # The library has the album from the reissue: only that one.
+    assert pick_release(candidates, {uuid.UUID(ids[7]): uuid.UUID(ids[3])}) == reissue
+    # ... from a release the recording is not on: the single.
+    assert pick_release(candidates, {uuid.UUID(ids[7]): uuid.UUID(ids[9])}) == single
+    assert pick_release([compilation, live], {}) is None
+
+
+class _DownMusicBrainz(MockMusicBrainz):
+    """MusicBrainz answering every request with a server error."""
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        self.requests.append(request)
+        return httpx2.Response(500, content=b"down")
+
+
+def test_episode_imports_without_albums_when_musicbrainz_fails(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+) -> None:
+    musicbrainz = _DownMusicBrainz()
+    importers: dict[ImportKind, Importer] = {ImportKind.nts: NtsImporter(ytdlp, nts_transport())}
+    job = start(client)
+    run_queued(session, job_queue, settings, musicbrainz, importers)
+    job = get_job(client, job["id"])
+    assert job["state"] == "needs_review"  # the Limbo entry, as without MusicBrainz
+    assert count(session, RadioEpisodeTrack) == ENTRIES
+    assert count(session, ReleaseGroup) == 1  # the library's
+    lookups = [r for r in musicbrainz.requests if r.url.path.startswith("/ws/2/release")]
+    assert len(lookups) <= 1  # stopped after the first failure
+    assert any("importing without albums" in entry["message"] for entry in job["log"])
+
+
+class _NoReleasesMusicBrainz(MockMusicBrainz):
+    """MusicBrainz as before it knew any release of the recordings."""
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        if request.url.path == "/ws/2/release" and "recording" in request.url.params:
+            self.requests.append(request)
+            return httpx2.Response(404, content=b'{"error": "Not Found"}')
+        return super()._handle(request)
+
+
+def test_reimport_adds_albums_to_entries_imported_before(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    data = _episode_data()
+    entry = data["embeds"]["tracklist"]["results"][2]
+    entry.update(artist="Floating Points", title="Movement 1", musicbrainz_track_id=MOVEMENT_1)
+    entry.pop("isrc_id", None)
+    _serve(responses, data)
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
+    }
+    start(client)
+    run_queued(session, job_queue, settings, _NoReleasesMusicBrainz(), importers)
+    recording_id = episode_tracks(session)[3].recording_id
+    assert recording_id is not None
+    assert count(session, ReleaseGroup) == 1  # the library's
+
+    # Imported again (as an episode imported before albums were looked up): the entry
+    # keeps its recording, which becomes the album's track.
+    start(client, NTS_EPISODE)
+    run_queued(session, job_queue, settings, MockMusicBrainz(), importers)
+    session.expire_all()
+    assert episode_tracks(session)[3].recording_id == recording_id
+    [track] = session.exec(select(Track).where(Track.recording_id == recording_id)).all()
+    assert track.release_group.mbid == uuid.UUID(PROMISES_RELEASE_GROUP)
+    assert count(session, ReleaseGroup) == 2

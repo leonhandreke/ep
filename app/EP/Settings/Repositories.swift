@@ -67,6 +67,7 @@ final class Repositories {
 extension Components.Schemas.LibraryCountsRead {
     /// Nothing in the library and no radio either: the first launch (§11.1).
     var isEmptyLibrary: Bool {
-        artists + radioOnlyArtists + releaseGroups + recordings + radioShows + radioEpisodes == 0
+        artists + radioOnlyArtists + releaseGroups + radioOnlyReleaseGroups + recordings + radioShows + radioEpisodes
+            == 0
     }
 }

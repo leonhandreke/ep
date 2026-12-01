@@ -59,12 +59,13 @@ final class Scenarios: EPUITestCase {
         screenshot("libraryNoPlayable")
     }
 
-    /// Library: radio-only artists shown; Beverly Glenn-Copeland (known from radio only).
+    /// Library: radio-only artists shown; Beverly Glenn-Copeland (known from radio only),
+    /// whose radio-only loose track is listed under "Loose tracks".
     func testLibraryRadioOnly() throws {
         let app = try launchConnected()
         app.element("artists.radioOnly").click()
         waitFor(app.row("artists", id: Seed.glennCopeland)).click()
-        waitFor(app.element("releaseGroups.empty"))
+        waitFor(app.element("releaseGroups.row.looseTracks"))
         screenshot("libraryRadioOnly")
     }
 

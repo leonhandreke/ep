@@ -36,6 +36,7 @@ def test_create_release_group_with_credit(client: TestClient) -> None:
     detail = client.get(f"/release-groups/{release_group['id']}").json()
     assert detail == {
         **release_group,
+        "radio_only": False,
         "track_count": 0,
         "disc_count": 0,
         "length_ms": 0,

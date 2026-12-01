@@ -32,9 +32,10 @@ public protocol APIProtocol: Sendable {
     func createArtist(_ input: Operations.CreateArtist.Input) async throws -> Operations.CreateArtist.Output
     /// Get Artist
     ///
-    /// An artist with counts: release groups, loose recordings (not radio-only), release
-    /// groups they appear on (``/appearances``), radio episodes that played them; and
-    /// whether the artist is known only from radio.
+    /// An artist with counts: release groups, loose recordings and release groups they
+    /// appear on (``/appearances``), each without and with only the radio-only ones
+    /// (``ep.radio``); radio episodes that played them; and whether the artist is known
+    /// only from radio.
     ///
     /// - Remark: HTTP `GET /artists/{id}`.
     /// - Remark: Generated from `#/paths//artists/{id}/get(get_artist)`.
@@ -55,6 +56,7 @@ public protocol APIProtocol: Sendable {
     ///
     /// Release groups the artist appears on without being credited on them: a track's
     /// recording credits the artist ("Bonobo feat. Rhye" on Bonobo's album), oldest first.
+    /// Radio-only ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
     /// - Remark: HTTP `GET /artists/{id}/appearances`.
     /// - Remark: Generated from `#/paths//artists/{id}/appearances/get(list_artist_appearances)`.
@@ -105,7 +107,8 @@ public protocol APIProtocol: Sendable {
     func listArtistRecordings(_ input: Operations.ListArtistRecordings.Input) async throws -> Operations.ListArtistRecordings.Output
     /// List Artist Release Groups
     ///
-    /// Release groups whose artist credit includes this artist, oldest first.
+    /// Release groups whose artist credit includes this artist, oldest first. Radio-only
+    /// ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
     /// - Remark: HTTP `GET /artists/{id}/release-groups`.
     /// - Remark: Generated from `#/paths//artists/{id}/release-groups/get(list_artist_release_groups)`.
@@ -581,7 +584,7 @@ public protocol APIProtocol: Sendable {
     ///
     /// A release group with what its tracks add up to: their number, discs, total
     /// length, how many are in each play state, and the kinds of link the link-only ones
-    /// have.
+    /// have; and whether it is known only from radio (``ep.radio``).
     ///
     /// - Remark: HTTP `GET /release-groups/{id}`.
     /// - Remark: Generated from `#/paths//release-groups/{id}/get(get_release_group)`.
@@ -688,8 +691,8 @@ public protocol APIProtocol: Sendable {
     /// episodes) and then by name, with ``score`` null, in pages (``limit``, ``offset``;
     /// ``X-Total-Count`` is the length of the whole list). A search with ``q`` is ranked and
     /// not paged: ``offset`` must be 0 and ``X-Total-Count`` is the number of hits.
-    /// Artists and recordings only known from radio tracklists are left out unless
-    /// ``include_radio_only``.
+    /// Artists, release groups and recordings only known from radio (``ep.radio``) are left
+    /// out unless ``include_radio_only``.
     ///
     /// Radio episodes are also found by what they played: an episode that played a
     /// matching recording, or a track of a matching release group, is a hit with
@@ -871,9 +874,10 @@ extension APIProtocol {
     }
     /// Get Artist
     ///
-    /// An artist with counts: release groups, loose recordings (not radio-only), release
-    /// groups they appear on (``/appearances``), radio episodes that played them; and
-    /// whether the artist is known only from radio.
+    /// An artist with counts: release groups, loose recordings and release groups they
+    /// appear on (``/appearances``), each without and with only the radio-only ones
+    /// (``ep.radio``); radio episodes that played them; and whether the artist is known
+    /// only from radio.
     ///
     /// - Remark: HTTP `GET /artists/{id}`.
     /// - Remark: Generated from `#/paths//artists/{id}/get(get_artist)`.
@@ -920,6 +924,7 @@ extension APIProtocol {
     ///
     /// Release groups the artist appears on without being credited on them: a track's
     /// recording credits the artist ("Bonobo feat. Rhye" on Bonobo's album), oldest first.
+    /// Radio-only ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
     /// - Remark: HTTP `GET /artists/{id}/appearances`.
     /// - Remark: Generated from `#/paths//artists/{id}/appearances/get(list_artist_appearances)`.
@@ -1032,7 +1037,8 @@ extension APIProtocol {
     }
     /// List Artist Release Groups
     ///
-    /// Release groups whose artist credit includes this artist, oldest first.
+    /// Release groups whose artist credit includes this artist, oldest first. Radio-only
+    /// ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
     /// - Remark: HTTP `GET /artists/{id}/release-groups`.
     /// - Remark: Generated from `#/paths//artists/{id}/release-groups/get(list_artist_release_groups)`.
@@ -2008,7 +2014,7 @@ extension APIProtocol {
     ///
     /// A release group with what its tracks add up to: their number, discs, total
     /// length, how many are in each play state, and the kinds of link the link-only ones
-    /// have.
+    /// have; and whether it is known only from radio (``ep.radio``).
     ///
     /// - Remark: HTTP `GET /release-groups/{id}`.
     /// - Remark: Generated from `#/paths//release-groups/{id}/get(get_release_group)`.
@@ -2223,8 +2229,8 @@ extension APIProtocol {
     /// episodes) and then by name, with ``score`` null, in pages (``limit``, ``offset``;
     /// ``X-Total-Count`` is the length of the whole list). A search with ``q`` is ranked and
     /// not paged: ``offset`` must be 0 and ``X-Total-Count`` is the number of hits.
-    /// Artists and recordings only known from radio tracklists are left out unless
-    /// ``include_radio_only``.
+    /// Artists, release groups and recordings only known from radio (``ep.radio``) are left
+    /// out unless ``include_radio_only``.
     ///
     /// Radio episodes are also found by what they played: an episode that played a
     /// matching recording, or a track of a matching release group, is a hit with

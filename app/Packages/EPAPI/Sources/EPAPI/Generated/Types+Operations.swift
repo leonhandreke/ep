@@ -462,9 +462,10 @@ public enum Operations {
     }
     /// Get Artist
     ///
-    /// An artist with counts: release groups, loose recordings (not radio-only), release
-    /// groups they appear on (``/appearances``), radio episodes that played them; and
-    /// whether the artist is known only from radio.
+    /// An artist with counts: release groups, loose recordings and release groups they
+    /// appear on (``/appearances``), each without and with only the radio-only ones
+    /// (``ep.radio``); radio episodes that played them; and whether the artist is known
+    /// only from radio.
     ///
     /// - Remark: HTTP `GET /artists/{id}`.
     /// - Remark: Generated from `#/paths//artists/{id}/get(get_artist)`.
@@ -1255,6 +1256,7 @@ public enum Operations {
     ///
     /// Release groups the artist appears on without being credited on them: a track's
     /// recording credits the artist ("Bonobo feat. Rhye" on Bonobo's album), oldest first.
+    /// Radio-only ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
     /// - Remark: HTTP `GET /artists/{id}/appearances`.
     /// - Remark: Generated from `#/paths//artists/{id}/appearances/get(list_artist_appearances)`.
@@ -1276,6 +1278,8 @@ public enum Operations {
             public var path: Operations.ListArtistAppearances.Input.Path
             /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/query`.
             public struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/query/include_radio_only`.
+                public var includeRadioOnly: Swift.Bool?
                 /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/query/limit`.
                 public var limit: Swift.Int?
                 /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/query/offset`.
@@ -1283,12 +1287,15 @@ public enum Operations {
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
+                ///   - includeRadioOnly:
                 ///   - limit:
                 ///   - offset:
                 public init(
+                    includeRadioOnly: Swift.Bool? = nil,
                     limit: Swift.Int? = nil,
                     offset: Swift.Int? = nil
                 ) {
+                    self.includeRadioOnly = includeRadioOnly
                     self.limit = limit
                     self.offset = offset
                 }
@@ -1343,12 +1350,12 @@ public enum Operations {
                 /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/responses/200/content/application\/json`.
-                    case json([Components.Schemas.ReleaseGroupRead])
+                    case json([Components.Schemas.ArtistReleaseGroupRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: [Components.Schemas.ReleaseGroupRead] {
+                    public var json: [Components.Schemas.ArtistReleaseGroupRead] {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -3080,7 +3087,8 @@ public enum Operations {
     }
     /// List Artist Release Groups
     ///
-    /// Release groups whose artist credit includes this artist, oldest first.
+    /// Release groups whose artist credit includes this artist, oldest first. Radio-only
+    /// ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
     /// - Remark: HTTP `GET /artists/{id}/release-groups`.
     /// - Remark: Generated from `#/paths//artists/{id}/release-groups/get(list_artist_release_groups)`.
@@ -3102,6 +3110,8 @@ public enum Operations {
             public var path: Operations.ListArtistReleaseGroups.Input.Path
             /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/query`.
             public struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/query/include_radio_only`.
+                public var includeRadioOnly: Swift.Bool?
                 /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/query/limit`.
                 public var limit: Swift.Int?
                 /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/query/offset`.
@@ -3109,12 +3119,15 @@ public enum Operations {
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
+                ///   - includeRadioOnly:
                 ///   - limit:
                 ///   - offset:
                 public init(
+                    includeRadioOnly: Swift.Bool? = nil,
                     limit: Swift.Int? = nil,
                     offset: Swift.Int? = nil
                 ) {
+                    self.includeRadioOnly = includeRadioOnly
                     self.limit = limit
                     self.offset = offset
                 }
@@ -3169,12 +3182,12 @@ public enum Operations {
                 /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/responses/200/content/application\/json`.
-                    case json([Components.Schemas.ReleaseGroupRead])
+                    case json([Components.Schemas.ArtistReleaseGroupRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: [Components.Schemas.ReleaseGroupRead] {
+                    public var json: [Components.Schemas.ArtistReleaseGroupRead] {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -17536,7 +17549,7 @@ public enum Operations {
     ///
     /// A release group with what its tracks add up to: their number, discs, total
     /// length, how many are in each play state, and the kinds of link the link-only ones
-    /// have.
+    /// have; and whether it is known only from radio (``ep.radio``).
     ///
     /// - Remark: HTTP `GET /release-groups/{id}`.
     /// - Remark: Generated from `#/paths//release-groups/{id}/get(get_release_group)`.
@@ -20765,8 +20778,8 @@ public enum Operations {
     /// episodes) and then by name, with ``score`` null, in pages (``limit``, ``offset``;
     /// ``X-Total-Count`` is the length of the whole list). A search with ``q`` is ranked and
     /// not paged: ``offset`` must be 0 and ``X-Total-Count`` is the number of hits.
-    /// Artists and recordings only known from radio tracklists are left out unless
-    /// ``include_radio_only``.
+    /// Artists, release groups and recordings only known from radio (``ep.radio``) are left
+    /// out unless ``include_radio_only``.
     ///
     /// Radio episodes are also found by what they played: an episode that played a
     /// matching recording, or a track of a matching release group, is a hit with

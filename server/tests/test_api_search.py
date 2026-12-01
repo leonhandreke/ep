@@ -254,6 +254,8 @@ def test_search_groups_counts_radio_and_tags(
     vespertine = make_release_group(client, bjork, "Vespertine")
     cocoon = make_recording(client, bjork, "Cocoon", length_ms=268_000)
     make_track(client, vespertine, cocoon)
+    # A file: the album is in the library, not only known from radio (``ep.radio``).
+    make_source(client, "file", uri=str(audio_dir / "album.flac"), recording_id=cocoon["id"])
     make_recording(client, bjork, "Loose")
     episode_track = make_episode_track(
         session, make_source(client, "file", uri=str(audio_dir / "song.m4a")), cocoon["id"], 2000

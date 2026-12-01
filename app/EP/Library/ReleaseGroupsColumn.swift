@@ -5,7 +5,9 @@ import SwiftUI
 /// "Artist · known from radio only", §11.4), the artist's albums oldest first with cover,
 /// title and "1997 · Album", then the "Loose tracks" entry, then "Appears on": albums by
 /// others with a track crediting the artist, with their artist ("Bonobo · 2017 · Album").
-/// An artist with none of these gets the "no releases" state (§11.4).
+/// Radio-only albums and loose tracks are always listed (the artists column's radio-only
+/// toggle only filters artists), the albums marked with the radio glyph. An artist with
+/// none of these gets the "no releases" state (§11.4).
 struct ReleaseGroupsColumn: View {
     var focus: FocusState<LibraryColumn?>.Binding
     let moveLeft: () -> Void
@@ -27,7 +29,7 @@ struct ReleaseGroupsColumn: View {
     private var meta: String? {
         guard let artist = browser.artist else { return nil }
         if artist.radioOnly { return String(localized: "known from radio only") }
-        let count = artist.counts.releaseGroups
+        let count = artist.counts.shownReleaseGroups
         return count == 1
             ? String(localized: "1 release · by date")
             : String(localized: "\(Format.count(count)) releases · by date")
@@ -37,7 +39,7 @@ struct ReleaseGroupsColumn: View {
         if browser.location.artistID == nil {
             Color.clear
         } else if let artist = browser.artist {
-            if browser.releaseGroups.isEmpty && artist.counts.looseRecordings == 0 && browser.appearances.isEmpty {
+            if browser.releaseGroups.isEmpty && artist.counts.shownLooseRecordings == 0 && browser.appearances.isEmpty {
                 NoReleasesView(artist: artist)
             } else {
                 list(artist: artist)
@@ -72,8 +74,8 @@ struct ReleaseGroupsColumn: View {
                         .id(AlbumSelection.releaseGroup(group.id))
                         .columnRow(leading: 6, trailing: 6)
                 }
-                if artist.counts.looseRecordings > 0 {
-                    LooseTracksRow(count: artist.counts.looseRecordings, emphasized: emphasized(.looseTracks))
+                if artist.counts.shownLooseRecordings > 0 {
+                    LooseTracksRow(count: artist.counts.shownLooseRecordings, emphasized: emphasized(.looseTracks))
                         .tag(AlbumSelection.looseTracks)
                         .softSelection(soft(.looseTracks), radius: Radius.rowLarge)
                         .id(AlbumSelection.looseTracks)
@@ -127,7 +129,7 @@ struct ReleaseGroupsColumn: View {
 }
 
 private struct ReleaseGroupRow: View {
-    let group: Components.Schemas.ReleaseGroupRead
+    let group: Components.Schemas.ArtistReleaseGroupRead
     let emphasized: Bool
     /// Leads the meta line with the album's artist (an "Appears on" album).
     var showsCredit = false
@@ -152,6 +154,9 @@ private struct ReleaseGroupRow: View {
                 .lineLimit(1)
             }
             Spacer(minLength: 0)
+            if group.radioOnly {
+                RadioOnlyIndicator(emphasized: emphasized).padding(.trailing, group.hasNote ? 0 : 4)
+            }
             if group.hasNote {
                 NoteIndicator(emphasized: emphasized).padding(.trailing, 4)
             }
@@ -160,6 +165,23 @@ private struct ReleaseGroupRow: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("releaseGroups.row.\(group.id)")
+    }
+}
+
+/// A radio-only album (`ep.radio`): known only because a radio episode played one of its
+/// tracks, none of which has a file or link. The radio glyph in `--warn`, as a radio
+/// excerpt's play state (§3.5).
+private struct RadioOnlyIndicator: View {
+    /// On a focused selection everything is `--seltext`.
+    let emphasized: Bool
+
+    var body: some View {
+        Image(systemName: "dot.radiowaves.left.and.right")
+            .font(Typography.glyphMeta)
+            .foregroundStyle(emphasized ? Palette.selText : Palette.warn)
+            .help("Known only from radio")
+            .accessibilityLabel("Known only from radio")
+            .accessibilityIdentifier("releaseGroups.radioOnly")
     }
 }
 

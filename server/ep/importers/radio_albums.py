@@ -1,0 +1,377 @@
+"""The albums of radio tracklist entries, from MusicBrainz (NTS import).
+
+A radio import makes a recording of each tracklist entry. ``find_albums`` (while
+building) also looks for a MusicBrainz release the entry's recording is on, quietly
+and only when sure; ``add_albums`` (while applying) adds each release found as a
+release group with all its tracks (``ep.importers.musicbrainz.import_release``), the
+entry's recording as its track. Without files such a release group is radio-only
+(``ep.radio``): the library shows it under its artist, marked, and hides it from the
+lists of everything else until it has a file.
+
+Finding the MusicBrainz recording of an entry, in order (the first that has an album
+wins):
+
+1. the entry's MusicBrainz recording ID (NTS gives one for some entries), or that of
+   the library recording an earlier import of the episode matched;
+2. its ISRC (``/isrc``): the recordings with it whose title and artist fit the
+   station's text (``AUTO_MATCH_SCORE``);
+3. a recording search by title and artist: hits with a MusicBrainz score of at least
+   ``MIN_SEARCH_SCORE`` whose title and artist fit as well, and that are not shorter
+   than the entry played; at most ``MAX_SEARCH_HITS`` are tried.
+
+The release (``pick_release``): an official release of an Album, EP or Single release
+group without secondary types other than Soundtrack (no compilations, live albums,
+DJ mixes, remixes), albums before EPs before singles, then the oldest release group,
+then its oldest release (undated last). A release group in the library already from a
+MusicBrainz release keeps that release: only it is used, if the recording is on it.
+
+Entries are not looked up when their recording is on a release group in the library
+already (by an earlier import's match, the MBID or the ISRC). An entry whose found
+recording is a track of the release twice takes the first. A MusicBrainz request that
+fails stops the lookups for the rest of the job (logged); the episode imports
+without albums.
+
+``add_albums`` leaves out entries without a recording (waiting for review) and
+recordings on a release group by then; a release that conflicts with the library
+(``ReleaseConflict``, ``RecordingConflict``: e.g. the recording is in the library
+twice) is logged and left out, the rest of the import applies. Covers come from the
+Cover Art Archive (fetched while building, like the show's image); a release group
+with a cover keeps it.
+"""
+
+import re
+import uuid
+from collections.abc import Iterable, Sequence
+
+from pydantic import ValidationError
+from sqlalchemy import exists
+from sqlmodel import col, select
+
+from ep import covers
+from ep.importers.framework import Applied, Importer, JobContext
+from ep.importers.framework.downloads import fetch_incoming_image
+from ep.importers.musicbrainz import RecordingConflict, ReleaseConflict, import_release
+from ep.importers.proposal import (
+    ExistingTarget,
+    IncomingImage,
+    IncomingRadioAlbum,
+    IncomingRadioEpisodeTrack,
+    IncomingTrack,
+    LogLevel,
+    Proposal,
+)
+from ep.matching.match import AUTO_MATCH_SCORE, DURATION_TOLERANCE_MS, numbers, text_score
+from ep.matching.normalize import normalize_artist, normalize_title
+from ep.metadata.musicbrainz import (
+    COVER_ART_URL,
+    MBArtistCreditPart,
+    MBRecording,
+    MBRelease,
+    MusicBrainzError,
+    lucene_query,
+    normalize_isrc,
+    render_artist_credit,
+)
+from ep.models import ExternalId, Recording, ReleaseGroup, Track
+from ep.models.catalogue import EntityType
+
+# Recording search hits below this MusicBrainz score (0-100) are not considered.
+MIN_SEARCH_SCORE = 90
+# Search hits (that fit) whose releases are looked at, best first.
+MAX_SEARCH_HITS = 3
+# MusicBrainz's names for missing text (as the NTS importer fills them in): not searched.
+_UNKNOWN = {"[unknown]", "[untitled]"}
+# Release group types, preferred first.
+_PRIMARY_TYPES = ("Album", "EP", "Single")
+# Secondary types a studio release can have.
+_ALLOWED_SECONDARY_TYPES = {"Soundtrack"}
+# "A, B", "A & B", "A x B", "A feat. B": the artists of the station's text, each
+# compared on its own too.
+_ARTIST_SEPARATORS = re.compile(r",|&| x | feat\.? | ft\.? | with ", re.IGNORECASE)
+
+
+def find_albums(ctx: JobContext, importer: Importer, proposal: Proposal) -> None:
+    """Set ``album`` on the radio entries whose recording is on a MusicBrainz album
+    (see the module docstring); the track gains the recording's MBID if it had none."""
+    assert proposal.radio is not None
+    tracks = {track.key: track for track in proposal.loose_tracks}
+    finder = _Finder(ctx)
+    found = 0
+    for entry in proposal.radio.entries:
+        entry.album = None
+        track = tracks[entry.track_key]
+        if finder.failed or _in_library_album(ctx, track):
+            continue
+        try:
+            album = finder.album(entry, track)
+        except (MusicBrainzError, ValidationError) as e:
+            finder.failed = True
+            ctx.log(
+                f"MusicBrainz album lookup failed, importing without albums: {e}",
+                LogLevel.warning,
+            )
+            continue
+        if album is None:
+            continue
+        mb_release, mb_recording = album
+        entry.album = IncomingRadioAlbum(
+            release_mbid=mb_release.id,
+            mb_track_id=_track_id(mb_release, mb_recording.id),
+            label=f"{mb_release.title} — {render_artist_credit(mb_release.artist_credit)}",
+            cover=IncomingImage(url=f"{COVER_ART_URL}/release/{mb_release.id}/front-1200"),
+        )
+        if track.mbid is None:
+            track.mbid = mb_recording.id
+        found += 1
+        ctx.log(f"{entry.position}. {entry.artist_text} — {entry.title_text}: {entry.album.label}")
+    covers_by_url: dict[str, IncomingImage] = {}
+    for entry in proposal.radio.entries:
+        if entry.album is not None and entry.album.cover is not None:
+            # One fetch per release (``fetch_image`` reuses the file of an earlier run).
+            cover = covers_by_url.setdefault(entry.album.cover.url, entry.album.cover)
+            if cover is entry.album.cover:
+                fetch_incoming_image(ctx, importer, cover)
+            entry.album.cover = cover
+    if found:
+        ctx.log(f"albums from MusicBrainz: {found} of {len(proposal.radio.entries)} entries")
+
+
+def add_albums(
+    ctx: JobContext, entries: Iterable[IncomingRadioEpisodeTrack], applied: Applied
+) -> int:
+    """Add the albums found for the entries (``find_albums``) as release groups, each
+    entry's recording as its track; returns how many releases were added."""
+    session = ctx.session
+    releases: dict[uuid.UUID, dict[uuid.UUID, Recording]] = {}
+    cover_of: dict[uuid.UUID, IncomingImage | None] = {}
+    for entry in entries:
+        album = entry.album
+        recording = applied.recordings.get(entry.track_key)
+        if album is None or recording is None or _on_release_group(ctx, recording.id):
+            continue
+        tracks = releases.setdefault(album.release_mbid, {})
+        if tracks.setdefault(album.mb_track_id, recording) is not recording:
+            ctx.log(
+                f"{entry.position}. {entry.title_text}: another entry's recording is already "
+                f"that track of {album.label}",
+                LogLevel.warning,
+            )
+            continue
+        cover_of[album.release_mbid] = album.cover
+    added = 0
+    for release_mbid, prematched in releases.items():
+        mb_release = ctx.mb_release(release_mbid)
+        try:
+            with session.begin_nested():
+                release_group = import_release(
+                    session, mb_release, prematched, musicbrainz=ctx.musicbrainz
+                )
+        except (ReleaseConflict, RecordingConflict) as e:
+            ctx.log(f"album {mb_release.title!r} left out: {e}", LogLevel.warning)
+            continue
+        added += 1
+        _cover(ctx, release_group, cover_of.get(release_mbid))
+    return added
+
+
+class _Finder:
+    """MusicBrainz lookups for ``find_albums``, remembered for the job."""
+
+    def __init__(self, ctx: JobContext) -> None:
+        self.ctx = ctx
+        self.failed = False
+        self.releases: dict[uuid.UUID, list[MBRelease]] = {}
+        self.library_releases = _library_releases(ctx)
+
+    def album(
+        self, entry: IncomingRadioEpisodeTrack, track: IncomingTrack
+    ) -> tuple[MBRelease, MBRecording] | None:
+        """The release and recording of the entry, if one is found."""
+        for mb_recording in self._recordings(entry, track):
+            if (release := self._release(mb_recording.id)) is not None:
+                return release, mb_recording
+        return None
+
+    def _recordings(
+        self, entry: IncomingRadioEpisodeTrack, track: IncomingTrack
+    ) -> Iterable[MBRecording]:
+        """The MusicBrainz recordings the entry may be, surest first (lazily: each is
+        only looked up if the ones before have no album)."""
+        mbid = track.mbid or _library_mbid(self.ctx, track)
+        if mbid is not None:
+            yield MBRecording(id=mbid, title=entry.title_text)
+            return  # the recording is known: no guessing
+        musicbrainz = self.ctx.musicbrainz
+        for isrc in track.isrcs:
+            yield from (
+                hit
+                for hit in musicbrainz.recordings_by_isrc(isrc)
+                if _fits(entry, hit, track.min_length_ms)
+            )
+        if {entry.artist_text, entry.title_text} & _UNKNOWN:
+            return
+        query = lucene_query(recording=entry.title_text, artist=entry.artist_text)
+        hits = [
+            hit
+            for hit in musicbrainz.search_recordings(query, limit=10)
+            if (hit.score or 0) >= MIN_SEARCH_SCORE and _fits(entry, hit, track.min_length_ms)
+        ]
+        yield from hits[:MAX_SEARCH_HITS]
+
+    def _release(self, recording_mbid: uuid.UUID) -> MBRelease | None:
+        """The release of ``pick_release`` for the recording, fetched in full."""
+        if recording_mbid not in self.releases:
+            self.releases[recording_mbid] = self.ctx.musicbrainz.releases_of_recording(
+                recording_mbid
+            )
+        chosen = pick_release(self.releases[recording_mbid], self.library_releases)
+        if chosen is None:
+            return None
+        release = self.ctx.mb_release(chosen.id)
+        return release if _has_recording(release, recording_mbid) else None
+
+
+def pick_release(
+    releases: Sequence[MBRelease], library_releases: dict[uuid.UUID, uuid.UUID | None]
+) -> MBRelease | None:
+    """The release to add for a recording on these releases (see the module docstring).
+    ``library_releases``: MusicBrainz release group ID -> the release the library's
+    release group is from."""
+
+    def studio(release: MBRelease) -> bool:
+        group = release.release_group
+        return (
+            release.status == "Official"
+            and group is not None
+            and group.primary_type in _PRIMARY_TYPES
+            and set(group.secondary_types) <= _ALLOWED_SECONDARY_TYPES
+        )
+
+    def usable(release: MBRelease) -> bool:
+        assert release.release_group is not None
+        chosen = library_releases.get(release.release_group.id)
+        return chosen is None or chosen == release.id
+
+    def order(release: MBRelease) -> tuple:
+        group = release.release_group
+        assert group is not None and group.primary_type is not None
+        group_date = group.first_release_date or release.date
+        return (
+            _PRIMARY_TYPES.index(group.primary_type),
+            group_date is None,
+            group_date or "",
+            str(group.id),
+            release.date is None,
+            release.date or "",
+            str(release.id),
+        )
+
+    candidates = [release for release in releases if studio(release) and usable(release)]
+    return min(candidates, key=order, default=None)
+
+
+def _fits(entry: IncomingRadioEpisodeTrack, hit: MBRecording, min_length_ms: int | None) -> bool:
+    """Whether a MusicBrainz recording is the entry: title and artist fit the station's
+    text, the same numbers in the title, not shorter than the entry played."""
+    if (
+        hit.length is not None
+        and min_length_ms is not None
+        and hit.length < min_length_ms - DURATION_TOLERANCE_MS
+    ):
+        return False
+    ours, theirs = normalize_title(entry.title_text), normalize_title(hit.title)
+    if numbers(ours) != numbers(theirs):
+        return False
+    score = text_score(ours, theirs) * _artist_score(entry.artist_text, hit.artist_credit) / 100
+    return score >= AUTO_MATCH_SCORE
+
+
+def _artist_score(text: str, credit: list[MBArtistCreditPart]) -> float:
+    """How well the station's artist text fits a credit: whole, or any one artist on
+    either side (radio often names only some of them)."""
+    queries = {normalize_artist(part) for part in [text, *_ARTIST_SEPARATORS.split(text)]}
+    names = {render_artist_credit(credit)}
+    for part in credit:
+        names |= {part.name, part.artist.name}
+    names = {normalize_artist(name) for name in names}
+    return max(
+        (text_score(query, name) for query in queries - {""} for name in names - {""}),
+        default=0.0,
+    )
+
+
+def _track_id(release: MBRelease, recording_mbid: uuid.UUID) -> uuid.UUID:
+    return next(
+        track.id
+        for medium in release.media
+        for track in medium.tracks
+        if track.recording.id == recording_mbid
+    )
+
+
+def _has_recording(release: MBRelease, recording_mbid: uuid.UUID) -> bool:
+    return any(
+        track.recording.id == recording_mbid for medium in release.media for track in medium.tracks
+    )
+
+
+def _library_releases(ctx: JobContext) -> dict[uuid.UUID, uuid.UUID | None]:
+    """The library's release groups with a MusicBrainz ID: the release each is from."""
+    rows = ctx.session.exec(
+        select(ReleaseGroup.mbid, ReleaseGroup.release_mbid).where(
+            col(ReleaseGroup.mbid).is_not(None)
+        )
+    ).all()
+    return {mbid: release_mbid for mbid, release_mbid in rows if mbid is not None}
+
+
+def _library_mbid(ctx: JobContext, track: IncomingTrack) -> uuid.UUID | None:
+    """The MBID of the library recording an earlier import matched the entry to."""
+    if isinstance(track.target, ExistingTarget):
+        return ctx.session.get_one(Recording, track.target.id).mbid
+    return None
+
+
+def _in_library_album(ctx: JobContext, track: IncomingTrack) -> bool:
+    """Whether the entry's recording is on a release group already: the one an
+    earlier import matched, or one with its MBID or ISRC (matching will find it)."""
+    on_album = exists().where(col(Track.recording_id) == col(Recording.id))
+    conditions = []
+    if isinstance(track.target, ExistingTarget):
+        conditions.append(col(Recording.id) == track.target.id)
+    if track.mbid is not None:
+        conditions.append(col(Recording.mbid) == track.mbid)
+    isrcs = [normalize_isrc(isrc) for isrc in track.isrcs]
+    if isrcs:
+        conditions.append(
+            exists().where(
+                col(ExternalId.entity_type) == EntityType.recording,
+                col(ExternalId.entity_id) == col(Recording.id),
+                col(ExternalId.scheme) == "isrc",
+                col(ExternalId.value).in_(isrcs),
+            )
+        )
+    for condition in conditions:
+        if ctx.session.exec(select(Recording.id).where(condition, on_album)).first():
+            return True
+    return False
+
+
+def _on_release_group(ctx: JobContext, recording_id: uuid.UUID) -> bool:
+    on_album = select(Track.id).where(Track.recording_id == recording_id)
+    return ctx.session.exec(on_album).first() is not None
+
+
+def _cover(ctx: JobContext, release_group: ReleaseGroup, image: IncomingImage | None) -> None:
+    """The release's Cover Art Archive cover, for a release group without one."""
+    if release_group.cover_uri or image is None or image.path is None:
+        return
+    try:
+        data = ctx.local_path(image.path).read_bytes()
+        covers.set_release_group_cover(release_group, data, ctx.settings)
+    except (OSError, ValueError) as e:
+        ctx.log(f"cover of {release_group.title!r} not used: {e}", LogLevel.warning)
+        return
+    written = covers.cover_file(release_group.cover_uri or "", ctx.settings)
+    if written is not None:
+        ctx.rollback_actions.append(lambda: written.unlink(missing_ok=True))

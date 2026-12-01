@@ -419,6 +419,22 @@ class IncomingRadioEpisodeTrack(Model):
     start_ms: int | None = None
     end_ms: int | None = None
     offset_is_estimate: bool = False
+    # The MusicBrainz album the entry's recording is on, found while building
+    # (``ep.importers.radio_albums``); null if none was found or looked for.
+    album: IncomingRadioAlbum | None = None
+
+
+class IncomingRadioAlbum(Model):
+    """A MusicBrainz release a radio entry plays a track of: applying adds it as a
+    release group (radio-only until it has files, ``ep.radio``), with the entry's
+    recording as that track."""
+
+    release_mbid: uuid.UUID
+    mb_track_id: uuid.UUID
+    # "Title — Artist", for the review.
+    label: str
+    # The Cover Art Archive's front cover, fetched while building.
+    cover: IncomingImage | None = None
 
 
 class IncomingRadio(Model):

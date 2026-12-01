@@ -73,8 +73,8 @@ def search_library(
     episodes) and then by name, with ``score`` null, in pages (``limit``, ``offset``;
     ``X-Total-Count`` is the length of the whole list). A search with ``q`` is ranked and
     not paged: ``offset`` must be 0 and ``X-Total-Count`` is the number of hits.
-    Artists and recordings only known from radio tracklists are left out unless
-    ``include_radio_only``.
+    Artists, release groups and recordings only known from radio (``ep.radio``) are left
+    out unless ``include_radio_only``.
 
     Radio episodes are also found by what they played: an episode that played a
     matching recording, or a track of a matching release group, is a hit with
