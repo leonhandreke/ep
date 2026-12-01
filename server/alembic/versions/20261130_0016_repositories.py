@@ -7,10 +7,10 @@ Create Date: 2026-11-30
 
 Schema only. Repositories are configured (``ep.repositories``), so this migration cannot
 know their names: watched directories carry over with their path as ``name``, and jobs
-with their watch dir's path as ``repository``. ``scripts/backfill_repository_uris.py``
-then turns those paths, and every stored file path (sources, covers, folder job inputs,
-proposals), into ``ep://`` URIs of the configured repositories: a one-time step for the
-one database that had paths.
+with their watch dir's path as ``repository``. A one-off script (removed once it had run;
+``scripts/backfill_repository_uris.py`` in the history) then turned those paths, and every
+stored file path (sources, covers, folder job inputs, proposals), into ``ep://`` URIs of
+the configured repositories, for the one database that had paths.
 """
 
 from collections.abc import Sequence
