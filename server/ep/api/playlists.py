@@ -9,7 +9,8 @@ Item writes answer with the whole playlist (``PlaylistDetail``), renumber the po
 ``episode_track_id`` filter to the playlists containing it, with ``matching_item_ids``.
 ``POST /playlists/{id}/items`` takes ``recording_id`` and/or ``track_id``, or
 ``episode_track_id``, and ``position`` (insert before; default and past the end append);
-an episode track without a slice, which could never play, is a 422. ``DELETE
+an episode track without a slice (no time in its episode) is added all the same, and
+does not play. ``DELETE
 /playlists/{id}/items?item_id=...`` (repeated, at least one) removes them all or, if any
 is not an item of the playlist, none (404). ``PUT /playlists/{id}/items/order`` takes
 every item id once, else 422. A radio item plays the episode track's slice only
@@ -336,9 +337,9 @@ def add_playlist_item(
 ) -> PlaylistDetail:
     """Add a recording (from an album: with its ``track_id``) or a radio episode track,
     before the item at ``position`` (default: at the end). The same thing may be in a
-    playlist more than once. 422 for an unknown recording, track or episode track, a
-    track of another recording, or an episode track without a time range (no slice: it
-    could not play)."""
+    playlist more than once. An episode track without a time range (no slice) is added
+    too and does not play (``playback`` null), as a library item without a source. 422
+    for an unknown recording, track or episode track, or a track of another recording."""
     playlist = get_or_404(session, Playlist, id)
     recording_id = body.recording_id
     if recording_id is not None:
@@ -352,17 +353,7 @@ def add_playlist_item(
                 ("track_id",), "not a track of the recording", str(body.track_id), "value_error"
             )
     if body.episode_track_id is not None:
-        episode_track = get_or_422(
-            session, RadioEpisodeTrack, body.episode_track_id, ("episode_track_id",)
-        )
-        # A radio item plays only the episode track's part of the episode.
-        if episode_track.source_id is None:
-            raise unprocessable(
-                ("episode_track_id",),
-                "has no time range in its episode",
-                str(body.episode_track_id),
-                "value_error",
-            )
+        get_or_422(session, RadioEpisodeTrack, body.episode_track_id, ("episode_track_id",))
     insert_item(
         session, playlist, body.position, recording_id, body.track_id, body.episode_track_id
     )

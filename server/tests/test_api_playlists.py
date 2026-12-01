@@ -146,13 +146,15 @@ def test_item_validation(client: TestClient, session: Session, audio_dir: Path) 
         {"episode_track_id": str(uuid.uuid4())},
         # A track of another recording.
         {"recording_id": lib["song"]["id"], "track_id": lib["other_track"]["id"]},
-        # An episode track without a time range: it could never play.
-        {"episode_track_id": str(untimed.id)},
     ):
         response = client.post(path, json=body)
         assert response.status_code == 422, body
-    assert response.json()["detail"][0]["loc"] == ["body", "episode_track_id"]
     assert client.get(f"/playlists/{night['id']}").json()["items"] == []
+    # An episode track without a time range is added all the same; it does not play.
+    [item] = add(client, night["id"], episode_track_id=str(untimed.id))["items"]
+    assert item["kind"] == "episode_track" and item["recording"] is None
+    assert (item["title"], item["artist"]) == ("D", "C")
+    assert item["playback"] is None and item["length_ms"] is None
     response = client.post(
         f"/playlists/{uuid.uuid4()}/items", json={"episode_track_id": str(episode_track.id)}
     )

@@ -395,9 +395,9 @@ public protocol APIProtocol: Sendable {
     ///
     /// Add a recording (from an album: with its ``track_id``) or a radio episode track,
     /// before the item at ``position`` (default: at the end). The same thing may be in a
-    /// playlist more than once. 422 for an unknown recording, track or episode track, a
-    /// track of another recording, or an episode track without a time range (no slice: it
-    /// could not play).
+    /// playlist more than once. An episode track without a time range (no slice) is added
+    /// too and does not play (``playback`` null), as a library item without a source. 422
+    /// for an unknown recording, track or episode track, or a track of another recording.
     ///
     /// - Remark: HTTP `POST /playlists/{id}/items`.
     /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)`.
@@ -1597,9 +1597,9 @@ extension APIProtocol {
     ///
     /// Add a recording (from an album: with its ``track_id``) or a radio episode track,
     /// before the item at ``position`` (default: at the end). The same thing may be in a
-    /// playlist more than once. 422 for an unknown recording, track or episode track, a
-    /// track of another recording, or an episode track without a time range (no slice: it
-    /// could not play).
+    /// playlist more than once. An episode track without a time range (no slice) is added
+    /// too and does not play (``playback`` null), as a library item without a source. 422
+    /// for an unknown recording, track or episode track, or a track of another recording.
     ///
     /// - Remark: HTTP `POST /playlists/{id}/items`.
     /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)`.

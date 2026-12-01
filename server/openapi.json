@@ -3884,7 +3884,7 @@
           "playlists"
         ],
         "summary": "Add Playlist Item",
-        "description": "Add a recording (from an album: with its ``track_id``) or a radio episode track,\nbefore the item at ``position`` (default: at the end). The same thing may be in a\nplaylist more than once. 422 for an unknown recording, track or episode track, a\ntrack of another recording, or an episode track without a time range (no slice: it\ncould not play).",
+        "description": "Add a recording (from an album: with its ``track_id``) or a radio episode track,\nbefore the item at ``position`` (default: at the end). The same thing may be in a\nplaylist more than once. An episode track without a time range (no slice) is added\ntoo and does not play (``playback`` null), as a library item without a source. 422\nfor an unknown recording, track or episode track, or a track of another recording.",
         "operationId": "add_playlist_item",
         "parameters": [
           {
