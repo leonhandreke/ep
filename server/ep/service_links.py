@@ -8,8 +8,8 @@ another language). Ended relationships are left out. A release group's links inc
 those of the release it was imported from (MusicBrainz keeps Bandcamp and Spotify links
 on releases). The MusicBrainz link is built from the MBID.
 
-Answers are cached in the process (``TTL``): MusicBrainz relationships per entity,
-Wikidata sitelinks per item. Failures are not cached.
+Answers are cached in the process (``TTL``, a ``cachetools.TTLCache``): MusicBrainz
+relationships per entity, Wikidata sitelinks per item. Failures are not cached.
 
 ``GET /artists/{id}/links`` and ``GET /release-groups/{id}/links`` (``ServiceLinkRead``:
 ``service``, ``url``, ``label``, the language for Wikipedia) list Wikipedia, Bandcamp,
@@ -20,14 +20,13 @@ Wikidata cannot.
 
 import logging
 import threading
-import time
 import uuid
-from collections import OrderedDict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Literal
 
+import cachetools
 import httpx2
 
 from ep.metadata.musicbrainz import (
@@ -93,27 +92,24 @@ def wikidata_item(relations: Iterable[MBUrlRelation]) -> str | None:
 
 
 class TTLCache[K, V]:
-    """A thread-safe map whose entries expire ``ttl`` seconds after they were set; the
-    oldest entries make room beyond ``max_entries``."""
+    """A thread-safe ``cachetools.TTLCache``: entries expire ``ttl`` seconds after they
+    were set; the least recently used make room beyond ``max_entries``."""
 
     def __init__(self, ttl: float = TTL, max_entries: int = MAX_ENTRIES) -> None:
-        self.ttl, self.max_entries = ttl, max_entries
-        self._entries: OrderedDict[K, tuple[float, V]] = OrderedDict()
+        self._entries: cachetools.TTLCache[K, V] = cachetools.TTLCache(max_entries, ttl)
         self._lock = threading.Lock()
 
     def get_or_set(self, key: K, compute: Callable[[], V]) -> V:
         """The cached value, or ``compute()`` (outside the lock; an exception is not
         cached)."""
         with self._lock:
-            entry = self._entries.get(key)
-            if entry is not None and entry[0] > time.monotonic():
-                return entry[1]
+            try:
+                return self._entries[key]
+            except KeyError:
+                pass
         value = compute()
         with self._lock:
-            self._entries[key] = (time.monotonic() + self.ttl, value)
-            self._entries.move_to_end(key)
-            while len(self._entries) > self.max_entries:
-                self._entries.popitem(last=False)
+            self._entries[key] = value
         return value
 
     def clear(self) -> None:
