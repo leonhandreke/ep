@@ -17,8 +17,9 @@ Usage::
         releases = mb.lookup_url("https://artist.bandcamp.com/album/title")
 
 ``MusicBrainz``: lookups by MBID, URL (a Bandcamp page resolves to its release), barcode
-and ISRC, the releases of a recording, searches (Lucene syntax, ``lucene_query`` builds one) and Cover Art Archive
-front covers, as typed results. The limiter (``LIMITER``) is per process: the ``api`` and
+and ISRC, the releases of a recording, searches (Lucene syntax, ``lucene_query`` builds
+one) and Cover Art Archive front covers, as typed results. The limiter (``LIMITER``) is
+per process: the ``api`` and
 ``worker`` processes each have one. The User-Agent is ``EP/<version> ( <contact email> )``
 (MusicBrainz asks for contact details). ``get_release`` fails rather than return a
 partial track list.
