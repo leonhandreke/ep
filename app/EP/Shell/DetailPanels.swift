@@ -3,8 +3,9 @@ import SwiftUI
 
 /// The detail panels under the lists (§3.7, decision 1). Library: three panels side by
 /// side on the column grid (artist, album, track), each with stacked Note / Tags /
-/// Linked from sections. Radio: one full-width tabbed panel for the episode, or the show
-/// when no episode is selected (`RadioDetailPanel`).
+/// Linked from sections. Radio: the episode (or the show when no episode is selected)
+/// under the shows and episodes, and the selected tracklist entry's recording under the
+/// tracklist (`RadioDetailPanels`).
 /// Collapsed, only the panel headers stay, so the chevron can expand them again.
 struct DetailPanels: View {
     let section: AppSection
@@ -35,7 +36,7 @@ struct DetailPanels: View {
                 }
             }
         case .radio:
-            RadioDetailPanel(details: details.radio, collapsed: $collapsed)
+            RadioDetailPanels(details: details, collapsed: $collapsed)
         case .playlists:
             EmptyView()
         }
@@ -62,10 +63,14 @@ private struct LooseTracksHint: View {
     }
 }
 
-private struct DetailPanel<Content: View>: View {
+/// A detail panel: a header (kind badge, title, an optional meta line, the collapse
+/// chevron) over its body.
+struct DetailPanel<Content: View>: View {
     let id: String
     let badge: LocalizedStringKey
     var title: String?
+    /// After the title, in `--text2`: "Late Night Tapes · 14 Mar 2025 · London".
+    var meta: String?
     @Binding var collapsed: Bool
     var trailingBorder = true
     @ViewBuilder var content: Content
@@ -90,12 +95,20 @@ private struct DetailPanel<Content: View>: View {
     private var header: some View {
         HStack(spacing: 8) {
             KindBadge(label: badge)
-            if let title {
-                Text(title)
-                    .font(Typography.name)
-                    .foregroundStyle(Palette.text)
-                    .lineLimit(1)
-                    .accessibilityIdentifier("detail.\(id).title")
+            TextRow(spacing: 8) {
+                if let title {
+                    Text(title)
+                        .font(Typography.name)
+                        .foregroundStyle(Palette.text)
+                        .lineLimit(1)
+                        .accessibilityIdentifier("detail.\(id).title")
+                }
+                if let meta, !meta.isEmpty {
+                    Text(meta)
+                        .font(Typography.secondary)
+                        .foregroundStyle(Palette.text2)
+                        .lineLimit(1)
+                }
             }
             Spacer(minLength: 0)
             CollapsePanelsButton(id: "detail.\(id).collapse", collapsed: $collapsed)

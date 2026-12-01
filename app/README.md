@@ -41,7 +41,7 @@ EP/                   the app target
                       panel's Sources section
   Details/            detail panels: EntityDetails (one entity's note, tags, backlinks, radio
                       appearances from GET /entity-details), the Note / Tags / Linked from
-                      sections (the Radio view hosts them in tabs; Links: ServiceLinks), tag suggestions,
+                      sections (stacked in the Library's and the Radio view's panels; Links: ServiceLinks), tag suggestions,
                       FloatingPopup (suggestion lists over the window), OpenTarget
   NoteEditor/         the note editor: NoteLinks, NoteStyling, LinkQuery (pure, UTF-16
                       NSRange), NoteDocument (autosave, 409), LinkAutocomplete, NoteTextView
@@ -190,9 +190,10 @@ names).
   `.row.<item>`, `.error`), the name prompt `playlistName` (`.field`, `.save`, `.cancel`), `linkSuggestions`
   (`.row.<n>`, `.newArtist`, `.newOther`, `.searchMusicBrainz`), one per
   list column (`artists`, `releaseGroups`, `tracks`, `shows`, `episodes`, `tracklist`;
-  the column itself is `<area>.column`, its header `<area>.header`), the Radio panel
-  `detail.radio` (`.tab.<note|tags|linkedFrom>`, `.collapse`; its sections are
-  `detail.episode.*` or `detail.show.*`), `search` (`.palette`, `.field`, `.tag`,
+  the column itself is `<area>.column`, its header `<area>.header`), the Radio panels
+  `detail.episode` or `detail.show` and `detail.radioTrack` (`.title`, `.collapse`, the
+  sections as in the Library's panels; `detail.radioTrack.unmatched` for an entry without
+  a recording), `search` (`.palette`, `.field`, `.tag`,
   `.group.<topHit|tracks|albums|artists|radio>`, `.row.<n>`), `sources` (`.popover`,
   `.option.<source>`, `.open.<source>`, `.add` with `.link`, `.confirm`, `.useDefault`,
   `.error`), the sheets

@@ -220,12 +220,18 @@ final class Scenarios: EPUITestCase {
         screenshot("radioEpisode")
     }
 
-    /// Radio: the episode's panel on its "Linked from" tab (Mark Bell's note links here).
+    /// Radio: the episode's panel with its stacked sections (Mark Bell's note links here,
+    /// "Linked from"), and the selected entry's recording (Jóga, with a note) in the track
+    /// panel beside it.
     func testRadioPanel() throws {
         let app = try launchConnected()
         openNightShift(in: app)
-        waitFor(app.element("detail.radio.tab.linkedFrom")).click()
         waitFor(app.element("detail.episode.linkedFrom"))
+        // On the time, not the links.
+        waitFor(app.row("tracklist", id: Seed.nightShiftTrack1))
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5)).click()
+        waitForText("Jóga", in: app.element("detail.radioTrack.title"))
+        waitFor(app.element("detail.radioTrack.note"))
         screenshot("radioPanel")
     }
 

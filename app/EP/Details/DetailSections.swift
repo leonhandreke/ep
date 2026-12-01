@@ -2,9 +2,9 @@ import EPAPI
 import SwiftUI
 
 /// The body of a detail panel (§3.7): Note, Tags (a track: Playlists; an artist or album:
-/// Links), Linked from and, for a track, Sources at the bottom, stacked 22 pt apart, scrolling together. `id`
-/// prefixes the identifiers (`detail.artist`, …). The Radio view (stage 7) hosts Note,
-/// Tags and Linked from in tabs.
+/// Links), Linked from and, for a track, Sources at the bottom, stacked 22 pt apart,
+/// scrolling together. `id` prefixes the identifiers (`detail.artist`, …). The Radio
+/// view's panels (an episode or show, a tracklist entry's recording) are the same.
 struct DetailPanelBody: View {
     let details: EntityDetails
     let id: String
@@ -73,36 +73,21 @@ struct DetailSection<Accessory: View, Content: View>: View {
     @ViewBuilder var accessory: Accessory
     @ViewBuilder var content: Content
 
-    /// In a tab, the tab names the section: its label is left out.
-    @Environment(\.detailSectionTitles) private var showsTitle
-
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if showsTitle {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(title).sectionLabelStyle().accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 8)
-                    accessory
-                }
-                .padding(.bottom, 6)
-                .overlay(alignment: .bottom) { HairlineDivider() }
-            } else {
-                HStack {
-                    Spacer(minLength: 0)
-                    accessory
-                }
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).sectionLabelStyle().accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                accessory
             }
+            .padding(.bottom, 6)
+            .overlay(alignment: .bottom) { HairlineDivider() }
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(id)
     }
-}
-
-extension EnvironmentValues {
-    /// Whether detail sections show their label (false inside the Radio view's tabs).
-    @Entry var detailSectionTitles = true
 }
 
 extension DetailSection where Accessory == EmptyView {

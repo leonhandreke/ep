@@ -192,6 +192,9 @@ struct MainWindow: View {
                 model.details.show(recordingID: id)
             }
             .onChange(of: model.radio.location, initial: true) { _, location in model.details.show(radio: location) }
+            .onChange(of: model.radio.selectedTrack?.recording?.id, initial: true) { _, id in
+                model.details.show(radioRecordingID: id)
+            }
             .onChange(of: appearsActive, initial: true) { _, active in
                 if active { model.claimToast() }
             }
