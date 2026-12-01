@@ -24,9 +24,7 @@ A new artist whose MusicBrainz name is not in Latin script ("跡部進一") is n
 Latin-script alias ("Shinichi Atobe", see ``artist_names``) and keeps the MusicBrainz
 name as ``original_name``; with a ``musicbrainz`` client given, that asks MusicBrainz
 for the artist's aliases (one request per such artist; a failure keeps the MusicBrainz
-name). A library artist found by MBID keeps its names: those imported before artists
-were named so are renamed once by ``scripts/backfill_latin_artist_names.py``
-(``fill_latin_name``), not by imports.
+name). A library artist found by MBID keeps its names: imports never rename it.
 
 ``recordings`` raises ``RecordingConflict`` if an attached recording has another MBID.
 ``POST /musicbrainz/import`` wraps the import (metadata only, no cover),
@@ -35,7 +33,7 @@ were named so are renamed once by ``scripts/backfill_latin_artist_names.py``
 
 import logging
 import uuid
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from pydantic import ValidationError
@@ -393,42 +391,6 @@ def add_isrcs(session: Session, recording_id: uuid.UUID, isrcs: Sequence[str]) -
 
 def artist_type(mb_artist: MBArtist) -> ArtistType | None:
     return _ARTIST_TYPES.get(mb_artist.type, ArtistType.other) if mb_artist.type else None
-
-
-def may_need_latin_name(artist: Artist) -> bool:
-    """Whether a library artist could still be named as imported before artists were
-    named by their Latin-script alias: an MBID, no original name and a name not in Latin
-    script. Only such artists are worth asking MusicBrainz about (``fill_latin_name``)."""
-    return artist.mbid is not None and artist.original_name is None and not is_latin(artist.name)
-
-
-def fill_latin_name(artist: Artist, musicbrainz: MusicBrainz, log: Callable[[str], None]) -> bool:
-    """Give a library artist imported before artists were named by their Latin-script
-    alias that name (``scripts/backfill_latin_artist_names.py``): if it
-    ``may_need_latin_name`` (else no request), its MusicBrainz artist is looked up with
-    its aliases and, if the artist still has the MusicBrainz name (one renamed in EP is
-    left alone), it takes the names ``artist_names`` gives: the Latin-script name, the
-    old name as original name, and the sort name only if the old one is not in Latin
-    script either. No Latin-script alias, or a failed lookup (logged), keeps the names.
-    ``log`` is told of a rename ("artist '跡部進一' renamed to 'Shinichi Atobe'"). Credits
-    keep their credited names (they are never edited in place, ``ep.credits``). Returns
-    whether the artist was renamed."""
-    if artist.mbid is None or not may_need_latin_name(artist):
-        return False
-    try:
-        mb_artist = musicbrainz.get_artist(artist.mbid)
-    except (MusicBrainzError, ValidationError) as e:
-        log(f"aliases of artist {artist.name!r} not read, name kept: {e}")
-        return False
-    names = artist_names(mb_artist, None)
-    if artist.name != mb_artist.name or names.original_name != artist.name:
-        return False
-    old = artist.name
-    artist.name, artist.original_name = names.name, names.original_name
-    if not is_latin(artist.sort_name):
-        artist.sort_name = names.sort_name
-    log(f"artist {old!r} renamed to {artist.name!r}")
-    return True
 
 
 def credited_as(artist: Artist, credited_name: str) -> str:
