@@ -394,15 +394,17 @@ private struct TracklistRow: View {
                 .centeredOnText()
                 .accessibilityHidden(true)
             ColumnGrid(spec: Self.textColumns) {
-                cell(
-                    recording?.artistCredit.name ?? track.artistText,
-                    to: recording?.artistCredit.names.first.map { EntityRef(type: .artist, id: $0.artistId) },
-                    colors: colors, id: "tracklist.row.\(track.id).artist", label: String(localized: "Show artist")
+                LibraryLinkText(
+                    text: recording?.artistCredit.name ?? track.artistText,
+                    ref: recording.flatMap { EntityRef.firstArtist(of: $0.artistCredit) },
+                    color: colors.primary, unlinkedColor: colors.secondary, emphasized: emphasized,
+                    label: String(localized: "Show artist"), id: "tracklist.row.\(track.id).artist"
                 )
-                cell(
-                    recording?.title ?? track.titleText,
-                    to: recording.map { EntityRef(type: .recording, id: $0.id) }, colors: colors,
-                    id: "tracklist.row.\(track.id).title", label: String(localized: "Show track")
+                LibraryLinkText(
+                    text: recording?.title ?? track.titleText,
+                    ref: recording.map { EntityRef(type: .recording, id: $0.id) },
+                    color: colors.primary, unlinkedColor: colors.secondary, emphasized: emphasized,
+                    label: String(localized: "Show track"), id: "tracklist.row.\(track.id).title"
                 )
             }
             Text(RadioFormat.state(track))
@@ -433,37 +435,5 @@ private struct TracklistRow: View {
 
     private func open(_ ref: EntityRef) {
         window?.open(OpenTarget(entity: ref), newWindow: false)
-    }
-
-    /// An episode track's artist or title, as text; a matched one is followed by a small link icon
-    /// that shows it in the Library (⌥⌘-click: in a new window). Unmatched text is `--text2`.
-    private func cell(_ text: String, to ref: EntityRef?, colors: RowForeground, id: String, label: String)
-        -> some View
-    {
-        TextRow(spacing: 4) {
-            Text(text)
-                .font(Typography.body)
-                .foregroundStyle(ref == nil ? colors.secondary : colors.primary)
-                .lineLimit(1)
-            if let ref {
-                Button {
-                    window?.open(
-                        OpenTarget(entity: ref), newWindow: NSEvent.modifierFlags.contains([.command, .option]))
-                } label: {
-                    Image(systemName: "link")
-                        .font(Typography.glyphAction)
-                        .foregroundStyle(emphasized ? Palette.selText : Palette.accent)
-                        .frame(width: 16, height: 16)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .pointerStyle(.link)
-                .help(label)
-                .accessibilityLabel("\(label): \(text)")
-                .accessibilityIdentifier(id)
-                .centeredOnText()
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

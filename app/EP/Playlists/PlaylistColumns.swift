@@ -270,6 +270,8 @@ private struct PlaylistItemRow: View {
     let number: Int
     let emphasized: Bool
 
+    @Environment(WindowModel.self) private var window: WindowModel?
+
     /// Title, artist and where it is from (album, or show — episode).
     private static let textColumns = ColumnSpec(fractions: [1.3, 1, 1], minimums: [0, 0, 0], gap: 12)
 
@@ -281,6 +283,18 @@ private struct PlaylistItemRow: View {
     /// The album's cover; for an episode track, that of an album its recording is on.
     private var coverPath: String? {
         item.releaseGroup?.coverUrl ?? item.episodeTrack?.track.coverUrl
+    }
+
+    /// The item's recording in the Library: a library item's, or the one an episode track is
+    /// matched to. Its title and first artist link there.
+    private var trackRef: EntityRef? {
+        let id = item.recording?.id ?? item.episodeTrack?.track.recording?.id
+        return id.map { EntityRef(type: .recording, id: $0) }
+    }
+
+    private var artistRef: EntityRef? {
+        if let recording = item.recording { return EntityRef.firstArtist(of: recording.artistCredit) }
+        return item.episodeTrack?.track.recording.flatMap { EntityRef.firstArtist(of: $0.artistCredit) }
     }
 
     private var origin: String {
@@ -307,16 +321,15 @@ private struct PlaylistItemRow: View {
                 .centeredOnText()
                 .accessibilityHidden(true)
             ColumnGrid(spec: Self.textColumns) {
-                Text(item.title)
-                    .font(Typography.body)
-                    .foregroundStyle(dimmed ? colors.tertiary : colors.primary)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(item.artist)
-                    .font(Typography.body)
-                    .foregroundStyle(colors.secondary)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                LibraryLinkText(
+                    text: item.title, ref: trackRef, color: dimmed ? colors.tertiary : colors.primary,
+                    emphasized: emphasized, label: String(localized: "Show track"),
+                    id: "playlistItems.row.\(item.id).title"
+                )
+                LibraryLinkText(
+                    text: item.artist, ref: artistRef, color: colors.secondary, emphasized: emphasized,
+                    label: String(localized: "Show artist"), id: "playlistItems.row.\(item.id).artist"
+                )
                 Text(origin)
                     .font(Typography.secondary)
                     .foregroundStyle(colors.tertiary)
@@ -333,6 +346,15 @@ private struct PlaylistItemRow: View {
         .frame(height: RowHeight.playlistItem)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        // The links are folded into the row: VoiceOver reaches them as actions.
+        .accessibilityActions {
+            if let artistRef { Button("Show Artist") { open(artistRef) } }
+            if let trackRef { Button("Show Track") { open(trackRef) } }
+        }
         .accessibilityIdentifier("playlistItems.row.\(item.id)")
+    }
+
+    private func open(_ ref: EntityRef) {
+        window?.open(OpenTarget(entity: ref), newWindow: false)
     }
 }
