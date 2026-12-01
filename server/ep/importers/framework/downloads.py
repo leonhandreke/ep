@@ -32,7 +32,7 @@ from ep.probe import ProbeError, probe
 
 
 def _download(ctx: JobContext, importer: Importer, proposal: Proposal) -> None:
-    used = {t.medium_key for t in proposal.all_tracks() if t.target.kind is not TargetKind.skip}
+    used = proposal.used_media()
     pending = [medium for medium in proposal.media if medium.download and medium.key in used]
     for release in proposal.releases:
         if isinstance(release.cover, UrlCover) and release.target.kind is not TargetKind.skip:

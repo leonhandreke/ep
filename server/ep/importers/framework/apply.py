@@ -387,10 +387,13 @@ class _Applier:
                 if track.medium_key == medium.key
                 and (track.key in recordings or (track.optional and track.start_ms is not None))
             ]
-            if not on_medium:
+            radio = self.proposal.radio is not None and self.proposal.radio.medium_key == medium.key
+            if not on_medium and not radio:
                 continue
             file = self._file_source(medium)
             self.applied.files[medium.key] = file
+            if not on_medium:  # a radio episode whose entries have no times: no slices
+                continue
             [(first, recording), *more] = on_medium
             whole = not more and first.start_ms is None and first.end_ms is None
             if whole and recording is not None and file.recording_id in (None, recording.id):

@@ -300,6 +300,34 @@ def test_download_failure_is_an_issue(
     assert count(session, RadioEpisodeTrack) == ENTRIES
 
 
+def test_untimed_episode_gets_its_audio(
+    client: TestClient,
+    session: Session,
+    run_nts: Any,
+    ytdlp: FakeYtDlp,
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """An episode whose tracklist has no times at all (no entry needs the audio for a
+    slice) still downloads its audio and plays it as a whole."""
+    data = _episode_data()
+    for entry in data["embeds"]["tracklist"]["results"]:
+        entry.update(offset=None, duration=None, offset_estimate=None, duration_estimate=None)
+    _serve(responses, data)
+    job = start(client)
+    run_nts()
+    assert get_job(client, job["id"])["state"] in ("done", "needs_review")
+    assert ytdlp.downloads == [NTS_SOUNDCLOUD]
+
+    episode = session.exec(select(RadioEpisode)).one()
+    assert episode.source_id is not None
+    file = session.get_one(Source, episode.source_id)
+    assert file.kind is SourceKind.file and file.managed and file.recording_id is None
+    assert file.children == []
+    tracks = episode_tracks(session)
+    assert len(tracks) == ENTRIES
+    assert all(t.source_id is None for t in tracks.values())
+
+
 def test_entries_get_their_musicbrainz_albums(
     client: TestClient,
     session: Session,

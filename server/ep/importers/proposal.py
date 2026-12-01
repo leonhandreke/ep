@@ -471,6 +471,18 @@ class Proposal(Model):
             self.loose_tracks
         )
 
+    def used_media(self) -> set[str]:
+        """Keys of the media something imported needs: a track not skipped, or the radio
+        episode (its audio, even when no tracklist entry has a time on it)."""
+        used = {
+            track.medium_key
+            for track in self.all_tracks()
+            if track.medium_key is not None and track.target.kind is not TargetKind.skip
+        }
+        if self.radio is not None:
+            used.add(self.radio.medium_key)
+        return used
+
 
 # Log
 

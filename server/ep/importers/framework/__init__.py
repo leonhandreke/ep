@@ -22,7 +22,8 @@ framework does the rest, identically for every kind:
   stays in ``needs_review`` until they are answered (re-running it then adds it;
   everything else is reused);
 - downloads (``_download``): cover URLs are fetched (``Importer.fetch_cover``) and
-  each pending medium is downloaded into its own work
+  each pending medium something needs (``Proposal.used_media``: a track not skipped, or
+  the radio episode, even when no entry has a time on it) is downloaded into its own work
   directory of the job (``job_work_dir``), which survives failures and re-runs: a
   finished download is reused, a partial one is handed to the importer again (to resume
   or overwrite). A medium whose origin is already a source is not downloaded again. The
