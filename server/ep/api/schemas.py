@@ -34,6 +34,7 @@ from ep.models import (
     ImportKind,
     JobStage,
     JobState,
+    MusicBrainzLookup,
     RadioStation,
     ReleaseGroupType,
     SourceKind,
@@ -597,6 +598,11 @@ class RadioEpisodeTrackRead(Read):
     # How to play the track within the episode.
     playback: PlaybackRead | None
     state: RadioEpisodeTrackState
+    # How the last import's MusicBrainz lookup of the recording and its album went,
+    # and what it found or why nothing (for people, not a stable format); null for
+    # tracks imported before lookups were recorded.
+    musicbrainz_lookup: MusicBrainzLookup | None
+    musicbrainz_lookup_detail: str
 
 
 class RadioEpisodeDetail(RadioEpisodeRead):

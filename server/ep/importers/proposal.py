@@ -37,7 +37,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ep.models import ArtistType, RadioStation, ReleaseGroupType, SourceKind
+from ep.models import ArtistType, MusicBrainzLookup, RadioStation, ReleaseGroupType, SourceKind
 from ep.models.base import Timestamp
 
 
@@ -424,6 +424,16 @@ class IncomingRadioEpisodeTrack(Model):
     # The MusicBrainz album the entry's recording is on, found while building
     # (``ep.importers.radio_albums``); null if none was found or looked for.
     album: IncomingRadioAlbum | None = None
+    # How the MusicBrainz lookup went (stored on the episode track); null before it ran.
+    lookup: IncomingRadioLookup | None = None
+
+
+class IncomingRadioLookup(Model):
+    """The outcome of a radio entry's MusicBrainz lookup (``ep.importers.radio_albums``)."""
+
+    outcome: MusicBrainzLookup
+    # What was found, or why nothing was (for people: not a stable format).
+    detail: str = ""
 
 
 class IncomingRadioAlbum(Model):

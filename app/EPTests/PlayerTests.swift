@@ -89,7 +89,7 @@ nonisolated enum PlayerFixtures {
         let credit = F.credit("c-x", "Artist \(position)", artists: ["x\(position)"])
         let rec = recording ? F.recording("rec\(position)", "Song \(position)", credit: credit) : "null"
         return
-            #"{"id": "e\#(position)", \#(F.stamp), "episode_id": "ep1", "position": \#(position), "artist_text": "Raw \#(position)", "title_text": "Raw title \#(position)", "start_ms": \#(start.map(String.init) ?? "null"), "end_ms": \#(end.map(String.init) ?? "null"), "offset_is_estimate": \#(estimated), "source_id": null, "recording": \#(rec), "in_library": \#(recording), "library_playback": \#(position == 1 ? playback(file: "lib1") : "null"), "playback": null, "state": "\#(recording ? "in_library" : "not_matched")"}"#
+            #"{"id": "e\#(position)", \#(F.stamp), "episode_id": "ep1", "position": \#(position), "artist_text": "Raw \#(position)", "title_text": "Raw title \#(position)", "start_ms": \#(start.map(String.init) ?? "null"), "end_ms": \#(end.map(String.init) ?? "null"), "offset_is_estimate": \#(estimated), "source_id": null, "recording": \#(rec), "in_library": \#(recording), "library_playback": \#(position == 1 ? playback(file: "lib1") : "null"), "playback": null, "state": "\#(recording ? "in_library" : "not_matched")", "musicbrainz_lookup": null, "musicbrainz_lookup_detail": ""}"#
     }
 
     static let episode = """

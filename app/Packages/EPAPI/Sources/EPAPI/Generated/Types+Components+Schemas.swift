@@ -2037,6 +2037,8 @@ extension Components {
             public var artistText: Swift.String
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/end_ms`.
             public var endMs: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/lookup`.
+            public var lookup: Components.Schemas.IncomingRadioLookup?
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/offset_is_estimate`.
             public var offsetIsEstimate: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/position`.
@@ -2053,6 +2055,7 @@ extension Components {
             ///   - album:
             ///   - artistText:
             ///   - endMs:
+            ///   - lookup:
             ///   - offsetIsEstimate:
             ///   - position:
             ///   - startMs:
@@ -2062,6 +2065,7 @@ extension Components {
                 album: Components.Schemas.IncomingRadioAlbum? = nil,
                 artistText: Swift.String,
                 endMs: Swift.Int? = nil,
+                lookup: Components.Schemas.IncomingRadioLookup? = nil,
                 offsetIsEstimate: Swift.Bool,
                 position: Swift.Int,
                 startMs: Swift.Int? = nil,
@@ -2071,6 +2075,7 @@ extension Components {
                 self.album = album
                 self.artistText = artistText
                 self.endMs = endMs
+                self.lookup = lookup
                 self.offsetIsEstimate = offsetIsEstimate
                 self.position = position
                 self.startMs = startMs
@@ -2081,11 +2086,37 @@ extension Components {
                 case album
                 case artistText = "artist_text"
                 case endMs = "end_ms"
+                case lookup
                 case offsetIsEstimate = "offset_is_estimate"
                 case position
                 case startMs = "start_ms"
                 case titleText = "title_text"
                 case trackKey = "track_key"
+            }
+        }
+        /// The outcome of a radio entry's MusicBrainz lookup (``ep.importers.radio_albums``).
+        ///
+        /// - Remark: Generated from `#/components/schemas/IncomingRadioLookup`.
+        public struct IncomingRadioLookup: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioLookup/detail`.
+            public var detail: Swift.String
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioLookup/outcome`.
+            public var outcome: Components.Schemas.MusicBrainzLookup
+            /// Creates a new `IncomingRadioLookup`.
+            ///
+            /// - Parameters:
+            ///   - detail:
+            ///   - outcome:
+            public init(
+                detail: Swift.String,
+                outcome: Components.Schemas.MusicBrainzLookup
+            ) {
+                self.detail = detail
+                self.outcome = outcome
+            }
+            public enum CodingKeys: String, CodingKey {
+                case detail
+                case outcome
             }
         }
         /// - Remark: Generated from `#/components/schemas/IncomingRadioShow`.
@@ -2896,6 +2927,19 @@ extension Components {
                 case mbid
                 case _type = "type"
             }
+        }
+        /// The outcome of the last MusicBrainz lookup of a radio entry's recording and album
+        /// (``ep.importers.radio_albums``).
+        ///
+        /// - Remark: Generated from `#/components/schemas/MusicBrainzLookup`.
+        @frozen public enum MusicBrainzLookup: String, Codable, Hashable, Sendable, CaseIterable {
+            case inLibrary = "in_library"
+            case notSearchable = "not_searchable"
+            case unavailable = "unavailable"
+            case noHits = "no_hits"
+            case rejected = "rejected"
+            case noAlbum = "no_album"
+            case album = "album"
         }
         /// - Remark: Generated from `#/components/schemas/MusicBrainzSearchType`.
         @frozen public enum MusicBrainzSearchType: String, Codable, Hashable, Sendable, CaseIterable {
@@ -4226,6 +4270,10 @@ extension Components {
             public var inLibrary: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/library_playback`.
             public var libraryPlayback: Components.Schemas.PlaybackRead?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/musicbrainz_lookup`.
+            public var musicbrainzLookup: Components.Schemas.MusicBrainzLookup?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/musicbrainz_lookup_detail`.
+            public var musicbrainzLookupDetail: Swift.String
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/offset_is_estimate`.
             public var offsetIsEstimate: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/playback`.
@@ -4255,6 +4303,8 @@ extension Components {
             ///   - id:
             ///   - inLibrary:
             ///   - libraryPlayback:
+            ///   - musicbrainzLookup:
+            ///   - musicbrainzLookupDetail:
             ///   - offsetIsEstimate:
             ///   - playback:
             ///   - position:
@@ -4273,6 +4323,8 @@ extension Components {
                 id: Swift.String,
                 inLibrary: Swift.Bool,
                 libraryPlayback: Components.Schemas.PlaybackRead? = nil,
+                musicbrainzLookup: Components.Schemas.MusicBrainzLookup? = nil,
+                musicbrainzLookupDetail: Swift.String,
                 offsetIsEstimate: Swift.Bool,
                 playback: Components.Schemas.PlaybackRead? = nil,
                 position: Swift.Int,
@@ -4291,6 +4343,8 @@ extension Components {
                 self.id = id
                 self.inLibrary = inLibrary
                 self.libraryPlayback = libraryPlayback
+                self.musicbrainzLookup = musicbrainzLookup
+                self.musicbrainzLookupDetail = musicbrainzLookupDetail
                 self.offsetIsEstimate = offsetIsEstimate
                 self.playback = playback
                 self.position = position
@@ -4310,6 +4364,8 @@ extension Components {
                 case id
                 case inLibrary = "in_library"
                 case libraryPlayback = "library_playback"
+                case musicbrainzLookup = "musicbrainz_lookup"
+                case musicbrainzLookupDetail = "musicbrainz_lookup_detail"
                 case offsetIsEstimate = "offset_is_estimate"
                 case playback
                 case position

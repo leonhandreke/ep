@@ -34,7 +34,7 @@ nonisolated enum RadioFixtures {
             } ?? "null"
         let startJSON = start.map(String.init) ?? "null"
         return
-            #"{"id": "\#(id)", \#(stamp), "episode_id": "e1", "position": \#(position), "artist_text": "Björk", "title_text": "Jóga", "start_ms": \#(startJSON), "end_ms": null, "offset_is_estimate": \#(estimated), "source_id": null, "recording": \#(recordingJSON), "in_library": \#(state == "in_library"), "library_playback": null, "playback": null, "state": "\#(state)"}"#
+            #"{"id": "\#(id)", \#(stamp), "episode_id": "e1", "position": \#(position), "artist_text": "Björk", "title_text": "Jóga", "start_ms": \#(startJSON), "end_ms": null, "offset_is_estimate": \#(estimated), "source_id": null, "recording": \#(recordingJSON), "in_library": \#(state == "in_library"), "library_playback": null, "playback": null, "state": "\#(state)", "musicbrainz_lookup": null, "musicbrainz_lookup_detail": ""}"#
     }
 
     static func episodeDetail(_ id: String, show: String, tracks: [String]) -> String {

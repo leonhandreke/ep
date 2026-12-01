@@ -102,6 +102,8 @@ class EpisodeTrackPlaybacks:
             playback=playback_read(
                 self.by_source.get(track.source_id) if track.source_id else None
             ),
+            musicbrainz_lookup=track.musicbrainz_lookup,
+            musicbrainz_lookup_detail=track.musicbrainz_lookup_detail,
         )
 
 

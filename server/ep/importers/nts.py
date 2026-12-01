@@ -37,12 +37,12 @@ importer
    an album (how episodes imported before get theirs);
 6. ``apply`` writes the radio rows (``ep.models.radio``): the show and the episode
    (found by station + slug and by URL: importing an episode again updates it), and one
-   ``radio_episode_track`` per entry with the station's text, the recording and the
-   slice. Entries already in the library from an earlier import (same text) keep their
-   recording and time range (as edited since, e.g. with
-   ``PATCH /radio/episode-tracks/{id}``). Slices and radio-only recordings that no entry
-   plays any more (the station corrected or removed an entry) are deleted
-   (``ep.radio.delete_unused_recordings``).
+   ``radio_episode_track`` per entry with the station's text, the recording, the
+   slice and how its MusicBrainz lookup went. Entries already in the library from an
+   earlier import (same text) keep their recording and time range (as edited since,
+   e.g. with ``PATCH /radio/episode-tracks/{id}``). Slices and radio-only recordings
+   that no entry plays any more (the station corrected or removed an entry) are
+   deleted (``ep.radio.delete_unused_recordings``).
 
 NTS genres and moods (``radio.episode.genres``/``moods``) become tags of the episode
 when the import creates it; importing it again leaves its tags alone (``ep.notes.tags``).
@@ -415,6 +415,9 @@ class NtsImporter(YtDlpImporter):
                 source.id if source is not None and source.kind is SourceKind.slice else None
             )
             row.offset_is_estimate = entry.offset_is_estimate
+            if entry.lookup is not None:
+                row.musicbrainz_lookup = entry.lookup.outcome
+                row.musicbrainz_lookup_detail = entry.lookup.detail
         for gone in rows.values():  # no longer in NTS's tracklist
             session.delete(gone)
         delete_unused_slices(session, old_slices)

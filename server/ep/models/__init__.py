@@ -20,7 +20,13 @@ from ep.models.catalogue import (
 from ep.models.notes import NOTE_SEARCH_CONFIG, EntityTag, Note, NoteLink, Tag, note_document
 from ep.models.operations import ImportJob, ImportKind, JobStage, JobState, RepositoryState
 from ep.models.playlist import Playlist, PlaylistItem
-from ep.models.radio import RadioEpisode, RadioEpisodeTrack, RadioShow, RadioStation
+from ep.models.radio import (
+    MusicBrainzLookup,
+    RadioEpisode,
+    RadioEpisodeTrack,
+    RadioShow,
+    RadioStation,
+)
 from ep.models.source import Source, SourceKind
 
 __all__ = [
@@ -37,6 +43,7 @@ __all__ = [
     "ImportKind",
     "JobStage",
     "JobState",
+    "MusicBrainzLookup",
     "Note",
     "NoteLink",
     "Playlist",

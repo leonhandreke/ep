@@ -9,6 +9,7 @@ import pytest
 from ep.importers.proposal import IncomingRadioEpisodeTrack, IncomingTrack
 from ep.importers.radio_albums import AlbumFinder, _fits
 from ep.metadata.musicbrainz import MBRecording, MBRelease
+from ep.models import MusicBrainzLookup
 from tests.mock_musicbrainz import (
     ALL_I_WANT,
     AM_I_THE_DRAMA,
@@ -191,3 +192,57 @@ def test_recording_found_without_an_album() -> None:
     found = finder.lookup(*_entry("Dolly Collins", "Missa Humana (excerpt)"))
     assert found.release is None
     assert found.recording is not None and found.recording.id == uuid.UUID(MISSA_HUMANA)
+
+
+@pytest.mark.parametrize(
+    ("artist", "title", "played_s", "outcome", "detail"),
+    [
+        (
+            "Julianna Barwick, Mary Lattimore",
+            "Haze With No Haze",
+            None,
+            MusicBrainzLookup.album,
+            "search by title and each artist: Haze With No Haze — Mary Lattimore & "
+            f"Julianna Barwick ({HAZE_WITH_NO_HAZE}), on Tragic Magic — Mary Lattimore & "
+            "Julianna Barwick",
+        ),
+        (
+            "Dolly Collins",
+            "Missa Humana (excerpt)",
+            None,
+            MusicBrainzLookup.no_album,
+            "search by title and artist: Missa Humana (excerpt) — Dolly Collins "
+            f"({MISSA_HUMANA}), on no release to add",
+        ),
+        # Both recordings are more than twice as long as 60 s.
+        (
+            "Area",
+            "Green Light",
+            60,
+            MusicBrainzLookup.rejected,
+            "3 lookups, 2 recordings, none fits (duration 2)",
+        ),
+        (
+            "Two Lone Swordsmen",
+            "Still My World",
+            None,
+            MusicBrainzLookup.rejected,
+            "3 lookups, 5 recordings, none fits (artist 3, title 1, score 1)",
+        ),
+        ("Aedis", "Salt Echoes", None, MusicBrainzLookup.no_hits, "3 lookups, no hits"),
+        (
+            "[unknown]",
+            "Salt Echoes",
+            None,
+            MusicBrainzLookup.not_searchable,
+            "unknown artist or title",
+        ),
+    ],
+)
+def test_lookup_outcome(
+    artist: str, title: str, played_s: int | None, outcome: MusicBrainzLookup, detail: str
+) -> None:
+    musicbrainz = MockMusicBrainz()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    found = finder.lookup(*_entry(artist, title, played_s))
+    assert (found.outcome, found.detail) == (outcome, detail)

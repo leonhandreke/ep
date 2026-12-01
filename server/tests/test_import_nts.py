@@ -19,6 +19,7 @@ from ep.models import (
     EntityType,
     ExternalId,
     ImportKind,
+    MusicBrainzLookup,
     RadioEpisode,
     RadioEpisodeTrack,
     RadioShow,
@@ -356,7 +357,7 @@ def test_entries_get_their_musicbrainz_albums(
     _serve(responses, data)
     cover_url = f"https://coverartarchive.org/release/{PROMISES_RELEASE}/front-1200"
     responses[cover_url] = httpx2.Response(200, content=png_bytes())
-    start(client)
+    job = start(client)
     run_nts()
 
     tracks = episode_tracks(session)
@@ -382,6 +383,28 @@ def test_entries_get_their_musicbrainz_albums(
     # The recording found without an album: its MBID (not of a DJ-mix-only hit).
     assert session.get_one(Recording, tracks[2].recording_id).mbid == uuid.UUID(MISSA_HUMANA)
     assert session.get_one(Recording, tracks[1].recording_id).mbid is None
+    # Each entry's lookup is stored, logged and in the tracklist.
+    lookups = {
+        position: track.musicbrainz_lookup
+        for position, track in tracks.items()
+        if position in (1, 2, 3, 4, 8)
+    }
+    assert lookups == {
+        1: MusicBrainzLookup.no_album,  # only a DJ-mix recording fits
+        2: MusicBrainzLookup.no_album,
+        3: MusicBrainzLookup.album,
+        4: MusicBrainzLookup.rejected,  # the ISRC's recording does not fit
+        8: MusicBrainzLookup.in_library,  # Evangeline, on the library's album
+    }
+    assert tracks[3].musicbrainz_lookup_detail == (
+        f"by MBID: Movement 1 ({MOVEMENT_1}), on Promises — Floating Points, Pharoah "
+        "Sanders & The London Symphony Orchestra"
+    )
+    log = [e["message"] for e in get_job(client, job["id"])["log"]]
+    assert (
+        f"3. Floating Points — Movement 1: MusicBrainz album: {tracks[3].musicbrainz_lookup_detail}"
+        in log
+    )
 
     # The album's artist is radio-only; its albums column has the album, marked.
     artist = session.exec(select(Artist).where(Artist.mbid == uuid.UUID(FLOATING_POINTS))).one()
@@ -393,6 +416,8 @@ def test_entries_get_their_musicbrainz_albums(
     # The tracklist shows the album's cover for the entry.
     episode = client.get(f"/radio/episodes/{tracks[3].episode_id}").json()
     assert episode["tracks"][2]["cover_url"] == detail["cover_url"]
+    assert episode["tracks"][2]["musicbrainz_lookup"] == "album"
+    assert episode["tracks"][2]["musicbrainz_lookup_detail"].startswith("by MBID: Movement 1")
 
     # Importing again adds nothing.
     counts = {model: count(session, model) for model in (ReleaseGroup, Track, Recording, Artist)}
@@ -506,6 +531,7 @@ def test_episode_imports_without_albums_when_musicbrainz_fails(
     )
     [issue] = [i for i in job["proposal"]["issues"] if i["kind"] == "fetch_failed"]
     assert (issue["blocking"], issue["choices"]) == (False, ["retry", "skip"])
+    assert episode_tracks(session)[3].musicbrainz_lookup is MusicBrainzLookup.unavailable
     assert issue["subject"] == {
         "type": "radio_episode",
         "key": NTS_EPISODE,
@@ -522,6 +548,7 @@ def test_episode_imports_without_albums_when_musicbrainz_fails(
         select(Track).where(Track.recording_id == episode_tracks(session)[3].recording_id)
     ).all()
     assert track.release_group.mbid == uuid.UUID(PROMISES_RELEASE_GROUP)
+    assert episode_tracks(session)[3].musicbrainz_lookup is MusicBrainzLookup.album
 
 
 def test_album_lookups_left_out_can_be_skipped(

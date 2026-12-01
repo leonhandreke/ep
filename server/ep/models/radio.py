@@ -12,8 +12,9 @@ like the catalogue's titles, for ``/search``.
 Tables: ``radio_show`` (station + slug unique), ``radio_episode`` (URL unique;
 ``source_id`` is the episode's audio file), ``radio_episode_track`` (position, the
 station's raw artist/title text, the matched ``recording_id`` or null, the ``slice``
-source that plays the entry or null, whether the time is an estimate). The entry's time
-range is its slice's ``start_ms``/``end_ms``.
+source that plays the entry or null, whether the time is an estimate, the outcome of
+the last import's MusicBrainz lookup). The entry's time range is its slice's
+``start_ms``/``end_ms``.
 
 ``Recording.played_on_radio`` (some tracklist entry is matched to it) is a column
 property like ``has_note``: a correlated ``EXISTS`` on ``radio_episode_track.recording_id``
@@ -35,6 +36,27 @@ from ep.models.source import Source
 
 class RadioStation(StrEnum):
     nts = "nts"
+
+
+class MusicBrainzLookup(StrEnum):
+    """The outcome of the last MusicBrainz lookup of a radio entry's recording and album
+    (``ep.importers.radio_albums``)."""
+
+    # Not looked up: its recording is on a library release group already.
+    in_library = "in_library"
+    # Not looked up: no MBID, no ISRC, and its artist or title is unknown.
+    not_searchable = "not_searchable"
+    # MusicBrainz could not be asked (busy, down): looked up again later.
+    unavailable = "unavailable"
+    # No search found anything.
+    no_hits = "no_hits"
+    # Hits, none of which is the entry (the detail says why: score, title, artist,
+    # numbers, duration).
+    rejected = "rejected"
+    # Its recording is found (or several fit), but on no release to add.
+    no_album = "no_album"
+    # Its recording and an album to add are found.
+    album = "album"
 
 
 class RadioShow(Base, table=True):
@@ -107,6 +129,12 @@ class RadioEpisodeTrack(Base, table=True):
     source_id: uuid.UUID | None = Field(default=None, foreign_key="source.id", index=True)
     # The time range is the station's estimate, not a detected position.
     offset_is_estimate: bool = False
+    # The outcome of the last import's MusicBrainz lookup, and what it found or why not
+    # (null: imported before lookups were recorded).
+    musicbrainz_lookup: MusicBrainzLookup | None = Field(
+        default=None, sa_type=enum_column(MusicBrainzLookup)
+    )
+    musicbrainz_lookup_detail: str = ""
 
     episode: RadioEpisode = Relationship(back_populates="tracks")
     recording: Recording | None = Relationship()

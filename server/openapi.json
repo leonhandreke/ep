@@ -8741,6 +8741,16 @@
                 "type": "null"
               }
             ]
+          },
+          "lookup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IncomingRadioLookup"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -8752,10 +8762,30 @@
           "start_ms",
           "end_ms",
           "offset_is_estimate",
-          "album"
+          "album",
+          "lookup"
         ],
         "title": "IncomingRadioEpisodeTrack",
         "description": "A radio episode track (a tracklist row): the station's text, and the loose\ntrack (``track_key``) that maps it to a recording and, with a time range, to a\nslice of the episode file."
+      },
+      "IncomingRadioLookup": {
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/MusicBrainzLookup"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "outcome",
+          "detail"
+        ],
+        "title": "IncomingRadioLookup",
+        "description": "The outcome of a radio entry's MusicBrainz lookup (``ep.importers.radio_albums``)."
       },
       "IncomingRadioShow": {
         "properties": {
@@ -9556,6 +9586,20 @@
         ],
         "title": "MusicBrainzImport",
         "description": "What to add from MusicBrainz (metadata only): an artist, a release (as a release\ngroup with its tracks) or a recording."
+      },
+      "MusicBrainzLookup": {
+        "type": "string",
+        "enum": [
+          "in_library",
+          "not_searchable",
+          "unavailable",
+          "no_hits",
+          "rejected",
+          "no_album",
+          "album"
+        ],
+        "title": "MusicBrainzLookup",
+        "description": "The outcome of the last MusicBrainz lookup of a radio entry's recording and album\n(``ep.importers.radio_albums``)."
       },
       "MusicBrainzSearchType": {
         "type": "string",
@@ -11107,6 +11151,20 @@
           },
           "state": {
             "$ref": "#/components/schemas/RadioEpisodeTrackState"
+          },
+          "musicbrainz_lookup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MusicBrainzLookup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "musicbrainz_lookup_detail": {
+            "type": "string",
+            "title": "Musicbrainz Lookup Detail"
           }
         },
         "type": "object",
@@ -11127,7 +11185,9 @@
           "in_library",
           "library_playback",
           "playback",
-          "state"
+          "state",
+          "musicbrainz_lookup",
+          "musicbrainz_lookup_detail"
         ],
         "title": "RadioEpisodeTrackRead",
         "description": "A radio episode track (a tracklist row): the station's text, the time range\nwithin the episode, and the recording it was matched to."
