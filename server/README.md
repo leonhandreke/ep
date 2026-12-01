@@ -154,6 +154,32 @@ uv run alembic revision --autogenerate -m "add catalogue"
   `/entity-details`, `/resolve/{type}/{id}`) go through `ep.entities.resolve_ref`; mixed-type lists render entities
   with `ep.api.entities.entity_reads` (`EntityRead`: title, subtitle, cover, link).
 
+## Subsonic API
+
+`/subsonic` serves the Subsonic API (1.16.1, OpenSubsonic extensions `formPost` and
+`transcodeOffset`) for players such as Symfonium: give them
+`https://ep.tail7fdb23.ts.net/subsonic` as the server and any username and password
+(none is checked: the server is only on the tailnet). It is outside the OpenAPI
+document and changes nothing for the app.
+
+- Music folders **Library** and **Radio**. Library: a release group with a playable
+  track is an album (radio-only ones are left out, as in the app), an artist's loose
+  recordings are a "Loose tracks" album. Radio: a show is an artist, an episode with
+  audio an album with one song, the whole episode (tracklist entries only appear as
+  playlist items).
+- Ids name what they are: `ar-`/`rs-` artist/show, `al-`/`la-`/`re-` release
+  group/loose tracks/episode, `tr-` track, `rc-` recording, `es-` whole episode, `rt-`
+  radio entry, `pl-` playlist, then the row's UUID.
+- Streams: a whole file as it is (HTTP Range); a time range of a file (single-file
+  albums, radio entries) or `timeOffset` is cut by ffmpeg **without re-encoding** into
+  MP3, ADTS, Ogg (FLAC, Opus, Vorbis) or Matroska. Nothing is transcoded: `format` and
+  `maxBitRate` are ignored.
+- Notes are read-only text: an artist's as its biography, a release group's as album
+  notes, a recording's as its songs' `comment`; shows and episodes add the station's
+  description. Playlists can be read, created, changed and deleted.
+- Stars, ratings, scrobbles and the play queue are accepted and not stored; genres,
+  lyrics, podcasts, shares and internet radio are empty.
+
 ## Demo data
 
 ```sh
@@ -197,6 +223,7 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 | `ep/metadata/` | clients: `musicbrainz`, `wikidata`, `bandcamp`, `nts`, `ytdlp`, `web` |
 | `ep/importers/` | import kinds (`folder`, `bandcamp`, `youtube`, `nts`, `musicbrainz`), `resolve` (release lookup), `proposal` (the review UI's contract) and `framework/` (the pipeline shared by all, its state machine) |
 | `ep/jobs/` | Procrastinate queue (`queue`, `tasks`), `worker` (queue worker and watcher), `watcher` |
+| `ep/subsonic/` | the Subsonic API for players (`/subsonic`, see "Subsonic API"): `protocol` (parameters, envelope, ids), `library` (the catalogue and radio as artists, albums, songs), `media` and `stream` (streams, cuts, covers), `playlists`, `router` (the methods) |
 | `ep/relocate.py` | moving a managed file to where an import would put it now, from the catalogue, and rewriting what names it (`POST /sources/{id}/move`) |
 | `ep/radio.py`, `playlists.py`, `notes/`, `credits.py`, `external_ids.py`, `entities.py`, `service_links.py` | domain logic outside the API: radio-only rows and episode deletion, playlist items, notes, links and tags, artist credits, external IDs, entity lookup by MBID or ID, links to other services |
 | `ep/seed.py`, `scripts/bench_matching.py` | demo library; matcher and search benchmark |
