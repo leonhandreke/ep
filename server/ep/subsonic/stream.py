@@ -20,12 +20,20 @@ from fastapi.responses import FileResponse, StreamingResponse
 from sqlmodel import Session
 
 from ep import covers
-from ep.models import RadioEpisode, RadioEpisodeTrack, RadioShow, Recording, ReleaseGroup, Track
+from ep.models import (
+    RadioEpisode,
+    RadioEpisodeTrack,
+    RadioShow,
+    Recording,
+    ReleaseGroup,
+    Source,
+    Track,
+)
 from ep.playback import Playback, playabilities, try_resolve
 from ep.repositories import InvalidUri, NotInRepository, confined_path
 from ep.settings import Settings
 from ep.subsonic.media import is_whole_file, transmux_format
-from ep.subsonic.protocol import Kind, Params, SubsonicError, not_found, parse_id
+from ep.subsonic.protocol import Kind, Params, invalid, not_found, parse_id
 
 CHUNK = 64 * 1024
 
@@ -33,24 +41,26 @@ CHUNK = 64 * 1024
 def song_playback(session: Session, settings: Settings, song_id: str) -> Playback:
     """What the song plays; "not found" if it does not play here."""
     kind, id = parse_id(song_id, Kind.track, Kind.recording, Kind.episode_song, Kind.episode_track)
-    playback: Playback | None = None
+    # A library song plays its recording, a radio one its source.
+    recording: Recording | None = None
+    source: Source | None = None
     match kind:
-        case Kind.track | Kind.recording:
-            if kind is Kind.track:
-                track = session.get(Track, id)
-                recording = track.recording if track is not None else None
-            else:
-                recording = session.get(Recording, id)
-            if recording is not None:
-                playback = playabilities(session, [recording], settings)[recording.id].playback
+        case Kind.track:
+            track = session.get(Track, id)
+            recording = track.recording if track is not None else None
+        case Kind.recording:
+            recording = session.get(Recording, id)
         case Kind.episode_song:
             episode = session.get(RadioEpisode, id)
-            if episode is not None and episode.source is not None:
-                playback = try_resolve(episode.source)
+            source = episode.source if episode is not None else None
         case Kind.episode_track:
             entry = session.get(RadioEpisodeTrack, id)
-            if entry is not None and entry.source is not None:
-                playback = try_resolve(entry.source)
+            source = entry.source if entry is not None else None
+    playback: Playback | None = None
+    if recording is not None:
+        playback = playabilities(session, [recording], settings)[recording.id].playback
+    elif source is not None:
+        playback = try_resolve(source)
     if playback is None:
         raise not_found(f"a file to play for {song_id}")
     return playback
@@ -75,7 +85,7 @@ def stream(session: Session, settings: Settings, params: Params) -> Response:
         return FileResponse(path, media_type=playback.media_type)
     start = playback.start_ms + offset_ms
     if playback.end_ms is not None and start >= playback.end_ms:
-        raise SubsonicError(0, "timeOffset is past the end of the song")
+        raise invalid("timeOffset is past the end of the song")
     fmt = transmux_format(playback.codec)
     args = ["-ss", f"{start / 1000:.3f}"]
     if playback.end_ms is not None:

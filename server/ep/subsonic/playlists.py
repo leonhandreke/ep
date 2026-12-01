@@ -145,6 +145,12 @@ def _add(session: Session, playlist: Playlist, song_ids: list[str]) -> None:
         session.refresh(playlist, ["items"])
 
 
+def _remove(session: Session, playlist: Playlist, items: list[PlaylistItem]) -> None:
+    remove_items(session, playlist, [item.id for item in items])
+    session.flush()
+    session.refresh(playlist, ["items"])
+
+
 def create_playlist(session: Session, settings: Settings, params: Params) -> dict[str, Any]:
     """With ``name``: a new playlist of the songs (``songId``); with ``playlistId``: that
     playlist's songs replaced (and its name, with ``name``)."""
@@ -154,9 +160,7 @@ def create_playlist(session: Session, settings: Settings, params: Params) -> dic
         playlist = _load(session, id)
         if name := params.get("name"):
             playlist.name = name
-        remove_items(session, playlist, [item.id for item in playlist.items])
-        session.flush()
-        session.refresh(playlist, ["items"])
+        _remove(session, playlist, list(playlist.items))
     else:
         playlist = Playlist(name=params.require("name"))
         session.add(playlist)
@@ -178,9 +182,7 @@ def update_playlist(session: Session, settings: Settings, params: Params) -> dic
     if bad := [i for i in indexes if not 0 <= i < len(items)]:
         raise invalid(f"songIndexToRemove out of range: {bad[0]}")
     if indexes:
-        remove_items(session, playlist, [items[i].id for i in indexes])
-        session.flush()
-        session.refresh(playlist, ["items"])
+        _remove(session, playlist, [items[i] for i in indexes])
     _add(session, playlist, params.all("songIdToAdd"))
     session.commit()
     return {}

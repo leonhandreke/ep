@@ -254,14 +254,16 @@ def existing(session: Session, rows: sa.Subquery, keys: Sequence[Key]) -> list[K
     """Those of ``keys`` that are rows of ``rows`` (``album_rows``, ...), in order."""
     if not keys:
         return []
-    found = set(
-        keys_of(
-            session.connection().execute(
-                sa.select(rows.c.kind, rows.c.id).where(rows.c.id.in_([id for _, id in keys]))
-            )
-        )  # type: ignore[call-overload]
-    )
+    query = sa.select(rows.c.kind, rows.c.id).where(rows.c.id.in_([id for _, id in keys]))
+    found = set(keys_of(session.connection().execute(query)))
     return [key for key in keys if key in found]
+
+
+def _by_kind(keys: Iterable[Key]) -> dict[Kind, list[uuid.UUID]]:
+    ids: dict[Kind, list[uuid.UUID]] = defaultdict(list)
+    for kind, id in keys:
+        ids[kind].append(id)
+    return ids
 
 
 # Notes
@@ -403,9 +405,7 @@ def _album(
 
 def load_albums(session: Session, keys: Sequence[Key]) -> list[dict[str, Any]]:
     """Albums by key (each known to be one), in order."""
-    ids: dict[Kind, list[uuid.UUID]] = defaultdict(list)
-    for kind, id in keys:
-        ids[kind].append(id)
+    ids = _by_kind(keys)
     albums: dict[Key, dict[str, Any]] = {}
     if release_group_ids := ids[Kind.album]:
         counts = {
@@ -678,9 +678,7 @@ def _with_credit(*path: Any) -> Any:
 
 def load_songs(session: Session, settings: Settings, keys: Sequence[Key]) -> list[dict[str, Any]]:
     """Songs by key, in order; those that are none left out."""
-    ids: dict[Kind, list[uuid.UUID]] = defaultdict(list)
-    for kind, id in keys:
-        ids[kind].append(id)
+    ids = _by_kind(keys)
     tracks = (
         session.exec(
             select(Track)

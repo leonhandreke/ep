@@ -1,4 +1,5 @@
-"""The Subsonic endpoints: ``/subsonic/rest/<method>[.view]``, GET or POST (form).
+"""The Subsonic endpoints: ``/subsonic/rest/<method>[.view]``, GET or POST (a form,
+URL-encoded or multipart).
 
 One route takes every method and dispatches by name (``METHODS``); each method is a
 plain function of the session, the settings and the parameters that returns the payload
@@ -48,6 +49,7 @@ from ep.subsonic.protocol import (
 router = APIRouter(prefix="/subsonic/rest", include_in_schema=False)
 
 Method = Callable[[Session, Settings, Params], dict[str, Any] | Response]
+PayloadMethod = Callable[[Session, Settings, Params], dict[str, Any]]
 
 
 def _folder(params: Params) -> int | None:
@@ -158,16 +160,26 @@ def _album_key(session: Session, value: str) -> Key:
     return key
 
 
+def _artist_albums(session: Session, value: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    key, artist = _artist(session, value)
+    return artist, load_albums(session, library.albums_of_artist(session, key))
+
+
+def _album_songs(
+    session: Session, settings: Settings, value: str
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    key = _album_key(session, value)
+    [album] = load_albums(session, [key])
+    return album, load_songs(session, settings, library.songs_of_album(session, key))
+
+
 def get_artist(session: Session, settings: Settings, params: Params) -> dict[str, Any]:
-    key, artist = _artist(session, params.require("id"))
-    albums = load_albums(session, library.albums_of_artist(session, key))
+    artist, albums = _artist_albums(session, params.require("id"))
     return {"artist": artist | {"album": albums}}
 
 
 def get_album(session: Session, settings: Settings, params: Params) -> dict[str, Any]:
-    key = _album_key(session, params.require("id"))
-    [album] = load_albums(session, [key])
-    songs = load_songs(session, settings, library.songs_of_album(session, key))
+    album, songs = _album_songs(session, settings, params.require("id"))
     return {"album": album | {"song": songs}}
 
 
@@ -184,20 +196,11 @@ def get_music_directory(session: Session, settings: Settings, params: Params) ->
     value = params.require("id")
     kind, _ = parse_id(value)
     if kind in (Kind.artist, Kind.show):
-        key, artist = _artist(session, value)
-        albums = load_albums(session, library.albums_of_artist(session, key))
+        artist, albums = _artist_albums(session, value)
         return {"directory": {"id": artist["id"], "name": artist["name"], "child": albums}}
-    key = _album_key(session, value)
-    [album] = load_albums(session, [key])
-    songs = load_songs(session, settings, library.songs_of_album(session, key))
-    return {
-        "directory": {
-            "id": album["id"],
-            "name": album["name"],
-            "parent": album["artistId"],
-            "child": songs,
-        }
-    }
+    album, songs = _album_songs(session, settings, value)
+    directory = {"id": album["id"], "name": album["name"], "parent": album["artistId"]}
+    return {"directory": directory | {"child": songs}}
 
 
 def get_artist_info(session: Session, settings: Settings, params: Params) -> dict[str, Any]:
@@ -289,19 +292,19 @@ def _search(session: Session, settings: Settings, params: Params) -> dict[str, A
         (Kind.album if hit.type is EntityType.release_group else Kind.episode, hit.entity.id)
         for hit in hits([EntityType.release_group, EntityType.radio_episode], "album")
     ]
-    recording_ids = [hit.entity.id for hit in hits([EntityType.recording], "song")]
-    song_keys = _recording_songs(session, recording_ids)
-    artists = library.artists_by_id(session, artist_keys)
+    song_keys = _recording_songs(
+        session, [hit.entity.id for hit in hits([EntityType.recording], "song")]
+    )
+    if folder is not None:
+        # Shows and episodes are Radio's, everything else (all songs found) Library's.
+        radio = folder == library.RADIO
+        artist_keys = [key for key in artist_keys if (key[0] is Kind.show) == radio]
+        album_keys = [key for key in album_keys if (key[0] is Kind.episode) == radio]
+        song_keys = [] if radio else song_keys
     album_keys = library.existing(session, album_rows(), album_keys)
     song_keys = library.existing(session, song_rows(), song_keys)
-    if folder is not None:
-        artists = [
-            a for a in artists if (a["id"].startswith(Kind.show.value)) == (folder == library.RADIO)
-        ]
-        album_keys = [k for k in album_keys if (k[0] is Kind.episode) == (folder == library.RADIO)]
-        song_keys = [k for k in song_keys if folder == library.LIBRARY]
     return {
-        "artist": artists,
+        "artist": library.artists_by_id(session, artist_keys),
         "album": load_albums(session, album_keys),
         "song": load_songs(session, settings, song_keys[: counts["song"][0]]),
     }
@@ -330,46 +333,18 @@ def _recording_songs(session: Session, recording_ids: list[Any]) -> list[Key]:
 def _search_all(
     session: Session, settings: Settings, folder: int | None, counts: dict[str, tuple[int, int]]
 ) -> dict[str, Any]:
-    result: dict[str, Any] = {"artist": [], "album": [], "song": []}
-    if (count := counts["artist"])[0]:
-        artists = artist_rows()
-        rows = (
-            session.connection()
-            .execute(
-                sa.select(artists)
-                .where(in_folder(artists, folder))
-                .order_by(artists.c.kind, artists.c.id)
-                .limit(count[0])
-                .offset(count[1])
-            )
-            .all()
-        )
-        result["artist"] = load_artists(session, rows)
-    if (count := counts["album"])[0]:
-        albums = album_rows()
-        keys = keys_of(
-            session.connection().execute(
-                sa.select(albums.c.kind, albums.c.id)
-                .where(in_folder(albums, folder))
-                .order_by(albums.c.kind, albums.c.id)
-                .limit(count[0])
-                .offset(count[1])
-            )
-        )
-        result["album"] = load_albums(session, keys)
-    if (count := counts["song"])[0]:
-        songs = song_rows()
-        keys = keys_of(
-            session.connection().execute(
-                sa.select(songs.c.kind, songs.c.id)
-                .where(in_folder(songs, folder))
-                .order_by(songs.c.kind, songs.c.id)
-                .limit(count[0])
-                .offset(count[1])
-            )
-        )
-        result["song"] = load_songs(session, settings, keys)
-    return result
+    def page(rows: sa.Subquery, what: str) -> list[Any]:
+        count, offset = counts[what]
+        if count == 0:
+            return []
+        query = sa.select(rows).where(in_folder(rows, folder)).order_by(rows.c.kind, rows.c.id)
+        return list(session.connection().execute(query.limit(count).offset(offset)))
+
+    return {
+        "artist": load_artists(session, page(artist_rows(), "artist")),
+        "album": load_albums(session, keys_of(page(album_rows(), "album"))),
+        "song": load_songs(session, settings, keys_of(page(song_rows(), "song"))),
+    }
 
 
 def search3(session: Session, settings: Settings, params: Params) -> dict[str, Any]:
@@ -394,11 +369,9 @@ def _ignored(session: Session, settings: Settings, params: Params) -> dict[str, 
     return {}
 
 
-def _with_key(key: str, method: Method) -> Method:
+def _with_key(key: str, method: PayloadMethod) -> Method:
     def wrapped(session: Session, settings: Settings, params: Params) -> dict[str, Any]:
-        result = method(session, settings, params)
-        assert isinstance(result, dict)
-        return {key: result}
+        return {key: method(session, settings, params)}
 
     return wrapped
 
@@ -465,7 +438,7 @@ async def subsonic(
     name = method.removesuffix(".view")
     try:
         if (handler := METHODS.get(name)) is None:
-            raise SubsonicError(0, f"unknown method {name}")
+            raise invalid(f"unknown method {name}")
         result = await run_in_threadpool(handler, session, settings, params)
     except SubsonicError as error:
         session.rollback()

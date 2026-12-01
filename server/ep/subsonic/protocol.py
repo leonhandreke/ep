@@ -14,7 +14,6 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Any
-from urllib.parse import parse_qsl
 
 from fastapi import Request, Response
 from fastapi.responses import JSONResponse
@@ -23,7 +22,6 @@ API_VERSION = "1.16.1"
 SERVER_TYPE = "ep"
 SERVER_VERSION = "0.1.0"
 XML_NAMESPACE = "http://subsonic.org/restapi"
-FORM = "application/x-www-form-urlencoded"
 
 # Objects whose scalar fields are child elements with text, not attributes.
 TEXT_ELEMENTS = frozenset({"artistInfo", "artistInfo2", "albumInfo"})
@@ -54,18 +52,17 @@ def invalid(message: str) -> SubsonicError:
 
 @dataclass(frozen=True)
 class Params:
-    """The call's parameters: the query string and, for POST (``formPost``), the form."""
+    """The call's parameters: the query string and, for POST (``formPost``), the form
+    (URL-encoded or multipart; uploaded files are no parameter and left out)."""
 
     items: tuple[tuple[str, str], ...]
 
     @classmethod
     async def of(cls, request: Request) -> Params:
         items = list(request.query_params.multi_items())
-        content_type = request.headers.get("content-type", "")
-        if request.method == "POST" and content_type.startswith(FORM):
-            # Parsed here: Starlette's form parsing needs python-multipart.
-            body = (await request.body()).decode("utf-8", errors="replace")
-            items += parse_qsl(body, keep_blank_values=True)
+        if request.method == "POST":
+            async with request.form() as form:
+                items += [(k, v) for k, v in form.multi_items() if isinstance(v, str)]
         return cls(tuple(items))
 
     def get(self, name: str) -> str | None:
@@ -80,13 +77,9 @@ class Params:
         return value
 
     def integer(self, name: str, default: int, low: int = 0, high: int | None = None) -> int:
-        value = self.get(name)
-        if value is None or value == "":
+        """``name`` clamped to ``low``..``high``; ``default`` if absent or empty."""
+        if (number := self.optional_int(name)) is None:
             return default
-        try:
-            number = int(value)
-        except ValueError:
-            raise invalid(f"{name} must be an integer") from None
         number = max(number, low)
         return min(number, high) if high is not None else number
 

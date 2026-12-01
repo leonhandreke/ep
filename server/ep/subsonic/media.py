@@ -65,10 +65,12 @@ class Media:
     channels: int | None
 
 
-def media_of(playback: Playback | None, file: Source | None) -> Media | None:
-    """The stream of ``playback`` (``file``: the file source it plays, for its facts)."""
+def media_of(playback: Playback | None, files: dict[uuid.UUID, Source]) -> Media | None:
+    """The stream of ``playback`` (``files``: the file sources resolved with it, for the
+    facts of the one it plays)."""
     if playback is None:
         return None
+    file = files.get(playback.file_source_id)
     facts = (
         (file.bit_rate, file.sample_rate, file.bit_depth, file.channels)
         if file is not None
@@ -98,11 +100,10 @@ def recording_media(
     where = col(Source.recording_id).in_([r.id for r in recordings])
     resolved = resolve_where_flagged(session, where)
     files = _files(resolved)
-    result: dict[uuid.UUID, Media | None] = {}
-    for id, playability in playabilities_of(recordings, resolved, settings).items():
-        playback = playability.playback
-        result[id] = media_of(playback, files.get(playback.file_source_id) if playback else None)
-    return result
+    return {
+        id: media_of(playability.playback, files)
+        for id, playability in playabilities_of(recordings, resolved, settings).items()
+    }
 
 
 def source_media(
@@ -114,10 +115,4 @@ def source_media(
         return {}
     resolved = resolve_where_flagged(session, col(Source.id).in_(ids))
     files = _files(resolved)
-    return {
-        found.source.id: media_of(
-            found.playback,
-            files.get(found.playback.file_source_id) if found.playback else None,
-        )
-        for found in resolved
-    }
+    return {found.source.id: media_of(found.playback, files) for found in resolved}

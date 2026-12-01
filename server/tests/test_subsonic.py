@@ -31,23 +31,25 @@ def call(client: TestClient, method: str, **params: Any) -> dict[str, Any]:
     return body
 
 
-def fail(client: TestClient, method: str, **params: Any) -> dict[str, Any]:
+def fail(client: TestClient, method: str, **params: Any) -> int:
+    """A JSON call that must fail; the error code."""
     response = client.get(f"/subsonic/rest/{method}", params={"f": "json", **params})
     assert response.status_code == 200
     body = response.json()["subsonic-response"]
     assert body["status"] == "failed", body
-    return body["error"]
+    return body["error"]["code"]
+
+
+def search(client: TestClient, query: str, **params: Any) -> dict[str, Any]:
+    """search3's result (an empty query: everything, paged, as clients sync)."""
+    return call(client, "search3", query=query, **params)["searchResult3"]
 
 
 @pytest.fixture
 def lib(library: dict[str, Any], client: TestClient) -> dict[str, Any]:
     """The ``library`` fixture with ids: Evangeline on an album (album.flac), Ruth Marie
     loose (song.mp3), two Limbos without sources."""
-    [song] = [
-        s
-        for s in call(client, "search3", query="", songCount=50)["searchResult3"]["song"]
-        if s["title"] == "Evangeline"
-    ]
+    [song] = [s for s in search(client, "", songCount=50)["song"] if s["title"] == "Evangeline"]
     return library | {"evangeline_song": song}
 
 
@@ -63,20 +65,17 @@ def test_protocol(client: TestClient) -> None:
     assert [f["name"] for f in folders] == ["Library", "Radio"]
     # JSONP.
     response = client.get("/subsonic/rest/ping", params={"f": "jsonp", "callback": "cb"})
-    assert (
-        response.text.startswith("cb(")
-        and json.loads(response.text[3:-2])["subsonic-response"]["status"] == "ok"
-    )
+    assert response.text.startswith("cb(") and response.text.endswith(");")
+    assert json.loads(response.text[3:-2])["subsonic-response"]["status"] == "ok"
     extensions = call(client, "getOpenSubsonicExtensions")["openSubsonicExtensions"]
     assert {e["name"] for e in extensions} == {"formPost", "transcodeOffset"}
-    assert fail(client, "noSuchMethod")["code"] == 0
-    assert fail(client, "getAlbum")["code"] == 10
-    assert fail(client, "getAlbum", id="al-" + str(uuid.uuid4()))["code"] == 70
-    assert fail(client, "getAlbum", id="garbage")["code"] == 70
+    assert fail(client, "noSuchMethod") == 0
+    assert fail(client, "getAlbum") == 10
+    assert fail(client, "getAlbum", id=f"al-{uuid.uuid4()}") == 70
+    assert fail(client, "getAlbum", id="garbage") == 70
     # Not in the app's API document.
-    assert not any(
-        path.startswith("/subsonic") for path in client.get("/openapi.json").json()["paths"]
-    )
+    paths = client.get("/openapi.json").json()["paths"]
+    assert not any(path.startswith("/subsonic") for path in paths)
 
 
 def test_library(client: TestClient, lib: dict[str, Any]) -> None:
@@ -119,54 +118,40 @@ def test_library(client: TestClient, lib: dict[str, Any]) -> None:
 
 def test_lists_and_search(client: TestClient, lib: dict[str, Any], session: Session) -> None:
     radio_episode(session, "ep://audio/song.mp3", [])
-    everything = call(client, "search3", query='""', artistCount=10, albumCount=10, songCount=10)[
-        "searchResult3"
-    ]
-    assert {a["name"] for a in everything["artist"]} == {
-        "Cocteau Twins",
-        "Mark Kozelek",
-        "Late Night Tapes",
-    }
-    assert {a["name"] for a in everything["album"]} == {
-        "Four-Calendar Café",
-        "Loose tracks",
-        "Episode night",
-    }
-    assert {s["title"] for s in everything["song"]} == {"Evangeline", "Ruth Marie", "Episode night"}
+    # A quoted empty query is empty too.
+    everything = search(client, '""', artistCount=10, albumCount=10, songCount=10)
+    names = {a["name"] for a in everything["artist"]}
+    assert names == {"Cocteau Twins", "Mark Kozelek", "Late Night Tapes"}
+    names = {a["name"] for a in everything["album"]}
+    assert names == {"Four-Calendar Café", "Loose tracks", "Episode night"}
+    names = {s["title"] for s in everything["song"]}
+    assert names == {"Evangeline", "Ruth Marie", "Episode night"}
     # Paged.
-    first = call(client, "search3", query="", songCount=2, artistCount=0, albumCount=0)[
-        "searchResult3"
-    ]
-    rest = call(
-        client, "search3", query="", songCount=2, songOffset=2, artistCount=0, albumCount=0
-    )["searchResult3"]
-    assert (len(first["song"]) == 2 and len(rest["song"]) == 1 and "artist" not in first) or first[
-        "artist"
-    ] == []
-    radio_only = call(client, "search3", query="", musicFolderId=2, songCount=10)["searchResult3"]
+    first = search(client, "", songCount=2, artistCount=0, albumCount=0)
+    rest = search(client, "", songCount=2, songOffset=2, artistCount=0, albumCount=0)
+    assert len(first["song"]) == 2 and len(rest["song"]) == 1 and first["artist"] == []
+    assert {s["id"] for s in first["song"] + rest["song"]} == {s["id"] for s in everything["song"]}
+    radio_only = search(client, "", musicFolderId=2, songCount=10)
     assert [s["title"] for s in radio_only["song"]] == ["Episode night"]
 
-    found = call(client, "search3", query="evangeline")["searchResult3"]
-    assert [s["title"] for s in found["song"]] == ["Evangeline"]
-    found = call(client, "search3", query="cocteau")["searchResult3"]
-    assert [a["name"] for a in found["artist"]] == ["Cocteau Twins"]
-    assert call(client, "search3", query="limbo")["searchResult3"].get("song", []) == []
+    assert [s["title"] for s in search(client, "evangeline")["song"]] == ["Evangeline"]
+    assert [a["name"] for a in search(client, "cocteau")["artist"]] == ["Cocteau Twins"]
+    assert search(client, "cocteau", musicFolderId=2)["artist"] == []
+    assert search(client, "limbo")["song"] == []
 
-    newest = call(client, "getAlbumList2", type="newest", size=10)["albumList2"]["album"]
-    assert newest[0]["name"] == "Loose tracks" or len(newest) == 3
-    alphabetical = call(client, "getAlbumList2", type="alphabeticalByName", size=10)["albumList2"][
-        "album"
-    ]
-    assert [a["name"] for a in alphabetical] == [
+    def album_list(type: str, **params: Any) -> list[str]:
+        result = call(client, "getAlbumList2", type=type, size=10, **params)["albumList2"]
+        return [a["name"] for a in result["album"]]
+
+    # Ruth Marie (Loose tracks) was added after the album; the episode is from 2025.
+    assert album_list("newest") == ["Loose tracks", "Four-Calendar Café", "Episode night"]
+    assert album_list("alphabeticalByName") == [
         "Episode night",
         "Four-Calendar Café",
         "Loose tracks",
     ]
-    assert not call(client, "getAlbumList2", type="starred")["albumList2"].get("album")
-    by_year = call(client, "getAlbumList2", type="byYear", fromYear=2020, toYear=2030)[
-        "albumList2"
-    ]["album"]
-    assert [a["name"] for a in by_year] == ["Episode night"]
+    assert album_list("starred") == []
+    assert album_list("byYear", fromYear=2020, toYear=2030) == ["Episode night"]
     assert len(call(client, "getRandomSongs", size=5)["randomSongs"]["song"]) == 3
     assert call(client, "getScanStatus")["scanStatus"]["count"] == 3
 
@@ -203,37 +188,21 @@ def test_stream_whole_file(client: TestClient, lib: dict[str, Any], audio_dir: P
         "/subsonic/rest/download", params={"id": song["id"]}, headers={"Range": "bytes=0-9"}
     )
     assert response.status_code == 206 and len(response.content) == 10
-    assert fail(client, "stream", id=f"tr-{uuid.uuid4()}")["code"] == 70
+    assert fail(client, "stream", id=f"tr-{uuid.uuid4()}") == 70
 
 
 def _probe(data: bytes, tmp_path: Path, suffix: str) -> dict[str, Any]:
+    """ffprobe's format and streams, and ``decoded``: the seconds ffmpeg decodes."""
     path = tmp_path / f"cut.{suffix}"
     path.write_bytes(data)
-    out = subprocess.run(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration,format_name:stream=codec_name",
-            "-of",
-            "json",
-            str(path),
-        ],
-        check=True,
-        capture_output=True,
-    )
-    decoded = subprocess.run(
-        ["ffmpeg", "-v", "quiet", "-stats", "-i", str(path), "-f", "null", "-"],
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stderr
-    time = decoded.replace("\r", "\n").split("time=")[-1].split()[0]
+    probe = "ffprobe -v error -show_entries format=duration,format_name:stream=codec_name -of json"
+    out = subprocess.run([*probe.split(), str(path)], check=True, capture_output=True)
+    decode = ["ffmpeg", "-v", "quiet", "-stats", "-i", str(path), "-f", "null", "-"]
+    stats = subprocess.run(decode, check=True, capture_output=True, text=True).stderr
+    time = stats.replace("\r", "\n").split("time=")[-1].split()[0]
     hours, minutes, seconds = time.split(":")
-    return json.loads(out.stdout) | {
-        "decoded": int(hours) * 3600 + int(minutes) * 60 + float(seconds)
-    }
+    decoded = int(hours) * 3600 + int(minutes) * 60 + float(seconds)
+    return json.loads(out.stdout) | {"decoded": decoded}
 
 
 @pytest.mark.parametrize(
@@ -249,17 +218,13 @@ def test_stream_range(
     client: TestClient, session: Session, tmp_path: Path, file: str, codec: str, suffix: str
 ) -> None:
     """A time range of a file is cut out without re-encoding, into a streamable container."""
-    nina = make_artist(client)
-    recording = make_recording(client, nina)
-    rid = uuid.UUID(recording["id"])
+    rid = uuid.UUID(make_recording(client, make_artist(client))["id"])
     whole = Source(kind=SourceKind.file, uri=f"ep://audio/{file}", codec=codec)
     session.add(whole)
     session.flush()
-    session.add(
-        Source(
-            kind=SourceKind.slice, parent_id=whole.id, start_ms=500, end_ms=1500, recording_id=rid
-        )
-    )
+    cut = Source(kind=SourceKind.slice, parent_id=whole.id, start_ms=500, end_ms=1500)
+    cut.recording_id = rid
+    session.add(cut)
     session.commit()
     song = call(client, "getSong", id=f"rc-{rid}")["song"]
     assert song["suffix"] == suffix and song["duration"] == 1 and "size" not in song
@@ -271,15 +236,13 @@ def test_stream_range(
     assert 0.9 < probed["decoded"] < 1.6
     assert abs(float(probed["format"]["duration"]) - probed["decoded"]) < 0.1
     # timeOffset (transcodeOffset): seconds into the song.
-    assert fail(client, "stream", id=song["id"], timeOffset=5)["code"] == 0
+    assert fail(client, "stream", id=song["id"], timeOffset=5) == 0
 
 
 def test_time_offset_on_whole_file(client: TestClient, lib: dict[str, Any], tmp_path: Path) -> None:
-    response = client.get(
-        "/subsonic/rest/stream", params={"id": lib["evangeline_song"]["id"], "timeOffset": 4}
-    )
-    assert response.status_code == 200
-    assert response.headers["content-type"] == "audio/ogg"
+    params = {"id": lib["evangeline_song"]["id"], "timeOffset": 4}
+    response = client.get("/subsonic/rest/stream", params=params)
+    assert response.status_code == 200 and response.headers["content-type"] == "audio/ogg"
     assert 1.5 < _probe(response.content, tmp_path, "oga")["decoded"] < 2.5
 
 
@@ -287,26 +250,22 @@ def test_cover_art_and_notes(client: TestClient, lib: dict[str, Any], session: S
     album_id = lib["evangeline_song"]["albumId"]
     rg = album_id.removeprefix("al-")
     assert "coverArt" not in lib["evangeline_song"]
-    assert fail(client, "getCoverArt", id=album_id)["code"] == 70
+    assert fail(client, "getCoverArt", id=album_id) == 70
     client.put(f"/covers/release-group/{rg}", content=PNG, headers={"Content-Type": "image/png"})
     song = call(client, "getSong", id=lib["evangeline_song"]["id"])["song"]
     assert song["coverArt"] == album_id
     response = client.get("/subsonic/rest/getCoverArt", params={"id": album_id, "size": 300})
     assert response.status_code == 200 and response.content == PNG
 
-    evangeline = lib["evangeline"]["id"]
-    client.put(
-        f"/notes/recording/{evangeline}",
-        json={"body": f"Heard on [[artist:{lib['cocteau']['id']}|the radio]]."},
-    )
-    client.put(f"/notes/artist/{lib['cocteau']['id']}", json={"body": "From Grangemouth."})
+    cocteau = lib["cocteau"]["id"]
+    link = f"[[artist:{cocteau}|the radio]]"
+    client.put(f"/notes/recording/{lib['evangeline']['id']}", json={"body": f"Heard on {link}."})
+    client.put(f"/notes/artist/{cocteau}", json={"body": "From Grangemouth."})
     client.put(f"/notes/release_group/{rg}", json={"body": "1993."})
     assert call(client, "getSong", id=song["id"])["song"]["comment"] == "Heard on the radio."
-    artist_id = f"ar-{lib['cocteau']['id']}"
-    assert (
-        call(client, "getArtistInfo2", id=artist_id)["artistInfo2"]["biography"]
-        == "From Grangemouth."
-    )
+    artist_id = f"ar-{cocteau}"
+    info = call(client, "getArtistInfo2", id=artist_id)["artistInfo2"]
+    assert info["biography"] == "From Grangemouth."
     assert call(client, "getAlbumInfo2", id=album_id)["albumInfo"]["notes"] == "1993."
     # In XML, the texts are elements.
     response = client.get("/subsonic/rest/getArtistInfo2", params={"id": artist_id})
@@ -315,11 +274,8 @@ def test_cover_art_and_notes(client: TestClient, lib: dict[str, Any], session: S
     # Song objects in XML: attributes.
     response = client.get("/subsonic/rest/getAlbum", params={"id": album_id})
     xml_song = ET.fromstring(response.content).find(f"{NS}album/{NS}song")
-    assert (
-        xml_song is not None
-        and xml_song.get("title") == "Evangeline"
-        and xml_song.get("isDir") == "false"
-    )
+    assert xml_song is not None
+    assert xml_song.get("title") == "Evangeline" and xml_song.get("isDir") == "false"
 
 
 def test_radio_notes_and_cover(client: TestClient, session: Session, settings: Any) -> None:
@@ -345,6 +301,16 @@ def test_playlists(client: TestClient, lib: dict[str, Any], session: Session) ->
     assert created["name"] == "Night" and created["songCount"] == 2
     assert [s["id"] for s in created["entry"]] == [evangeline, ruth]
     playlist_id = created["id"]
+    # By POST as multipart form data too, repeated fields and all (a file is no parameter).
+    response = client.post(
+        "/subsonic/rest/createPlaylist.view",
+        data={"f": "json", "name": "Day", "songId": [ruth, evangeline]},
+        files={"songId": ("song.txt", b"rc-0")},
+    )
+    assert response.request.headers["content-type"].startswith("multipart/form-data")
+    day = response.json()["subsonic-response"]["playlist"]
+    assert day["name"] == "Day" and [s["id"] for s in day["entry"]] == [ruth, evangeline]
+    call(client, "deletePlaylist", id=day["id"])
 
     call(
         client,
@@ -358,11 +324,8 @@ def test_playlists(client: TestClient, lib: dict[str, Any], session: Session) ->
     assert playlist["name"] == "Late"
     assert [s["id"] for s in playlist["entry"]] == [ruth, f"rt-{entry.id}", evangeline]
     radio = playlist["entry"][1]
-    assert (
-        radio["title"] == "Sinnerman"
-        and radio["artist"] == "Nina Simone"
-        and radio["duration"] == 1
-    )
+    assert radio["title"] == "Sinnerman" and radio["artist"] == "Nina Simone"
+    assert radio["duration"] == 1
     assert radio["suffix"] == "oga"  # a range of album.flac: cut into Ogg
     # The app sees the same playlist.
     detail = client.get(f"/playlists/{playlist_id.removeprefix('pl-')}").json()
@@ -375,24 +338,15 @@ def test_playlists(client: TestClient, lib: dict[str, Any], session: Session) ->
     [summary] = call(client, "getPlaylists")["playlists"]["playlist"]
     assert summary["songCount"] == 1 and summary["owner"] == "me"
 
-    # What cannot be an item.
-    assert (
-        fail(client, "updatePlaylist", playlistId=playlist_id, songIdToAdd=f"rt-{untimed.id}")[
-            "code"
-        ]
-        == 0
-    )
-    assert (
-        fail(
-            client, "updatePlaylist", playlistId=playlist_id, songIdToAdd=f"es-{entry.episode_id}"
-        )["code"]
-        == 0
-    )
-    assert fail(client, "updatePlaylist", playlistId=playlist_id, songIndexToRemove=5)["code"] == 0
+    # What cannot be an item: an entry without a time range, a whole episode; nor can a
+    # position out of range be removed.
+    for song in (f"rt-{untimed.id}", f"es-{entry.episode_id}"):
+        assert fail(client, "updatePlaylist", playlistId=playlist_id, songIdToAdd=song) == 0
+    assert fail(client, "updatePlaylist", playlistId=playlist_id, songIndexToRemove=5) == 0
     assert call(client, "getPlaylist", id=playlist_id)["playlist"]["songCount"] == 1
 
     call(client, "deletePlaylist", id=playlist_id)
-    assert not call(client, "getPlaylists")["playlists"].get("playlist")
+    assert call(client, "getPlaylists")["playlists"] == {"playlist": []}
 
 
 def test_ignored_and_empty(client: TestClient, lib: dict[str, Any]) -> None:
