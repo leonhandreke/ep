@@ -1,7 +1,18 @@
 # Plan: identify radio tracks by audio fingerprint (AcoustID)
 
-Status: not started. Written 2026-12-02 for a future agent; read `server/README.md`
-and the module docstring of `server/ep/importers/radio_albums.py` first.
+Status: implemented 2026-12-02 (d396946: `ep.fingerprint` windows and `fpcalc`,
+`ep.metadata.acoustid` client, settings `EP_ACOUSTID_API_KEY`/`EP_ACOUSTID_USER_KEY`,
+Dockerfile; 312dc33: the candidate source in `AlbumFinder` after the MBID, outcome
+`fingerprint_mismatch`, the episode downloaded while building via
+`framework.download_early`, backfill by retry). Thresholds as below (0.8, text fit 60),
+not tuned yet. Left: the production dry run to tune them (and the windows: AcoustID
+only holds fingerprints of a file's first two minutes, and matches durations within
+`maxdurationdiff`, 30 s at most, of the slice's length, so plays cut short do not
+match); re-recording `tests/fixtures/acoustid/lookup_*.json` as real responses (hand
+made: the key at hand was refused); storing the fingerprint (`source.meta`); the review
+queue for `fingerprint_mismatch` (match-review-queue.md); folder imports. Read
+`server/README.md` and the module docstring of `server/ep/importers/radio_albums.py`
+first.
 
 ## Why
 
