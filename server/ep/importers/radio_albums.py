@@ -73,6 +73,21 @@ release: only it is used, if the recording is on it. So does one an earlier entr
 the job found an album of (``AlbumFinder``): one release per release group and job, not
 two pressings of it beside each other.
 
+When the album ``pick_release`` would take for a recording, were the library empty, is
+another pressing of one the library (or the job) has, and the recording is not on that
+one (``AlbumFinder._other_pressing``), the entry is the track of the library's (or the
+job's) release that is the same song (``same_song``; the recording is looked up once
+for its credit, length and works): a recording of the same work (remasters and
+reissues share it; release lookups give the works of their recordings), else the same
+title by one of its artists and of the same length (within ``SAME_SONG_LENGTH_MS``), or
+a medley ("A / B") whose first part is the title, of the same length. A single such
+track is taken: on a library album, the entry is re-pointed to its recording (outcome
+``same_song``: a new entry maps to it, one imported before loses its loose recording
+if nothing else plays it); on the job's album it is the entry's track (outcome
+``album``; an entry imported before whose recording has the other MBID gets a recording
+of its own). Several, or only ones that fit by title but not by length, are candidates
+to review (reason ``same_song``), and nothing is taken.
+
 A recording found without an album to add still gives the entry's track its MBID (a
 new recording has it, a library recording matched by text gains it, as with an album)
 when it is surely the entry's: given by MBID, the only one of an ISRC that fits, the
@@ -95,7 +110,8 @@ inbox: a retry looks them up again (the worker also retries it later by itself,
 
 Each entry's lookup has an outcome (``ep.models.MusicBrainzLookup``: on a library album
 already, not searchable, MusicBrainz unavailable, no hits, hits rejected, a recording
-without an album, only a fingerprint that contradicts the text, an album) and a detail
+without an album, only a fingerprint that contradicts the text, an album, the same song
+on a library album from another pressing) and a detail
 (what was found and how, or how many hits were rejected for what: score, title,
 artist, numbers, duration; and how the fingerprint lookup went), logged and stored on the
 episode track (``musicbrainz_lookup``, ``musicbrainz_lookup_detail``; returned with
@@ -107,7 +123,8 @@ A lookup that took no recording for sure keeps its near misses for a person to d
 surely the entry's (several fit; the only one is on no release that is not live or a DJ
 mix), those its fingerprint matches whose text does not fit, and hits whose text fits
 at least ``CANDIDATE_SCORE`` (rejected for the title, the artist, or a low MusicBrainz
-score) or fits like a match but is rejected for its length or numbers; each with the
+score) or fits like a match but is rejected for its length or numbers, and the tracks
+of another pressing's album that may be its song; each with the
 release ``pick_release`` takes among the releases known of it (no extra requests),
 why, and how it was found. Recordings a person rejected for an entry are never taken
 nor offered for it again (``lookup(exclude=)``); an entry a person accepted a candidate
@@ -139,10 +156,11 @@ from sqlalchemy import exists, or_
 from sqlmodel import Session, col, select
 
 from ep import covers, fingerprint
-from ep.importers.framework import Applied, Importer, JobContext
+from ep.importers.framework import Applied, Importer, JobContext, existing
 from ep.importers.framework.downloads import fetch_incoming_image
 from ep.importers.musicbrainz import RecordingConflict, ReleaseConflict, import_release
 from ep.importers.proposal import (
+    UNDECIDED,
     Choice,
     ExistingTarget,
     IncomingImage,
@@ -179,6 +197,7 @@ from ep.metadata.musicbrainz import (
     MBRecording,
     MBRelease,
     MBReleaseGroup,
+    MBTrack,
     MusicBrainz,
     MusicBrainzError,
     cover_art_url,
@@ -220,6 +239,11 @@ FINGERPRINT_FIT_SCORE = 60.0
 CANDIDATE_SCORE = 60.0
 # Candidates kept for review per entry.
 MAX_CANDIDATES = 5
+# Two pressings' recordings of a song this close in length are the same song, if their
+# titles fit (``same_song``).
+SAME_SONG_LENGTH_MS = 15_000
+# A medley's titles: "Wo bist Du… / Gesegnet Du…".
+_MEDLEY = re.compile(r"\s+/\s+")
 # MusicBrainz's names for missing text (as the NTS importer fills them in): not searched.
 _UNKNOWN = {"[unknown]", "[untitled]"}
 # Release group types, preferred first.
@@ -291,11 +315,7 @@ def _find_albums(
             )
             continue
         if on_albums := _library_albums(ctx, track):
-            for release_group in on_albums:
-                if (cover := _library_cover(release_group)) is not None and not any(
-                    c.release_group_id == release_group.id for c in proposal.radio.library_covers
-                ):
-                    proposal.radio.library_covers.append(cover)
+            _add_library_covers(proposal, on_albums)
             titles = ", ".join(repr(release_group.title) for release_group in on_albums)
             found = Lookup(outcome=MusicBrainzLookup.in_library, detail=f"on {titles}")
         else:
@@ -323,7 +343,13 @@ def _find_albums(
             f"{found.outcome.value.replace('_', ' ')}: {found.detail}"
         )
         mb_recording, mb_release = found.recording, found.release
-        if mb_recording is not None and track.mbid is None:
+        if found.found_as is not None and mb_recording is not None:
+            # The same song on the album the library or the job has from another pressing.
+            if found.outcome is MusicBrainzLookup.same_song:
+                _to_library_track(ctx, proposal, entry, track, mb_recording.id)
+                continue
+            _to_job_track(ctx, track, mb_recording.id)
+        elif mb_recording is not None and track.mbid is None:
             track.mbid = mb_recording.id
         if mb_recording is None or mb_release is None:
             continue
@@ -352,6 +378,53 @@ def _find_albums(
         ctx.log(f"albums from MusicBrainz: {albums} of {len(proposal.radio.entries)} entries")
     if failed:
         _lookups_failed(ctx, proposal, failed)
+
+
+def _to_library_track(
+    ctx: JobContext,
+    proposal: Proposal,
+    entry: IncomingRadioEpisodeTrack,
+    track: IncomingTrack,
+    mbid: uuid.UUID,
+) -> None:
+    """The entry is the library recording with this MBID, a track of the library's
+    album from another pressing than the one the entry was found on: a new entry maps
+    to it, one imported before is re-pointed to it (``ep.importers.nts``: its previous
+    recording goes if it was radio-only and nothing else plays it)."""
+    assert proposal.radio is not None and entry.lookup is not None
+    recording = ctx.session.exec(select(Recording).where(Recording.mbid == mbid)).first()
+    if recording is None:  # the library album lost the track (edited by hand)
+        entry.lookup = IncomingRadioLookup(
+            outcome=MusicBrainzLookup.no_album,
+            detail=f"{entry.lookup.detail}; but no library recording has the MBID {mbid}",
+        )
+        ctx.log(f"{entry.position}. {entry.title_text}: {entry.lookup.detail}", LogLevel.warning)
+        return
+    track.target = existing(recording)
+    _add_library_covers(proposal, [t.release_group for t in recording.tracks])
+
+
+def _to_job_track(ctx: JobContext, track: IncomingTrack, mbid: uuid.UUID) -> None:
+    """The entry is the recording with this MBID, a track of the album the job adds
+    (``add_albums``: the entry's recording is that track), the same song as the
+    recording of another pressing it was found as: an entry imported before whose
+    recording has another MBID gets the recording matching finds by this one."""
+    track.mbid = mbid
+    if isinstance(track.target, ExistingTarget):
+        current = ctx.session.get_one(Recording, track.target.id)
+        if current.mbid not in (None, mbid):
+            track.target = UNDECIDED
+
+
+def _add_library_covers(proposal: Proposal, release_groups: Iterable[ReleaseGroup]) -> None:
+    """The Cover Art Archive covers to fetch for those of the library release groups
+    without one (``_library_cover``)."""
+    assert proposal.radio is not None
+    for release_group in release_groups:
+        if (cover := _library_cover(release_group)) is not None and not any(
+            c.release_group_id == release_group.id for c in proposal.radio.library_covers
+        ):
+            proposal.radio.library_covers.append(cover)
 
 
 def add_albums(
@@ -478,7 +551,7 @@ class AlbumFinder:
         self.releases: dict[uuid.UUID, list[MBRelease]] = {}
         self.searches: dict[str, list[MBRecording]] = {}
         self.artist_searches: dict[str, list[MBArtist]] = {}
-        self.credits: dict[uuid.UUID, list[MBArtistCreditPart]] = {}
+        self.recordings: dict[uuid.UUID, MBRecording] = {}
 
     def lookup(
         self,
@@ -495,23 +568,23 @@ class AlbumFinder:
         tally = _Tally(exclude=set(exclude))
         identified: tuple[str, MBRecording] | None = None
         fitting: dict[uuid.UUID, tuple[str, MBRecording]] = {}
+        # Tracks of another pressing's album that may be the entry's song, to review.
+        unsure: Lookup | None = None
         mbid = mbid or track.mbid
         if mbid in tally.exclude:
             mbid = None
         for how, recordings, sure in self._recordings(entry, track, mbid, tally):
             for mb_recording in recordings:
                 fitting.setdefault(mb_recording.id, (how, mb_recording))
-                if (release := self.release(mb_recording)) is not None:
-                    self._choose(release)
-                    return Lookup(
-                        MusicBrainzLookup.album,
-                        f"{how}: {_recording_label(mb_recording)}, on "
-                        f"{_label(release.title, release.artist_credit)}{tally.note()}",
-                        mb_recording,
-                        release,
-                    )
+                if (placed := self._place(mb_recording, how, tally)) is None:
+                    continue
+                if placed.release is not None:
+                    return placed
+                unsure = unsure or placed
             if identified is None and sure is not None:
                 identified = how, sure
+        if unsure is not None:
+            return unsure
         if identified is not None:
             how, mb_recording = identified
             return Lookup(
@@ -543,6 +616,116 @@ class AlbumFinder:
             )
         outcome = MusicBrainzLookup.rejected if tally.misfits else MusicBrainzLookup.no_hits
         return Lookup(outcome, self._nothing(tally) + tally.note(), candidates=candidates)
+
+    def _place(self, mb_recording: MBRecording, how: str, tally: _Tally) -> Lookup | None:
+        """The album of a recording found for the entry (``how``): the release
+        ``pick_release`` takes, or, when that is another pressing of an album the
+        library or the job has (``_other_pressing``), the track of that album that is the
+        same song (``_same_song``); None if there is none."""
+        if (pressing := self._other_pressing(mb_recording)) is not None:
+            return self._same_song(mb_recording, how, *pressing, tally)
+        if (release := self.release(mb_recording)) is None:
+            return None
+        self._choose(release)
+        return Lookup(
+            MusicBrainzLookup.album,
+            f"{how}: {_recording_label(mb_recording)}, on "
+            f"{_label(release.title, release.artist_credit)}{tally.note()}",
+            mb_recording,
+            release,
+        )
+
+    def _other_pressing(self, mb_recording: MBRecording) -> tuple[MBRelease, MBRelease] | None:
+        """When the album ``pick_release`` would take for the recording, were the library
+        empty, is a release group the library (or the job) has from another release, and
+        the recording is not on that one: that release, in full, and the one the
+        recording is on."""
+        free = self._pick(mb_recording, {})
+        if free is None or free.release_group is None:
+            return None
+        group = free.release_group.id
+        ours = self.library_releases.get(group)
+        if ours is None or ours == free.id:
+            return None
+        taken = self._pick(mb_recording, self.library_releases)
+        if (
+            taken is not None
+            and taken.release_group is not None
+            and taken.release_group.id == group
+        ):
+            return None  # on the release the library has too
+        return self.mb_release(ours), free
+
+    def _same_song(
+        self,
+        mb_recording: MBRecording,
+        how: str,
+        ours: MBRelease,
+        theirs: MBRelease,
+        tally: _Tally,
+    ) -> Lookup | None:
+        """The entry's recording is on ``theirs``, another pressing of the album the
+        library or the job has from ``ours``: the track of ``ours`` that is the same song
+        (``same_song``) if there is one for sure (then the entry is that track's
+        recording); else those that may be, as candidates to review; None if no track
+        fits at all."""
+        full = self._full(mb_recording.id)
+        matches = [
+            match
+            for match in same_song(full, ours)
+            if match.track.recording.id not in tally.exclude
+        ]
+        if not matches:
+            return None
+        found = (
+            f"{how}: {_recording_label(full)}, on {_release_label(theirs)}, another pressing "
+            f"of {_release_label(ours)}"
+        )
+        sure = [match for match in matches if match.sure]
+        if len(sure) == 1:
+            [match] = sure
+            assert ours.release_group is not None
+            in_library = ours.release_group.id not in self.chosen
+            return Lookup(
+                MusicBrainzLookup.same_song if in_library else MusicBrainzLookup.album,
+                f"{found}: the same song as its track {match.number} "
+                f"{match.track.title!r} ({match.how}){tally.note()}",
+                match.track.recording,
+                ours,
+                found_as=full,
+            )
+        candidates = [self._track_candidate(ours, match, how) for match in matches[:MAX_CANDIDATES]]
+        what = "several of its tracks may be" if len(matches) > 1 else "its track may be"
+        return Lookup(
+            MusicBrainzLookup.no_album,
+            f"{found}: {what} the same song, not surely ("
+            + "; ".join(f"{m.number} {m.track.title!r}: {m.how}" for m in matches)
+            + f"){tally.note()}",
+            candidates=candidates,
+        )
+
+    def _track_candidate(
+        self, release: MBRelease, match: SongMatch, how: str
+    ) -> IncomingMatchCandidate:
+        """A track of the album the library or the job has that may be the entry's song."""
+        recording = match.track.recording
+        group = release.release_group
+        credit = recording.artist_credit or match.track.artist_credit or release.artist_credit
+        return IncomingMatchCandidate(
+            recording_mbid=recording.id,
+            title=match.track.title,
+            artist_credit=render_artist_credit(credit),
+            length_ms=match.track.length or recording.length,
+            release_mbid=release.id,
+            release_title=release.title,
+            release_type=_group_type(group) if group is not None else None,
+            release_date=(group.first_release_date if group is not None else None) or release.date,
+            release_addable=group is not None and group.id in self.chosen,
+            reason=MatchCandidateReason.same_song,
+            reason_detail=f"track {match.number} of {release.title}: {match.how}",
+            found_by=how,
+            score=match.score,
+        )
 
     def _choose(self, release: MBRelease) -> None:
         """The release is this job's for its release group, if the library has none."""
@@ -811,28 +994,40 @@ class AlbumFinder:
 
     def release(self, mb_recording: MBRecording) -> MBRelease | None:
         """The release of ``pick_release`` for the recording, fetched in full."""
-        mbid = mb_recording.id
-        releases = self._releases_of(mbid)
-        artists = _artist_ids(mb_recording.artist_credit)
-        chosen = pick_release(releases, self.library_releases, artists)
-        if chosen is None and not artists and any(map(_compilation, releases)):
-            # Given by MBID: whose compilations are its artists' own needs its credit.
-            if mbid not in self.credits:
-                self.credits[mbid] = self.musicbrainz.get_recording(mbid).artist_credit
-            artists = _artist_ids(self.credits[mbid])
-            chosen = pick_release(releases, self.library_releases, artists)
+        chosen = self._pick(mb_recording, self.library_releases)
         if chosen is None:
             return None
         release = self.mb_release(chosen.id)
-        return release if _has_recording(release, mbid) else None
+        return release if _has_recording(release, mb_recording.id) else None
+
+    def _pick(
+        self, mb_recording: MBRecording, library_releases: dict[uuid.UUID, uuid.UUID | None]
+    ) -> MBRelease | None:
+        """``pick_release`` among the recording's releases."""
+        mbid = mb_recording.id
+        releases = self._releases_of(mbid)
+        artists = _artist_ids(mb_recording.artist_credit)
+        chosen = pick_release(releases, library_releases, artists)
+        if chosen is None and not artists and any(map(_compilation, releases)):
+            # Given by MBID: whose compilations are its artists' own needs its credit.
+            artists = _artist_ids(self._full(mbid).artist_credit)
+            chosen = pick_release(releases, library_releases, artists)
+        return chosen
+
+    def _full(self, mbid: uuid.UUID) -> MBRecording:
+        """The recording looked up (its credit, length and works), once a job."""
+        if mbid not in self.recordings:
+            self.recordings[mbid] = self.musicbrainz.get_recording(mbid)
+        return self.recordings[mbid]
 
 
 @dataclass(frozen=True)
 class Lookup:
     """What ``AlbumFinder.lookup`` found: how it went (``outcome``, ``detail``: what was
     found or why nothing was), the entry's recording (None if none was found for sure),
-    the release to add for it (None if it is on none ``pick_release`` takes) and, when
-    no recording was found for sure, the candidates to review."""
+    the release to add for it (None if it is on none ``pick_release`` takes; the
+    library's release for ``same_song``) and, when no recording was found for sure, the
+    candidates to review."""
 
     outcome: MusicBrainzLookup
     detail: str = ""
@@ -840,6 +1035,9 @@ class Lookup:
     release: MBRelease | None = None
     # Without a recording found for sure: the near misses, for a review.
     candidates: Sequence[IncomingMatchCandidate] = ()
+    # The recording the entry was found as, when ``recording`` is the same song on the
+    # album the library or the job has from another pressing (``_same_song``).
+    found_as: MBRecording | None = None
 
 
 @dataclass(frozen=True)
@@ -1240,6 +1438,86 @@ def _measure(
     return Measured(title_score, artist_score, score, reason)
 
 
+@dataclass(frozen=True)
+class SongMatch:
+    """A track of a release that may be the same song as a recording of another
+    pressing (``same_song``): how, and whether surely."""
+
+    disc: int
+    track: MBTrack
+    how: str
+    sure: bool
+    # How well the titles fit (0-100; None: by its work).
+    score: float | None = None
+
+    @property
+    def number(self) -> str:
+        """The track's number as printed ("3", "A1"), with its disc if not the first."""
+        number = self.track.number or str(self.track.position)
+        return number if self.disc == 1 else f"{self.disc}-{number}"
+
+
+def same_song(recording: MBRecording, release: MBRelease) -> list[SongMatch]:
+    """The tracks of ``release`` that may be the same song as ``recording`` (looked up
+    with its credit, length and works), another pressing's recording of it:
+
+    - surely: a recording of the same work (``MBRecording.work_ids``: remasters and
+      reissues of a song share its work); or the same title (``AUTO_MATCH_SCORE``, the
+      same numbers) by an artist of the recording and of the same length (within
+      ``SAME_SONG_LENGTH_MS``); or a medley "A / B" whose first part is the title, of
+      the same length;
+    - not surely: the same title (or a medley's first part) by an artist of it, but of
+      another length, or of an unknown one.
+
+    Tracks of the recording itself are left out."""
+    works = recording.work_ids
+    artists = _artist_ids(recording.artist_credit)
+    ours = normalize_title(recording.title)
+    matches: list[SongMatch] = []
+    for index, medium in enumerate(release.media, start=1):
+        disc = medium.position or index
+        for track in medium.tracks:
+            theirs = track.recording
+            if theirs.id == recording.id:
+                continue
+            if works & theirs.work_ids:
+                matches.append(SongMatch(disc, track, "a recording of the same work", True))
+                continue
+            credit = theirs.artist_credit or track.artist_credit or release.artist_credit
+            if artists and credit and artists.isdisjoint(_artist_ids(credit)):
+                continue
+            length = track.length or theirs.length
+            same_length = (
+                recording.length is not None
+                and length is not None
+                and abs(recording.length - length) <= SAME_SONG_LENGTH_MS
+            )
+            lengths = f"{_minutes(recording.length)} and {_minutes(length)} long"
+            titles = list(dict.fromkeys(normalize_title(t) for t in (track.title, theirs.title)))
+            score = max(_title_score(ours, title) for title in titles)
+            if score >= AUTO_MATCH_SCORE:
+                how = "the same title" + (" and length" if same_length else f", {lengths}")
+                matches.append(SongMatch(disc, track, how, same_length, score))
+                continue
+            firsts = [
+                normalize_title(parts[0])
+                for title in dict.fromkeys((track.title, theirs.title))
+                if len(parts := _MEDLEY.split(title)) > 1
+            ]
+            score = max((_title_score(ours, first) for first in firsts), default=0.0)
+            if score >= AUTO_MATCH_SCORE:
+                how = "the first part of a medley" + (
+                    ", the same length" if same_length else f", {lengths}"
+                )
+                matches.append(SongMatch(disc, track, how, same_length, score))
+    return matches
+
+
+def _title_score(ours: str, theirs: str) -> float:
+    """``text_score`` of two normalised titles; 0 if their numbers differ."""
+    return text_score(ours, theirs) if numbers(ours) == numbers(theirs) else 0.0
+
+
 def measure(artist_text: str, title_text: str, hit: MBRecording, played_ms: int | None) -> Measured:
     """``_measure`` for a station's text (a person's search, ``ep.match_review``)."""
     entry = IncomingRadioEpisodeTrack(
@@ -1342,6 +1620,12 @@ def _artist_score(text: str, credit: list[MBArtistCreditPart]) -> float:
 
 def _label(title: str, credit: list[MBArtistCreditPart]) -> str:
     return f"{title} — {render_artist_credit(credit)}" if credit else title
+
+
+def _release_label(release: MBRelease) -> str:
+    """ "Title (2006-12-22, JP, <MBID>)"."""
+    about = ", ".join(str(part) for part in (release.date, release.country, release.id) if part)
+    return f"{release.title} ({about})"
 
 
 def _recording_label(recording: MBRecording) -> str:

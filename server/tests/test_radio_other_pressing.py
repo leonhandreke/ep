@@ -3,21 +3,138 @@
 Popol Vuh responses (``tests.mock_musicbrainz``: "Popol Vuh entries on other
 pressings")."""
 
+import json
 import uuid
 from typing import Any
 
 import httpx2
 from fastapi.testclient import TestClient
+from procrastinate.testing import InMemoryConnector
 from sqlmodel import Session, select
 
-from ep.models import ReleaseGroup, Track
-from tests.imports import _episode_data, _serve, episode_tracks, get_job, start
+from ep.importers.framework import Importer
+from ep.importers.musicbrainz import import_release
+from ep.importers.nts import NtsImporter
+from ep.importers.proposal import IncomingRadioEpisodeTrack, IncomingTrack
+from ep.importers.radio_albums import AlbumFinder, Lookup
+from ep.models import (
+    ImportKind,
+    MatchCandidateReason,
+    MusicBrainzLookup,
+    RadioEpisodeTrack,
+    Recording,
+    ReleaseGroup,
+    Track,
+)
+from ep.settings import Settings
+from tests.fakes import FakeYtDlp, nts_transport
+from tests.imports import _episode_data, _serve, episode_tracks, get_job, run_queued, start
 from tests.mock_musicbrainz import (
+    AH_JP,
     AH_US,
     HOSIANNA_MANTRA,
     HOSIANNA_MANTRA_GROUP,
     HOSIANNA_MANTRA_JP,
+    NACHT_DER_SEELE_GROUP,
+    TANTRIC_SONGS_1979,
+    WO_BIST_DU,
+    WO_BIST_DU_GESEGNET,
+    MockMusicBrainz,
 )
+
+
+class _Recording(MockMusicBrainz):
+    """MusicBrainz whose lookup of a recording has these fields changed (``relations``
+    ``[]``: no work)."""
+
+    def __init__(self, mbid: str, **changes: Any) -> None:
+        super().__init__()
+        self.mbid, self.changes = mbid, changes
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        response = super()._handle(request)
+        if request.url.path == f"/ws/2/recording/{self.mbid}":
+            return httpx2.Response(
+                200, content=json.dumps(json.loads(response.content) | self.changes)
+            )
+        return response
+
+
+class _NoReleases(MockMusicBrainz):
+    """MusicBrainz that knows no release of any recording."""
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        if request.url.path == "/ws/2/release" and "recording" in request.url.params:
+            return httpx2.Response(200, content=b'{"releases": []}')
+        return super()._handle(request)
+
+
+def _lookup(finder: AlbumFinder, artist: str, title: str, mbid: str) -> Lookup:
+    entry = IncomingRadioEpisodeTrack(
+        position=1, track_key="e", artist_text=artist, title_text=title
+    )
+    track = IncomingTrack(key="e", medium_key=None, position=1, title=title, credit=[])
+    return finder.lookup(entry, track, uuid.UUID(mbid))
+
+
+def _tantric_songs_finder(musicbrainz: MockMusicBrainz) -> AlbumFinder:
+    """The library has "Die Nacht der Seele: Tantric Songs" from the 1979 release."""
+    library = {uuid.UUID(NACHT_DER_SEELE_GROUP): uuid.UUID(TANTRIC_SONGS_1979)}
+    return AlbumFinder(musicbrainz, musicbrainz.get_release, library)
+
+
+WO_BIST_DU_TEXT = ("Popol Vuh", "Wo Bist Du, Der Du Überwunden Hast?")
+
+
+def test_same_work_on_the_library_release() -> None:
+    """The entry's recording (of a digital release) is on the album the library has from
+    the 1979 release only as another recording, of the same work: it is that track."""
+    found = _lookup(_tantric_songs_finder(MockMusicBrainz()), *WO_BIST_DU_TEXT, WO_BIST_DU)
+    assert found.outcome is MusicBrainzLookup.same_song
+    assert found.release is not None and found.release.id == uuid.UUID(TANTRIC_SONGS_1979)
+    assert found.recording is not None and found.recording.id == uuid.UUID(WO_BIST_DU_GESEGNET)
+    assert found.found_as is not None and found.found_as.id == uuid.UUID(WO_BIST_DU)
+    assert "the same song as its track A4 " in found.detail
+    assert "(a recording of the same work)" in found.detail
+
+
+def test_medley_of_the_same_length() -> None:
+    """Without the work: "Wo bist du…" is the first part of the medley "Wo bist Du… /
+    Gesegnet Du…" (342.8 s; the entry's recording 341 s): the same song."""
+    musicbrainz = _Recording(WO_BIST_DU, relations=[])
+    found = _lookup(_tantric_songs_finder(musicbrainz), *WO_BIST_DU_TEXT, WO_BIST_DU)
+    assert found.outcome is MusicBrainzLookup.same_song
+    assert found.recording is not None and found.recording.id == uuid.UUID(WO_BIST_DU_GESEGNET)
+    assert "(the first part of a medley, the same length)" in found.detail
+
+
+def test_medley_of_another_length_is_for_review() -> None:
+    """A medley's first part of another length may be the song: a candidate to review,
+    nothing taken."""
+    musicbrainz = _Recording(WO_BIST_DU, relations=[], length=300_000)
+    found = _lookup(_tantric_songs_finder(musicbrainz), *WO_BIST_DU_TEXT, WO_BIST_DU)
+    assert found.outcome is MusicBrainzLookup.no_album
+    assert found.recording is None and found.release is None
+    [candidate] = found.candidates
+    assert candidate.recording_mbid == uuid.UUID(WO_BIST_DU_GESEGNET)
+    assert candidate.reason is MatchCandidateReason.same_song
+    assert candidate.release_mbid == uuid.UUID(TANTRIC_SONGS_1979)
+    assert not candidate.release_addable  # in the library already
+    assert "first part of a medley, 5:00 and 5:45 long" in candidate.reason_detail
+
+
+def test_same_title_and_length_on_the_job_album() -> None:
+    """The US "Ah!" after "Hosianna - Mantra" found the JP CD: the JP CD's "Ah!" (286 s,
+    the US one 283 s), an album to add."""
+    musicbrainz = MockMusicBrainz()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    first = _lookup(finder, "Popol Vuh", "Hosianna - Mantra", HOSIANNA_MANTRA)
+    assert first.release is not None and first.release.id == uuid.UUID(HOSIANNA_MANTRA_JP)
+    found = _lookup(finder, "Popol Vuh", "Ah!", AH_US)
+    assert found.outcome is MusicBrainzLookup.album
+    assert found.release is not None and found.release.id == uuid.UUID(HOSIANNA_MANTRA_JP)
+    assert found.recording is not None and found.recording.id == uuid.UUID(AH_JP)
+    assert "(the same title and length)" in found.detail
 
 
 def _serve_entries(
@@ -45,8 +162,8 @@ def test_one_release_per_release_group_and_job(
     responses: dict[str, httpx2.Response],
 ) -> None:
     """Two entries on two pressings of "Hosianna Mantra" (the JP CD and the US LP): the
-    job adds one release group, from the release the first entry found; nothing is
-    left out for a conflict."""
+    job adds one release group, from the release the first entry found, the second
+    entry's recording its track of the same song; nothing is left out for a conflict."""
     _serve_entries(
         responses,
         {
@@ -60,7 +177,95 @@ def test_one_release_per_release_group_and_job(
     [album] = _albums(session, HOSIANNA_MANTRA_GROUP)
     assert album.release_mbid == uuid.UUID(HOSIANNA_MANTRA_JP)
     tracks = episode_tracks(session)
-    on_album = session.exec(select(Track).where(Track.release_group_id == album.id)).all()
-    assert tracks[2].recording_id in {track.recording_id for track in on_album}
+    on_album = {
+        (track.position, track.recording_id)
+        for track in session.exec(select(Track).where(Track.release_group_id == album.id))
+    }
+    assert {(3, tracks[2].recording_id), (1, tracks[3].recording_id)} <= on_album
+    ah = session.get_one(Recording, tracks[3].recording_id)
+    assert ah.mbid == uuid.UUID(AH_JP)
+    assert tracks[3].musicbrainz_lookup is MusicBrainzLookup.album
+    assert "the same song as its track 1 'Ah!'" in tracks[3].musicbrainz_lookup_detail
     log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
     assert not [message for message in log if message.startswith("album ")]
+
+
+def test_rerun_moves_the_entry_to_the_library_track(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """An entry imported before as a loose recording (with the MBID of a digital
+    release's "Wo bist du…"), the album in the library from the 1979 release: imported
+    again, the entry is the album's track of the same work, and the loose recording
+    goes."""
+    _serve_entries(responses, {2: (*WO_BIST_DU_TEXT, WO_BIST_DU)})
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
+    }
+    start(client)
+    run_queued(session, job_queue, settings, _NoReleases(), importers)
+    loose = episode_tracks(session)[2].recording
+    assert loose is not None and loose.mbid == uuid.UUID(WO_BIST_DU) and not loose.tracks
+    musicbrainz = MockMusicBrainz()
+    album = import_release(session, musicbrainz.get_release(uuid.UUID(TANTRIC_SONGS_1979)))
+    session.commit()
+
+    start(client)
+    run_queued(session, job_queue, settings, musicbrainz, importers)
+    session.expire_all()
+    entry = episode_tracks(session)[2]
+    [track] = entry.recording.tracks if entry.recording else []
+    assert (track.release_group_id, track.position) == (album.id, 4)
+    assert entry.recording is not None
+    assert entry.recording.mbid == uuid.UUID(WO_BIST_DU_GESEGNET)
+    assert entry.source is not None and entry.source.recording_id == entry.recording.id
+    assert entry.musicbrainz_lookup is MusicBrainzLookup.same_song
+    assert session.get(Recording, loose.id) is None
+    assert (
+        session.exec(
+            select(RadioEpisodeTrack).where(RadioEpisodeTrack.recording_id == loose.id)
+        ).first()
+        is None
+    )
+
+
+def test_rerun_adds_the_album_with_the_same_song(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """Both Hosianna Mantra entries imported before as loose recordings, the US "Ah!"
+    with its MBID: imported again, the album comes from the JP CD and the entry is its
+    "Ah!", a recording of its own (the loose one has the US MBID, and goes)."""
+    _serve_entries(
+        responses,
+        {
+            2: ("Popol Vuh", "Hosianna - Mantra", HOSIANNA_MANTRA),
+            3: ("Popol Vuh", "Ah!", AH_US),
+        },
+    )
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
+    }
+    start(client)
+    run_queued(session, job_queue, settings, _NoReleases(), importers)
+    loose = episode_tracks(session)[3].recording
+    assert loose is not None and loose.mbid == uuid.UUID(AH_US)
+
+    start(client)
+    run_queued(session, job_queue, settings, MockMusicBrainz(), importers)
+    session.expire_all()
+    [album] = _albums(session, HOSIANNA_MANTRA_GROUP)
+    entry = episode_tracks(session)[3]
+    assert entry.recording is not None and entry.recording.mbid == uuid.UUID(AH_JP)
+    assert [(t.release_group_id, t.position) for t in entry.recording.tracks] == [(album.id, 1)]
+    assert session.get(Recording, loose.id) is None

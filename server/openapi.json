@@ -10012,7 +10012,8 @@
           "ambiguous",
           "unsure",
           "fingerprint",
-          "searched"
+          "searched",
+          "same_song"
         ],
         "title": "MatchCandidateReason",
         "description": "Why a candidate was not taken without asking (``ep.importers.radio_albums``)."
@@ -10274,6 +10275,7 @@
           "no_album",
           "fingerprint_mismatch",
           "album",
+          "same_song",
           "accepted",
           "dismissed"
         ],

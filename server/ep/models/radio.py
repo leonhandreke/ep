@@ -62,6 +62,10 @@ class MusicBrainzLookup(StrEnum):
     fingerprint_mismatch = "fingerprint_mismatch"
     # Its recording and an album to add are found.
     album = "album"
+    # Its recording is on another pressing of an album in the library: the entry is the
+    # library album's track of the same song (the detail says how it is the same: its
+    # work, or its title and length; ``ep.importers.radio_albums``).
+    same_song = "same_song"
     # A person picked one of its candidates (``ep.match_review``): later imports keep it.
     accepted = "accepted"
     # A person said none of its candidates is it (``ep.match_review``): those are not
@@ -102,6 +106,10 @@ class MatchCandidateReason(StrEnum):
     fingerprint = "fingerprint"
     # Found by a person's search (``POST /match-review/{id}``).
     searched = "searched"
+    # The entry's recording is on another pressing of an album the library has (or the
+    # job adds); this track of it may be the same song, but not surely (only its title
+    # fits, a medley's first part of another length, or several tracks fit).
+    same_song = "same_song"
 
 
 class RadioShow(Base, table=True):

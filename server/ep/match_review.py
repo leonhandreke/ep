@@ -4,7 +4,8 @@ The MusicBrainz lookup of a radio entry (``ep.importers.radio_albums.AlbumFinder
 takes a recording only when it is sure. When it takes none but had plausible hits, it
 keeps up to ``MAX_CANDIDATES`` of them (``Lookup.candidates``): recordings that fit but
 are not surely the entry's (several fit; the only one is on live or DJ-mix releases
-only), recordings the slice's fingerprint matches whose text does not fit, and hits
+only), tracks of an album the library has from another pressing that may be the same
+song, recordings the slice's fingerprint matches whose text does not fit, and hits
 that fit the station's text almost (``CANDIDATE_SCORE``) or were rejected for their
 length, numbers or MusicBrainz score. The NTS importer stores them on the episode track
 (``store_candidates``): ``match_candidate`` rows, ``open`` until a person decides. An

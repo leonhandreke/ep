@@ -97,7 +97,16 @@ def cover_url_release(url: str) -> uuid.UUID | None:
 
 # Includes for a full release lookup: tracks with their recordings, credits and ISRCs,
 # and genres (of the release, its release group and recordings).
-RELEASE_INCLUDES = ("recordings", "artist-credits", "release-groups", "isrcs", "genres")
+RELEASE_INCLUDES = (
+    "recordings",
+    "artist-credits",
+    "release-groups",
+    "isrcs",
+    "genres",
+    # The works of the tracks' recordings (``MBRecording.relations``).
+    "recording-level-rels",
+    "work-rels",
+)
 
 
 class MusicBrainzError(Exception):
@@ -252,6 +261,20 @@ class MBReleaseGroup(MBModel):
     score: int | None = None
 
 
+class MBWork(MBModel):
+    id: uuid.UUID
+    title: str = ""
+
+
+class MBWorkRelation(MBModel):
+    """A relationship of a recording (``inc=work-rels``): to the work it performs
+    ("performance"); relationships to other targets have no ``work``."""
+
+    type: str = ""
+    target_type: str = ""
+    work: MBWork | None = None
+
+
 class MBRecording(MBModel):
     id: uuid.UUID
     title: str
@@ -264,7 +287,15 @@ class MBRecording(MBModel):
     # Recording searches only: the releases it is on, each with its release group (its
     # types, without dates) and status.
     releases: list[MBRelease] = Field(default_factory=list)
+    # Lookups only (``get_recording``, and a release's recordings in ``get_release``):
+    # its works.
+    relations: list[MBWorkRelation] = Field(default_factory=list)
     score: int | None = None
+
+    @property
+    def work_ids(self) -> set[uuid.UUID]:
+        """The works it is a recording of (none if not looked up with them)."""
+        return {relation.work.id for relation in self.relations if relation.work is not None}
 
 
 class MBTrack(MBModel):
@@ -555,7 +586,8 @@ class MusicBrainz:
         return MBArtist.model_validate_json(self._get(f"artist/{mbid}", inc="aliases"))
 
     def get_release(self, mbid: uuid.UUID) -> MBRelease:
-        """A release with its release group, media, tracks, recordings, credits and ISRCs.
+        """A release with its release group, media, tracks, recordings (with their
+        works: ``MBRecording.work_ids``), credits and ISRCs.
 
         A lookup returns every track (checked with a 2551-track release, 2026-11); should
         MusicBrainz ever page them, this fails rather than import a partial release.
@@ -575,7 +607,8 @@ class MusicBrainz:
         return MBReleaseGroup.model_validate_json(content)
 
     def get_recording(self, mbid: uuid.UUID) -> MBRecording:
-        content = self._get(f"recording/{mbid}", inc="artist-credits+isrcs")
+        """A recording with its artist credit, ISRCs and works."""
+        content = self._get(f"recording/{mbid}", inc="artist-credits+isrcs+work-rels")
         return MBRecording.model_validate_json(content)
 
     def get_url_relations(

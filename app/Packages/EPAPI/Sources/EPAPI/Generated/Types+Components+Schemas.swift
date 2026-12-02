@@ -2810,6 +2810,7 @@ extension Components {
             case unsure = "unsure"
             case fingerprint = "fingerprint"
             case searched = "searched"
+            case sameSong = "same_song"
         }
         /// The outcome of the last MusicBrainz lookup of a radio entry's recording and album
         /// (``ep.importers.radio_albums``).
@@ -2824,6 +2825,7 @@ extension Components {
             case noAlbum = "no_album"
             case fingerprintMismatch = "fingerprint_mismatch"
             case album = "album"
+            case sameSong = "same_song"
             case accepted = "accepted"
             case dismissed = "dismissed"
         }
