@@ -1,6 +1,19 @@
 # Plan: radio entries whose album is in the library from another pressing
 
-Status: not started. Written 2026-12-02 for a future agent. Read `server/README.md`
+Status: implemented 2026-12-02 (not deployed): step 1 one release per release group
+and job (2994062), step 2 the same song on the library's or the job's pressing
+(26a025d), step 3 merging a loose duplicate into the library recording, plus
+`ep.recordings.merge_recordings` and `POST /recordings/{id}/merge-into/{other_id}`
+(2ca6f55), step 4 a library album without files follows another edition with all its
+tracks (6ff516d). Changed by the user's decision (dd269ba): the uncertain cases do not go
+to the review queue but give up, the outcome and detail saying why (several or unsure
+same-song tracks; duplicates that both have files, never merged automatically; an
+edition the album cannot follow). Left open: the job picks the release of the first
+entry found on a release group (and switches only to a superset edition), not the one
+with the most of the job's recordings; the Aguirre case has no fixtures; the app has
+no UI for the merge endpoint; notes re-saved after a merge keep links by the merged
+recording's old ID only where reads fall back on the saved target.
+Written 2026-12-02 for a future agent. Read `server/README.md`
 and the module docstring of `server/ep/importers/radio_albums.py` first. This plan
 turns into importer behaviour the fixes that were made by hand on production on
 2026-12-02. Related plans: `docs/plans/match-review-queue.md` (where the uncertain
