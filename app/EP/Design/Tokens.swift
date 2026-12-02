@@ -163,14 +163,15 @@ enum Radius {
 
 enum RowHeight {
     static let artist: CGFloat = 22
-    /// Album, playlist item and radio tracklist rows: as high as their cover.
-    static let releaseGroup: CGFloat = Metrics.rowCover
+    /// Album, playlist item and radio tracklist rows: their cover with `Metrics.rowCoverGap`
+    /// above and below, so covers of neighbouring rows stand apart.
+    static let releaseGroup: CGFloat = Metrics.rowCover + 2 * Metrics.rowCoverGap
     static let track: CGFloat = 26
     static let playlist: CGFloat = 26
-    static let playlistItem: CGFloat = Metrics.rowCover
+    static let playlistItem: CGFloat = releaseGroup
     static let show: CGFloat = 40
     static let episode: CGFloat = 48
-    static let episodeTrack: CGFloat = Metrics.rowCover
+    static let episodeTrack: CGFloat = releaseGroup
     /// The player's queue popover.
     static let queueItem: CGFloat = 42
     static let searchHit: CGFloat = 46
@@ -198,8 +199,10 @@ enum Metrics {
     static let largeButtonHeight: CGFloat = 40
     static let coverSmall: CGFloat = 32
     /// The album cover of a list row (albums column, playlist items, radio tracklist):
-    /// 2.5 × the 32 pt thumbnails they had, the row's full height, square.
+    /// 2.5 × the 32 pt thumbnails they had, with `Radius.cover` corners.
     static let rowCover: CGFloat = 80
+    /// Space above and below a row's cover.
+    static let rowCoverGap: CGFloat = 3
     /// A hovered cover shown large (`coverPreview(_:)`): about 5 cm on a laptop screen.
     static let coverPreview: CGFloat = 240
     /// How long a cover is hovered before it is shown large.

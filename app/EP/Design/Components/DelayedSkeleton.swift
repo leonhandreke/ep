@@ -5,7 +5,7 @@ import SwiftUI
 struct DelayedSkeleton: View {
     var rowHeight: CGFloat
     var cover = false
-    /// The cover square's side: a row cover's is square-cornered.
+    /// The cover square's side.
     var coverSize = Metrics.coverSmall
     var rows = 8
 
@@ -45,7 +45,7 @@ private struct SkeletonRow: View {
         GeometryReader { geometry in
             HStack(spacing: 10) {
                 if cover {
-                    RoundedRectangle(cornerRadius: coverSize >= Metrics.rowCover ? 0 : Radius.coverSmall)
+                    RoundedRectangle(cornerRadius: coverSize >= Metrics.rowCover ? Radius.cover : Radius.coverSmall)
                         .fill(Palette.skel)
                         .frame(width: coverSize, height: coverSize)
                 }
