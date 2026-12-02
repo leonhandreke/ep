@@ -21,6 +21,9 @@ from ep.models.notes import NOTE_SEARCH_CONFIG, EntityTag, Note, NoteLink, Tag, 
 from ep.models.operations import ImportJob, ImportKind, JobStage, JobState, RepositoryState
 from ep.models.playlist import Playlist, PlaylistItem
 from ep.models.radio import (
+    MatchCandidate,
+    MatchCandidateReason,
+    MatchCandidateState,
     MusicBrainzLookup,
     RadioEpisode,
     RadioEpisodeTrack,
@@ -43,6 +46,9 @@ __all__ = [
     "ImportKind",
     "JobStage",
     "JobState",
+    "MatchCandidate",
+    "MatchCandidateReason",
+    "MatchCandidateState",
     "MusicBrainzLookup",
     "Note",
     "NoteLink",

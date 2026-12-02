@@ -13,14 +13,18 @@ for the current version ``?v=``, else ``no-cache``, with the version as ``ETag``
 """
 
 import hashlib
+import logging
 import os
 import tempfile
 import uuid
 from pathlib import Path
 
+from ep.metadata.musicbrainz import MBRelease, MusicBrainz, MusicBrainzError
 from ep.models import ReleaseGroup
 from ep.repositories import try_local_path, uri_of
 from ep.settings import Settings
+
+logger = logging.getLogger(__name__)
 
 # Image types accepted as covers: magic bytes -> file extension.
 _SIGNATURES = {b"\xff\xd8\xff": ".jpg", b"\x89PNG\r\n\x1a\n": ".png"}
@@ -93,6 +97,23 @@ def set_release_group_cover(release_group: ReleaseGroup, data: bytes, settings: 
     release_group.cover_uri = replace_image(
         "release-group", release_group.id, data, release_group.cover_uri, settings
     )
+
+
+def add_release_front_cover(
+    release_group: ReleaseGroup, release: MBRelease, musicbrainz: MusicBrainz, settings: Settings
+) -> None:
+    """The release's Cover Art Archive cover (``MusicBrainz.release_front_cover``: its
+    release group's if it has none) for a release group without one; a failure is
+    logged, the release group stays without (``POST /musicbrainz/import``,
+    ``ep.match_review``)."""
+    if release_group.cover_uri is not None:
+        return
+    try:
+        data = musicbrainz.release_front_cover(release)
+        if data is not None:
+            set_release_group_cover(release_group, data, settings)
+    except (MusicBrainzError, ValueError) as e:
+        logger.warning("cover of release %s not used: %s", release.id, e)
 
 
 def remove_cover_file(uri: str, settings: Settings) -> None:

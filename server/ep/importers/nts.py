@@ -42,7 +42,10 @@ importer
 6. ``apply`` writes the radio rows (``ep.models.radio``): the show and the episode
    (found by station + slug and by URL: importing an episode again updates it), and one
    ``radio_episode_track`` per entry with the station's text, the recording, the
-   slice and how its MusicBrainz lookup went. Entries already in the library from an
+   slice and how its MusicBrainz lookup went, with the lookup's near misses as
+   candidates for review (``ep.match_review``: a person's decisions on them stay, an
+   accepted entry is not looked up again, rejected recordings are not offered again; an
+   entry whose text changed loses them). Entries already in the library from an
    earlier import (same text) keep their recording and time range (as edited since,
    e.g. with ``PATCH /radio/episode-tracks/{id}``). Slices and radio-only recordings
    that no entry plays any more (the station corrected or removed an entry) are
@@ -104,6 +107,7 @@ from ep.importers.proposal import (
     issue_id,
 )
 from ep.importers.radio_albums import add_albums, find_albums
+from ep.match_review import clear_candidates, rejected_mbids, reviewed, store_candidates
 from ep.metadata.nts import (
     EpisodeRef,
     Nts,
@@ -119,6 +123,7 @@ from ep.models import (
     EntityType,
     ImportKind,
     JobStage,
+    MusicBrainzLookup,
     RadioEpisode,
     RadioEpisodeTrack,
     RadioShow,
@@ -317,17 +322,20 @@ class NtsImporter(YtDlpImporter):
                     track.start_ms, track.end_ms = row.source.start_ms, row.source.end_ms
                     start, end = track.start_ms, track.end_ms
             proposal.loose_tracks.append(track)
-            proposal.radio.entries.append(
-                IncomingRadioEpisodeTrack(
-                    position=position,
-                    track_key=track.key,
-                    artist_text=artist,
-                    title_text=title,
-                    start_ms=start,
-                    end_ms=end,
-                    offset_is_estimate=entry.estimate,
-                )
+            incoming = IncomingRadioEpisodeTrack(
+                position=position,
+                track_key=track.key,
+                artist_text=artist,
+                title_text=title,
+                start_ms=start,
+                end_ms=end,
+                offset_is_estimate=entry.estimate,
             )
+            if row is not None:
+                # A person's decisions on its candidates (``ep.match_review``) stay.
+                incoming.reviewed = reviewed(row)
+                incoming.rejected_mbids = rejected_mbids(row)
+            proposal.radio.entries.append(incoming)
         estimated = sum(entry.estimate for entry in episode.tracklist)
         untimed = sum(entry.start_ms is None for entry in episode.tracklist)
         if estimated or untimed:
@@ -344,6 +352,9 @@ class NtsImporter(YtDlpImporter):
                 selectinload(rel(RadioEpisode.tracks)).selectinload(rel(RadioEpisodeTrack.source)),
                 selectinload(rel(RadioEpisode.tracks)).selectinload(
                     rel(RadioEpisodeTrack.recording)
+                ),
+                selectinload(rel(RadioEpisode.tracks)).selectinload(
+                    rel(RadioEpisodeTrack.candidates)
                 ),
             )
         ).first()
@@ -416,6 +427,8 @@ class NtsImporter(YtDlpImporter):
                 session.add(row)
             recording = applied.recordings.get(entry.track_key)
             source = applied.sources.get(entry.track_key)
+            if (row.artist_text, row.title_text) != (entry.artist_text, entry.title_text):
+                clear_candidates(row)  # another entry now: what was decided is not for it
             row.artist_text, row.title_text = entry.artist_text, entry.title_text
             row.recording_id = recording.id if recording is not None else None
             row.source_id = (
@@ -425,6 +438,8 @@ class NtsImporter(YtDlpImporter):
             if entry.lookup is not None:
                 row.musicbrainz_lookup = entry.lookup.outcome
                 row.musicbrainz_lookup_detail = entry.lookup.detail
+                if entry.lookup.outcome is not MusicBrainzLookup.unavailable:
+                    store_candidates(row, entry.candidates)
         for gone in rows.values():  # no longer in NTS's tracklist
             session.delete(gone)
         delete_unused_slices(session, old_slices)

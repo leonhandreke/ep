@@ -99,6 +99,19 @@ artist, numbers, duration; and how the fingerprint lookup went), logged and stor
 episode track (``musicbrainz_lookup``, ``musicbrainz_lookup_detail``; returned with
 the tracklist), so that why an entry has no album can be queried rather than run again.
 
+A lookup that took no recording for sure keeps its near misses for a person to decide
+(``Lookup.candidates``, at most ``MAX_CANDIDATES``; stored by the NTS importer as
+``match_candidate`` rows, ``ep.match_review``): the recordings that fit but are not
+surely the entry's (several fit; the only one is on no release that is not live or a DJ
+mix), those its fingerprint matches whose text does not fit, and hits whose text fits
+at least ``CANDIDATE_SCORE`` (rejected for the title, the artist, or a low MusicBrainz
+score) or fits like a match but is rejected for its length or numbers; each with the
+release ``pick_release`` takes among the releases known of it (no extra requests),
+why, and how it was found. Recordings a person rejected for an entry are never taken
+nor offered for it again (``lookup(exclude=)``); an entry a person accepted a candidate
+for is not looked up again, one they dismissed keeps that outcome unless the lookup
+finds something new (``IncomingRadioEpisodeTrack.reviewed``).
+
 ``add_albums`` leaves out entries without a recording (waiting for review) and
 recordings on a release group by then (matching found them there: a library recording
 without the MBID or ISRC the lookup found); a release that conflicts with the library
@@ -121,7 +134,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 from sqlalchemy import exists, or_
-from sqlmodel import col, select
+from sqlmodel import Session, col, select
 
 from ep import covers, fingerprint
 from ep.importers.framework import Applied, Importer, JobContext
@@ -131,6 +144,7 @@ from ep.importers.proposal import (
     Choice,
     ExistingTarget,
     IncomingImage,
+    IncomingMatchCandidate,
     IncomingRadioAlbum,
     IncomingRadioCover,
     IncomingRadioEpisodeTrack,
@@ -170,7 +184,14 @@ from ep.metadata.musicbrainz import (
     normalize_isrc,
     render_artist_credit,
 )
-from ep.models import ExternalId, MusicBrainzLookup, Recording, ReleaseGroup, Track
+from ep.models import (
+    ExternalId,
+    MatchCandidateReason,
+    MusicBrainzLookup,
+    Recording,
+    ReleaseGroup,
+    Track,
+)
 from ep.models.catalogue import EntityType
 
 # Recording search hits below this MusicBrainz score (0-100) are not considered.
@@ -191,6 +212,12 @@ MIN_FINGERPRINT_SCORE = 0.8
 # A recording a fingerprint matches must fit the station's text at least this well
 # (title and artist, as ``_fit`` scores them; text alone must reach ``AUTO_MATCH_SCORE``).
 FINGERPRINT_FIT_SCORE = 60.0
+# A near miss (a hit that does not fit) is a candidate for review if its title and
+# artist fit the station's text at least this well (``_measure``); one rejected only for
+# its length or numbers must fit as well as a match (``AUTO_MATCH_SCORE``).
+CANDIDATE_SCORE = 60.0
+# Candidates kept for review per entry.
+MAX_CANDIDATES = 5
 # MusicBrainz's names for missing text (as the NTS importer fills them in): not searched.
 _UNKNOWN = {"[unknown]", "[untitled]"}
 # Release group types, preferred first.
@@ -244,12 +271,23 @@ def _find_albums(
 ) -> None:
     assert proposal.radio is not None
     tracks = {track.key: track for track in proposal.loose_tracks}
-    finder = AlbumFinder(ctx.musicbrainz, ctx.mb_release, _library_releases(ctx), fingerprints)
+    finder = AlbumFinder(
+        ctx.musicbrainz, ctx.mb_release, library_releases(ctx.session), fingerprints
+    )
     albums = 0
     failed: list[tuple[IncomingRadioEpisodeTrack, Exception]] = []
     for entry in proposal.radio.entries:
         entry.album = None
+        entry.candidates = []
         track = tracks[entry.track_key]
+        if entry.reviewed is not None and entry.reviewed.outcome is MusicBrainzLookup.accepted:
+            # A person decided (``ep.match_review``): not looked up again.
+            entry.lookup = entry.reviewed
+            ctx.log(
+                f"{entry.position}. {entry.artist_text} — {entry.title_text}: MusicBrainz "
+                f"accepted by hand: {entry.reviewed.detail}"
+            )
+            continue
         if on_albums := _library_albums(ctx, track):
             for release_group in on_albums:
                 if (cover := _library_cover(release_group)) is not None and not any(
@@ -260,11 +298,24 @@ def _find_albums(
             found = Lookup(outcome=MusicBrainzLookup.in_library, detail=f"on {titles}")
         else:
             try:
-                found = finder.lookup(entry, track, track.mbid or _library_mbid(ctx, track))
+                found = finder.lookup(
+                    entry,
+                    track,
+                    track.mbid or _library_mbid(ctx, track),
+                    exclude=set(entry.rejected_mbids),
+                )
             except (MusicBrainzError, ValidationError) as e:
                 failed.append((entry, e))
                 found = Lookup(outcome=MusicBrainzLookup.unavailable, detail=str(e))
         entry.lookup = IncomingRadioLookup(outcome=found.outcome, detail=found.detail)
+        entry.candidates = list(found.candidates)
+        if (
+            entry.reviewed is not None
+            and found.recording is None
+            and not found.candidates
+            and found.outcome is not MusicBrainzLookup.unavailable
+        ):
+            entry.lookup = entry.reviewed  # dismissed, and nothing new found
         ctx.log(
             f"{entry.position}. {entry.artist_text} — {entry.title_text}: MusicBrainz "
             f"{found.outcome.value.replace('_', ' ')}: {found.detail}"
@@ -276,7 +327,7 @@ def _find_albums(
             continue
         entry.album = IncomingRadioAlbum(
             release_mbid=mb_release.id,
-            mb_track_id=_track_id(mb_release, mb_recording.id),
+            mb_track_id=release_track_id(mb_release, mb_recording.id),
             label=_label(mb_release.title, mb_release.artist_credit),
             cover=IncomingImage(url=cover_art_url("release", mb_release.id)),
         )
@@ -425,17 +476,23 @@ class AlbumFinder:
         entry: IncomingRadioEpisodeTrack,
         track: IncomingTrack,
         mbid: uuid.UUID | None = None,
+        exclude: Collection[uuid.UUID] = (),
     ) -> Lookup:
         """The entry's recording and its album, as far as they are found, and how the
-        lookup went. ``mbid``: its recording's MBID, if known (the track's, or the
-        library recording's)."""
-        tally = _Tally()
+        lookup went; without a recording found for sure, the near misses to review
+        (``Lookup.candidates``). ``mbid``: its recording's MBID, if known (the track's,
+        or the library recording's); ``exclude``: recordings a person said the entry is
+        not (never taken, nor offered)."""
+        tally = _Tally(exclude=set(exclude))
         identified: tuple[str, MBRecording] | None = None
-        fitting: dict[uuid.UUID, str] = {}
-        for how, recordings, sure in self._recordings(entry, track, mbid or track.mbid, tally):
+        fitting: dict[uuid.UUID, tuple[str, MBRecording]] = {}
+        mbid = mbid or track.mbid
+        if mbid in tally.exclude:
+            mbid = None
+        for how, recordings, sure in self._recordings(entry, track, mbid, tally):
             for mb_recording in recordings:
-                fitting.setdefault(mb_recording.id, how)
-                if (release := self._release(mb_recording)) is not None:
+                fitting.setdefault(mb_recording.id, (how, mb_recording))
+                if (release := self.release(mb_recording)) is not None:
                     return Lookup(
                         MusicBrainzLookup.album,
                         f"{how}: {_recording_label(mb_recording)}, on "
@@ -452,27 +509,118 @@ class AlbumFinder:
                 f"{how}: {_recording_label(mb_recording)}, on no release to add{tally.note()}",
                 mb_recording,
             )
+        candidates = self._candidates(entry, fitting, tally, track.min_length_ms)
         if fitting:
-            hows = ", ".join(dict.fromkeys(fitting.values()))
+            hows = ", ".join(dict.fromkeys(how for how, _ in fitting.values()))
             return Lookup(
                 MusicBrainzLookup.no_album,
                 f"{len(fitting)} recordings fit ({hows}), none surely the entry's, the ones "
                 f"tried on no release to add{tally.note()}",
+                candidates=candidates,
             )
         if tally.fingerprint_misfits:
-            # A hook for a review queue (docs/plans/match-review-queue.md): the
-            # recordings the audio is, whatever the station wrote.
+            # The recordings the audio is, whatever the station wrote: for a review
+            # (``ep.match_review``).
             return Lookup(
                 MusicBrainzLookup.fingerprint_mismatch,
                 f"{tally.fingerprint_how}: {'; '.join(tally.fingerprint_misfits)}, which do "
                 f"not fit the station's text; then {self._nothing(tally)}",
+                candidates=candidates,
             )
         if not tally.requests:
             return Lookup(
                 MusicBrainzLookup.not_searchable, f"unknown artist or title{tally.note()}"
             )
         outcome = MusicBrainzLookup.rejected if tally.misfits else MusicBrainzLookup.no_hits
-        return Lookup(outcome, self._nothing(tally) + tally.note())
+        return Lookup(outcome, self._nothing(tally) + tally.note(), candidates=candidates)
+
+    def _candidates(
+        self,
+        entry: IncomingRadioEpisodeTrack,
+        fitting: dict[uuid.UUID, tuple[str, MBRecording]],
+        tally: _Tally,
+        played_ms: int | None,
+    ) -> list[IncomingMatchCandidate]:
+        """The near misses of a lookup that took nothing for sure, best first (at most
+        ``MAX_CANDIDATES``): the recordings that fit but are not surely the entry's
+        (several fit, or the only one is on no release that is not live or a DJ mix),
+        then those its fingerprint matches whose text does not fit, then the hits that
+        fit the text almost (``CANDIDATE_SCORE``), best fit first."""
+        found: dict[uuid.UUID, IncomingMatchCandidate] = {}
+
+        def add(
+            hit: MBRecording,
+            reason: MatchCandidateReason,
+            detail: str,
+            how: str,
+            score: float | None,
+            release: tuple[str | None, str | None, bool] | None = None,
+        ) -> None:
+            if hit.id in found or hit.id in tally.exclude:
+                return
+            found[hit.id] = self.candidate(hit, reason, detail, how, score, release)
+
+        reason = MatchCandidateReason.ambiguous if len(fitting) > 1 else MatchCandidateReason.unsure
+        for how, hit in fitting.values():
+            measured = _measure(entry, hit, played_ms)
+            if reason is MatchCandidateReason.ambiguous:
+                detail = f"{len(fitting)} recordings fit, none surely the entry's"
+            elif self.releases.get(hit.id) or hit.releases:
+                detail = "on no release to add (live, a DJ mix, other artists' compilation)"
+            else:
+                detail = "on no release MusicBrainz knows"
+            add(hit, reason, detail, how, measured.score)
+        for near in tally.fingerprint_hits:
+            add(
+                near.hit,
+                MatchCandidateReason.fingerprint,
+                near.detail,
+                near.how,
+                near.score,
+                near.release,
+            )
+        for near in sorted(tally.near.values(), key=lambda near: -(near.score or 0)):
+            add(near.hit, near.reason, near.detail, near.how, near.score)
+        return list(found.values())[:MAX_CANDIDATES]
+
+    def candidate(
+        self,
+        hit: MBRecording,
+        reason: MatchCandidateReason,
+        detail: str,
+        how: str,
+        score: float | None,
+        release: tuple[str | None, str | None, bool] | None = None,
+    ) -> IncomingMatchCandidate:
+        """A MusicBrainz recording as a candidate for review, with the release
+        ``pick_release`` takes among the releases known of it (no request: those a
+        search gives with a hit, or looked up already), else the one that says most
+        about it; ``release``: title, type and whether it would be added, when only a
+        release group is known (AcoustID's)."""
+        candidate = IncomingMatchCandidate(
+            recording_mbid=hit.id,
+            title=hit.title,
+            artist_credit=render_artist_credit(hit.artist_credit),
+            length_ms=hit.length,
+            reason=reason,
+            reason_detail=detail,
+            found_by=how,
+            score=round(score, 1) if score is not None else None,
+        )
+        if release is not None:
+            candidate.release_title, candidate.release_type, candidate.release_addable = release
+            return candidate
+        releases = self.releases.get(hit.id) or hit.releases
+        chosen = pick_release(releases, self.library_releases, _artist_ids(hit.artist_credit))
+        shown = chosen or _telling_release(releases)
+        if shown is not None:
+            candidate.release_mbid, candidate.release_title = shown.id, shown.title
+            candidate.release_date = shown.date
+            if (group := shown.release_group) is not None:
+                candidate.release_type = _group_type(group)
+                candidate.release_date = group.first_release_date or shown.date
+            candidate.release_addable = chosen is not None
+        return candidate
 
     @staticmethod
     def _nothing(tally: _Tally) -> str:
@@ -508,23 +656,23 @@ class AlbumFinder:
             hits = [
                 hit
                 for hit in self.musicbrainz.recordings_by_isrc(isrc)
-                if tally.fit(entry, hit, played_ms) is not None
+                if tally.fit(entry, hit, played_ms, "by ISRC") is not None
             ]
             yield "by ISRC", hits, _only(hits)
         if {entry.artist_text, entry.title_text} & _UNKNOWN:
             return
         for how, query, min_artist_score in self._queries(entry, tally):
             tally.requests += 1
+            how = f"search by {how}"
             scored = [
                 (hit, score)
                 for hit in self._search(query)
-                if (score := tally.fit(entry, hit, played_ms, min_artist_score)) is not None
+                if (score := tally.fit(entry, hit, played_ms, how, min_artist_score)) is not None
             ]
             if scored:
                 scored.sort(key=lambda pair: _rank(*pair, played_ms))
                 hits = [hit for hit, _ in scored]
                 only = _only(hits)
-                how = f"search by {how}"
                 yield how, hits[:MAX_SEARCH_HITS], only if only and _identifies(only) else None
                 return
 
@@ -553,17 +701,31 @@ class AlbumFinder:
                 below = max(below, result.score)
                 continue
             for recording in result.recordings:
+                if recording.id in tally.exclude:
+                    continue
                 if (hit := _mb_recording(recording)) is None:
                     tally.fingerprint_misfits.append(
                         f"{recording.id} (score {result.score:.2f}, no title or artist on AcoustID)"
                     )
                     continue
-                score, reason = _fit(entry, hit, played_ms, min_score=FINGERPRINT_FIT_SCORE)
-                if score is None:
+                measured = _measure(entry, hit, played_ms, min_score=FINGERPRINT_FIT_SCORE)
+                if measured.reason is not None:
                     tally.fingerprint_misfits.append(
-                        f"{_recording_label(hit)} (score {result.score:.2f}, {reason})"
+                        f"{_recording_label(hit)} (score {result.score:.2f}, {measured.reason})"
+                    )
+                    tally.fingerprint_hits.append(
+                        _Near(
+                            hit,
+                            MatchCandidateReason.fingerprint,
+                            f"the audio matches (AcoustID score {result.score:.2f}), "
+                            f"{why(measured, hit, played_ms)}",
+                            f"{found.how}, score {result.score:.2f}",
+                            measured.score,
+                            _group_release(recording.releasegroups, hit, self.library_releases),
+                        )
                     )
                     continue
+                score = measured.score
                 rank = _fingerprint_rank(hit, recording.releasegroups, score, result, played_ms)
                 ranked.append((rank, hit, result.score))
         if not ranked:
@@ -630,7 +792,7 @@ class AlbumFinder:
             self.releases[mbid] = self.musicbrainz.releases_of_recording(mbid)
         return self.releases[mbid]
 
-    def _release(self, mb_recording: MBRecording) -> MBRelease | None:
+    def release(self, mb_recording: MBRecording) -> MBRelease | None:
         """The release of ``pick_release`` for the recording, fetched in full."""
         mbid = mb_recording.id
         releases = self._releases_of(mbid)
@@ -651,13 +813,16 @@ class AlbumFinder:
 @dataclass(frozen=True)
 class Lookup:
     """What ``AlbumFinder.lookup`` found: how it went (``outcome``, ``detail``: what was
-    found or why nothing was), the entry's recording (None if none was found for sure)
-    and the release to add for it (None if it is on none ``pick_release`` takes)."""
+    found or why nothing was), the entry's recording (None if none was found for sure),
+    the release to add for it (None if it is on none ``pick_release`` takes) and, when
+    no recording was found for sure, the candidates to review."""
 
     outcome: MusicBrainzLookup
     detail: str = ""
     recording: MBRecording | None = None
     release: MBRelease | None = None
+    # Without a recording found for sure: the near misses, for a review.
+    candidates: Sequence[IncomingMatchCandidate] = ()
 
 
 @dataclass(frozen=True)
@@ -732,18 +897,37 @@ class SliceFingerprints:
         return Fingerprinted(how, problem=why)
 
 
+@dataclass(frozen=True)
+class _Near:
+    """A hit that does not fit the entry but nearly does: a candidate for review, with
+    why, how it was found, how well its text fits, and (fingerprint matches) the title,
+    type and whether it would be added of the release group it is on."""
+
+    hit: MBRecording
+    reason: MatchCandidateReason
+    detail: str
+    how: str
+    score: float | None
+    release: tuple[str | None, str | None, bool] | None = None
+
+
 @dataclass
 class _Tally:
     """One lookup's requests (searches and lookups made or remembered) and the hits
-    that did not fit, each with why (the first reason it was rejected)."""
+    that did not fit, each with why (the first reason it was rejected), and those of
+    them that nearly fit (``near``: candidates for review). ``exclude``: recordings a
+    person said the entry is not."""
 
+    exclude: set[uuid.UUID] = field(default_factory=set)
     requests: int = 0
     misfits: dict[uuid.UUID, str] = field(default_factory=dict)
+    near: dict[uuid.UUID, _Near] = field(default_factory=dict)
     # The fingerprint lookup: how it was made, the recordings it matched that do not fit
-    # the station's text (each labelled, with its score and why), and what else came
-    # of it (no match, a failure).
+    # the station's text (each labelled, with its score and why; and as candidates), and
+    # what else came of it (no match, a failure).
     fingerprint_how: str = ""
     fingerprint_misfits: list[str] = field(default_factory=list)
+    fingerprint_hits: list[_Near] = field(default_factory=list)
     fingerprint_notes: list[str] = field(default_factory=list)
 
     def note(self) -> str:
@@ -762,17 +946,33 @@ class _Tally:
         entry: IncomingRadioEpisodeTrack,
         hit: MBRecording,
         played_ms: int | None,
+        how: str,
         min_artist_score: float = 0.0,
     ) -> float | None:
         """``_fit``, for a hit MusicBrainz scored at least ``MIN_SEARCH_SCORE`` (ISRC
-        lookups give no score)."""
+        lookups give no score) and not excluded; a hit that does not fit but nearly does
+        (``_near``) is kept as a candidate, found ``how``."""
+        if hit.id in self.exclude:
+            self.misfits.setdefault(hit.id, "dismissed")
+            return None
+        measured = _measure(entry, hit, played_ms, min_artist_score)
         if hit.score is not None and hit.score < MIN_SEARCH_SCORE:
             self.misfits.setdefault(hit.id, "score")
+            if measured.score >= CANDIDATE_SCORE and hit.id not in self.near:
+                detail = f"MusicBrainz search score {hit.score}"
+                if measured.reason is not None:
+                    detail += f", {why(measured, hit, played_ms)}"
+                reason = MatchCandidateReason.score
+                self.near[hit.id] = _Near(hit, reason, detail, how, measured.score)
             return None
-        score, reason = _fit(entry, hit, played_ms, min_artist_score)
-        if reason is not None:
-            self.misfits.setdefault(hit.id, reason)
-        return score
+        if measured.reason is not None:
+            self.misfits.setdefault(hit.id, measured.reason)
+            if _near(measured) and hit.id not in self.near:
+                reason = MatchCandidateReason(measured.reason)
+                detail = why(measured, hit, played_ms, min_artist_score)
+                self.near[hit.id] = _Near(hit, reason, detail, how, measured.score)
+            return None
+        return measured.score
 
 
 def pick_release(
@@ -966,9 +1166,36 @@ def _fit(
     min_score: float = AUTO_MATCH_SCORE,
 ) -> tuple[float, None] | tuple[None, str]:
     """How well a MusicBrainz recording fits the entry (``min_score``, by default
-    ``AUTO_MATCH_SCORE``, to 100), or why it is not the entry ("duration", "numbers",
-    "title", "artist"): title and artist fit the station's text, the same numbers in
-    the title, and not much longer than the entry played.
+    ``AUTO_MATCH_SCORE``, to 100), or why it is not the entry (``_measure``)."""
+    measured = _measure(entry, hit, played_ms, min_artist_score, min_score)
+    if measured.reason is not None:
+        return None, measured.reason
+    return measured.score, None
+
+
+@dataclass(frozen=True)
+class Measured:
+    """How well a MusicBrainz recording's title and artist fit a radio entry's text
+    (each 0-100, and ``score``, both together), and the first reason it is not the
+    entry (None: it fits)."""
+
+    title: float
+    artist: float
+    score: float
+    reason: str | None
+
+
+def _measure(
+    entry: IncomingRadioEpisodeTrack,
+    hit: MBRecording,
+    played_ms: int | None,
+    min_artist_score: float = 0.0,
+    min_score: float = AUTO_MATCH_SCORE,
+) -> Measured:
+    """How well a MusicBrainz recording fits the entry, and the first reason it is not
+    the entry ("duration", "numbers", "title", "artist"; None: it fits): title and
+    artist fit the station's text (``min_score``), the same numbers in the title, and
+    not much longer than the entry played.
 
     ``played_ms`` (``IncomingTrack.min_length_ms``, NTS's detected duration) is only
     roughly how long the entry played: it runs about up to the next detected entry, so
@@ -976,23 +1203,108 @@ def _fit(
     than it is therefore no reason to doubt a match; one more than ``MAX_LENGTH_FACTOR``
     times as long (plus ``DURATION_TOLERANCE_MS``) is not what was played (a continuous
     mix, a whole side). Entries with an estimated time have no ``played_ms``."""
+    ours, theirs = normalize_title(entry.title_text), normalize_title(hit.title)
+    title_score = text_score(ours, theirs)
+    artist_score = _artist_score(entry.artist_text, hit.artist_credit)
+    score = title_score * artist_score / 100
+    reason: str | None = None
     if (
         hit.length is not None
         and played_ms is not None
         and hit.length > MAX_LENGTH_FACTOR * played_ms + DURATION_TOLERANCE_MS
     ):
-        return None, "duration"
-    ours, theirs = normalize_title(entry.title_text), normalize_title(hit.title)
-    if numbers(ours) != numbers(theirs):
-        return None, "numbers"
-    title_score = text_score(ours, theirs)
-    artist_score = _artist_score(entry.artist_text, hit.artist_credit)
-    if artist_score < min_artist_score:
-        return None, "artist"
-    score = title_score * artist_score / 100
-    if score < min_score:
-        return None, "title" if title_score < artist_score else "artist"
-    return score, None
+        reason = "duration"
+    elif numbers(ours) != numbers(theirs):
+        reason = "numbers"
+    elif artist_score < min_artist_score:
+        reason = "artist"
+    elif score < min_score:
+        reason = "title" if title_score < artist_score else "artist"
+    return Measured(title_score, artist_score, score, reason)
+
+
+def measure(artist_text: str, title_text: str, hit: MBRecording, played_ms: int | None) -> Measured:
+    """``_measure`` for a station's text (a person's search, ``ep.match_review``)."""
+    entry = IncomingRadioEpisodeTrack(
+        position=0, track_key="", artist_text=artist_text, title_text=title_text
+    )
+    return _measure(entry, hit, played_ms)
+
+
+def _near(measured: Measured) -> bool:
+    """Whether a hit that does not fit nearly does: its text fits at least
+    ``CANDIDATE_SCORE``, or, rejected for its length or numbers, as well as a match."""
+    if measured.reason in ("duration", "numbers"):
+        return measured.score >= AUTO_MATCH_SCORE
+    return measured.score >= CANDIDATE_SCORE
+
+
+def why(
+    measured: Measured, hit: MBRecording, played_ms: int | None, min_artist_score: float = 0.0
+) -> str:
+    """Why a hit is not the entry (``measured.reason``), for people."""
+    match measured.reason:
+        case "duration":
+            return f"{_minutes(hit.length)} long, played about {_minutes(played_ms)}"
+        case "numbers":
+            return "other numbers in the title"
+        case "artist" if min_artist_score and measured.artist < min_artist_score:
+            return (
+                f"artist fits {measured.artist:.0f} (a search by title only needs "
+                f"{min_artist_score:.0f})"
+            )
+        case "artist":
+            return f"artist fits {measured.artist:.0f}"
+        case "title":
+            return f"title fits {measured.title:.0f}"
+        case _:
+            return f"fits {measured.score:.0f}"
+
+
+def _minutes(ms: int | None) -> str:
+    if ms is None:
+        return "?"
+    seconds = round(ms / 1000)
+    return f"{seconds // 60}:{seconds % 60:02d}"
+
+
+def _group_type(group: MBReleaseGroup) -> str | None:
+    """ "Album", "Album + Compilation", ..."""
+    types = [t for t in (group.primary_type, *group.secondary_types) if t]
+    return " + ".join(types) or None
+
+
+def _telling_release(releases: Sequence[MBRelease]) -> MBRelease | None:
+    """The release that says most about a recording no release is added for: the
+    oldest official one, else the oldest."""
+    if not releases:
+        return None
+    official = [release for release in releases if release.status == "Official"] or releases
+    return min(official, key=lambda release: (release.date is None, release.date or ""))
+
+
+def _group_release(
+    groups: Sequence[AcoustIdReleaseGroup],
+    hit: MBRecording,
+    library_releases: dict[uuid.UUID, uuid.UUID | None],
+) -> tuple[str | None, str | None, bool]:
+    """The release group of a fingerprint match to show (studio first, then its
+    artists' compilations): title, type, and whether a release of it could be added."""
+    if not groups:
+        return None, None, False
+    artists = _artist_ids(hit.artist_credit)
+    mb_groups = [_mb_release_group(group) for group in groups]
+
+    def tier(group: MBReleaseGroup) -> int:
+        if _studio_group(group):
+            return 0
+        if _compilation_group(group) and not _artist_ids(group.artist_credit).isdisjoint(artists):
+            return 1
+        return 2
+
+    group = min(mb_groups, key=tier)
+    addable = tier(group) < 2 and library_releases.get(group.id) is None
+    return group.title, _group_type(group), addable
 
 
 def _artist_score(text: str, credit: list[MBArtistCreditPart]) -> float:
@@ -1036,7 +1348,7 @@ def _split_featured(title: str) -> tuple[str, list[str]]:
     return (core, featured) if core else (title, [])
 
 
-def _track_id(release: MBRelease, recording_mbid: uuid.UUID) -> uuid.UUID:
+def release_track_id(release: MBRelease, recording_mbid: uuid.UUID) -> uuid.UUID:
     return next(
         track.id
         for medium in release.media
@@ -1051,9 +1363,9 @@ def _has_recording(release: MBRelease, recording_mbid: uuid.UUID) -> bool:
     )
 
 
-def _library_releases(ctx: JobContext) -> dict[uuid.UUID, uuid.UUID | None]:
+def library_releases(session: Session) -> dict[uuid.UUID, uuid.UUID | None]:
     """The library's release groups with a MusicBrainz ID: the release each is from."""
-    rows = ctx.session.exec(
+    rows = session.exec(
         select(ReleaseGroup.mbid, ReleaseGroup.release_mbid).where(
             col(ReleaseGroup.mbid).is_not(None)
         )

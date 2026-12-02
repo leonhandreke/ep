@@ -13,8 +13,9 @@ Tables: ``radio_show`` (station + slug unique), ``radio_episode`` (URL unique;
 ``source_id`` is the episode's audio file), ``radio_episode_track`` (position, the
 station's raw artist/title text, the matched ``recording_id`` or null, the ``slice``
 source that plays the entry or null, whether the time is an estimate, the outcome of
-the last import's MusicBrainz lookup). The entry's time range is its slice's
-``start_ms``/``end_ms``.
+the last import's MusicBrainz lookup), ``match_candidate`` (a recording an entry may be
+that its lookup did not take without asking, open until a person accepts or rejects
+it: ``ep.match_review``). The entry's time range is its slice's ``start_ms``/``end_ms``.
 
 ``Recording.played_on_radio`` (some tracklist entry is matched to it) is a column
 property like ``has_note``: a correlated ``EXISTS`` on ``radio_episode_track.recording_id``
@@ -61,6 +62,46 @@ class MusicBrainzLookup(StrEnum):
     fingerprint_mismatch = "fingerprint_mismatch"
     # Its recording and an album to add are found.
     album = "album"
+    # A person picked one of its candidates (``ep.match_review``): later imports keep it.
+    accepted = "accepted"
+    # A person said none of its candidates is it (``ep.match_review``): those are not
+    # offered again; a later lookup may still find others.
+    dismissed = "dismissed"
+
+
+class MatchCandidateState(StrEnum):
+    """Where a match candidate is in the review (``ep.match_review``)."""
+
+    # Waiting for a person.
+    open = "open"
+    # A person picked it: the entry is its recording.
+    accepted = "accepted"
+    # A person said the entry is not it: never offered or taken for the entry again.
+    rejected = "rejected"
+
+
+class MatchCandidateReason(StrEnum):
+    """Why a candidate was not taken without asking (``ep.importers.radio_albums``)."""
+
+    # MusicBrainz scored the search hit below ``MIN_SEARCH_SCORE``.
+    score = "score"
+    # The title fits the station's text only partly.
+    title = "title"
+    # The artist fits the station's text only partly.
+    artist = "artist"
+    # The title has other numbers ("Part 2" for "Part 1").
+    numbers = "numbers"
+    # Much longer than the entry played.
+    duration = "duration"
+    # It fits, as do others: none is surely the entry's.
+    ambiguous = "ambiguous"
+    # The only one that fits, but on no official release that is not live or a DJ mix
+    # (a song's live and DJ-mix recordings share its title).
+    unsure = "unsure"
+    # The audio's fingerprint matches it (AcoustID), its title or artist do not fit.
+    fingerprint = "fingerprint"
+    # Found by a person's search (``POST /match-review/{id}``).
+    searched = "searched"
 
 
 class RadioShow(Base, table=True):
@@ -143,6 +184,63 @@ class RadioEpisodeTrack(Base, table=True):
     episode: RadioEpisode = Relationship(back_populates="tracks")
     recording: Recording | None = Relationship()
     source: Source | None = Relationship()
+    # Every candidate, open or decided (``ep.match_review``), in order.
+    candidates: list[MatchCandidate] = Relationship(
+        back_populates="episode_track",
+        cascade_delete=True,
+        passive_deletes=True,
+        sa_relationship_kwargs={"order_by": "[MatchCandidate.rank, MatchCandidate.id]"},
+    )
+
+
+class MatchCandidate(Base, table=True):
+    """A recording a radio entry may be that its MusicBrainz lookup did not take
+    without asking (a near miss), for a person to accept or reject
+    (``ep.match_review``). It is a MusicBrainz recording (``recording_mbid``, possibly
+    also in the library) or a library recording (``recording_id``; ``track_id`` when it
+    is that track of a library album); the other fields say what to show of it."""
+
+    __tablename__ = "match_candidate"
+    __table_args__ = (sa.UniqueConstraint("episode_track_id", "recording_mbid"),)
+
+    # Indexed by the unique constraint.
+    episode_track_id: uuid.UUID = Field(foreign_key="radio_episode_track.id", ondelete="CASCADE")
+    # Order among the entry's candidates (best first).
+    rank: int = 0
+    state: MatchCandidateState = Field(
+        default=MatchCandidateState.open, sa_type=enum_column(MatchCandidateState), index=True
+    )
+    reason: MatchCandidateReason = Field(sa_type=enum_column(MatchCandidateReason))
+    # Why, for people ("artist fits 82"; not a stable format).
+    reason_detail: str = ""
+    # How it was found ("search by title and artist", "by fingerprint at 0:30-1:30,
+    # score 0.93", "your search: ...").
+    found_by: str = ""
+    # How well title and artist fit the station's text (0-100); null if not scored.
+    score: float | None = None
+    recording_mbid: uuid.UUID | None = None
+    recording_id: uuid.UUID | None = Field(
+        default=None, foreign_key="recording.id", ondelete="CASCADE", index=True
+    )
+    track_id: uuid.UUID | None = Field(
+        default=None, foreign_key="track.id", ondelete="CASCADE", index=True
+    )
+    title: str
+    # The artist credit as text.
+    artist_credit: str = ""
+    length_ms: int | None = None
+    # The release accepting it would add as an album (``release_addable``), else the
+    # one it is on that says most about it (a compilation, a live album); all null if
+    # none is known.
+    release_mbid: uuid.UUID | None = None
+    release_title: str | None = None
+    # "Album", "Album + Compilation", "Single + Live", ...
+    release_type: str | None = None
+    # Partial date YYYY[-MM[-DD]].
+    release_date: str | None = None
+    release_addable: bool = False
+
+    episode_track: RadioEpisodeTrack = Relationship(back_populates="candidates")
 
 
 # An alias correlated with nothing but the recording: statements that already select

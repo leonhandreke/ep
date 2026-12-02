@@ -1,18 +1,21 @@
 """Radio episode tracks as responses: in an episode's tracklist and in playlists
-(``EpisodeTrackPlaybacks``), and the radio appearances of a recording, an artist or a
-release group."""
+(``EpisodeTrackPlaybacks``), the radio appearances of a recording, an artist or a
+release group, and the entries of the match review queue (``match_review_reads``)."""
 
 import uuid
 from collections.abc import Iterable, Mapping, Sequence
 
 from sqlalchemy import ColumnElement, or_
-from sqlalchemy.orm import contains_eager, joinedload
+from sqlalchemy.orm import contains_eager, joinedload, selectinload
 from sqlmodel import Session, col, select
+from sqlmodel.sql.expression import SelectOfScalar
 
 from ep.api.entities import RecordingAlbum, recording_albums
 from ep.api.reads.orders import episode_order
 from ep.api.reads.playback import playback_read
 from ep.api.schemas import (
+    MatchCandidateRead,
+    MatchReviewEntryRead,
     RadioAppearanceRead,
     RadioEpisodeRead,
     RadioEpisodeTrackRead,
@@ -20,6 +23,7 @@ from ep.api.schemas import (
     RadioShowRead,
     RecordingRead,
 )
+from ep.match_review import in_review, open_candidates
 from ep.models import (
     ArtistCredit,
     ArtistCreditName,
@@ -156,13 +160,7 @@ def _appearances(session: Session, recordings: ColumnElement[bool]) -> list[Radi
         .unique()
         .all()
     )
-    slice_ids = [track.source_id for track in tracks if track.source_id is not None]
-    playbacks = {
-        found.source.id: found.playback
-        for found in (
-            resolve_where_flagged(session, col(Source.id).in_(slice_ids)) if slice_ids else []
-        )
-    }
+    playbacks = _slice_playbacks(session, tracks)
     reads = []
     for track in tracks:
         assert track.recording is not None
@@ -178,6 +176,77 @@ def _appearances(session: Session, recordings: ColumnElement[bool]) -> list[Radi
                 episode=RadioEpisodeRead.model_validate(track.episode),
                 show=RadioShowRead.model_validate(track.episode.show),
                 playback=playback_read(playbacks.get(track.source_id) if track.source_id else None),
+            )
+        )
+    return reads
+
+
+def _slice_playbacks(
+    session: Session, tracks: Sequence[RadioEpisodeTrack]
+) -> dict[uuid.UUID, Playback]:
+    """How to play the slices of these episode tracks, by source (one query)."""
+    slice_ids = [track.source_id for track in tracks if track.source_id is not None]
+    if not slice_ids:
+        return {}
+    return {
+        found.source.id: found.playback
+        for found in resolve_where_flagged(session, col(Source.id).in_(slice_ids))
+        if found.playback is not None
+    }
+
+
+def match_review_query(
+    where: ColumnElement[bool] | None = None,
+) -> SelectOfScalar[RadioEpisodeTrack]:
+    """The episode tracks (``RadioEpisodeTrack``) with open candidates (or those
+    matching ``where``), newest episode first, in tracklist order, with what
+    ``match_review_reads`` renders loaded."""
+    return (
+        select(RadioEpisodeTrack)
+        .join(rel(RadioEpisodeTrack.episode))
+        .join(rel(RadioEpisode.show))
+        .where(in_review() if where is None else where)
+        .order_by(*episode_order, col(RadioEpisodeTrack.position))
+        .options(
+            contains_eager(rel(RadioEpisodeTrack.episode)).contains_eager(rel(RadioEpisode.show)),
+            joinedload(rel(RadioEpisodeTrack.recording))
+            .joinedload(rel(Recording.artist_credit))
+            .selectinload(rel(ArtistCredit.names)),
+            joinedload(rel(RadioEpisodeTrack.source)),
+            selectinload(rel(RadioEpisodeTrack.candidates)),
+        )
+    )
+
+
+def match_review_reads(
+    session: Session, tracks: Sequence[RadioEpisodeTrack]
+) -> list[MatchReviewEntryRead]:
+    """Episode tracks as entries of the match review queue, each with its open
+    candidates and how to play it (one query for all playbacks)."""
+    playbacks = _slice_playbacks(session, tracks)
+    reads = []
+    for track in tracks:
+        source = track.source
+        reads.append(
+            MatchReviewEntryRead(
+                episode_track_id=track.id,
+                position=track.position,
+                artist_text=track.artist_text,
+                title_text=track.title_text,
+                start_ms=source.start_ms if source is not None else None,
+                end_ms=source.end_ms if source is not None else None,
+                offset_is_estimate=track.offset_is_estimate,
+                recording=(
+                    RecordingRead.model_validate(track.recording)
+                    if track.recording is not None
+                    else None
+                ),
+                episode=RadioEpisodeRead.model_validate(track.episode),
+                show=RadioShowRead.model_validate(track.episode.show),
+                playback=playback_read(playbacks.get(track.source_id) if track.source_id else None),
+                musicbrainz_lookup=track.musicbrainz_lookup,
+                musicbrainz_lookup_detail=track.musicbrainz_lookup_detail,
+                candidates=[MatchCandidateRead.model_validate(c) for c in open_candidates(track)],
             )
         )
     return reads

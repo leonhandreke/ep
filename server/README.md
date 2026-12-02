@@ -236,7 +236,7 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 | `ep/jobs/` | Procrastinate queue (`queue`, `tasks`), `worker` (queue worker and watcher), `watcher` |
 | `ep/subsonic/` | the Subsonic API for players (`/subsonic`, see "Subsonic API"): `protocol` (parameters, envelope, ids), `library` (the catalogue and radio as artists, albums, songs), `media` and `stream` (streams, cuts, covers), `playlists`, `router` (the methods) |
 | `ep/relocate.py` | moving a managed file to where an import would put it now, from the catalogue, and rewriting what names it (`POST /sources/{id}/move`) |
-| `ep/radio.py`, `playlists.py`, `notes/`, `credits.py`, `external_ids.py`, `entities.py`, `service_links.py` | domain logic outside the API: radio-only rows and episode deletion, playlist items, notes, links and tags, artist credits, external IDs, entity lookup by MBID or ID, links to other services |
+| `ep/radio.py`, `match_review.py`, `playlists.py`, `notes/`, `credits.py`, `external_ids.py`, `entities.py`, `service_links.py` | domain logic outside the API: radio-only rows and episode deletion, the review queue of radio entries' MusicBrainz near misses (`/match-review`), playlist items, notes, links and tags, artist credits, external IDs, entity lookup by MBID or ID, links to other services |
 | `ep/seed.py`, `scripts/bench_matching.py` | demo library; matcher and search benchmark |
 | `alembic/` | migrations (Procrastinate's schema is a frozen copy in `alembic/procrastinate/`) |
 

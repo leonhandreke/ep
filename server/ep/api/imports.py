@@ -16,7 +16,8 @@ running download counted partly: ``import_job.progress_item``).
 ``GET /imports?attention=true`` lists the jobs that wait for the user (``needs_review``,
 ``failed``: ``ep.importers.framework.ATTENTION``), ``attention=false`` the others.
 ``GET /imports/summary`` is the cheap poll (counts per state, running fraction, watched
-repositories, ``changed_at``). ``POST /imports/{id}/cancel`` stops a queued or running job (the
+repositories, radio entries with MusicBrainz candidates to review, ``changed_at``).
+``POST /imports/{id}/cancel`` stops a queued or running job (the
 worker checks on every commit of the job's progress, killing a running download; an
 ``applying`` job finishes): it becomes ``dismissed``. ``GET /imports/{id}/stream?
 track_key=`` serves an incoming track's file, to preview it in review (once the file is
@@ -61,6 +62,7 @@ from ep.importers.proposal import (
     Proposal,
 )
 from ep.jobs.queue import create_import, enqueue_import
+from ep.match_review import review_count
 from ep.metadata import bandcamp, nts
 from ep.metadata.ytdlp import youtube_url
 from ep.models import ImportJob, ImportKind, JobState
@@ -116,7 +118,8 @@ def create_import_job(
 def get_imports_summary(session: SessionDep, settings: SettingsDep) -> ImportsSummaryRead:
     """How many jobs are in each active state, how far the running one is, how many
     repositories are watched, and when any job last changed: cheap to poll (an aggregate);
-    reload ``GET /imports`` when ``changed_at`` moves."""
+    reload ``GET /imports`` when ``changed_at`` moves. Also how many radio entries have
+    MusicBrainz candidates to review (``GET /match-review``)."""
     counts = {
         state: func.count(col(ImportJob.id)).filter(col(ImportJob.state) == state)
         for state in (JobState.queued, JobState.needs_review, JobState.failed)
@@ -154,6 +157,7 @@ def get_imports_summary(session: SessionDep, settings: SettingsDep) -> ImportsSu
         failed=failed,
         running_fraction=fraction,
         watching=sum(repository.watched for repository in settings.repositories.values()),
+        match_review=review_count(session),
         changed_at=changed_at,
     )
 

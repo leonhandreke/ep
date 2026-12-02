@@ -10,7 +10,7 @@ nonisolated enum ImportFixtures {
     static func summary(queued: Int = 0, running: Int = 0, review: Int = 0, failed: Int = 0, fraction: String = "null")
         -> String
     {
-        #"{"queued": \#(queued), "running": \#(running), "needs_review": \#(review), "failed": \#(failed), "running_fraction": \#(fraction), "watching": 2, "changed_at": "2026-11-17T21:00:0\#(queued + running + review + failed).000Z"}"#
+        #"{"queued": \#(queued), "running": \#(running), "needs_review": \#(review), "failed": \#(failed), "running_fraction": \#(fraction), "watching": 2, "match_review": 0, "changed_at": "2026-11-17T21:00:0\#(queued + running + review + failed).000Z"}"#
     }
 
     static let created = #"{"artists": 1, "release_groups": 1, "recordings": 10, "tracks": 10, "sources": 10}"#
@@ -69,7 +69,7 @@ nonisolated enum ImportFixtures {
         ]
         let starts = [602_000, 1_095_000, 1_990_000, 3_520_000, 3_900_000]
         let entries = (1...5).map { n in
-            #"{"position": \#(n), "track_key": "ep#\#(n)", "artist_text": "x", "title_text": "y", "start_ms": \#(starts[n - 1]), "end_ms": null, "offset_is_estimate": \#(n == 4)}"#
+            #"{"position": \#(n), "track_key": "ep#\#(n)", "artist_text": "x", "title_text": "y", "start_ms": \#(starts[n - 1]), "end_ms": null, "offset_is_estimate": \#(n == 4), "candidates": [], "rejected_mbids": []}"#
         }
         let issues = [
             issue(

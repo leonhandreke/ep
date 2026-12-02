@@ -15,7 +15,7 @@ from sqlalchemy import event
 from sqlmodel import Session, select
 
 from ep.jobs.queue import create_import
-from ep.models import ImportKind, Source, SourceKind
+from ep.models import ImportKind, MatchCandidate, MatchCandidateReason, Source, SourceKind
 from ep.repositories import uri_of
 from ep.settings import Settings
 from tests.helpers import (
@@ -275,3 +275,36 @@ def test_playlist_query_count(client: TestClient, session: Session, audio_dir: P
         for size, audio_file in ((1, "song.mp3"), (5, "song.m4a"))
     ]
     check_counts(client, session, libraries, PLAYLIST_CASES)
+
+
+def test_match_review_query_count(client: TestClient, session: Session) -> None:
+    """The review queue: its total; entries + episodes + shows + recordings + credits;
+    credit names; candidates; slices' sources + ancestors (playback)."""
+    counts = []
+    for size in (1, 5):
+        artist = make_artist(client, f"Queue {size}")
+        for n in range(size):
+            song = post(client, "/recordings", {"title": f"Q {n}", "artist_credit": credit(artist)})
+            matched, unmatched = radio_episode(
+                session,
+                "ep://audio/album.flac",
+                [("A", "B", uuid.UUID(song["id"]), 0, 1000), ("C", "D", None, 1000, None)],
+                slug=f"queue-{size}-{n}",
+            )
+            for entry in (matched, unmatched):
+                for rank in range(2):
+                    session.add(
+                        MatchCandidate(
+                            episode_track_id=entry.id,
+                            rank=rank,
+                            recording_mbid=uuid.uuid4(),
+                            title=f"T {rank}",
+                            reason=MatchCandidateReason.ambiguous,
+                        )
+                    )
+        session.commit()
+        with count_selects(session) as statements:
+            response = client.get("/match-review")
+        assert response.status_code == 200
+        counts.append(len(statements))
+    assert counts == [5, 5]

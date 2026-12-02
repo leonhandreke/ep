@@ -34,6 +34,7 @@ from ep.models import (
     ImportKind,
     JobStage,
     JobState,
+    MatchCandidateReason,
     MusicBrainzLookup,
     RadioStation,
     ReleaseGroupType,
@@ -641,6 +642,98 @@ class RadioAppearanceRead(BaseModel):
     # How to play the track within the episode; null if it has no time or the episode
     # no file.
     playback: PlaybackRead | None
+
+
+# The review queue of radio entries' MusicBrainz near misses (``ep.match_review``)
+
+
+class MatchCandidateRead(BaseModel):
+    """A recording a radio entry may be, which its MusicBrainz lookup did not take
+    without asking: a MusicBrainz recording (``recording_mbid``; also in the library if
+    a recording there has the MBID) or a library recording (``recording_id``, with
+    ``track_id`` if it is that track of an album)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    recording_mbid: uuid.UUID | None
+    recording_id: uuid.UUID | None
+    track_id: uuid.UUID | None
+    title: str
+    # The artist credit as text.
+    artist_credit: str
+    length_ms: int | None
+    # The release accepting it adds as an album (``release_addable``), else one it is
+    # on that says most about it (a compilation, a live album); null if none is known.
+    release_mbid: uuid.UUID | None
+    release_title: str | None
+    # Release group types: "Album", "Album + Compilation", ...
+    release_type: str | None
+    # Partial date YYYY[-MM[-DD]].
+    release_date: str | None
+    release_addable: bool
+    # Why it was not taken without asking; ``reason_detail`` says it for people.
+    reason: MatchCandidateReason
+    reason_detail: str
+    # How it was found (a search, a fingerprint), for people.
+    found_by: str
+    # How well its title and artist fit the station's text, 0-100.
+    score: float | None
+
+
+class MatchReviewEntryRead(BaseModel):
+    """A radio episode track whose MusicBrainz lookup left candidates to review."""
+
+    episode_track_id: uuid.UUID
+    position: int
+    # As given by the station.
+    artist_text: str
+    title_text: str
+    start_ms: int | None
+    end_ms: int | None
+    offset_is_estimate: bool
+    # The recording the entry plays now (a radio-only one made from the station's text,
+    # usually); null while unmatched.
+    recording: RecordingRead | None
+    episode: RadioEpisodeRead
+    show: RadioShowRead
+    # How to play the entry within the episode; null if it has no time or the episode
+    # no file.
+    playback: PlaybackRead | None
+    musicbrainz_lookup: MusicBrainzLookup | None
+    musicbrainz_lookup_detail: str
+    # The open candidates, best first (empty once decided).
+    candidates: list[MatchCandidateRead]
+
+
+class MatchReviewAction(StrEnum):
+    # The entry is the candidate ``candidate_id``.
+    accept = "accept"
+    # None of the open candidates is the entry.
+    reject = "reject"
+    # Search MusicBrainz's recordings for ``query``: the hits become candidates.
+    search = "search"
+
+
+class MatchReviewRequest(BaseModel):
+    """A decision on a radio entry's candidates, or a search for more."""
+
+    action: MatchReviewAction
+    # ``accept``: the candidate.
+    candidate_id: uuid.UUID | None = None
+    # ``accept``: also add the album the recording is on (as an automatic match does);
+    # false: only give the entry the recording (its MBID).
+    album: bool = True
+    # ``search``: plain text.
+    query: str | None = None
+
+    @model_validator(mode="after")
+    def _check_action(self) -> Self:
+        if self.action is MatchReviewAction.accept and self.candidate_id is None:
+            raise ValueError("accept needs candidate_id")
+        if self.action is MatchReviewAction.search and not (self.query or "").strip():
+            raise ValueError("search needs a query")
+        return self
 
 
 # Playlists
@@ -1272,6 +1365,8 @@ class ImportsSummaryRead(BaseModel):
     running_fraction: float | None
     # Watched repositories.
     watching: int
+    # Radio entries with MusicBrainz candidates to review (``GET /match-review``).
+    match_review: int
     # The latest change to any job: poll this, and reload the job list when it moves.
     changed_at: Timestamp | None
 

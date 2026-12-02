@@ -76,6 +76,8 @@ FLOATING_POINTS = "69d9c5ba-7bba-4cb7-ab32-8ccc48ad4f97"
 SHINICHI_ATOBE = "5d456d0f-9d7f-4fd4-8a03-66b0d01d5b0f"
 MOVEMENT_1 = "7a98380f-91e0-4ba4-8fcb-ded1dc0c8525"
 MOVEMENT_1_ISRC = "USLB12010001"
+# A recording of "Movement 1" in ``search_recording_movement`` only on a DJ mix.
+MOVEMENT_1_DJ_MIX = "4ecdd69e-a8bb-4b01-b510-809a1c3abc71"
 # Radio tracklist entries.
 AREA_GREEN_LIGHT = "3b657f64-a07f-4dc6-b844-298e8891fe6e"
 AREA_GREEN_LIGHT_COMPILATION = "1eb3fead-805f-4421-b0c0-7249a4525e1b"

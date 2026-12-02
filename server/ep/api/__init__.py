@@ -6,6 +6,7 @@ from ep.api import (
     details,
     health,
     imports,
+    match_review,
     musicbrainz,
     notes,
     playlists,
@@ -40,5 +41,6 @@ router.include_router(details.router)
 router.include_router(tags.router)
 router.include_router(musicbrainz.router)
 router.include_router(imports.router)
+router.include_router(match_review.router)
 router.include_router(urls.router)
 router.include_router(repositories.router)

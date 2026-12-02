@@ -2,7 +2,6 @@
 and a release's Cover Art Archive cover): entities created by hand while writing a note,
 or imports tried by hand."""
 
-import logging
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, status
@@ -25,16 +24,12 @@ from ep.importers.musicbrainz import (
 )
 from ep.metadata.musicbrainz import (
     MBRelease,
-    MusicBrainz,
     MusicBrainzError,
     MusicBrainzNotFound,
     escape_lucene,
     render_artist_credit,
 )
 from ep.models import Artist, Recording, ReleaseGroup
-from ep.settings import Settings
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/musicbrainz", tags=["musicbrainz"])
 
@@ -131,19 +126,6 @@ def import_from_musicbrainz(
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(e)) from e
     session.commit()
     if release is not None and isinstance(entity, ReleaseGroup) and entity.cover_uri is None:
-        _add_cover(entity, release, musicbrainz, settings)
+        covers.add_release_front_cover(entity, release, musicbrainz, settings)
         session.commit()
     return entity_reads(session, [entity])[entity.id]
-
-
-def _add_cover(
-    release_group: ReleaseGroup, release: MBRelease, musicbrainz: MusicBrainz, settings: Settings
-) -> None:
-    """The release's Cover Art Archive cover (``MusicBrainz.release_front_cover``) for a
-    release group without one; a failure is logged, the release group stays without."""
-    try:
-        data = musicbrainz.release_front_cover(release)
-        if data is not None:
-            covers.set_release_group_cover(release_group, data, settings)
-    except (MusicBrainzError, ValueError) as e:
-        logger.warning("cover of release %s not used: %s", release.id, e)

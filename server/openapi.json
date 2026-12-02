@@ -5920,7 +5920,7 @@
           "imports"
         ],
         "summary": "Get Imports Summary",
-        "description": "How many jobs are in each active state, how far the running one is, how many\nrepositories are watched, and when any job last changed: cheap to poll (an aggregate);\nreload ``GET /imports`` when ``changed_at`` moves.",
+        "description": "How many jobs are in each active state, how far the running one is, how many\nrepositories are watched, and when any job last changed: cheap to poll (an aggregate);\nreload ``GET /imports`` when ``changed_at`` moves. Also how many radio entries have\nMusicBrainz candidates to review (``GET /match-review``).",
         "operationId": "get_imports_summary",
         "responses": {
           "200": {
@@ -6318,6 +6318,160 @@
               "audio/*": {}
             },
             "description": "The requested byte range (Range header)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/match-review": {
+      "get": {
+        "tags": [
+          "match-review"
+        ],
+        "summary": "List Match Review",
+        "description": "Radio entries with MusicBrainz candidates to review, newest episode first.",
+        "operationId": "list_match_review",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MatchReviewEntryRead"
+                  },
+                  "title": "Response List Match Review"
+                }
+              }
+            },
+            "headers": {
+              "X-Total-Count": {
+                "description": "Number of items in the whole list (all pages).",
+                "required": true,
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/match-review/{episode_track_id}": {
+      "post": {
+        "tags": [
+          "match-review"
+        ],
+        "summary": "Review Match",
+        "description": "Accept a candidate, reject them all, or search MusicBrainz for more (see the\nmodule docstring); returns the entry with its open candidates.",
+        "operationId": "review_match",
+        "parameters": [
+          {
+            "name": "episode_track_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Episode Track Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchReviewEntryRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -8158,6 +8312,10 @@
             "type": "integer",
             "title": "Watching"
           },
+          "match_review": {
+            "type": "integer",
+            "title": "Match Review"
+          },
           "changed_at": {
             "anyOf": [
               {
@@ -8179,6 +8337,7 @@
           "failed",
           "running_fraction",
           "watching",
+          "match_review",
           "changed_at"
         ],
         "title": "ImportsSummaryRead",
@@ -8350,6 +8509,160 @@
           "path"
         ],
         "title": "IncomingImage"
+      },
+      "IncomingMatchCandidate": {
+        "properties": {
+          "recording_mbid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recording Mbid"
+          },
+          "recording_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recording Id"
+          },
+          "track_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "artist_credit": {
+            "type": "string",
+            "title": "Artist Credit",
+            "default": ""
+          },
+          "length_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Ms"
+          },
+          "release_mbid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Mbid"
+          },
+          "release_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Title"
+          },
+          "release_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Type"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "release_addable": {
+            "type": "boolean",
+            "title": "Release Addable",
+            "default": false
+          },
+          "reason": {
+            "$ref": "#/components/schemas/MatchCandidateReason"
+          },
+          "reason_detail": {
+            "type": "string",
+            "title": "Reason Detail",
+            "default": ""
+          },
+          "found_by": {
+            "type": "string",
+            "title": "Found By",
+            "default": ""
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recording_mbid",
+          "recording_id",
+          "track_id",
+          "title",
+          "artist_credit",
+          "length_ms",
+          "release_mbid",
+          "release_title",
+          "release_type",
+          "release_date",
+          "release_addable",
+          "reason",
+          "reason_detail",
+          "found_by",
+          "score"
+        ],
+        "title": "IncomingMatchCandidate",
+        "description": "A recording a radio entry may be that its MusicBrainz lookup did not take without\nasking (``ep.importers.radio_albums``): stored as a ``match_candidate`` for review.\nA MusicBrainz recording (``recording_mbid``) or a library recording\n(``recording_id``, with ``track_id`` if it is that track of an album)."
       },
       "IncomingMedium": {
         "properties": {
@@ -8751,6 +9064,31 @@
                 "type": "null"
               }
             ]
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/IncomingMatchCandidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "reviewed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IncomingRadioLookup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rejected_mbids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Rejected Mbids"
           }
         },
         "type": "object",
@@ -8763,7 +9101,10 @@
           "end_ms",
           "offset_is_estimate",
           "album",
-          "lookup"
+          "lookup",
+          "candidates",
+          "reviewed",
+          "rejected_mbids"
         ],
         "title": "IncomingRadioEpisodeTrack",
         "description": "A radio episode track (a tracklist row): the station's text, and the loose\ntrack (``track_key``) that maps it to a recording and, with a time range, to a\nslice of the episode file."
@@ -9504,6 +9845,341 @@
         ],
         "title": "LogLevel"
       },
+      "MatchCandidateRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "recording_mbid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recording Mbid"
+          },
+          "recording_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recording Id"
+          },
+          "track_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "artist_credit": {
+            "type": "string",
+            "title": "Artist Credit"
+          },
+          "length_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Ms"
+          },
+          "release_mbid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Mbid"
+          },
+          "release_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Title"
+          },
+          "release_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Type"
+          },
+          "release_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Date"
+          },
+          "release_addable": {
+            "type": "boolean",
+            "title": "Release Addable"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/MatchCandidateReason"
+          },
+          "reason_detail": {
+            "type": "string",
+            "title": "Reason Detail"
+          },
+          "found_by": {
+            "type": "string",
+            "title": "Found By"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "recording_mbid",
+          "recording_id",
+          "track_id",
+          "title",
+          "artist_credit",
+          "length_ms",
+          "release_mbid",
+          "release_title",
+          "release_type",
+          "release_date",
+          "release_addable",
+          "reason",
+          "reason_detail",
+          "found_by",
+          "score"
+        ],
+        "title": "MatchCandidateRead",
+        "description": "A recording a radio entry may be, which its MusicBrainz lookup did not take\nwithout asking: a MusicBrainz recording (``recording_mbid``; also in the library if\na recording there has the MBID) or a library recording (``recording_id``, with\n``track_id`` if it is that track of an album)."
+      },
+      "MatchCandidateReason": {
+        "type": "string",
+        "enum": [
+          "score",
+          "title",
+          "artist",
+          "numbers",
+          "duration",
+          "ambiguous",
+          "unsure",
+          "fingerprint",
+          "searched"
+        ],
+        "title": "MatchCandidateReason",
+        "description": "Why a candidate was not taken without asking (``ep.importers.radio_albums``)."
+      },
+      "MatchReviewAction": {
+        "type": "string",
+        "enum": [
+          "accept",
+          "reject",
+          "search"
+        ],
+        "title": "MatchReviewAction"
+      },
+      "MatchReviewEntryRead": {
+        "properties": {
+          "episode_track_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Episode Track Id"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "artist_text": {
+            "type": "string",
+            "title": "Artist Text"
+          },
+          "title_text": {
+            "type": "string",
+            "title": "Title Text"
+          },
+          "start_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Ms"
+          },
+          "end_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Ms"
+          },
+          "offset_is_estimate": {
+            "type": "boolean",
+            "title": "Offset Is Estimate"
+          },
+          "recording": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordingRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "episode": {
+            "$ref": "#/components/schemas/RadioEpisodeRead"
+          },
+          "show": {
+            "$ref": "#/components/schemas/RadioShowRead"
+          },
+          "playback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaybackRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "musicbrainz_lookup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MusicBrainzLookup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "musicbrainz_lookup_detail": {
+            "type": "string",
+            "title": "Musicbrainz Lookup Detail"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/MatchCandidateRead"
+            },
+            "type": "array",
+            "title": "Candidates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "episode_track_id",
+          "position",
+          "artist_text",
+          "title_text",
+          "start_ms",
+          "end_ms",
+          "offset_is_estimate",
+          "recording",
+          "episode",
+          "show",
+          "playback",
+          "musicbrainz_lookup",
+          "musicbrainz_lookup_detail",
+          "candidates"
+        ],
+        "title": "MatchReviewEntryRead",
+        "description": "A radio episode track whose MusicBrainz lookup left candidates to review."
+      },
+      "MatchReviewRequest": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/MatchReviewAction"
+          },
+          "candidate_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          },
+          "album": {
+            "type": "boolean",
+            "title": "Album",
+            "default": true
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "MatchReviewRequest",
+        "description": "A decision on a radio entry's candidates, or a search for more."
+      },
       "MusicBrainzHitRead": {
         "properties": {
           "type": {
@@ -9597,7 +10273,9 @@
           "rejected",
           "no_album",
           "fingerprint_mismatch",
-          "album"
+          "album",
+          "accepted",
+          "dismissed"
         ],
         "title": "MusicBrainzLookup",
         "description": "The outcome of the last MusicBrainz lookup of a radio entry's recording and album\n(``ep.importers.radio_albums``)."

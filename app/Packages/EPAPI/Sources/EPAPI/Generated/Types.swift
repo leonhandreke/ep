@@ -291,7 +291,8 @@ public protocol APIProtocol: Sendable {
     ///
     /// How many jobs are in each active state, how far the running one is, how many
     /// repositories are watched, and when any job last changed: cheap to poll (an aggregate);
-    /// reload ``GET /imports`` when ``changed_at`` moves.
+    /// reload ``GET /imports`` when ``changed_at`` moves. Also how many radio entries have
+    /// MusicBrainz candidates to review (``GET /match-review``).
     ///
     /// - Remark: HTTP `GET /imports/summary`.
     /// - Remark: Generated from `#/paths//imports/summary/get(get_imports_summary)`.
@@ -306,6 +307,21 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /links/classify`.
     /// - Remark: Generated from `#/paths//links/classify/get(classify_link)`.
     func classifyLink(_ input: Operations.ClassifyLink.Input) async throws -> Operations.ClassifyLink.Output
+    /// List Match Review
+    ///
+    /// Radio entries with MusicBrainz candidates to review, newest episode first.
+    ///
+    /// - Remark: HTTP `GET /match-review`.
+    /// - Remark: Generated from `#/paths//match-review/get(list_match_review)`.
+    func listMatchReview(_ input: Operations.ListMatchReview.Input) async throws -> Operations.ListMatchReview.Output
+    /// Review Match
+    ///
+    /// Accept a candidate, reject them all, or search MusicBrainz for more (see the
+    /// module docstring); returns the entry with its open candidates.
+    ///
+    /// - Remark: HTTP `POST /match-review/{episode_track_id}`.
+    /// - Remark: Generated from `#/paths//match-review/{episode_track_id}/post(review_match)`.
+    func reviewMatch(_ input: Operations.ReviewMatch.Input) async throws -> Operations.ReviewMatch.Output
     /// Import From Musicbrainz
     ///
     /// Add an artist, a release or a recording from MusicBrainz to the catalogue, as
@@ -1402,7 +1418,8 @@ extension APIProtocol {
     ///
     /// How many jobs are in each active state, how far the running one is, how many
     /// repositories are watched, and when any job last changed: cheap to poll (an aggregate);
-    /// reload ``GET /imports`` when ``changed_at`` moves.
+    /// reload ``GET /imports`` when ``changed_at`` moves. Also how many radio entries have
+    /// MusicBrainz candidates to review (``GET /match-review``).
     ///
     /// - Remark: HTTP `GET /imports/summary`.
     /// - Remark: Generated from `#/paths//imports/summary/get(get_imports_summary)`.
@@ -1425,6 +1442,39 @@ extension APIProtocol {
         try await classifyLink(Operations.ClassifyLink.Input(
             query: query,
             headers: headers
+        ))
+    }
+    /// List Match Review
+    ///
+    /// Radio entries with MusicBrainz candidates to review, newest episode first.
+    ///
+    /// - Remark: HTTP `GET /match-review`.
+    /// - Remark: Generated from `#/paths//match-review/get(list_match_review)`.
+    public func listMatchReview(
+        query: Operations.ListMatchReview.Input.Query = .init(),
+        headers: Operations.ListMatchReview.Input.Headers = .init()
+    ) async throws -> Operations.ListMatchReview.Output {
+        try await listMatchReview(Operations.ListMatchReview.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Review Match
+    ///
+    /// Accept a candidate, reject them all, or search MusicBrainz for more (see the
+    /// module docstring); returns the entry with its open candidates.
+    ///
+    /// - Remark: HTTP `POST /match-review/{episode_track_id}`.
+    /// - Remark: Generated from `#/paths//match-review/{episode_track_id}/post(review_match)`.
+    public func reviewMatch(
+        path: Operations.ReviewMatch.Input.Path,
+        headers: Operations.ReviewMatch.Input.Headers = .init(),
+        body: Operations.ReviewMatch.Input.Body
+    ) async throws -> Operations.ReviewMatch.Output {
+        try await reviewMatch(Operations.ReviewMatch.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
     /// Import From Musicbrainz

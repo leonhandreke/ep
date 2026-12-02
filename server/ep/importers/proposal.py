@@ -37,7 +37,14 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ep.models import ArtistType, MusicBrainzLookup, RadioStation, ReleaseGroupType, SourceKind
+from ep.models import (
+    ArtistType,
+    MatchCandidateReason,
+    MusicBrainzLookup,
+    RadioStation,
+    ReleaseGroupType,
+    SourceKind,
+)
 from ep.models.base import Timestamp
 
 
@@ -426,6 +433,15 @@ class IncomingRadioEpisodeTrack(Model):
     album: IncomingRadioAlbum | None = None
     # How the MusicBrainz lookup went (stored on the episode track); null before it ran.
     lookup: IncomingRadioLookup | None = None
+    # The near misses of the lookup when it took nothing for sure: the review queue's
+    # candidates (``ep.match_review``), best first.
+    candidates: list[IncomingMatchCandidate] = Field(default_factory=list)
+    # A person's decision on the entry's candidates in the library (an earlier import):
+    # an accepted entry is not looked up again, a dismissed one keeps that outcome
+    # unless the lookup finds something new; null if none.
+    reviewed: IncomingRadioLookup | None = None
+    # MusicBrainz recordings a person said the entry is not: never taken or offered.
+    rejected_mbids: list[uuid.UUID] = Field(default_factory=list)
 
 
 class IncomingRadioLookup(Model):
@@ -434,6 +450,33 @@ class IncomingRadioLookup(Model):
     outcome: MusicBrainzLookup
     # What was found, or why nothing was (for people: not a stable format).
     detail: str = ""
+
+
+class IncomingMatchCandidate(Model):
+    """A recording a radio entry may be that its MusicBrainz lookup did not take without
+    asking (``ep.importers.radio_albums``): stored as a ``match_candidate`` for review.
+    A MusicBrainz recording (``recording_mbid``) or a library recording
+    (``recording_id``, with ``track_id`` if it is that track of an album)."""
+
+    recording_mbid: uuid.UUID | None = None
+    recording_id: uuid.UUID | None = None
+    track_id: uuid.UUID | None = None
+    title: str
+    artist_credit: str = ""
+    length_ms: int | None = None
+    # The release accepting it would add as an album (``release_addable``), else one
+    # it is on; null if none is known.
+    release_mbid: uuid.UUID | None = None
+    release_title: str | None = None
+    release_type: str | None = None
+    release_date: str | None = None
+    release_addable: bool = False
+    reason: MatchCandidateReason
+    # For people: why it was not taken, and how it was found.
+    reason_detail: str = ""
+    found_by: str = ""
+    # How well title and artist fit the station's text (0-100).
+    score: float | None = None
 
 
 class IncomingRadioAlbum(Model):
