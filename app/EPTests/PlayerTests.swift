@@ -396,6 +396,14 @@ struct EpisodePlaybackTests {
         #expect(engine.seeks.last == 5)
         #expect(player.scrubberRange == 0...60000)
         #expect(player.remainingMS == 55000)
+
+        // −10 / +10 s move within the episode, not past its start.
+        player.skip(by: Player.skipMS)
+        #expect(engine.seeks.last == 15)
+        #expect(player.title == "Song 2")
+        player.skip(by: -2 * Player.skipMS)
+        #expect(engine.seeks.last == 0)
+        #expect(player.positionMS == 0)
     }
 
     @Test func anEpisodeWithoutAudioDoesNotPlay() async throws {

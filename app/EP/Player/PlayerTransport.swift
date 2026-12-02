@@ -1,11 +1,25 @@
 import SwiftUI
 
+/// Previous, play/pause and next; a radio episode (or excerpt) has −10 s and +10 s on
+/// either side.
 struct Transport: View {
     @Environment(Player.self) private var player
 
     var body: some View {
         let hasEntries = player.current?.entries.isEmpty == false
+        let isEpisode = player.current?.isEpisode == true
         HStack(spacing: 14) {
+            if isEpisode {
+                Button {
+                    player.skip(by: -Player.skipMS)
+                } label: {
+                    Image(systemName: "gobackward.10").font(Typography.glyph)
+                }
+                .accessibilityLabel("Back 10 seconds")
+                .help("Back 10 seconds")
+                .accessibilityIdentifier("player.back10")
+            }
+
             Button {
                 player.previous()
             } label: {
@@ -36,6 +50,17 @@ struct Transport: View {
             .accessibilityLabel(hasEntries ? "Next track" : "Next")
             .help(hasEntries ? "Next track" : "Next")
             .accessibilityIdentifier("player.next")
+
+            if isEpisode {
+                Button {
+                    player.skip(by: Player.skipMS)
+                } label: {
+                    Image(systemName: "goforward.10").font(Typography.glyph)
+                }
+                .accessibilityLabel("Forward 10 seconds")
+                .help("Forward 10 seconds")
+                .accessibilityIdentifier("player.forward10")
+            }
         }
         .buttonStyle(.plain)
         .foregroundStyle(Palette.text2)
@@ -139,8 +164,8 @@ private struct Scrubber: View {
         )
         .accessibilityAdjustableAction { direction in
             switch direction {
-            case .increment: player.seek(to: player.positionMS + 10_000)
-            case .decrement: player.seek(to: player.positionMS - 10_000)
+            case .increment: player.skip(by: Player.skipMS)
+            case .decrement: player.skip(by: -Player.skipMS)
             @unknown default: break
             }
         }

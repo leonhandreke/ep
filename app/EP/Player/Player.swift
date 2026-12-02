@@ -49,6 +49,8 @@ final class Player {
 
     /// Previous goes to the start of what plays unless it began less than this ago.
     static let restartThresholdMS = 3000
+    /// The step of an episode's −10 / +10 s buttons and of VoiceOver's scrubber adjustment.
+    static let skipMS = 10_000
 
     init(
         connection: ServerConnection, engine: any PlaybackEngine, tickInterval: Duration = .milliseconds(100),
@@ -275,6 +277,11 @@ final class Player {
         engine.seek(to: Double(positionMS) / 1000)
         noteEntryChange()
         nowPlaying?.update(self)
+    }
+
+    /// Moves `ms` back (negative) or forward within the current item, kept inside its span.
+    func skip(by ms: Int) {
+        seek(to: positionMS + ms)
     }
 
     /// The next entry of a long file, else the next item.
