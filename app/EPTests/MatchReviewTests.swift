@@ -98,10 +98,10 @@ struct MatchReviewModelTests {
     @Test func anUnknownReasonDecodes() async throws {
         let server = StubServer()
         server.on("/server", json: Fixtures.server)
-        server.on("/match-review", json: "[\(M.entry("t1", candidates: [M.candidate("c1", "X", reason: "same_song")]))]")
+        server.on("/match-review", json: "[\(M.entry("t1", candidates: [M.candidate("c1", "X", reason: "new_kind")]))]")
         let model = MatchReviewModel(connection: await stubConnection(server))
         await model.load()
         #expect(model.selected?.candidates.first?.reason.known == nil)
-        #expect(model.selected?.candidates.first?.reason.rawValue == "same_song")
+        #expect(model.selected?.candidates.first?.reason.rawValue == "new_kind")
     }
 }

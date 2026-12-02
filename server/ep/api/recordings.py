@@ -1,4 +1,4 @@
-"""Recordings: detail, sources, preferred source and radio appearances.
+"""Recordings: detail, sources, preferred source, radio appearances and merging.
 
 ``GET /recordings/{id}/sources`` (``RecordingSourceRead``): each source's role, its
 ancestors (where a file came from), the file it plays from (codec, sample rate, bit
@@ -14,6 +14,9 @@ that list answer with the whole list, so a client needs no second request: ``PUT
 ancestor: a shared album or episode file). The generic ``/sources``
 endpoints answer with the one source. ``SourceRead`` has typed stream facts; the
 extractor leftovers (``source.meta``) are not in the API.
+
+``POST /recordings/{id}/merge-into/{other_id}`` merges two recordings that are the same
+(``ep.recordings.merge_recordings``).
 """
 
 import uuid
@@ -81,6 +84,7 @@ from ep.playback import (
     resolve_where_flagged,
     try_resolve,
 )
+from ep.recordings import MergeConflict, merge_recordings
 from ep.settings import Settings
 
 router = APIRouter(prefix="/recordings", tags=["recordings"])
@@ -156,6 +160,24 @@ def delete_recording(id: uuid.UUID, session: SessionDep) -> None:
     session.delete(recording)
     delete_artist_credit_if_unused(session, credit)
     session.commit()
+
+
+@router.post("/{id}/merge-into/{other_id}", responses=NOT_FOUND | CONFLICT)
+def merge_recording(id: uuid.UUID, other_id: uuid.UUID, session: SessionDep) -> RecordingRead:
+    """Merge recording ``id`` into ``other_id``, the same recording: everything that
+    refers to it (radio entries, sources, tracks, playlist items, external IDs, tags, its
+    note, links) moves to the other, which keeps its title and credit, and it is
+    deleted (``ep.recordings``). 409 if they are the same recording or MusicBrainz
+    recordings with different MBIDs. Returns the recording merged into."""
+    merged = get_or_404(session, Recording, id)
+    into = get_or_404(session, Recording, other_id)
+    try:
+        merge_recordings(session, merged, into)
+    except MergeConflict as e:
+        session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
+    session.commit()
+    return RecordingRead.model_validate(session.get_one(Recording, other_id))
 
 
 @router.get("/{id}/sources", responses=NOT_FOUND)

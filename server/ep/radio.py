@@ -194,7 +194,7 @@ def delete_unused_recordings(session: Session, recording_ids: Iterable[uuid.UUID
         )
     ).all()
     for recording in unused:
-        _delete_recording(session, recording)
+        delete_recording_row(session, recording)
     return len(unused)
 
 
@@ -373,7 +373,10 @@ def _delete_file_source(
     return audio
 
 
-def _delete_recording(session: Session, recording: Recording) -> None:
+def delete_recording_row(session: Session, recording: Recording) -> None:
+    """Delete a recording nothing refers to any more, with its external IDs, note and
+    tags (links to it unresolved), its credit if unused and the artists left uncredited
+    (unless annotated). Flushes."""
     credit = recording.artist_credit
     artist_ids = [name.artist_id for name in credit.names]
     delete_external_ids(session, EntityType.recording, recording.id)

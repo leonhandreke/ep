@@ -3,7 +3,7 @@ import uuid
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
-from ep.models import ArtistCredit
+from ep.models import ArtistCredit, RadioEpisodeTrack
 from tests.helpers import (
     credit,
     make_artist,
@@ -11,6 +11,7 @@ from tests.helpers import (
     make_release_group,
     make_track,
     post,
+    radio_episode,
 )
 
 
@@ -217,3 +218,69 @@ def test_track_order_and_new_tracks(client: TestClient) -> None:
     assert client.put(url, json={"tracks": body["tracks"][:1]}).status_code == 422
     same = [{**place, "disc": 1, "position": 1} for place in body["tracks"]]
     assert client.put(url, json={"tracks": same}).status_code == 422
+
+
+def test_merge_recordings(client: TestClient, session: Session) -> None:
+    """Merging moves everything that refers to a recording to the other one (radio
+    entry and slice, file, track, playlist item, ISRC, tag, note, links) and deletes it;
+    the other keeps its title and gains the MBID. Two MBIDs, or itself: 409."""
+    nina = make_artist(client)
+    album = make_release_group(client, nina, "Pastel Blues")
+    merged = make_recording(client, nina, "Sinnerman (radio)")
+    into = make_recording(client, nina, "Sinnerman", length_ms=622_000)
+    mbid = str(uuid.uuid4())
+    client.patch(f"/recordings/{merged['id']}", json={"mbid": mbid})
+    make_track(client, album, merged, 1)
+    [entry] = radio_episode(
+        session, "ep://audio/night.opus", [("Nina", "Sinnerman", uuid.UUID(merged["id"]), 0, 1000)]
+    )
+    file = post(
+        client,
+        "/sources",
+        {
+            "kind": "youtube",
+            "uri": "https://www.youtube.com/watch?v=s",
+            "recording_id": merged["id"],
+        },
+    )
+    isrc = {"scheme": "isrc", "value": "USRC16500001"}
+    post(client, f"/recordings/{merged['id']}/external-ids", isrc)
+    post(client, f"/recordings/{into['id']}/external-ids", isrc)
+    client.post(f"/entity-tags/recording/{merged['id']}", json={"name": "Night"})
+    night = post(client, "/playlists", {"name": "Night"})
+    post(client, f"/playlists/{night['id']}/items", {"recording_id": merged["id"]})
+    link = f"[[recording:{merged['id']}|the radio one]]"
+    client.put(f"/notes/artist/{nina['id']}", json={"body": f"Hear {link}"})
+    client.put(f"/notes/recording/{merged['id']}", json={"body": "Played at night."})
+    client.put(f"/notes/recording/{into['id']}", json={"body": "The album take."})
+
+    response = client.post(f"/recordings/{merged['id']}/merge-into/{into['id']}")
+    assert response.status_code == 200, response.text
+    assert response.json()["title"] == "Sinnerman" and response.json()["mbid"] == mbid
+    assert client.get(f"/recordings/{merged['id']}").status_code == 404
+    session.expire_all()
+    assert str(session.get_one(RadioEpisodeTrack, entry.id).recording_id) == into["id"]
+    sources = client.get(f"/recordings/{into['id']}/sources").json()
+    assert {file["id"], str(entry.source_id)} <= {s["source"]["id"] for s in sources}
+    assert [
+        t["release_group"]["id"] for t in client.get(f"/recordings/{into['id']}").json()["tracks"]
+    ] == [album["id"]]
+    assert [e["value"] for e in client.get(f"/recordings/{into['id']}/external-ids").json()] == [
+        isrc["value"]
+    ]
+    assert [t["name"] for t in client.get(f"/entity-tags/recording/{into['id']}").json()] == [
+        "Night"
+    ]
+    items = client.get(f"/playlists/{night['id']}").json()["items"]
+    assert [item["recording"]["id"] for item in items] == [into["id"]]
+    note = client.get(f"/notes/recording/{into['id']}").json()
+    assert note["body"] == "The album take.\n\nPlayed at night."
+    [backlink] = client.get(f"/backlinks/recording/{into['id']}").json()
+    assert backlink["source"]["id"] == nina["id"]
+    [artist_link] = client.get(f"/notes/artist/{nina['id']}").json()["links"]
+    assert artist_link["target"]["id"] == into["id"]
+
+    other = make_recording(client, nina, "Sinnerman (live)", mbid=str(uuid.uuid4()))
+    assert client.post(f"/recordings/{other['id']}/merge-into/{into['id']}").status_code == 409
+    assert client.post(f"/recordings/{into['id']}/merge-into/{into['id']}").status_code == 409
+    assert client.post(f"/recordings/{uuid.uuid4()}/merge-into/{into['id']}").status_code == 404

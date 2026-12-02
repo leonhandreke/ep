@@ -110,6 +110,10 @@ class MatchCandidateReason(StrEnum):
     # job adds); this track of it may be the same song, but not surely (only its title
     # fits, a medley's first part of another length, or several tracks fit).
     same_song = "same_song"
+    # The library has the recording MusicBrainz found as another recording than the
+    # entry's: they are not merged without asking, as both have files (or the entry's
+    # has another MBID). Accepting re-points the entry to the library recording.
+    duplicate = "duplicate"
 
 
 class RadioShow(Base, table=True):

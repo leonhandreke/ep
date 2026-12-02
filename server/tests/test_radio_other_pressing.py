@@ -28,10 +28,13 @@ from ep.models import (
 )
 from ep.settings import Settings
 from tests.fakes import FakeYtDlp, nts_transport
+from tests.helpers import post
 from tests.imports import _episode_data, _serve, episode_tracks, get_job, run_queued, start
 from tests.mock_musicbrainz import (
     AH_JP,
     AH_US,
+    AREA_GREEN_LIGHT,
+    FRAGMENTS_OF_THE_MORNING,
     HOSIANNA_MANTRA,
     HOSIANNA_MANTRA_GROUP,
     HOSIANNA_MANTRA_JP,
@@ -138,13 +141,18 @@ def test_same_title_and_length_on_the_job_album() -> None:
 
 
 def _serve_entries(
-    responses: dict[str, httpx2.Response], entries: dict[int, tuple[str, str, str | None]]
+    responses: dict[str, httpx2.Response],
+    entries: dict[int, tuple[str, str, str | None]],
+    **fields: Any,
 ) -> None:
-    """The NTS fixture episode with these entries (position -> artist, title, MBID)."""
+    """The NTS fixture episode with these entries (position -> artist, title, MBID),
+    and these fields for each."""
     data = _episode_data()
     results = data["embeds"]["tracklist"]["results"]
     for position, (artist, title, mbid) in entries.items():
-        results[position - 1].update(artist=artist, title=title, musicbrainz_track_id=mbid)
+        results[position - 1].update(
+            artist=artist, title=title, musicbrainz_track_id=mbid, **fields
+        )
         results[position - 1].pop("isrc_id", None)
     _serve(responses, data)
 
@@ -269,3 +277,101 @@ def test_rerun_adds_the_album_with_the_same_song(
     assert entry.recording is not None and entry.recording.mbid == uuid.UUID(AH_JP)
     assert [(t.release_group_id, t.position) for t in entry.recording.tracks] == [(album.id, 1)]
     assert session.get(Recording, loose.id) is None
+
+
+def _loose_then_album(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    responses: dict[str, httpx2.Response],
+    files: bool,
+) -> tuple[Recording, Recording, RadioEpisodeTrack]:
+    """Area's "Green Light" imported as a loose recording without an MBID (MusicBrainz
+    knew no releases: two recordings fit), in a playlist and linked from a note; then
+    "Fragments of the Morning" added from MusicBrainz (its "Green Light" without audio);
+    then the episode imported again, which finds that recording. ``files``: both
+    recordings have a link source. Returns the loose recording, the album's, and the
+    entry."""
+    _serve_entries(responses, {2: ("Area", "Green Light", None)}, duration=239)
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
+    }
+    start(client)
+    run_queued(session, job_queue, settings, _NoReleases(), importers)
+    loose = episode_tracks(session)[2].recording
+    assert loose is not None and loose.mbid is None
+    musicbrainz = MockMusicBrainz()
+    import_release(session, musicbrainz.get_release(uuid.UUID(FRAGMENTS_OF_THE_MORNING)))
+    album = session.exec(
+        select(Recording).where(Recording.mbid == uuid.UUID(AREA_GREEN_LIGHT))
+    ).one()
+    session.commit()
+    night = post(client, "/playlists", {"name": "Night"})
+    post(client, f"/playlists/{night['id']}/items", {"recording_id": str(loose.id)})
+    area = album.artist_credit.names[0].artist_id
+    client.put(f"/notes/artist/{area}", json={"body": f"[[recording:{loose.id}|that one]]"})
+    if files:
+        for n, recording in enumerate((loose, album)):
+            uri = f"https://www.youtube.com/watch?v={n}"
+            post(
+                client,
+                "/sources",
+                {"kind": "youtube", "uri": uri, "recording_id": str(recording.id)},
+            )
+
+    start(client)
+    run_queued(session, job_queue, settings, musicbrainz, importers)
+    session.expire_all()
+    return loose, album, episode_tracks(session)[2]
+
+
+def test_loose_duplicate_is_merged(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """The lookup finds an MBID the library has as another recording, on an album
+    without audio: the entry's loose recording (no MBID) is merged into it: the entry,
+    its slice, the playlist item and the link follow, and it is gone."""
+    loose, album, entry = _loose_then_album(
+        client, session, job_queue, settings, ytdlp, responses, files=False
+    )
+    assert entry.recording_id == album.id
+    assert entry.source is not None and entry.source.recording_id == album.id
+    assert session.get(Recording, loose.id) is None
+    [night] = client.get("/playlists").json()
+    items = client.get(f"/playlists/{night['id']}").json()["items"]
+    assert [item["recording"]["id"] for item in items] == [str(album.id)]
+    [backlink] = client.get(f"/backlinks/recording/{album.id}").json()
+    assert backlink["source"]["id"] == str(album.artist_credit.names[0].artist_id)
+    assert entry.musicbrainz_lookup is MusicBrainzLookup.album
+    assert not entry.candidates
+
+
+def test_duplicates_with_files_go_to_review(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """Both recordings have audio of their own: not merged; the library's is a
+    candidate to review."""
+    loose, album, entry = _loose_then_album(
+        client, session, job_queue, settings, ytdlp, responses, files=True
+    )
+    assert entry.recording_id == loose.id
+    assert session.get(Recording, loose.id) is not None
+    assert entry.musicbrainz_lookup is MusicBrainzLookup.no_album
+    assert "to review" in entry.musicbrainz_lookup_detail
+    candidate = entry.candidates[0]
+    assert (candidate.reason, candidate.recording_id) == (MatchCandidateReason.duplicate, album.id)
+    assert candidate.recording_mbid is None and candidate.track_id is not None

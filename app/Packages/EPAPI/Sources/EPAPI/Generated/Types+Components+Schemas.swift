@@ -2153,6 +2153,8 @@ extension Components {
             public var endMs: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/lookup`.
             public var lookup: Components.Schemas.IncomingRadioLookup?
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/merge_recording_id`.
+            public var mergeRecordingId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/offset_is_estimate`.
             public var offsetIsEstimate: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/position`.
@@ -2175,6 +2177,7 @@ extension Components {
             ///   - candidates:
             ///   - endMs:
             ///   - lookup:
+            ///   - mergeRecordingId:
             ///   - offsetIsEstimate:
             ///   - position:
             ///   - rejectedMbids:
@@ -2188,6 +2191,7 @@ extension Components {
                 candidates: [Components.Schemas.IncomingMatchCandidate],
                 endMs: Swift.Int? = nil,
                 lookup: Components.Schemas.IncomingRadioLookup? = nil,
+                mergeRecordingId: Swift.String? = nil,
                 offsetIsEstimate: Swift.Bool,
                 position: Swift.Int,
                 rejectedMbids: [Swift.String],
@@ -2201,6 +2205,7 @@ extension Components {
                 self.candidates = candidates
                 self.endMs = endMs
                 self.lookup = lookup
+                self.mergeRecordingId = mergeRecordingId
                 self.offsetIsEstimate = offsetIsEstimate
                 self.position = position
                 self.rejectedMbids = rejectedMbids
@@ -2215,6 +2220,7 @@ extension Components {
                 case candidates
                 case endMs = "end_ms"
                 case lookup
+                case mergeRecordingId = "merge_recording_id"
                 case offsetIsEstimate = "offset_is_estimate"
                 case position
                 case rejectedMbids = "rejected_mbids"
@@ -2811,6 +2817,7 @@ extension Components {
             case fingerprint = "fingerprint"
             case searched = "searched"
             case sameSong = "same_song"
+            case duplicate = "duplicate"
         }
         /// The outcome of the last MusicBrainz lookup of a radio entry's recording and album
         /// (``ep.importers.radio_albums``).

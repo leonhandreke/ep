@@ -4,7 +4,7 @@
 /// The document this client was generated from.
 public enum OpenAPIDocument {
     /// SHA-256 of server/openapi.json at generation; EPTests compares it with the file.
-    public static let sha256 = "86e2c81dc69e8ee0f6bee25640311f968f15034cc0bae7bc0c9f9b36a7f37892"
+    public static let sha256 = "76f32287a25c70b086b7406aa36a703cade1a6fdceff688ee335f9ccc168a98b"
     /// SHA-256 of the generator's inputs at generation (normalizer source, configuration,
     /// Package.resolved, concatenated in that order); EPTests compares it with the files.
     public static let generatorSHA256 = "3832aacec3a64487d3b373429ac5c492ff203766a5edfb0fb3e72c12998d3bd2"

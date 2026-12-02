@@ -442,6 +442,10 @@ class IncomingRadioEpisodeTrack(Model):
     reviewed: IncomingRadioLookup | None = None
     # MusicBrainz recordings a person said the entry is not: never taken or offered.
     rejected_mbids: list[uuid.UUID] = Field(default_factory=list)
+    # The library recording an earlier import made of the entry (without an MBID) that
+    # is the library recording the lookup found (the track's target): applying merges it
+    # into that one (``ep.recordings``); null if none.
+    merge_recording_id: uuid.UUID | None = None
 
 
 class IncomingRadioLookup(Model):

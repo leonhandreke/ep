@@ -1930,6 +1930,80 @@
         }
       }
     },
+    "/recordings/{id}/merge-into/{other_id}": {
+      "post": {
+        "tags": [
+          "recordings"
+        ],
+        "summary": "Merge Recording",
+        "description": "Merge recording ``id`` into ``other_id``, the same recording: everything that\nrefers to it (radio entries, sources, tracks, playlist items, external IDs, tags, its\nnote, links) moves to the other, which keeps its title and credit, and it is\ndeleted (``ep.recordings``). 409 if they are the same recording or MusicBrainz\nrecordings with different MBIDs. Returns the recording merged into.",
+        "operationId": "merge_recording",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "other_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Other Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/recordings/{id}/sources": {
       "get": {
         "tags": [
@@ -9089,6 +9163,18 @@
             },
             "type": "array",
             "title": "Rejected Mbids"
+          },
+          "merge_recording_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merge Recording Id"
           }
         },
         "type": "object",
@@ -9104,7 +9190,8 @@
           "lookup",
           "candidates",
           "reviewed",
-          "rejected_mbids"
+          "rejected_mbids",
+          "merge_recording_id"
         ],
         "title": "IncomingRadioEpisodeTrack",
         "description": "A radio episode track (a tracklist row): the station's text, and the loose\ntrack (``track_key``) that maps it to a recording and, with a time range, to a\nslice of the episode file."
@@ -10013,7 +10100,8 @@
           "unsure",
           "fingerprint",
           "searched",
-          "same_song"
+          "same_song",
+          "duplicate"
         ],
         "title": "MatchCandidateReason",
         "description": "Why a candidate was not taken without asking (``ep.importers.radio_albums``)."

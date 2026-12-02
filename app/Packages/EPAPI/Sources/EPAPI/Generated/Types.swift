@@ -546,6 +546,17 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /recordings/{id}/external-ids/{external_id}`.
     /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)`.
     func removeRecordingExternalId(_ input: Operations.RemoveRecordingExternalId.Input) async throws -> Operations.RemoveRecordingExternalId.Output
+    /// Merge Recording
+    ///
+    /// Merge recording ``id`` into ``other_id``, the same recording: everything that
+    /// refers to it (radio entries, sources, tracks, playlist items, external IDs, tags, its
+    /// note, links) moves to the other, which keeps its title and credit, and it is
+    /// deleted (``ep.recordings``). 409 if they are the same recording or MusicBrainz
+    /// recordings with different MBIDs. Returns the recording merged into.
+    ///
+    /// - Remark: HTTP `POST /recordings/{id}/merge-into/{other_id}`.
+    /// - Remark: Generated from `#/paths//recordings/{id}/merge-into/{other_id}/post(merge_recording)`.
+    func mergeRecording(_ input: Operations.MergeRecording.Input) async throws -> Operations.MergeRecording.Output
     /// Set Preferred Source
     ///
     /// Choose which source plays (one of the recording's ``playable`` sources), or the
@@ -1955,6 +1966,25 @@ extension APIProtocol {
         headers: Operations.RemoveRecordingExternalId.Input.Headers = .init()
     ) async throws -> Operations.RemoveRecordingExternalId.Output {
         try await removeRecordingExternalId(Operations.RemoveRecordingExternalId.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Merge Recording
+    ///
+    /// Merge recording ``id`` into ``other_id``, the same recording: everything that
+    /// refers to it (radio entries, sources, tracks, playlist items, external IDs, tags, its
+    /// note, links) moves to the other, which keeps its title and credit, and it is
+    /// deleted (``ep.recordings``). 409 if they are the same recording or MusicBrainz
+    /// recordings with different MBIDs. Returns the recording merged into.
+    ///
+    /// - Remark: HTTP `POST /recordings/{id}/merge-into/{other_id}`.
+    /// - Remark: Generated from `#/paths//recordings/{id}/merge-into/{other_id}/post(merge_recording)`.
+    public func mergeRecording(
+        path: Operations.MergeRecording.Input.Path,
+        headers: Operations.MergeRecording.Input.Headers = .init()
+    ) async throws -> Operations.MergeRecording.Output {
+        try await mergeRecording(Operations.MergeRecording.Input(
             path: path,
             headers: headers
         ))

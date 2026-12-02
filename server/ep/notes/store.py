@@ -8,8 +8,9 @@ MBID since, still resolves. The user's text is never rewritten.
 Never deleted as a side effect (``annotated``): a recording radio created that has a note,
 a tag or an inbound link (or is in a playlist) outlives its tracklist entries
 (``ep.radio.delete_unused_recordings``), and so does an annotated artist left uncredited.
-No code path merges two entities (attaching an incoming track to a library recording
-moves nothing), so no note is ever merged.
+Attaching an incoming track to a library recording moves nothing. Merging two
+recordings (``ep.recordings``) moves the merged one's note (appended to the other's),
+tags and links (``target_id``) to the other.
 """
 
 import uuid

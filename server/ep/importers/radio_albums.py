@@ -131,6 +131,15 @@ nor offered for it again (``lookup(exclude=)``); an entry a person accepted a ca
 for is not looked up again, one they dismissed keeps that outcome unless the lookup
 finds something new (``IncomingRadioEpisodeTrack.reviewed``).
 
+An entry imported before as a loose recording without an MBID (matched by text, or
+made of the text) whose lookup finds (or whose station gives) the MBID of another
+library recording is that recording (``_library_duplicate``): the loose one is merged
+into it when applying (``merge_recording_id``, ``ep.recordings.merge_recordings``: its
+slices, sources, playlist items, notes and links follow), unless both have files (a
+library source): then, as when the loose recording has another MBID, the library
+recording is a candidate to review (reason ``duplicate``) and the lookup's recording and
+album are not taken.
+
 ``add_albums`` leaves out entries without a recording (waiting for review) and
 recordings on a release group by then (matching found them there: a library recording
 without the MBID or ISRC the lookup found); a release that conflicts with the library
@@ -214,6 +223,7 @@ from ep.models import (
     Track,
 )
 from ep.models.catalogue import EntityType
+from ep.recordings import has_library_source
 
 # Recording search hits below this MusicBrainz score (0-100) are not considered.
 MIN_SEARCH_SCORE = 90
@@ -342,7 +352,17 @@ def _find_albums(
             f"{entry.position}. {entry.artist_text} — {entry.title_text}: MusicBrainz "
             f"{found.outcome.value.replace('_', ' ')}: {found.detail}"
         )
+        if found.outcome is MusicBrainzLookup.in_library and track.mbid is not None:
+            # The MBID's recording is on a library album: is it the entry's?
+            _library_duplicate(ctx, entry, track, track.mbid)
+            continue
         mb_recording, mb_release = found.recording, found.release
+        if (
+            mb_recording is not None
+            and found.found_as is None
+            and _library_duplicate(ctx, entry, track, mb_recording.id)
+        ):
+            continue  # to review: neither its MBID nor its album
         if found.found_as is not None and mb_recording is not None:
             # The same song on the album the library or the job has from another pressing.
             if found.outcome is MusicBrainzLookup.same_song:
@@ -402,6 +422,76 @@ def _to_library_track(
         return
     track.target = existing(recording)
     _add_library_covers(proposal, [t.release_group for t in recording.tracks])
+
+
+def _library_duplicate(
+    ctx: JobContext,
+    entry: IncomingRadioEpisodeTrack,
+    track: IncomingTrack,
+    mbid: uuid.UUID,
+) -> bool:
+    """The entry's loose recording, made by an earlier import, is not the library
+    recording with the MBID the lookup found (or the station gave): the two are the
+    same. Without
+    an MBID of its own, and unless both have files (a library source), it is merged into
+    that one (``merge_recording_id``, ``ep.recordings``, when applying: its slices,
+    sources, playlist items and links follow, and it goes); otherwise that one is a
+    candidate to review (reason ``duplicate``) and the lookup's recording is not taken:
+    returns True then."""
+    assert entry.lookup is not None
+    if not isinstance(track.target, ExistingTarget):
+        return False
+    session = ctx.session
+    current = session.get_one(Recording, track.target.id)
+    other = session.exec(select(Recording).where(Recording.mbid == mbid)).first()
+    if other is None or other.id == current.id or current.tracks:
+        return False  # (one on an album is no loose duplicate)
+    label = f"{entry.position}. {entry.artist_text} — {entry.title_text}"
+    files = has_library_source(session, current.id) and has_library_source(session, other.id)
+    if current.mbid is None and not files:
+        track.target = existing(other)
+        entry.merge_recording_id = current.id
+        ctx.log(
+            f"{label}: its recording {current.id} is the library's {other.id} "
+            f"({other.title!r}, MusicBrainz {mbid}): merged into it"
+        )
+        return False
+    why = (
+        "both have files"
+        if current.mbid is None
+        else f"the entry's recording is MusicBrainz {current.mbid}"
+    )
+    ctx.log(
+        f"{label}: MusicBrainz {mbid} is the library's recording {other.id}, not the entry's "
+        f"{current.id} ({why}): to review",
+        LogLevel.warning,
+    )
+    first = other.tracks[0] if other.tracks else None
+    group = first.release_group if first is not None else None
+    entry.candidates = [
+        IncomingMatchCandidate(
+            recording_id=other.id,
+            track_id=first.id if first is not None else None,
+            title=other.title,
+            artist_credit=other.artist_credit.name,
+            length_ms=other.length_ms,
+            release_title=group.title if group is not None else None,
+            release_type=group.type.value if group is not None else None,
+            release_date=group.date if group is not None else None,
+            reason=MatchCandidateReason.duplicate,
+            reason_detail=f"the library's recording of MusicBrainz {mbid}, not merged: {why}",
+            found_by=entry.lookup.detail,
+        ),
+        *entry.candidates,
+    ][:MAX_CANDIDATES]
+    entry.lookup = IncomingRadioLookup(
+        outcome=MusicBrainzLookup.no_album,
+        detail=f"{entry.lookup.detail}; the library has it as another recording "
+        f"({other.id}, {why}): to review",
+    )
+    if entry.reviewed is not None:
+        entry.lookup = entry.reviewed  # a person decided already
+    return True
 
 
 def _to_job_track(ctx: JobContext, track: IncomingTrack, mbid: uuid.UUID) -> None:

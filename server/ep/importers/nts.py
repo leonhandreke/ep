@@ -38,7 +38,11 @@ importer
    group's if the release has none). Without files it is radio-only (``ep.radio``).
    A recording found for sure without an album to add still gives the entry's
    recording its MBID. Importing an episode again looks up the entries still without
-   an album (how episodes imported before get theirs);
+   an album (how episodes imported before get theirs). One release per release group:
+   an entry found on another pressing of an album the library or the job has becomes
+   that album's track of the same song; an entry's loose recording that is a library
+   recording (by the MBID found) is merged into it, unless both have files
+   (``ep.recordings``; then it is for a review);
 6. ``apply`` writes the radio rows (``ep.models.radio``): the show and the episode
    (found by station + slug and by URL: importing an episode again updates it), and one
    ``radio_episode_track`` per entry with the station's text, the recording, the
@@ -49,7 +53,8 @@ importer
    earlier import (same text) keep their recording and time range (as edited since,
    e.g. with ``PATCH /radio/episode-tracks/{id}``). Slices and radio-only recordings
    that no entry plays any more (the station corrected or removed an entry) are
-   deleted (``ep.radio.delete_unused_recordings``).
+   deleted (``ep.radio.delete_unused_recordings``), after the loose recordings found
+   to be library recordings are merged into those (``merge_recording_id``).
 
 NTS genres and moods (``radio.episode.genres``/``moods``) become tags of the episode
 when the import creates it; importing it again leaves its tags alone (``ep.notes.tags``).
@@ -128,12 +133,14 @@ from ep.models import (
     RadioEpisodeTrack,
     RadioShow,
     RadioStation,
+    Recording,
     Source,
     SourceKind,
     rel,
 )
 from ep.notes.tags import add_imported_tags
 from ep.radio import delete_unused_recordings, delete_unused_slices, radio_only_ids
+from ep.recordings import has_library_source, merge_recordings
 
 # Seconds an episode download may take (two hours of audio, ~150 MB).
 EPISODE_DOWNLOAD_TIMEOUT = 6 * 3600
@@ -442,6 +449,7 @@ class NtsImporter(YtDlpImporter):
                     store_candidates(row, entry.candidates)
         for gone in rows.values():  # no longer in NTS's tracklist
             session.delete(gone)
+        self._merge(ctx, radio.entries, applied)
         delete_unused_slices(session, old_slices)
         if dropped := delete_unused_recordings(session, old_recordings):
             ctx.log(f"radio: {dropped} recording(s) no tracklist entry plays any more deleted")
@@ -452,6 +460,39 @@ class NtsImporter(YtDlpImporter):
             f"radio: {show.name!r} / {episode.name!r}, {len(radio.entries)} entries, "
             f"{matched} with a recording, {albums} album(s) added from MusicBrainz"
         )
+
+    def _merge(
+        self, ctx: JobContext, entries: list[IncomingRadioEpisodeTrack], applied: Applied
+    ) -> None:
+        """Merge the loose recordings earlier imports made of entries into the library
+        recordings the lookups found they are (``merge_recording_id``,
+        ``ep.importers.radio_albums``), unless that changed since building (it gained an
+        MBID, both have files now)."""
+        session = ctx.session
+        for entry in entries:
+            into = applied.recordings.get(entry.track_key)
+            if entry.merge_recording_id is None or into is None:
+                continue
+            merged = session.get(Recording, entry.merge_recording_id)
+            if merged is None or merged.id == into.id:
+                continue  # merged already (another entry of it)
+            if (
+                merged.mbid is not None
+                or merged.tracks
+                or (has_library_source(session, merged.id) and has_library_source(session, into.id))
+            ):
+                ctx.log(
+                    f"{entry.position}. {entry.title_text}: recording {merged.id} not merged "
+                    f"into {into.id}: it changed since the lookup",
+                    LogLevel.warning,
+                )
+                continue
+            title, merged_id = merged.title, merged.id
+            merge_recordings(session, merged, into)
+            ctx.log(
+                f"radio: recording {merged_id} ({title!r}) merged into {into.id} "
+                f"({into.title!r}): its slices, sources, playlist items and links follow"
+            )
 
     def _image(
         self,
