@@ -38,6 +38,7 @@ from tests.mock_musicbrainz import (
     HOSIANNA_MANTRA,
     HOSIANNA_MANTRA_GROUP,
     HOSIANNA_MANTRA_JP,
+    HOSIANNA_MANTRA_US,
     IM_GARTEN_DER_RUHE,
     NACHT_DER_SEELE_GROUP,
     TANTRIC_SONGS_1979,
@@ -136,6 +137,60 @@ def test_same_title_and_length_on_the_job_album() -> None:
     assert found.release is not None and found.release.id == uuid.UUID(HOSIANNA_MANTRA_JP)
     assert found.recording is not None and found.recording.id == uuid.UUID(AH_JP)
     assert "(the same title and length)" in found.detail
+
+
+KYRIE_US = "6fb5cd8f-b645-44a1-9231-526ab969750f"
+
+
+class _KyrieUS(MockMusicBrainz):
+    """MusicBrainz that also knows the US LP's "Kyrie" (5:20): its lookup and its
+    releases, the US LP only (made from the US "Ah!"'s, the US LP's track)."""
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        path, params = request.url.path, request.url.params
+        if path == f"/ws/2/recording/{KYRIE_US}":
+            request = httpx2.Request("GET", str(request.url).replace(KYRIE_US, AH_US))
+            ah = json.loads(super()._handle(request).content)
+            kyrie = ah | {"id": KYRIE_US, "title": "Kyrie", "length": 320_000}
+            return httpx2.Response(200, content=json.dumps(kyrie))
+        if path == "/ws/2/release" and params.get("recording") == KYRIE_US:
+            request = httpx2.Request("GET", str(request.url).replace(KYRIE_US, AH_US))
+        return super()._handle(request)
+
+
+def test_the_release_with_most_of_the_job_recordings() -> None:
+    """ "Hosianna - Mantra" (only on the JP CD) first, then "Ah!" and "Kyrie" of the US
+    LP: the first pass would take the JP CD for the first entry; ``prefer`` takes the US
+    LP, which has two of the three recordings, and the first entry gets its track of the
+    same song."""
+    finder = AlbumFinder(_KyrieUS(), _KyrieUS().get_release, {})
+    entries = [
+        ("Popol Vuh", "Hosianna - Mantra", HOSIANNA_MANTRA),
+        ("Popol Vuh", "Ah!", AH_US),
+        ("Popol Vuh", "Kyrie", KYRIE_US),
+    ]
+    first = [_lookup(finder, *entry) for entry in entries]
+    assert first[0].release is not None and first[0].release.id == uuid.UUID(HOSIANNA_MANTRA_JP)
+    preferred = finder.prefer(first)
+    assert preferred == {uuid.UUID(HOSIANNA_MANTRA_GROUP): uuid.UUID(HOSIANNA_MANTRA_US)}
+    found = [_lookup(finder, *entry) for entry in entries]
+    assert {f.release.id for f in found if f.release is not None} == {uuid.UUID(HOSIANNA_MANTRA_US)}
+    assert [f.outcome for f in found] == [MusicBrainzLookup.album] * 3
+    assert found[0].recording is not None and found[0].recording.id != uuid.UUID(HOSIANNA_MANTRA)
+    assert "the same song as its track A3 'Hosianna Mantra'" in found[0].detail
+    assert [f.recording.id for f in found[1:] if f.recording] == [
+        uuid.UUID(AH_US),
+        uuid.UUID(KYRIE_US),
+    ]
+
+
+def test_a_tie_keeps_the_first_pass_release() -> None:
+    """One recording on each pressing: the first pass's choice (the first entry's) stays."""
+    musicbrainz = MockMusicBrainz()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    entries = [("Popol Vuh", "Hosianna - Mantra", HOSIANNA_MANTRA), ("Popol Vuh", "Ah!", AH_US)]
+    preferred = finder.prefer([_lookup(finder, *entry) for entry in entries])
+    assert preferred == {uuid.UUID(HOSIANNA_MANTRA_GROUP): uuid.UUID(HOSIANNA_MANTRA_JP)}
 
 
 def _serve_entries(

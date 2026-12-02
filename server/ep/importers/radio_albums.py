@@ -175,6 +175,7 @@ import unicodedata
 import uuid
 from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -336,9 +337,41 @@ def _find_albums(
         fingerprints,
         library_edition,
     )
+    errors: dict[int, MusicBrainzError | ValidationError] = {}
+
+    def look_up(index: int, entry: IncomingRadioEpisodeTrack) -> Lookup:
+        """The entry's lookup; a failure is not tried again in the job."""
+        if index not in errors:
+            track = tracks[entry.track_key]
+            try:
+                return finder.lookup(
+                    entry,
+                    track,
+                    track.mbid or _library_mbid(ctx, track),
+                    exclude=set(entry.rejected_mbids),
+                )
+            except (MusicBrainzError, ValidationError) as e:
+                errors[index] = e
+        raise errors[index]
+
+    def looked_up(entry: IncomingRadioEpisodeTrack) -> bool:
+        reviewed = entry.reviewed
+        if reviewed is not None and reviewed.outcome is MusicBrainzLookup.accepted:
+            return False
+        return not _library_albums(ctx, tracks[entry.track_key])
+
+    # A first pass, for the release of each album the job adds that has the most of its
+    # entries' recordings (``AlbumFinder.prefer``); the lookups are remembered.
+    first_pass: list[Lookup] = []
+    for index, entry in enumerate(proposal.radio.entries):
+        if looked_up(entry):
+            with suppress(MusicBrainzError, ValidationError):
+                first_pass.append(look_up(index, entry))
+    finder.prefer(first_pass)
+
     albums = 0
     failed: list[tuple[IncomingRadioEpisodeTrack, Exception]] = []
-    for entry in proposal.radio.entries:
+    for index, entry in enumerate(proposal.radio.entries):
         entry.album = None
         track = tracks[entry.track_key]
         if entry.reviewed is not None and entry.reviewed.outcome is MusicBrainzLookup.accepted:
@@ -355,12 +388,7 @@ def _find_albums(
             found = Lookup(outcome=MusicBrainzLookup.in_library, detail=f"on {titles}")
         else:
             try:
-                found = finder.lookup(
-                    entry,
-                    track,
-                    track.mbid or _library_mbid(ctx, track),
-                    exclude=set(entry.rejected_mbids),
-                )
+                found = look_up(index, entry)
             except (MusicBrainzError, ValidationError) as e:
                 failed.append((entry, e))
                 found = Lookup(outcome=MusicBrainzLookup.unavailable, detail=str(e))
@@ -707,7 +735,11 @@ class AlbumFinder:
 
     One release per release group in a job: an album found for an entry counts, for
     the entries after it, as if the library had it (``library_releases``, ``chosen``),
-    so another pressing of it is not added beside it."""
+    so another pressing of it is not added beside it. Which pressing: ``find_albums``
+    looks every entry up twice, the first pass only to count, for each album the job
+    adds, which of its releases has the most of the entries' recordings (``prefer``);
+    the second, the one kept, starts from those (``restart``). Lookups are remembered
+    for the job, so the second pass asks MusicBrainz and AcoustID nothing again."""
 
     def __init__(
         self,
@@ -732,6 +764,9 @@ class AlbumFinder:
         self.searches: dict[str, list[MBRecording]] = {}
         self.artist_searches: dict[str, list[MBArtist]] = {}
         self.recordings: dict[uuid.UUID, MBRecording] = {}
+        self.isrcs: dict[str, list[MBRecording]] = {}
+        # The library's release groups as the job started (``restart``).
+        self._library_releases = dict(library_releases)
 
     def lookup(
         self,
@@ -924,6 +959,56 @@ class AlbumFinder:
             f"{tally.note()}",
         )
 
+    def prefer(self, found: Iterable[Lookup]) -> dict[uuid.UUID, uuid.UUID]:
+        """The release of each release group this job adds that has the most of the
+        job's recordings, from a first pass of lookups (``found``), whose albums were
+        chosen entry by entry: the first entry's pressing would win. Among the
+        releases of the group that ``pick_release`` could add, the one most of the
+        recordings found on the group are on; ties: the first pass's, then
+        ``pick_release``'s order. Then ``restart`` with these as the job's choices.
+        Returns them (release group -> release)."""
+        on_group: dict[uuid.UUID, dict[uuid.UUID, MBRecording]] = {}
+        first: dict[uuid.UUID, uuid.UUID] = {}
+        for lookup in found:
+            release = lookup.release
+            recording = lookup.found_as or lookup.recording
+            if release is None or recording is None or release.release_group is None:
+                continue
+            group = release.release_group.id
+            if group in self._library_releases:
+                continue
+            first.setdefault(group, release.id)
+            on_group.setdefault(group, {})[recording.id] = recording
+        preferred: dict[uuid.UUID, uuid.UUID] = {}
+        for group, recordings in on_group.items():
+            counts: dict[uuid.UUID, int] = {}
+            releases: dict[uuid.UUID, MBRelease] = {}
+            for recording in recordings.values():
+                for release in self._releases_of(recording.id):
+                    if release.release_group is None or release.release_group.id != group:
+                        continue
+                    if pick_release([release], {}, _artist_ids(recording.artist_credit)) is None:
+                        continue
+                    releases[release.id] = release
+                    counts[release.id] = counts.get(release.id, 0) + 1
+            if not counts:
+                continue
+            most = max(counts.values())
+            best = [releases[mbid] for mbid, count in counts.items() if count == most]
+            if first[group] in (release.id for release in best):
+                preferred[group] = first[group]
+            else:
+                preferred[group] = min(best, key=_release_order).id
+        self.restart(preferred)
+        return preferred
+
+    def restart(self, chosen: dict[uuid.UUID, uuid.UUID]) -> None:
+        """Forget what the job chose (keeping what was looked up), and take these
+        releases (release group -> release) as its choices."""
+        self.library_releases = self._library_releases | chosen
+        self.chosen = dict(chosen)
+        self.switched = {}
+
     def _choose(self, release: MBRelease) -> None:
         """The release is this job's for its release group, if the library has none."""
         group = release.release_group
@@ -1004,7 +1089,7 @@ class AlbumFinder:
             tally.requests += 1
             hits = [
                 hit
-                for hit in self.musicbrainz.recordings_by_isrc(isrc)
+                for hit in self._by_isrc(isrc)
                 if tally.fit(entry, hit, played_ms, "by ISRC") is not None
             ]
             yield "by ISRC", hits, _only(hits)
@@ -1158,6 +1243,11 @@ class AlbumFinder:
             chosen = pick_release(releases, library_releases, artists)
         return chosen
 
+    def _by_isrc(self, isrc: str) -> list[MBRecording]:
+        if isrc not in self.isrcs:
+            self.isrcs[isrc] = self.musicbrainz.recordings_by_isrc(isrc)
+        return self.isrcs[isrc]
+
     def _full(self, mbid: uuid.UUID) -> MBRecording:
         """The recording looked up (its credit, length and works), once a job."""
         if mbid not in self.recordings:
@@ -1216,10 +1306,19 @@ class SliceFingerprints:
         self._log = log
         # Why fingerprinting is off for the rest of the job (None: it is on).
         self.off: str | None = None
+        self._found: dict[tuple[int, int | None, bool], Fingerprinted | None] = {}
 
     def lookup(self, entry: IncomingRadioEpisodeTrack) -> Fingerprinted | None:
-        """The AcoustID lookup of the entry's slice; None if it has no time range (or
-        fingerprinting was off before)."""
+        """The AcoustID lookup of the entry's slice (once a job); None if it has no
+        time range (or fingerprinting was off before)."""
+        if self.off is not None or entry.start_ms is None:
+            return None
+        key = (entry.start_ms, entry.end_ms, entry.offset_is_estimate)
+        if key not in self._found:
+            self._found[key] = self._lookup(entry)
+        return self._found[key]
+
+    def _lookup(self, entry: IncomingRadioEpisodeTrack) -> Fingerprinted | None:
         if self.off is not None or entry.start_ms is None:
             return None
         how = "by fingerprint"
@@ -1321,25 +1420,27 @@ def pick_release(
         chosen = library_releases.get(release.release_group.id)
         return chosen is None or chosen == release.id
 
-    def order(release: MBRelease) -> tuple:
-        group = release.release_group
-        assert group is not None and group.primary_type is not None
-        group_date = group.first_release_date or release.date
-        return (
-            _PRIMARY_TYPES.index(group.primary_type),
-            group_date is None,
-            group_date or "",
-            str(group.id),
-            release.date is None,
-            release.date or "",
-            str(release.id),
-        )
-
     for kind in (_studio, lambda release: _own_compilation(release, artists)):
         candidates = [release for release in releases if kind(release) and usable(release)]
         if candidates:
-            return min(candidates, key=order)
+            return min(candidates, key=_release_order)
     return None
+
+
+def _release_order(release: MBRelease) -> tuple:
+    """``pick_release``'s order: by type, the release group's date, the release's."""
+    group = release.release_group
+    assert group is not None and group.primary_type is not None
+    group_date = group.first_release_date or release.date
+    return (
+        _PRIMARY_TYPES.index(group.primary_type),
+        group_date is None,
+        group_date or "",
+        str(group.id),
+        release.date is None,
+        release.date or "",
+        str(release.id),
+    )
 
 
 def _studio(release: MBRelease) -> bool:

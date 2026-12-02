@@ -8,9 +8,9 @@ and job (2994062), step 2 the same song on the library's or the job's pressing
 tracks (6ff516d). Changed by the user's decision (dd269ba): the uncertain cases do not go
 to the review queue but give up, the outcome and detail saying why (several or unsure
 same-song tracks; duplicates that both have files, never merged automatically; an
-edition the album cannot follow). Left open: the job picks the release of the first
-entry found on a release group (and switches only to a superset edition), not the one
-with the most of the job's recordings; the Aguirre case has no fixtures; the app has
+edition the album cannot follow). The job's release of a release group is the one
+with the most of its entries' recordings (a first pass of lookups,
+`AlbumFinder.prefer`; ties: the first entry's). Left open: the Aguirre case has no fixtures; the app has
 no UI for the merge endpoint; notes re-saved after a merge keep links by the merged
 recording's old ID only where reads fall back on the saved target.
 Written 2026-12-02 for a future agent. Read `server/README.md`
