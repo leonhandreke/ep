@@ -28,8 +28,12 @@ importer
    ``needs_review`` until the issue is answered; running it again with the answer adds
    the recording and reuses everything else;
 5. looks up the MusicBrainz album of each entry not on a library album yet
-   (``ep.importers.radio_albums``: by MBID, ISRC, else a confident search; quietly,
-   never an issue): applying adds it as a release group with all its tracks, the
+   (``ep.importers.radio_albums``: by MBID, a fingerprint of its slice on AcoustID
+   when ``EP_ACOUSTID_API_KEY`` is set, ISRC, else a confident search; quietly, never
+   an issue). Fingerprints need the episode file while building: it is downloaded
+   then (``ep.importers.framework.download_early``), before matching, unless it is in
+   the library already (a re-import) or no entry is fingerprinted. Applying adds it
+   as a release group with all its tracks, the
    entry's recording as its track, and its Cover Art Archive cover (the release
    group's if the release has none). Without files it is radio-only (``ep.radio``).
    A recording found for sure without an album to add still gives the entry's
@@ -73,6 +77,7 @@ from ep.importers.framework import (
     Applied,
     ImportFailed,
     JobContext,
+    download_early,
     existing,
     fetch_incoming_image,
     safe_name,
@@ -219,7 +224,9 @@ class NtsImporter(YtDlpImporter):
             medium_key=medium.key,
         )
         self._tracklist(ctx, proposal, ref, episode, medium.key)
-        find_albums(ctx, self, proposal)
+        # The episode file, for fingerprints of the entries' slices: downloaded now if
+        # it is not in the library yet (only when an entry is fingerprinted).
+        find_albums(ctx, self, proposal, lambda: download_early(ctx, self, medium))
         for image in (proposal.radio.show.image, proposal.radio.episode.image):
             if image is not None:
                 fetch_incoming_image(ctx, self, image)

@@ -2939,6 +2939,7 @@ extension Components {
             case noHits = "no_hits"
             case rejected = "rejected"
             case noAlbum = "no_album"
+            case fingerprintMismatch = "fingerprint_mismatch"
             case album = "album"
         }
         /// - Remark: Generated from `#/components/schemas/MusicBrainzSearchType`.

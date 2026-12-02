@@ -55,6 +55,10 @@ class MusicBrainzLookup(StrEnum):
     rejected = "rejected"
     # Its recording is found (or several fit), but on no release to add.
     no_album = "no_album"
+    # Nothing taken, but its audio's fingerprint (AcoustID) matches recordings whose
+    # title or artist do not fit the station's text: the detail names them (candidates
+    # for a review; ``ep.importers.radio_albums``).
+    fingerprint_mismatch = "fingerprint_mismatch"
     # Its recording and an album to add are found.
     album = "album"
 

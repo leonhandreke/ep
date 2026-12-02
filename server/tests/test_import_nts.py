@@ -2,13 +2,16 @@
 
 import json
 import uuid
+from pathlib import Path
 from typing import Any
 
 import httpx2
+import pytest
 from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
 from sqlmodel import Session, select
 
+from ep import fingerprint
 from ep.importers.framework import Importer
 from ep.importers.musicbrainz import import_release
 from ep.importers.nts import NtsImporter
@@ -52,7 +55,9 @@ from tests.imports import (
     run_queued,
     start,
 )
+from tests.mock_acoustid import MockAcoustId, fake_fpcalc
 from tests.mock_musicbrainz import (
+    AREA_GREEN_LIGHT,
     FLOATING_POINTS,
     MISSA_HUMANA,
     MOVEMENT_1,
@@ -726,3 +731,134 @@ def test_album_cover_not_fetched_is_a_warning(
     assert promises.cover_uri is None
     warnings = [e["message"] for e in get_job(client, job["id"])["log"] if e["level"] == "warning"]
     assert "cover of 'Promises' not used: it could not be fetched" in warnings
+
+
+# Fingerprints (AcoustID, ``ep.importers.radio_albums``): the fake fingerprint of a
+# window names it (``tests.mock_acoustid``). Entry 12 (42:49-45:35) as Area's "Green
+# Lights", which no search finds, is fingerprinted at 43:19-44:19; entry 13 (egoseed,
+# 45:41-48:39) at 46:11-47:11.
+GREEN_LIGHTS_POSITION, EGOSEED_POSITION = 12, 13
+
+
+def _fingerprinting(
+    responses: dict[str, httpx2.Response],
+    ytdlp: FakeYtDlp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[dict[ImportKind, Importer], MockAcoustId, list[list[str]]]:
+    """The NTS importer with AcoustID's mock in front of NTS's, entry 12 as Area's
+    "Green Lights", and the ``ffmpeg`` commands of the fingerprints made."""
+    data = _episode_data()
+    entry = data["embeds"]["tracklist"]["results"][GREEN_LIGHTS_POSITION - 1]
+    entry.update(artist="Area", title="Green Lights")
+    entry.pop("isrc_id", None)
+    _serve(responses, data)
+    mock = MockAcoustId(
+        {
+            "FP@2599.000+60.000": "lookup_area_green_light",
+            "FP@2771.000+60.000": ("lookup_area_green_light"),
+        },
+        fallback=nts_transport(responses=responses),
+    )
+    cuts: list[list[str]] = []
+
+    def fpcalc(cut: list[str], calc: list[str]) -> str:
+        cuts.append(cut)
+        return fake_fpcalc(cut, calc)
+
+    monkeypatch.setattr(fingerprint, "run_pipeline", fpcalc)
+    return {ImportKind.nts: NtsImporter(ytdlp, mock.transport)}, mock, cuts
+
+
+def _windows_inside_slices(cuts: list[list[str]], session: Session, path: Path) -> None:
+    """Every fingerprint is of the episode file, in the slice of an entry."""
+    slices = [
+        (row.source.start_ms, row.source.end_ms)
+        for row in episode_tracks(session).values()
+        if row.source is not None
+        and row.source.start_ms is not None
+        and row.source.end_ms is not None
+    ]
+    for cut in cuts:
+        assert cut[cut.index("-i") + 1] == str(path)
+        start = float(cut[cut.index("-ss") + 1]) * 1000
+        end = start + float(cut[cut.index("-t") + 1]) * 1000
+        assert any(s <= start and end <= e for s, e in slices), cut
+
+
+def test_fingerprints_on_retry(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without a key nothing is fingerprinted. With one, importing the episode again
+    (how episodes imported before get them) fingerprints the entries without an album
+    in the library's file, not downloaded again: "Green Lights" gets Area's album,
+    egoseed's entry is not taken for Area's recording (another artist) and says so."""
+    importers, mock, cuts = _fingerprinting(responses, ytdlp, monkeypatch)
+    job = start(client)
+    run_queued(session, job_queue, settings, importers=importers)
+    assert cuts == [] and mock.lookups == []
+    green_lights = episode_tracks(session)[GREEN_LIGHTS_POSITION]
+    assert green_lights.musicbrainz_lookup is MusicBrainzLookup.no_hits
+
+    settings.acoustid_api_key = "test-key"
+    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    run_queued(session, job_queue, settings, importers=importers)
+    job = get_job(client, job["id"])
+    assert job["state"] == "needs_review", job["log"]  # Limbo, as before
+    assert ytdlp.downloads == [NTS_SOUNDCLOUD]
+    session.expire_all()
+    episode = session.exec(select(RadioEpisode)).one()
+    file = session.get_one(Source, episode.source_id)
+    _windows_inside_slices(cuts, session, local_path(file.uri or "", settings))
+    assert {lookup["client"] for lookup in mock.lookups} == {"test-key"}
+
+    tracks = episode_tracks(session)
+    green_lights = tracks[GREEN_LIGHTS_POSITION]
+    assert green_lights.musicbrainz_lookup is MusicBrainzLookup.album
+    assert green_lights.musicbrainz_lookup_detail.startswith(
+        "by fingerprint at 43:19-44:19, score 0.87: Green Light — Area"
+    )
+    recording = session.get_one(Recording, green_lights.recording_id)
+    assert recording.mbid == uuid.UUID(AREA_GREEN_LIGHT)
+    [track] = session.exec(select(Track).where(Track.recording_id == recording.id)).all()
+    assert track.release_group.title == "Fragments of the Morning"
+
+    egoseed = tracks[EGOSEED_POSITION]
+    assert egoseed.musicbrainz_lookup is MusicBrainzLookup.fingerprint_mismatch
+    assert f"Green Light — Area ({AREA_GREEN_LIGHT})" in egoseed.musicbrainz_lookup_detail
+    assert session.get_one(Recording, egoseed.recording_id).mbid is None
+    # The others not found: no match.
+    assert "no match on AcoustID" in tracks[2].musicbrainz_lookup_detail
+
+
+def test_fingerprints_download_the_episode_first(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A first import fingerprints the episode as it is downloaded, while building: one
+    download, the file then moved into the library as without fingerprints."""
+    importers, _, cuts = _fingerprinting(responses, ytdlp, monkeypatch)
+    settings.acoustid_api_key = "test-key"
+    job = start(client)
+    run_queued(session, job_queue, settings, importers=importers)
+    job = get_job(client, job["id"])
+    assert job["state"] == "needs_review", job["log"]
+    assert ytdlp.downloads == [NTS_SOUNDCLOUD]
+    assert cuts and all(f"/.downloads/{job['id']}/" in cut[cut.index("-i") + 1] for cut in cuts)
+    episode = session.exec(select(RadioEpisode)).one()
+    file = session.get_one(Source, episode.source_id)
+    assert local_path(file.uri or "", settings).is_file()
+    green_lights = episode_tracks(session)[GREEN_LIGHTS_POSITION]
+    assert green_lights.musicbrainz_lookup is MusicBrainzLookup.album

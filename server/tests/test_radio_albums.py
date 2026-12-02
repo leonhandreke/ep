@@ -3,17 +3,23 @@
 were not found before (``tests.mock_musicbrainz``: "Radio tracklist entries")."""
 
 import uuid
+from pathlib import Path
 
 import pytest
 
+from ep import fingerprint
 from ep.importers.proposal import IncomingRadioEpisodeTrack, IncomingTrack
-from ep.importers.radio_albums import AlbumFinder, _fits
-from ep.metadata.musicbrainz import MBRecording, MBRelease
+from ep.importers.radio_albums import AlbumFinder, Lookup, SliceFingerprints, _fits
+from ep.metadata import acoustid
+from ep.metadata.acoustid import AcoustId
+from ep.metadata.musicbrainz import MBRecording, MBRelease, RateLimiter
 from ep.models import MusicBrainzLookup
+from tests.mock_acoustid import MockAcoustId, fake_fpcalc, fixture
 from tests.mock_musicbrainz import (
     ALL_I_WANT,
     AM_I_THE_DRAMA,
     AREA_GREEN_LIGHT,
+    AREA_GREEN_LIGHT_COMPILATION,
     BENEDICTUS,
     BLUE,
     FRAGMENTS_OF_THE_MORNING,
@@ -246,3 +252,104 @@ def test_lookup_outcome(
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
     found = finder.lookup(*_entry(artist, title, played_s))
     assert (found.outcome, found.detail) == (outcome, detail)
+
+
+# Fingerprints (AcoustID): ``tests.mock_acoustid``, fingerprints faked by window.
+
+# The fingerprint of the default window of a slice from 0 to 239 s (30-90 s).
+GREEN_LIGHT_PRINT = "FP@30.000+60.000"
+
+
+def _fingerprinted(
+    artist: str,
+    title: str,
+    mock: MockAcoustId,
+    monkeypatch: pytest.MonkeyPatch,
+    musicbrainz: MockMusicBrainz | None = None,
+) -> tuple[Lookup, SliceFingerprints, list[str]]:
+    """The lookup of an entry played from 0 to 239 s whose slice is fingerprinted, the
+    fingerprints and the job log."""
+    monkeypatch.setattr(fingerprint, "run_pipeline", fake_fpcalc)
+    musicbrainz = musicbrainz or MockMusicBrainz()
+    log: list[str] = []
+    client = AcoustId("key", transport=mock.transport, limiter=RateLimiter(0))
+    prints = SliceFingerprints(client, lambda: Path("/episode.opus"), lambda m, _: log.append(m))
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {}, prints)
+    entry, track = _entry(artist, title, 239)
+    entry.start_ms, entry.end_ms = 0, 239_000
+    return finder.lookup(entry, track), prints, log
+
+
+def test_fingerprint_that_fits_the_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A fingerprint's recordings that fit the station's text, at the lower bar (a
+    misspelt title), studio album first (the compilation recording scores higher on
+    AcoustID): the album, without a search."""
+    mock = MockAcoustId({GREEN_LIGHT_PRINT: "lookup_area_green_light"})
+    musicbrainz = MockMusicBrainz()
+    found, _, _ = _fingerprinted("Area", "Green Lights", mock, monkeypatch, musicbrainz)
+    assert found.outcome is MusicBrainzLookup.album
+    assert found.recording is not None and found.release is not None
+    assert (found.recording.id, found.release.id) == (
+        uuid.UUID(AREA_GREEN_LIGHT),
+        uuid.UUID(FRAGMENTS_OF_THE_MORNING),
+    )
+    assert found.detail.startswith("by fingerprint at 0:30-1:30, score 0.87: Green Light — Area")
+    assert [lookup["duration"] for lookup in mock.lookups] == ["239"]
+    # The releases of the recording and the release: no recording search.
+    assert [request.url.path for request in musicbrainz.requests] == [
+        "/ws/2/release",
+        f"/ws/2/release/{FRAGMENTS_OF_THE_MORNING}",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("artist", "title", "why"),
+    [
+        ("Fine", "Goodbye Brain", "artist"),  # another artist
+        ("Area", "Luce Verde", "title"),  # a translated title: not taken either
+    ],
+)
+def test_fingerprint_that_contradicts_the_text(
+    artist: str, title: str, why: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A strong fingerprint match whose title or artist does not fit the station's text
+    is not taken: the text searches go on, and without anything found the outcome names
+    the recordings (for a review)."""
+    mock = MockAcoustId({GREEN_LIGHT_PRINT: "lookup_area_green_light"})
+    found, _, _ = _fingerprinted(artist, title, mock, monkeypatch)
+    assert (found.outcome, found.recording, found.release) == (
+        MusicBrainzLookup.fingerprint_mismatch,
+        None,
+        None,
+    )
+    assert found.detail.startswith(
+        f"by fingerprint at 0:30-1:30: Green Light — Area ({AREA_GREEN_LIGHT_COMPILATION}) "
+        f"(score 0.93, {why}); Green Light — Area ({AREA_GREEN_LIGHT}) (score 0.87, {why}), "
+        "which do not fit the station's text; then "
+    )
+
+
+def test_no_fingerprint_match(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No match: the text searches as before, the detail says so."""
+    found, _, _ = _fingerprinted("Area", "Green Light", MockAcoustId(), monkeypatch)
+    assert found.outcome is MusicBrainzLookup.album
+    assert found.detail.startswith("search by title and artist: Green Light — Area")
+    assert found.detail.endswith("(by fingerprint at 0:30-1:30: no match on AcoustID)")
+
+
+@pytest.mark.parametrize("status", [503, 400])
+def test_fingerprints_off(status: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AcoustID down (after the client's retries) or refusing the key: fingerprints are
+    off for the rest of the job (logged once), the text searches go on."""
+    monkeypatch.setattr(acoustid, "sleep", lambda seconds: None)
+    mock = MockAcoustId({GREEN_LIGHT_PRINT: "lookup_area_green_light"})
+    mock.status = status
+    mock.body = fixture("error_invalid_key") if status == 400 else None
+    found, prints, log = _fingerprinted("Area", "Green Light", mock, monkeypatch)
+    assert found.outcome is MusicBrainzLookup.album
+    assert found.detail.startswith("search by title and artist")
+    assert prints.off is not None and len(log) == 1 and "fingerprints off" in log[0]
+    asked = len(mock.lookups)
+    entry, _ = _entry("Area", "Green Light", 239)
+    entry.start_ms, entry.end_ms = 0, 239_000
+    assert prints.lookup(entry) is None and len(mock.lookups) == asked

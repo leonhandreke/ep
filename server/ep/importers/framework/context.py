@@ -87,6 +87,9 @@ class JobContext:
         # What this run left out because a service could not be asked for now
         # (``MusicBrainzUnavailable``): the worker runs the job again later.
         self.left_out: list[str] = []
+        # Media whose download, made early while building (``download_early``), failed
+        # in this run: medium key -> the error (the download stage raises the issue).
+        self.download_errors: dict[str, str] = {}
         self.in_transaction = False
         # Undo actions for files written in the apply transaction (run if it fails).
         self.rollback_actions: list[Callable[[], None]] = []

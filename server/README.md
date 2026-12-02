@@ -63,6 +63,8 @@ Environment variables, over the TOML file named by `EP_CONFIG` (same names witho
 | `EP_WATCH_SETTLE_SECONDS` | `60` | watcher: quiet time before a changed folder is imported |
 | `EP_WATCH_RESCAN_SECONDS` | `900` | watcher: seconds between full rescans |
 | `EP_YTDLP_ARGS` | `[]` | extra yt-dlp arguments for every call (JSON list), e.g. `["--cookies", "/cookies/youtube.txt"]` when YouTube asks to sign in ("confirm you're not a bot"); yt-dlp writes refreshed cookies back, so mount the file writable |
+| `EP_ACOUSTID_API_KEY` | none | AcoustID application API key: radio entries are also identified by a Chromaprint fingerprint of their slice (`ep.importers.radio_albums`; needs `ffmpeg` and `fpcalc` on the `PATH`). Unset: off |
+| `EP_ACOUSTID_USER_KEY` | none | AcoustID user API key, sent with lookups when set (AcoustID announces it as required from 2027) |
 
 ## Start, migrate
 
@@ -228,7 +230,8 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 | `ep/api/` | one router per resource; shared pieces in `deps`, `errors`, `inputs`, `entities`, `schemas` and `reads/` (response builders) |
 | `ep/urls.py`, `playback.py`, `probe.py`, `repositories.py`, `covers.py` | what a URL is (sites, kinds of page, the import for them), how sources play, reading audio files, repositories and `ep://` URIs (which files may be read), cover images |
 | `ep/matching/` | normalisation (`normalize`, with its SQL twin), matching against the library (`match`), autocomplete search (`search`), trigram SQL (`sql`) |
-| `ep/metadata/` | clients: `musicbrainz`, `wikidata`, `bandcamp`, `nts`, `ytdlp`, `web` |
+| `ep/metadata/` | clients: `musicbrainz`, `acoustid`, `wikidata`, `bandcamp`, `nts`, `ytdlp`, `web` |
+| `ep/fingerprint.py` | Chromaprint fingerprints of a window of an audio file (`ffmpeg` and `fpcalc`), for AcoustID lookups of radio slices |
 | `ep/importers/` | import kinds (`folder`, `bandcamp`, `youtube`, `nts`, `musicbrainz`), `resolve` (release lookup), `proposal` (the review UI's contract) and `framework/` (the pipeline shared by all, its state machine) |
 | `ep/jobs/` | Procrastinate queue (`queue`, `tasks`), `worker` (queue worker and watcher), `watcher` |
 | `ep/subsonic/` | the Subsonic API for players (`/subsonic`, see "Subsonic API"): `protocol` (parameters, envelope, ids), `library` (the catalogue and radio as artists, albums, songs), `media` and `stream` (streams, cuts, covers), `playlists`, `router` (the methods) |
@@ -267,7 +270,9 @@ import worker against the real database).
 Fixtures: MusicBrainz responses are real ones in `tests/fixtures/musicbrainz/`, served by
 `tests/mock_musicbrainz.py`; Bandcamp pages (`tests/fixtures/bandcamp/`) and yt-dlp output
 (`tests/fixtures/ytdlp/`) are served by the fakes in `tests/fakes.py` (fake downloads are
-generated silent files); NTS responses (`tests/fixtures/nts/`) by `tests.fakes.nts_transport`.
+generated silent files); NTS responses (`tests/fixtures/nts/`) by `tests.fakes.nts_transport`;
+AcoustID lookups (`tests/fixtures/acoustid/`) by `tests/mock_acoustid.py`, which also fakes
+`fpcalc` (`tests/test_fingerprint.py` runs the real one, marked `network`).
 
 ## Lint, types, hooks
 

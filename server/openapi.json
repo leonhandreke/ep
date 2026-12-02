@@ -9596,6 +9596,7 @@
           "no_hits",
           "rejected",
           "no_album",
+          "fingerprint_mismatch",
           "album"
         ],
         "title": "MusicBrainzLookup",

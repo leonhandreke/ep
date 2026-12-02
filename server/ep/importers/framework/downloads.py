@@ -57,6 +57,11 @@ def _download(ctx: JobContext, importer: Importer, proposal: Proposal) -> None:
             issue.message = "download skipped"
             ctx.raise_issue(issue)
             _skip_medium(proposal, medium.key)
+        elif (error := ctx.download_errors.get(medium.key)) is not None:
+            # Failed already in this run (``download_early``): not tried again.
+            issue.message = f"download failed: {error}"
+            ctx.raise_issue(issue)
+            failed.append(issue)
         elif (path := _already_downloaded(ctx, medium)) is not None:
             ctx.log(f"{_medium_label(medium)} is in the library already: {path}")
             medium.path, medium.download, medium.managed = path, False, True
@@ -73,6 +78,37 @@ def _download(ctx: JobContext, importer: Importer, proposal: Proposal) -> None:
     if failed and any(not medium.download for medium in proposal.media if medium.key in used):
         for issue in failed:
             issue.blocking = False
+
+
+def download_early(ctx: JobContext, importer: Importer, medium: IncomingMedium) -> Path | None:
+    """Download a pending medium while building, for an importer that needs its audio
+    then (radio fingerprints): as the download stage would (the file of an earlier
+    import from the same origin, else a download into the job's work directory, reused
+    by later runs), so that stage finds it done. Returns the local file; None if the
+    user skipped the download or it failed (logged; the download stage raises the
+    issue for it without trying again)."""
+    if not medium.download:
+        return ctx.local_path(medium.path) if medium.path else None
+    skip = ctx.answers.get(issue_id(IssueKind.download_failed, medium.key))
+    if (skip and skip.choice is Choice.skip) or medium.key in ctx.download_errors:
+        return None
+    if (path := _already_downloaded(ctx, medium)) is not None:
+        ctx.log(f"{_medium_label(medium)} is in the library already: {path}")
+        medium.path, medium.download, medium.managed = path, False, True
+        return ctx.local_path(path)
+    stage = ctx.job.stage
+    ctx.stage(JobStage.download, 1)
+    try:
+        _download_medium(ctx, importer, medium)
+    except DownloadError as e:
+        ctx.log(f"download failed: {e}", LogLevel.warning)
+        ctx.download_errors[medium.key] = str(e)
+        return None
+    finally:
+        if stage is not None:  # back to building
+            ctx.stage(stage)
+    assert medium.path is not None
+    return ctx.local_path(medium.path)
 
 
 def fetch_image(ctx: JobContext, importer: Importer, url: str) -> Path | None:

@@ -31,7 +31,10 @@ framework does the rest, identically for every kind:
   directory of the job (``job_work_dir``), which survives failures and re-runs: a
   finished download is reused, a partial one is handed to the importer again (to resume
   or overwrite). A medium whose origin is already a source is not downloaded again. The
-  work directory is removed when the job is done or dismissed;
+  work directory is removed when the job is done or dismissed. An importer that needs
+  a medium's audio while building (radio fingerprints) downloads it then
+  (``download_early``), the same way: the download stage finds it done, or raises the
+  ``download_failed`` issue of a download that failed then without trying it again;
 - ``apply_proposal``: writes the catalogue rows, sources and cover in the job's single
   transaction, moving downloads to their place in the managed library
   (``Importer.library_path``), then the importer's own rows (``Importer.apply``).
@@ -109,7 +112,12 @@ from ep.importers.framework.context import (
     record_answers,
     requeue,
 )
-from ep.importers.framework.downloads import fetch_image, fetch_incoming_image, sha256_file
+from ep.importers.framework.downloads import (
+    download_early,
+    fetch_image,
+    fetch_incoming_image,
+    sha256_file,
+)
 from ep.importers.framework.issues import existing
 from ep.importers.framework.job import run_job
 from ep.importers.framework.match import match_proposal
@@ -135,6 +143,7 @@ __all__ = [
     "credit_name",
     "discard_stale_work",
     "discard_work",
+    "download_early",
     "existing",
     "fetch_image",
     "fetch_incoming_image",
