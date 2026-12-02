@@ -11,6 +11,7 @@ struct NowPlayingInfo: View {
         HStack(spacing: 12) {
             // Square for an episode too: a circle cannot fill the corner.
             CoverThumbnail(path: item?.coverPath, size: Metrics.playerCover, radius: 0)
+                .coverPreview(item?.coverPath, edge: .top)
             VStack(alignment: .leading, spacing: 1) {
                 if let context = player.context {
                     Text(context)

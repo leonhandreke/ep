@@ -50,9 +50,9 @@ struct CoverThumbnail: View {
     @Environment(ServerConnection.self) private var connection
     @State private var image: NSImage?
 
-    /// A list row's album cover: square, the row's full height.
-    static func row(_ path: String?) -> CoverThumbnail {
-        CoverThumbnail(path: path, size: Metrics.rowCover, radius: 0)
+    /// A list row's album cover: square, the row's full height, shown large on hover.
+    static func row(_ path: String?) -> some View {
+        CoverThumbnail(path: path, size: Metrics.rowCover, radius: 0).coverPreview(path)
     }
 
     private var url: URL? {

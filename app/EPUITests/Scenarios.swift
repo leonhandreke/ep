@@ -85,6 +85,28 @@ final class Scenarios: EPUITestCase {
         screenshot("playerPlaying")
     }
 
+    /// Library: Björk's albums with Homogenic's cover hovered: shown large beside it.
+    func testCoverPreview() throws {
+        let app = try launchConnected()
+        app.row("artists", id: Seed.bjork).click()
+        waitFor(app.row("releaseGroups", id: Seed.homogenic))
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.5)).hover()
+        sleep(1)
+        screenshot("coverPreview")
+    }
+
+    /// Player: Jóga playing (paused) with the bar's cover hovered: shown large above the bar.
+    func testCoverPreviewPlayer() throws {
+        let app = try launchConnected()
+        play(Seed.jogaTrack, on: Seed.homogenic, in: app)
+        waitForText("Jóga", in: app.element("player.title"))
+        app.element("player.playPause").click()
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 1))
+            .withOffset(CGVector(dx: 30, dy: -30)).hover()
+        sleep(1)
+        screenshot("coverPreviewPlayer")
+    }
+
     /// Player: Cocoon, which plays only inside a radio episode: the bar grows, the
     /// scrubber covers the episode with hollow (estimated) marks.
     func testPlayerLongFile() throws {

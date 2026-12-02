@@ -200,6 +200,10 @@ enum Metrics {
     /// The album cover of a list row (albums column, playlist items, radio tracklist):
     /// 2.5 × the 32 pt thumbnails they had, the row's full height, square.
     static let rowCover: CGFloat = 80
+    /// A hovered cover shown large (`coverPreview(_:)`): about 5 cm on a laptop screen.
+    static let coverPreview: CGFloat = 240
+    /// How long a cover is hovered before it is shown large.
+    static let coverPreviewDelay: Duration = .milliseconds(100)
     /// The player's cover fills the bar's left corner: square, the bar's full height.
     static let playerCover: CGFloat = playerBarHeight
     static let collapseButton: CGFloat = 24
