@@ -69,7 +69,9 @@ track only on compilations; never a Various Artists compilation, which would bri
 every other artist's recordings and credits as radio-only rows). Albums before EPs
 before singles, then the oldest release group, then its oldest release (undated
 last). A release group in the library already from a MusicBrainz release keeps that
-release: only it is used, if the recording is on it.
+release: only it is used, if the recording is on it. So does one an earlier entry of
+the job found an album of (``AlbumFinder``): one release per release group and job, not
+two pressings of it beside each other.
 
 A recording found without an album to add still gives the entry's track its MBID (a
 new recording has it, a library recording matched by text gains it, as with an album)
@@ -453,7 +455,11 @@ class AlbumFinder:
     ``mb_release``: a release in full (``JobContext.mb_release``, which keeps it for
     applying); ``library_releases``: the library's release groups with a MusicBrainz
     ID, each with the release it is from (``pick_release``); ``fingerprints``: AcoustID
-    lookups of the entries' slices (None: off)."""
+    lookups of the entries' slices (None: off).
+
+    One release per release group in a job: an album found for an entry counts, for
+    the entries after it, as if the library had it (``library_releases``, ``chosen``),
+    so another pressing of it is not added beside it."""
 
     def __init__(
         self,
@@ -464,7 +470,10 @@ class AlbumFinder:
     ) -> None:
         self.musicbrainz = musicbrainz
         self.mb_release = mb_release
-        self.library_releases = library_releases
+        # The library's release groups and those chosen in this job so far.
+        self.library_releases = dict(library_releases)
+        # Release groups not in the library whose release this job chose: group -> release.
+        self.chosen: dict[uuid.UUID, uuid.UUID] = {}
         self.fingerprints = fingerprints
         self.releases: dict[uuid.UUID, list[MBRelease]] = {}
         self.searches: dict[str, list[MBRecording]] = {}
@@ -493,6 +502,7 @@ class AlbumFinder:
             for mb_recording in recordings:
                 fitting.setdefault(mb_recording.id, (how, mb_recording))
                 if (release := self.release(mb_recording)) is not None:
+                    self._choose(release)
                     return Lookup(
                         MusicBrainzLookup.album,
                         f"{how}: {_recording_label(mb_recording)}, on "
@@ -533,6 +543,13 @@ class AlbumFinder:
             )
         outcome = MusicBrainzLookup.rejected if tally.misfits else MusicBrainzLookup.no_hits
         return Lookup(outcome, self._nothing(tally) + tally.note(), candidates=candidates)
+
+    def _choose(self, release: MBRelease) -> None:
+        """The release is this job's for its release group, if the library has none."""
+        group = release.release_group
+        if group is not None and group.id not in self.library_releases:
+            self.library_releases[group.id] = release.id
+            self.chosen[group.id] = release.id
 
     def _candidates(
         self,

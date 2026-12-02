@@ -56,6 +56,24 @@ exactly its query (``SEARCHES``), its recording (``BROWSE_RELEASES``) or its rel
   Songs" (``release_tantric_songs``), credited to Popol Vuh; its lookup
   (``recording_listen_he_who_ventures``) for its credit
 - Dolly Collins, "Missa Humana (excerpt)": only on a Various Artists compilation
+
+Popol Vuh entries on other pressings of an album (``radio_albums``: one release per
+release group, the same song, another edition; recorded 2026-12-02, release lookups
+also with ``inc=recording-level-rels+work-rels``, recording lookups with
+``inc=artist-credits+isrcs+work-rels``):
+
+- "Hosianna Mantra" (release group ``HOSIANNA_MANTRA_GROUP``): the 2006 JP CD
+  (``release_hosianna_mantra_jp``) and the 1981 US LP (``release_hosianna_mantra_us``),
+  each with its own recordings ("Ah!" 286 s and 283 s, no works); the recordings
+  "Hosianna - Mantra" (only on the JP CD) and the US "Ah!" (only on the US LP), each
+  with its lookup and its releases
+- "Die Nacht der Seele: Tantric Songs" (``NACHT_DER_SEELE_GROUP``): the 1979 original
+  (``release_tantric_songs_1979``, 11 tracks) and the 2012 JP reissue
+  (``release_tantric_songs_2012``), the same 11 recordings and 4 bonus tracks; "Wo
+  bist du, der du überwunden hast?" of a digital release (``WO_BIST_DU``, its lookup
+  and releases), linked to the work of the original's track 4 "Wo bist Du… / Gesegnet
+  Du…" (``WO_BIST_DU_GESEGNET``); the bonus track "Im Garten der Ruhe (Piano Session
+  Version)" (``IM_GARTEN_DER_RUHE``, only on the reissue)
 """
 
 import json
@@ -97,6 +115,19 @@ PROJECTIONS_COLLE_REMIX = "c772698a-675f-4d44-a7a8-429afd2e100b"
 LISTEN_HE_WHO_VENTURES = "8f86258f-1cbf-4d01-afff-ed459e825851"
 TANTRIC_SONGS = "4e8656cc-7ba3-4c1e-9ab4-8f30527e8fd0"
 MISSA_HUMANA = "536bdfd7-0c31-425f-8a10-7a968ce14e51"
+# Popol Vuh on other pressings.
+HOSIANNA_MANTRA_GROUP = "260933a0-3f74-38b8-8697-6f1c9265aa38"
+HOSIANNA_MANTRA_JP = "94f40af7-ae93-4811-90fa-0eb11413107e"
+HOSIANNA_MANTRA_US = "9202a276-dd34-4d22-8f3b-f49a99a92b2e"
+HOSIANNA_MANTRA = "9215c19e-5d85-4c5a-bba2-84d4a375c35d"
+AH_JP = "bc826826-506b-4ea8-8271-f743e7c01a80"
+AH_US = "bcbd0243-6b19-40b7-85e5-db88f4ad6308"
+NACHT_DER_SEELE_GROUP = "0bbd04f2-0663-4a56-8241-ebb01aa6a304"
+TANTRIC_SONGS_1979 = "2a91539c-1e7c-48d6-b54d-c1edd08a8bf4"
+TANTRIC_SONGS_2012 = "e037f469-cd49-447f-8d10-c645ecb63adf"
+WO_BIST_DU = "75882bbf-4871-4e64-934a-872564117834"
+WO_BIST_DU_GESEGNET = "aefc633c-382b-4ced-b135-8604cb3a015a"
+IM_GARTEN_DER_RUHE = "9f9e0d77-5fc5-4479-8be8-491439672378"
 
 LOOKUPS = {
     f"/ws/2/release/{PROMISES_RELEASE}": "release_promises",
@@ -110,6 +141,14 @@ LOOKUPS = {
     f"/ws/2/release/{AM_I_THE_DRAMA}": "release_am_i_the_drama",
     f"/ws/2/release/{TANTRIC_SONGS}": "release_tantric_songs",
     f"/ws/2/recording/{LISTEN_HE_WHO_VENTURES}": "recording_listen_he_who_ventures",
+    f"/ws/2/release/{HOSIANNA_MANTRA_JP}": "release_hosianna_mantra_jp",
+    f"/ws/2/release/{HOSIANNA_MANTRA_US}": "release_hosianna_mantra_us",
+    f"/ws/2/release/{TANTRIC_SONGS_1979}": "release_tantric_songs_1979",
+    f"/ws/2/release/{TANTRIC_SONGS_2012}": "release_tantric_songs_2012",
+    f"/ws/2/recording/{HOSIANNA_MANTRA}": "recording_hosianna_mantra",
+    f"/ws/2/recording/{AH_US}": "recording_ah_us",
+    f"/ws/2/recording/{WO_BIST_DU}": "recording_wo_bist_du",
+    f"/ws/2/recording/{IM_GARTEN_DER_RUHE}": "recording_im_garten_der_ruhe",
     f"/ws/2/artist/{FLOATING_POINTS}": "artist_floating_points",
     f"/ws/2/artist/{SHINICHI_ATOBE}": "artist_shinichi_atobe",
     f"/ws/2/release-group/{PROMISES_RELEASE_GROUP}": "release_group_promises",
@@ -131,6 +170,10 @@ BROWSE_RELEASES = {
     PROJECTIONS_COLLE_REMIX: "browse_releases_projections_colle_remix",
     LISTEN_HE_WHO_VENTURES: "browse_releases_listen_he_who_ventures",
     MISSA_HUMANA: "browse_releases_missa_humana",
+    HOSIANNA_MANTRA: "browse_releases_hosianna_mantra",
+    AH_US: "browse_releases_ah_us",
+    WO_BIST_DU: "browse_releases_wo_bist_du",
+    IM_GARTEN_DER_RUHE: "browse_releases_im_garten_der_ruhe",
 }
 
 # Searches answered by their exact query: (path, query) -> fixture.
