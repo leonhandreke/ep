@@ -238,7 +238,6 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 | `ep/relocate.py` | moving a managed file to where an import would put it now, from the catalogue, and rewriting what names it (`POST /sources/{id}/move`) |
 | `ep/radio.py`, `match_review.py`, `recordings.py`, `playlists.py`, `notes/`, `credits.py`, `external_ids.py`, `entities.py`, `service_links.py` | domain logic outside the API: radio-only rows and episode deletion, the review queue of MusicBrainz candidates (`/match-review`; nothing feeds it now: radio gives up instead, album imports are to), merging two recordings that are the same, playlist items, notes, links and tags, artist credits, external IDs, entity lookup by MBID or ID, links to other services |
 | `ep/seed.py`, `scripts/bench_matching.py` | demo library; matcher and search benchmark |
-| `scripts/prune_genre_tags.py` | one-off: release groups imported before imports left out the MusicBrainz genres few voted for lose those tags (`--dry-run` lists them; run it in the `api` container, see its docstring) |
 | `alembic/` | migrations (Procrastinate's schema is a frozen copy in `alembic/procrastinate/`) |
 
 ## Tests
