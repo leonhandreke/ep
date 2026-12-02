@@ -1,0 +1,75 @@
+{
+  "created": "2026-12-02T10:38:52.992Z",
+  "count": 1,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "fbed7852-f0d0-48ce-afdb-12008258a9ac",
+      "score": 100,
+      "artist-credit-id": "c0d6c28c-e7df-46c6-bed6-eda27b2cafc9",
+      "title": "Astro Turf",
+      "length": 68936,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Felicity J Lord",
+          "artist": {
+            "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+            "name": "Felicity J Lord",
+            "sort-name": "Felicity J Lord"
+          }
+        }
+      ],
+      "first-release-date": "2025-09-30",
+      "releases": [
+        {
+          "id": "66cd9700-10fd-46f2-9b46-320abfa64287",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 1,
+          "title": "FJL",
+          "status": "Official",
+          "release-group": {
+            "id": "d564fca5-e5df-4ecc-b9cb-1ed8b2562d15",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "FJL",
+            "primary-type": "Album"
+          },
+          "date": "2025-09-30",
+          "country": "XW",
+          "release-events": [
+            {
+              "date": "2025-09-30",
+              "area": {
+                "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                "name": "[Worldwide]",
+                "sort-name": "[Worldwide]",
+                "iso-3166-1-codes": [
+                  "XW"
+                ]
+              }
+            }
+          ],
+          "track-count": 26,
+          "media": [
+            {
+              "id": "058f806b-23d6-4dbd-81e7-71b233d2ce75",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "d18c55f7-c68b-4e70-94c7-45c59f2e3272",
+                  "number": "14",
+                  "title": "Astro Turf",
+                  "length": 68936
+                }
+              ],
+              "track-count": 26,
+              "track-offset": 13
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

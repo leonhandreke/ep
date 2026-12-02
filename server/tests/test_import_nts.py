@@ -58,12 +58,15 @@ from tests.imports import (
 from tests.mock_acoustid import MockAcoustId, fake_fpcalc
 from tests.mock_musicbrainz import (
     AREA_GREEN_LIGHT,
+    DORIS,
     FLOATING_POINTS,
     MISSA_HUMANA,
     MOVEMENT_1,
+    MOVEMENT_1_DJ_MIX,
     MOVEMENT_1_ISRC,
     PROMISES_RELEASE,
     PROMISES_RELEASE_GROUP,
+    WORLDS_APART,
     MockMusicBrainz,
 )
 
@@ -142,7 +145,15 @@ def test_import_episode(
     assert limbo.recording_id is None and limbo.source is not None
     assert limbo.source.recording_id is None
     # The rest are new standalone recordings, each with its slice.
-    assert count(session, Recording) == recordings_before + ENTRIES - 3
+    # (and the other three tracks of The Route, the EP of "Doris", found by the station's
+    # exact text though played for 0:22)
+    assert count(session, Recording) == recordings_before + ENTRIES - 3 + 3
+    doris = session.get_one(Recording, tracks[2].recording_id)
+    assert doris.mbid == uuid.UUID(DORIS)
+    assert [t.release_group.title for t in doris.tracks] == ["The Route"]
+    # Only on another artist's DJ mix: the MBID, no album.
+    angotti = session.get_one(Recording, tracks[27].recording_id)
+    assert (angotti.mbid, angotti.tracks) == (uuid.UUID(WORLDS_APART), [])
     new_artists = count(session, Artist) - artists_before
     # One per new recording: matched recordings keep their credit (no "The Cocteau Twins").
     assert new_artists == ENTRIES - 3
@@ -387,7 +398,9 @@ def test_entries_get_their_musicbrainz_albums(
     assert session.get_one(Recording, tracks[4].recording_id).mbid is None
     # The recording found without an album: its MBID (not of a DJ-mix-only hit).
     assert session.get_one(Recording, tracks[2].recording_id).mbid == uuid.UUID(MISSA_HUMANA)
-    assert session.get_one(Recording, tracks[1].recording_id).mbid is None
+    # The only recording that is the station's exact text, on a DJ mix only: its MBID,
+    # no album.
+    assert session.get_one(Recording, tracks[1].recording_id).mbid == uuid.UUID(MOVEMENT_1_DJ_MIX)
     # Each entry's lookup is stored, logged and in the tracklist.
     lookups = {
         position: track.musicbrainz_lookup
@@ -395,7 +408,7 @@ def test_entries_get_their_musicbrainz_albums(
         if position in (1, 2, 3, 4, 8)
     }
     assert lookups == {
-        1: MusicBrainzLookup.no_album,  # only a DJ-mix recording fits
+        1: MusicBrainzLookup.no_album,  # only a DJ-mix recording fits: no album
         2: MusicBrainzLookup.no_album,
         3: MusicBrainzLookup.album,
         4: MusicBrainzLookup.rejected,  # the ISRC's recording does not fit
@@ -622,7 +635,7 @@ def test_reimport_adds_albums_to_entries_imported_before(
     [track] = session.exec(select(Track).where(Track.recording_id == recording_id)).all()
     assert track.release_group.mbid == uuid.UUID(PROMISES_RELEASE_GROUP)
     assert track.release_group.cover_uri is not None
-    assert count(session, ReleaseGroup) == 2
+    assert count(session, ReleaseGroup) == 3  # and The Route, Doris's EP
 
 
 class _SearchFindsMovement1(MockMusicBrainz):
@@ -670,7 +683,7 @@ def test_album_in_the_library_without_cover_gets_it(
     assert movement.mbid == uuid.UUID(MOVEMENT_1)
     assert [track.release_group_id for track in movement.tracks] == [promises.id]
     assert promises.cover_uri is not None
-    assert count(session, ReleaseGroup) == 2
+    assert count(session, ReleaseGroup) == 3  # and The Route, Doris's EP
 
 
 def test_library_album_of_a_known_recording_gets_its_cover(
@@ -702,7 +715,7 @@ def test_library_album_of_a_known_recording_gets_its_cover(
     session.expire_all()
     assert episode_tracks(session)[3].recording_id == promises.tracks[0].recording_id
     assert promises.cover_uri is not None
-    assert count(session, ReleaseGroup) == 2
+    assert count(session, ReleaseGroup) == 3  # and The Route, Doris's EP
     browsed = {r.url.params.get("recording") for r in musicbrainz.requests}
     assert MOVEMENT_1 not in browsed  # not looked up: on the library's album already
     [library_cover] = get_job(client, job["id"])["proposal"]["radio"]["library_covers"]
@@ -834,7 +847,7 @@ def test_fingerprints_on_retry(
     assert f"Green Light — Area ({AREA_GREEN_LIGHT})" in egoseed.musicbrainz_lookup_detail
     assert session.get_one(Recording, egoseed.recording_id).mbid is None
     # The others not found: no match.
-    assert "no match on AcoustID" in tracks[2].musicbrainz_lookup_detail
+    assert "no match on AcoustID" in tracks[4].musicbrainz_lookup_detail
 
 
 def test_fingerprints_download_the_episode_first(

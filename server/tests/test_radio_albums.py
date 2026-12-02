@@ -16,12 +16,16 @@ from ep.metadata.musicbrainz import MBRecording, MBRelease, RateLimiter
 from ep.models import MusicBrainzLookup
 from tests.mock_acoustid import MockAcoustId, fake_fpcalc, fixture
 from tests.mock_musicbrainz import (
+    ALL_GONE,
     ALL_I_WANT,
     AM_I_THE_DRAMA,
     AREA_GREEN_LIGHT,
     AREA_GREEN_LIGHT_COMPILATION,
+    ASTRO_TURF,
     BENEDICTUS,
     BLUE,
+    DORIS,
+    FIND_ME,
     FRAGMENTS_OF_THE_MORNING,
     GRAVE_NEW_WORLD,
     HAZE_WITH_NO_HAZE,
@@ -29,10 +33,13 @@ from tests.mock_musicbrainz import (
     MISSA_HUMANA,
     PRINCIPAL,
     PROJECTIONS_COLLE_REMIX,
+    REST_HERE,
+    SCARLET,
     SOUNDSCAPE_1_SURROUND,
     TANTRIC_SONGS,
     TIME_FOREST,
     TRAGIC_MAGIC,
+    WORLDS_APART,
     MockMusicBrainz,
 )
 
@@ -277,6 +284,72 @@ def test_near_misses_give_up(
     assert found.recording is None and found.release is None
     assert found.outcome is outcome
     assert not hasattr(found, "candidates")
+
+
+# The station's exact text and one recording: taken whatever the entry played (the
+# radio played a snippet), unless it is a long-form piece. Real cases (recorded
+# 2026-12-02).
+
+
+@pytest.mark.parametrize(
+    ("artist", "title", "played_s", "recording", "album"),
+    [
+        ("Gustavo Santaolalla", "All Gone (No Escape)", 10, ALL_GONE, "The Last of Us"),
+        ("Felicity J Lord", "Astro Turf", 16, ASTRO_TURF, "FJL"),
+        # Two recordings by the band: the one credited as the station has it (3:39, not
+        # the album's "The Tobacconists" of 4:43).
+        ("The Tobacconists!", "Doris", 22, DORIS, "The Route"),
+        ("Car Culture", "Rest Here", 64, REST_HERE, "Rest Here"),
+        ("Paul Haig", "Find Me", 60, FIND_ME, "Cinematique 3"),
+        # On no release to add (a DJ mix of other artists' tracks; a release without
+        # status): the MBID without an album.
+        ("Phil Angotti", "World's Apart", None, WORLDS_APART, None),
+        ("Gyeongsu & June", "Scarlet", 20, SCARLET, None),
+    ],
+)
+def test_exact_text_whatever_played(
+    artist: str, title: str, played_s: int | None, recording: str, album: str | None
+) -> None:
+    musicbrainz = MockMusicBrainz()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    found = finder.lookup(*_entry(artist, title, played_s))
+    assert found.recording is not None and found.recording.id == uuid.UUID(recording)
+    if album is None:
+        assert found.outcome is MusicBrainzLookup.no_album and found.release is None
+        assert found.detail.endswith("on no release to add")
+    else:
+        assert found.outcome is MusicBrainzLookup.album
+        assert found.release is not None and found.release.title == album
+
+
+def test_exact_text_of_a_long_piece_is_not_a_snippet() -> None:
+    """Brian Eno's "Thursday Afternoon" (61 min) played for 0:11: several recordings
+    are the exact text; one alone is still longer than ``MAX_EXACT_LENGTH_MS``."""
+    musicbrainz = MockMusicBrainz()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    found = finder.lookup(*_entry("Brian Eno", "Thursday Afternoon", 11))
+    assert (found.outcome, found.recording) == (MusicBrainzLookup.rejected, None)
+
+    class _OneOnly(MockMusicBrainz):
+        def search_recordings(self, query: str, limit: int = 25) -> list[MBRecording]:
+            return [h for h in super().search_recordings(query, limit) if h.length == 3535641]
+
+    musicbrainz = _OneOnly()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    found = finder.lookup(*_entry("Brian Eno", "Thursday Afternoon", 11))
+    assert (found.outcome, found.recording) == (MusicBrainzLookup.rejected, None)
+    assert "duration" in found.detail
+
+
+def test_exact_text_needs_one_recording() -> None:
+    """Two recordings of "Green Light" are Area's exact text: 60 s of it takes neither,
+    nor the other once one is rejected by a person."""
+    musicbrainz = MockMusicBrainz()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    exclude = {uuid.UUID(AREA_GREEN_LIGHT)}
+    for excluded in (set(), exclude):
+        found = finder.lookup(*_entry("Area", "Green Light", 60), exclude=excluded)
+        assert (found.outcome, found.recording) == (MusicBrainzLookup.rejected, None)
 
 
 def test_rejected_recordings_are_neither_taken_nor_offered() -> None:

@@ -1,0 +1,143 @@
+{
+  "created": "2026-12-02T10:38:35.985Z",
+  "count": 2,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "6812fb52-de70-4923-907c-0c204864ccf4",
+      "score": 100,
+      "artist-credit-id": "0bd0fff0-33fa-3dab-83ad-eaae70485391",
+      "title": "Doris",
+      "length": 218640,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "The Tobacconists!",
+          "artist": {
+            "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+            "name": "The Tobacconists",
+            "sort-name": "Tobacconists, The"
+          }
+        }
+      ],
+      "first-release-date": "2009",
+      "releases": [
+        {
+          "id": "a291678c-7adc-4248-b3af-8681a4eecada",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 1,
+          "title": "The Route",
+          "status": "Official",
+          "release-group": {
+            "id": "ee818a7f-9ee3-4fa1-b2ef-a4b156aa300e",
+            "type-id": "6d0c5bf6-7a33-3420-a519-44fc63eedebf",
+            "primary-type-id": "6d0c5bf6-7a33-3420-a519-44fc63eedebf",
+            "title": "The Route",
+            "primary-type": "EP"
+          },
+          "date": "2009",
+          "country": "NL",
+          "release-events": [
+            {
+              "date": "2009",
+              "area": {
+                "id": "ef1b7cc0-cd26-36f4-8ea0-04d9623786c7",
+                "name": "Netherlands",
+                "sort-name": "Netherlands",
+                "iso-3166-1-codes": [
+                  "NL"
+                ]
+              }
+            }
+          ],
+          "track-count": 4,
+          "media": [
+            {
+              "id": "39aaaeab-382b-3276-b754-decfb33aab77",
+              "position": 1,
+              "format": "CD-R",
+              "track": [
+                {
+                  "id": "c9e05fcd-3a3c-42bb-b987-d969a1392f0a",
+                  "number": "3",
+                  "title": "Doris",
+                  "length": 218640
+                }
+              ],
+              "track-count": 4,
+              "track-offset": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4b9d209f-5008-4a9c-bf4b-9a7d25dddde3",
+      "score": 100,
+      "artist-credit-id": "fa3b8685-9580-386b-80a4-84ff1a94edbc",
+      "title": "Doris",
+      "length": 283000,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "The Tobacconists",
+          "artist": {
+            "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+            "name": "The Tobacconists",
+            "sort-name": "Tobacconists, The"
+          }
+        }
+      ],
+      "first-release-date": "2012-03-30",
+      "releases": [
+        {
+          "id": "27ee9892-3abf-49a3-846e-95cb2f72aae5",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 2,
+          "title": "Smoking Is Green",
+          "status": "Official",
+          "release-group": {
+            "id": "3622f29d-b650-41c3-9b4d-506e098106e9",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Smoking Is Green",
+            "primary-type": "Album"
+          },
+          "date": "2012-03-30",
+          "country": "GB",
+          "release-events": [
+            {
+              "date": "2012-03-30",
+              "area": {
+                "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+                "name": "United Kingdom",
+                "sort-name": "United Kingdom",
+                "iso-3166-1-codes": [
+                  "GB"
+                ]
+              }
+            }
+          ],
+          "track-count": 15,
+          "media": [
+            {
+              "id": "cfb8788c-ed1c-3aa7-bd2f-3e5f8e144be4",
+              "position": 1,
+              "format": "12\" Vinyl",
+              "track": [
+                {
+                  "id": "34df9daa-05c4-40d3-9191-bbe8ec63b2f0",
+                  "number": "A2",
+                  "title": "Doris",
+                  "length": 283000
+                }
+              ],
+              "track-count": 6,
+              "track-offset": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

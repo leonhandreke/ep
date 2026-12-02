@@ -1,0 +1,87 @@
+{
+  "release-offset": 0,
+  "releases": [
+    {
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "date": "2025-10-09",
+      "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+      "status": "Official",
+      "packaging": "None",
+      "country": "XW",
+      "release-group": {
+        "secondary-type-ids": [],
+        "id": "0e48a9f3-1cb4-4648-a8d0-9e5d3b8f1ed4",
+        "title": "Rest Here",
+        "artist-credit": [
+          {
+            "name": "Car Culture",
+            "joinphrase": "",
+            "artist": {
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "name": "Car Culture",
+              "disambiguation": "",
+              "country": "US",
+              "type": "Person",
+              "sort-name": "Car Culture",
+              "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d"
+            }
+          }
+        ],
+        "disambiguation": "",
+        "primary-type": "Album",
+        "first-release-date": "2025-10-09",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "secondary-types": []
+      },
+      "cover-art-archive": {
+        "front": true,
+        "back": false,
+        "count": 1,
+        "darkened": false,
+        "artwork": true
+      },
+      "disambiguation": "",
+      "id": "c6dbc60f-5475-4a92-ba75-b96804e8e235",
+      "artist-credit": [
+        {
+          "artist": {
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "name": "Car Culture",
+            "disambiguation": "",
+            "country": "US",
+            "type": "Person",
+            "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+            "sort-name": "Car Culture"
+          },
+          "joinphrase": "",
+          "name": "Car Culture"
+        }
+      ],
+      "text-representation": {
+        "script": "Latn",
+        "language": "eng"
+      },
+      "release-events": [
+        {
+          "date": "2025-10-09",
+          "area": {
+            "disambiguation": "",
+            "name": "[Worldwide]",
+            "type-id": null,
+            "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+            "sort-name": "[Worldwide]",
+            "iso-3166-1-codes": [
+              "XW"
+            ],
+            "type": null
+          }
+        }
+      ],
+      "asin": null,
+      "barcode": null,
+      "quality": "normal",
+      "title": "Rest Here"
+    }
+  ],
+  "release-count": 1
+}

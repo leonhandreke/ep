@@ -1,0 +1,87 @@
+{
+  "release-count": 1,
+  "releases": [
+    {
+      "release-group": {
+        "secondary-types": [],
+        "artist-credit": [
+          {
+            "artist": {
+              "disambiguation": "",
+              "sort-name": "Tobacconists, The",
+              "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+              "name": "The Tobacconists",
+              "type": "Group",
+              "country": null,
+              "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+            },
+            "joinphrase": "",
+            "name": "The Tobacconists!"
+          }
+        ],
+        "primary-type-id": "6d0c5bf6-7a33-3420-a519-44fc63eedebf",
+        "first-release-date": "2009",
+        "secondary-type-ids": [],
+        "primary-type": "EP",
+        "id": "ee818a7f-9ee3-4fa1-b2ef-a4b156aa300e",
+        "disambiguation": "",
+        "title": "The Route"
+      },
+      "quality": "normal",
+      "cover-art-archive": {
+        "darkened": false,
+        "back": false,
+        "front": false,
+        "artwork": false,
+        "count": 0
+      },
+      "id": "a291678c-7adc-4248-b3af-8681a4eecada",
+      "asin": null,
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "title": "The Route",
+      "status": "Official",
+      "country": "NL",
+      "packaging": null,
+      "artist-credit": [
+        {
+          "name": "The Tobacconists!",
+          "joinphrase": "",
+          "artist": {
+            "type": "Group",
+            "name": "The Tobacconists",
+            "country": null,
+            "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+            "disambiguation": "",
+            "sort-name": "Tobacconists, The",
+            "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2"
+          }
+        }
+      ],
+      "packaging-id": null,
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "release-events": [
+        {
+          "area": {
+            "sort-name": "Netherlands",
+            "id": "ef1b7cc0-cd26-36f4-8ea0-04d9623786c7",
+            "disambiguation": "",
+            "type-id": null,
+            "name": "Netherlands",
+            "type": null,
+            "iso-3166-1-codes": [
+              "NL"
+            ]
+          },
+          "date": "2009"
+        }
+      ],
+      "barcode": null,
+      "disambiguation": "",
+      "date": "2009"
+    }
+  ],
+  "release-offset": 0
+}

@@ -1,0 +1,93 @@
+{
+  "releases": [
+    {
+      "barcode": null,
+      "release-group": {
+        "secondary-type-ids": [
+          "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1",
+          "0d47f47a-3fe5-3d69-ac9d-d566c23968bf"
+        ],
+        "id": "0f3ba3f4-0106-44d6-9b26-127f6f47b917",
+        "primary-type": "Album",
+        "title": "Nothing Ever Was: Compiled by DJ Sundae",
+        "first-release-date": "2026-11-27",
+        "disambiguation": "",
+        "artist-credit": [
+          {
+            "name": "DJ Sundae",
+            "artist": {
+              "type": "Person",
+              "id": "740a1aa6-3d32-4d36-bcf3-afe15604f779",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "name": "DJ Sundae",
+              "disambiguation": "",
+              "country": "FR",
+              "sort-name": "Sundae, DJ"
+            },
+            "joinphrase": ""
+          }
+        ],
+        "secondary-types": [
+          "Compilation",
+          "DJ-mix"
+        ],
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "disambiguation": "",
+      "country": "XW",
+      "status": "Official",
+      "cover-art-archive": {
+        "count": 0,
+        "front": false,
+        "back": false,
+        "artwork": false,
+        "darkened": false
+      },
+      "id": "b6c611af-e2c9-4937-91d2-498e450d66d4",
+      "date": "2026-11-27",
+      "quality": "normal",
+      "title": "Nothing Ever Was: Compiled by DJ Sundae",
+      "release-events": [
+        {
+          "date": "2026-11-27",
+          "area": {
+            "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+            "type-id": null,
+            "type": null,
+            "iso-3166-1-codes": [
+              "XW"
+            ],
+            "disambiguation": "",
+            "name": "[Worldwide]",
+            "sort-name": "[Worldwide]"
+          }
+        }
+      ],
+      "asin": null,
+      "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "artist-credit": [
+        {
+          "artist": {
+            "sort-name": "Sundae, DJ",
+            "disambiguation": "",
+            "country": "FR",
+            "name": "DJ Sundae",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "id": "740a1aa6-3d32-4d36-bcf3-afe15604f779",
+            "type": "Person"
+          },
+          "name": "DJ Sundae",
+          "joinphrase": ""
+        }
+      ],
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "packaging": "None"
+    }
+  ],
+  "release-offset": 0,
+  "release-count": 1
+}

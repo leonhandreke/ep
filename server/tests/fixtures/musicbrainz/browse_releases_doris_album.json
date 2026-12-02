@@ -1,0 +1,87 @@
+{
+  "release-offset": 0,
+  "releases": [
+    {
+      "release-group": {
+        "artist-credit": [
+          {
+            "name": "The Tobacconists",
+            "artist": {
+              "country": null,
+              "type": "Group",
+              "sort-name": "Tobacconists, The",
+              "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+              "name": "The Tobacconists",
+              "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+              "disambiguation": ""
+            },
+            "joinphrase": ""
+          }
+        ],
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "secondary-type-ids": [],
+        "disambiguation": "",
+        "id": "3622f29d-b650-41c3-9b4d-506e098106e9",
+        "first-release-date": "2012-03-30",
+        "primary-type": "Album",
+        "title": "Smoking Is Green",
+        "secondary-types": []
+      },
+      "country": "GB",
+      "cover-art-archive": {
+        "artwork": false,
+        "front": false,
+        "back": false,
+        "darkened": false,
+        "count": 0
+      },
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "barcode": null,
+      "disambiguation": "",
+      "title": "Smoking Is Green",
+      "id": "27ee9892-3abf-49a3-846e-95cb2f72aae5",
+      "release-events": [
+        {
+          "date": "2012-03-30",
+          "area": {
+            "type": null,
+            "iso-3166-1-codes": [
+              "GB"
+            ],
+            "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+            "name": "United Kingdom",
+            "type-id": null,
+            "sort-name": "United Kingdom",
+            "disambiguation": ""
+          }
+        }
+      ],
+      "packaging": null,
+      "asin": null,
+      "packaging-id": null,
+      "date": "2012-03-30",
+      "artist-credit": [
+        {
+          "artist": {
+            "disambiguation": "",
+            "country": null,
+            "name": "The Tobacconists",
+            "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+            "sort-name": "Tobacconists, The",
+            "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+            "type": "Group"
+          },
+          "name": "The Tobacconists",
+          "joinphrase": ""
+        }
+      ],
+      "status": "Official",
+      "quality": "normal",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      }
+    }
+  ],
+  "release-count": 1
+}

@@ -1,0 +1,113 @@
+{
+  "release-offset": 0,
+  "releases": [
+    {
+      "title": "All to None",
+      "cover-art-archive": {
+        "darkened": false,
+        "count": 1,
+        "artwork": true,
+        "front": true,
+        "back": false
+      },
+      "packaging-id": null,
+      "id": "fae4ec16-c69d-4b21-8e4b-63000a2e1d72",
+      "date": "2024-06-26",
+      "quality": "normal",
+      "disambiguation": "",
+      "release-events": [
+        {
+          "date": "2024-06-26",
+          "area": {
+            "type": null,
+            "disambiguation": "",
+            "sort-name": "France",
+            "name": "France",
+            "type-id": null,
+            "id": "08310658-51eb-3801-80de-5a0739207115",
+            "iso-3166-1-codes": [
+              "FR"
+            ]
+          }
+        }
+      ],
+      "asin": null,
+      "release-group": {
+        "artist-credit": [
+          {
+            "artist": {
+              "disambiguation": "art rock artist from Paris",
+              "type": "Person",
+              "sort-name": "Gyeongsu",
+              "name": "Gyeongsu",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "id": "27e28102-44a9-440f-902d-6cc4eb5956ab",
+              "country": "FR"
+            },
+            "name": "Gyeongsu",
+            "joinphrase": " & "
+          },
+          {
+            "name": "June",
+            "joinphrase": "",
+            "artist": {
+              "id": "be153c8f-b4ed-4b80-8610-9a923dcfc498",
+              "country": "US",
+              "name": "June",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "sort-name": "June",
+              "disambiguation": "hip‐hop artist Bobby Walton Jr.",
+              "type": "Person"
+            }
+          }
+        ],
+        "id": "3fea3b37-c292-4c31-ad96-d1adf999ac9e",
+        "primary-type": "EP",
+        "primary-type-id": "6d0c5bf6-7a33-3420-a519-44fc63eedebf",
+        "title": "All to None",
+        "secondary-type-ids": [],
+        "first-release-date": "2024-06-26",
+        "secondary-types": [],
+        "disambiguation": ""
+      },
+      "country": "FR",
+      "artist-credit": [
+        {
+          "name": "Gyeongsu",
+          "joinphrase": " & ",
+          "artist": {
+            "name": "Gyeongsu",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "country": "FR",
+            "id": "27e28102-44a9-440f-902d-6cc4eb5956ab",
+            "disambiguation": "art rock artist from Paris",
+            "type": "Person",
+            "sort-name": "Gyeongsu"
+          }
+        },
+        {
+          "joinphrase": "",
+          "name": "June",
+          "artist": {
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "name": "June",
+            "country": "US",
+            "id": "be153c8f-b4ed-4b80-8610-9a923dcfc498",
+            "disambiguation": "hip‐hop artist Bobby Walton Jr.",
+            "type": "Person",
+            "sort-name": "June"
+          }
+        }
+      ],
+      "status": null,
+      "barcode": null,
+      "text-representation": {
+        "script": null,
+        "language": null
+      },
+      "status-id": null,
+      "packaging": null
+    }
+  ],
+  "release-count": 1
+}

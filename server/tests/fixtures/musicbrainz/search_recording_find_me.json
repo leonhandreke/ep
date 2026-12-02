@@ -1,0 +1,122 @@
+{
+  "created": "2026-12-02T10:38:39.319Z",
+  "count": 1,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "eef59a02-cabb-4591-ac78-1873293bb6c1",
+      "score": 100,
+      "artist-credit-id": "03b407e0-a6dc-3f65-ba9a-6ecce417aae5",
+      "title": "Find Me",
+      "length": 332000,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Paul Haig",
+          "artist": {
+            "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+            "name": "Paul Haig",
+            "sort-name": "Haig, Paul"
+          }
+        }
+      ],
+      "first-release-date": "2003-09",
+      "releases": [
+        {
+          "id": "af453a06-13d0-4485-b48f-1839bf4c610a",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 1,
+          "title": "Cinematique 3",
+          "status": "Official",
+          "release-group": {
+            "id": "ca43ab85-9a69-4beb-be0e-f73b36324bba",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Cinematique 3",
+            "primary-type": "Album"
+          },
+          "date": "2003-10-01",
+          "country": "GB",
+          "release-events": [
+            {
+              "date": "2003-10-01",
+              "area": {
+                "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+                "name": "United Kingdom",
+                "sort-name": "United Kingdom",
+                "iso-3166-1-codes": [
+                  "GB"
+                ]
+              }
+            }
+          ],
+          "track-count": 16,
+          "media": [
+            {
+              "id": "de7bf496-a6af-391c-ad53-72e87f787fa6",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "744c6661-e7bd-44ab-a5b1-fda6e9b53bd3",
+                  "number": "13",
+                  "title": "Find Me",
+                  "length": 332000
+                }
+              ],
+              "track-count": 16,
+              "track-offset": 12
+            }
+          ]
+        },
+        {
+          "id": "858a289d-1b6a-4f02-871c-025450019c07",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 1,
+          "title": "Cinematique 3",
+          "status": "Official",
+          "release-group": {
+            "id": "ca43ab85-9a69-4beb-be0e-f73b36324bba",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Cinematique 3",
+            "primary-type": "Album"
+          },
+          "date": "2003-09",
+          "country": "GB",
+          "release-events": [
+            {
+              "date": "2003-09",
+              "area": {
+                "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+                "name": "United Kingdom",
+                "sort-name": "United Kingdom",
+                "iso-3166-1-codes": [
+                  "GB"
+                ]
+              }
+            }
+          ],
+          "track-count": 16,
+          "media": [
+            {
+              "id": "e8b1ee51-b37c-33f6-a29d-7b5577131c61",
+              "position": 1,
+              "format": "CD",
+              "track": [
+                {
+                  "id": "5cc70847-e02f-4e3a-bfbd-c066165490bd",
+                  "number": "13",
+                  "title": "Find Me",
+                  "length": 332000
+                }
+              ],
+              "track-count": 16,
+              "track-offset": 12
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

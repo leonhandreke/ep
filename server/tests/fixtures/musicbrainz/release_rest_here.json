@@ -1,0 +1,756 @@
+{
+  "barcode": null,
+  "release-group": {
+    "secondary-type-ids": [],
+    "id": "0e48a9f3-1cb4-4648-a8d0-9e5d3b8f1ed4",
+    "primary-type": "Album",
+    "title": "Rest Here",
+    "first-release-date": "2025-10-09",
+    "secondary-types": [],
+    "artist-credit": [
+      {
+        "joinphrase": "",
+        "artist": {
+          "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+          "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+          "type": "Person",
+          "country": "US",
+          "disambiguation": "",
+          "name": "Car Culture",
+          "sort-name": "Car Culture"
+        },
+        "name": "Car Culture"
+      }
+    ],
+    "disambiguation": "",
+    "genres": [],
+    "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+  },
+  "cover-art-archive": {
+    "count": 1,
+    "front": true,
+    "artwork": true,
+    "back": false,
+    "darkened": false
+  },
+  "status": "Official",
+  "country": "XW",
+  "disambiguation": "",
+  "title": "Rest Here",
+  "quality": "normal",
+  "date": "2025-10-09",
+  "id": "c6dbc60f-5475-4a92-ba75-b96804e8e235",
+  "relations": [],
+  "genres": [],
+  "packaging": "None",
+  "media": [
+    {
+      "position": 1,
+      "title": "",
+      "track-count": 12,
+      "id": "069928ad-0e43-44fe-be40-f1c5e2ec62a3",
+      "track-offset": 0,
+      "tracks": [
+        {
+          "position": 1,
+          "title": "Rockland County",
+          "recording": {
+            "video": false,
+            "id": "dfbfef11-9001-4eda-96e2-e94c9ed86bb5",
+            "title": "Rockland County",
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "artist": {
+                  "sort-name": "Car Culture",
+                  "disambiguation": "",
+                  "country": "US",
+                  "name": "Car Culture",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                  "type": "Person"
+                },
+                "name": "Car Culture",
+                "joinphrase": ""
+              }
+            ],
+            "first-release-date": "2025-10-09",
+            "isrcs": [
+              "CBAUX2522806"
+            ],
+            "genres": [],
+            "relations": [],
+            "length": 195000
+          },
+          "id": "c446c647-4899-4ec6-84ac-b4f287e6d78b",
+          "length": 195000,
+          "number": "1",
+          "artist-credit": [
+            {
+              "name": "Car Culture",
+              "artist": {
+                "type": "Person",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                "name": "Car Culture",
+                "country": "US",
+                "disambiguation": "",
+                "sort-name": "Car Culture"
+              },
+              "joinphrase": ""
+            }
+          ]
+        },
+        {
+          "length": 254103,
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "name": "Car Culture",
+              "artist": {
+                "type": "Person",
+                "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "name": "Car Culture",
+                "disambiguation": "",
+                "country": "US",
+                "sort-name": "Car Culture"
+              }
+            }
+          ],
+          "number": "2",
+          "position": 2,
+          "title": "Nothingburger",
+          "recording": {
+            "length": 254103,
+            "genres": [],
+            "relations": [],
+            "isrcs": [
+              "CBAUX2522803"
+            ],
+            "first-release-date": "2025-10-09",
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                  "sort-name": "Car Culture",
+                  "name": "Car Culture",
+                  "country": "US",
+                  "disambiguation": ""
+                },
+                "name": "Car Culture",
+                "joinphrase": ""
+              }
+            ],
+            "title": "Nothingburger",
+            "id": "dd570c88-dd2f-4e52-bb07-c34b20024569",
+            "video": false
+          },
+          "id": "f076c8f0-3eee-4606-aa2d-584e5b1ab4cf"
+        },
+        {
+          "recording": {
+            "isrcs": [
+              "CBAUX2522807"
+            ],
+            "first-release-date": "2025-10-09",
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "Car Culture",
+                "artist": {
+                  "country": "US",
+                  "disambiguation": "",
+                  "name": "Car Culture",
+                  "sort-name": "Car Culture",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                  "type": "Person"
+                }
+              }
+            ],
+            "length": 225000,
+            "genres": [],
+            "relations": [],
+            "id": "d6eb187a-6338-4db9-b9e2-61f226dd76a4",
+            "video": false,
+            "title": "Fizzle"
+          },
+          "id": "fb9c6c97-88a5-457e-b1b9-d2170a3de4e7",
+          "position": 3,
+          "title": "Fizzle",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "name": "Car Culture",
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                "type": "Person",
+                "sort-name": "Car Culture",
+                "disambiguation": "",
+                "country": "US",
+                "name": "Car Culture"
+              }
+            }
+          ],
+          "number": "3",
+          "length": 225000
+        },
+        {
+          "length": 237509,
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "name": "Car Culture",
+              "artist": {
+                "country": "US",
+                "disambiguation": "",
+                "name": "Car Culture",
+                "sort-name": "Car Culture",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                "type": "Person"
+              }
+            }
+          ],
+          "number": "4",
+          "title": "Rest Here",
+          "position": 4,
+          "id": "ce7fbef9-d852-4933-a71d-449f5532698c",
+          "recording": {
+            "relations": [],
+            "genres": [],
+            "length": 237509,
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "Car Culture",
+                "artist": {
+                  "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "country": "US",
+                  "disambiguation": "",
+                  "name": "Car Culture",
+                  "sort-name": "Car Culture"
+                }
+              }
+            ],
+            "isrcs": [
+              "CBAUX2522805"
+            ],
+            "first-release-date": "2025-10-09",
+            "title": "Rest Here",
+            "video": false,
+            "id": "113b63a8-b4ca-44ce-b241-a31db3b3e883"
+          }
+        },
+        {
+          "title": "Is Love Knowing",
+          "position": 5,
+          "recording": {
+            "title": "Is Love Knowing",
+            "video": false,
+            "id": "047414ba-1970-415f-a004-ea70bd685969",
+            "relations": [],
+            "genres": [],
+            "length": 271000,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "Car Culture",
+                "artist": {
+                  "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "sort-name": "Car Culture",
+                  "disambiguation": "",
+                  "country": "US",
+                  "name": "Car Culture"
+                }
+              }
+            ],
+            "disambiguation": "",
+            "first-release-date": "2025-10-09",
+            "isrcs": [
+              "CBAUX2522808"
+            ]
+          },
+          "id": "7012c5a3-aaeb-4692-8d73-7440d540746f",
+          "length": 271000,
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "type": "Person",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                "name": "Car Culture",
+                "disambiguation": "",
+                "country": "US",
+                "sort-name": "Car Culture"
+              },
+              "name": "Car Culture"
+            }
+          ],
+          "number": "5"
+        },
+        {
+          "recording": {
+            "length": 293000,
+            "genres": [],
+            "relations": [],
+            "first-release-date": "2025-10-09",
+            "isrcs": [
+              "CBAUX2522809"
+            ],
+            "artist-credit": [
+              {
+                "name": "Car Culture",
+                "artist": {
+                  "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "sort-name": "Car Culture",
+                  "country": "US",
+                  "disambiguation": "",
+                  "name": "Car Culture"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "disambiguation": "",
+            "title": "The Commitment Issue",
+            "id": "090f8cf4-79f7-4b4d-bda8-6625a30479a2",
+            "video": false
+          },
+          "id": "2b32c7dd-4564-40aa-8dd3-68463297e3a2",
+          "title": "The Commitment Issue",
+          "position": 6,
+          "number": "6",
+          "artist-credit": [
+            {
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                "type": "Person",
+                "sort-name": "Car Culture",
+                "country": "US",
+                "disambiguation": "",
+                "name": "Car Culture"
+              },
+              "name": "Car Culture",
+              "joinphrase": ""
+            }
+          ],
+          "length": 293000
+        },
+        {
+          "number": "7",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "type": "Person",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                "sort-name": "Car Culture",
+                "name": "Car Culture",
+                "disambiguation": "",
+                "country": "US"
+              },
+              "name": "Car Culture"
+            }
+          ],
+          "length": 237000,
+          "id": "e4b2060b-932b-4d92-8136-a858513ac57c",
+          "recording": {
+            "id": "330c53a1-ab9c-46e3-9327-fec786e47ad9",
+            "video": false,
+            "title": "It Feels Great",
+            "isrcs": [
+              "CBAUX2522810"
+            ],
+            "first-release-date": "2025-10-09",
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                  "name": "Car Culture",
+                  "country": "US",
+                  "disambiguation": "",
+                  "sort-name": "Car Culture"
+                },
+                "name": "Car Culture"
+              }
+            ],
+            "length": 237000,
+            "genres": [],
+            "relations": []
+          },
+          "title": "It Feels Great",
+          "position": 7
+        },
+        {
+          "title": "Coping Mechanism",
+          "position": 8,
+          "id": "4b307d5a-fc53-4791-a3d9-ca4b309dac6f",
+          "recording": {
+            "genres": [],
+            "relations": [],
+            "length": 301392,
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "name": "Car Culture",
+                  "disambiguation": "",
+                  "country": "US",
+                  "sort-name": "Car Culture",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d"
+                },
+                "name": "Car Culture"
+              }
+            ],
+            "disambiguation": "",
+            "isrcs": [
+              "CBAUX2522801"
+            ],
+            "first-release-date": "2025-10-09",
+            "title": "Coping Mechanism",
+            "video": false,
+            "id": "0331e840-770f-4df6-bcc1-ae744c549a06"
+          },
+          "length": 301392,
+          "number": "8",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "name": "Car Culture",
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                "type": "Person",
+                "sort-name": "Car Culture",
+                "disambiguation": "",
+                "country": "US",
+                "name": "Car Culture"
+              }
+            }
+          ]
+        },
+        {
+          "length": 261000,
+          "number": "9",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                "type": "Person",
+                "disambiguation": "",
+                "country": "US",
+                "name": "Car Culture",
+                "sort-name": "Car Culture"
+              },
+              "name": "Car Culture"
+            }
+          ],
+          "position": 9,
+          "title": "Screen Time",
+          "id": "d594d5ad-c73f-4812-a890-b4ae84d6acdd",
+          "recording": {
+            "title": "Screen Time",
+            "id": "2d5c51c3-7c1e-419f-9e9f-c73b5d5f0d30",
+            "video": false,
+            "length": 261000,
+            "genres": [],
+            "relations": [],
+            "isrcs": [
+              "CBAUX2522811"
+            ],
+            "first-release-date": "2025-10-09",
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "name": "Car Culture",
+                "artist": {
+                  "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "sort-name": "Car Culture",
+                  "country": "US",
+                  "disambiguation": "",
+                  "name": "Car Culture"
+                },
+                "joinphrase": ""
+              }
+            ]
+          }
+        },
+        {
+          "recording": {
+            "artist-credit": [
+              {
+                "name": "Car Culture",
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                  "type": "Person",
+                  "sort-name": "Car Culture",
+                  "disambiguation": "",
+                  "country": "US",
+                  "name": "Car Culture"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "disambiguation": "",
+            "isrcs": [
+              "CBAUX2522812"
+            ],
+            "first-release-date": "2025-10-09",
+            "genres": [],
+            "relations": [],
+            "length": 195000,
+            "video": false,
+            "id": "2533768c-ee91-4634-afb8-6049ae284021",
+            "title": "Dreaming"
+          },
+          "id": "8ee51c39-536c-490b-8969-48ea2bc5411f",
+          "position": 10,
+          "title": "Dreaming",
+          "number": "10",
+          "artist-credit": [
+            {
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                "type": "Person",
+                "country": "US",
+                "disambiguation": "",
+                "name": "Car Culture",
+                "sort-name": "Car Culture"
+              },
+              "name": "Car Culture",
+              "joinphrase": ""
+            }
+          ],
+          "length": 195000
+        },
+        {
+          "position": 11,
+          "title": "Doesn't Really Matter",
+          "id": "df883cda-71a9-430d-a6af-57d40328c966",
+          "recording": {
+            "video": false,
+            "id": "50220fb9-48df-4a51-9991-064daddd55d5",
+            "title": "Doesn't Really Matter",
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "name": "Car Culture",
+                "artist": {
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                  "name": "Car Culture",
+                  "country": "US",
+                  "disambiguation": "",
+                  "sort-name": "Car Culture"
+                },
+                "joinphrase": " feat. "
+              },
+              {
+                "artist": {
+                  "name": "Squirrel Flower",
+                  "disambiguation": "",
+                  "country": "US",
+                  "sort-name": "Squirrel Flower",
+                  "type": "Person",
+                  "id": "cf1021a4-ba16-4563-b4c2-e40aaf1802f6",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                },
+                "name": "Squirrel Flower",
+                "joinphrase": ""
+              }
+            ],
+            "first-release-date": "2025-10-09",
+            "isrcs": [
+              "CBAUX2522813"
+            ],
+            "genres": [],
+            "relations": [],
+            "length": 270000
+          },
+          "length": 270000,
+          "artist-credit": [
+            {
+              "joinphrase": " feat. ",
+              "artist": {
+                "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "type": "Person",
+                "country": "US",
+                "disambiguation": "",
+                "name": "Car Culture",
+                "sort-name": "Car Culture"
+              },
+              "name": "Car Culture"
+            },
+            {
+              "joinphrase": "",
+              "artist": {
+                "country": "US",
+                "disambiguation": "",
+                "name": "Squirrel Flower",
+                "sort-name": "Squirrel Flower",
+                "genres": [
+                  {
+                    "count": 1,
+                    "id": "445dc48f-5233-4b4f-987f-867ff9ade836",
+                    "name": "folk rock",
+                    "disambiguation": ""
+                  },
+                  {
+                    "disambiguation": "",
+                    "name": "indie folk",
+                    "id": "36917620-240a-4fed-abcb-7be611ac3834",
+                    "count": 1
+                  },
+                  {
+                    "count": 1,
+                    "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7",
+                    "name": "indie rock",
+                    "disambiguation": ""
+                  },
+                  {
+                    "count": 1,
+                    "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+                    "disambiguation": "",
+                    "name": "rock"
+                  },
+                  {
+                    "count": 1,
+                    "id": "455f264b-db00-4716-991d-fbd32dc24523",
+                    "name": "singer-songwriter",
+                    "disambiguation": ""
+                  }
+                ],
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "id": "cf1021a4-ba16-4563-b4c2-e40aaf1802f6",
+                "type": "Person"
+              },
+              "name": "Squirrel Flower"
+            }
+          ],
+          "number": "11"
+        },
+        {
+          "id": "d1142fb9-55a8-4d31-b1bf-104cd900e6d9",
+          "recording": {
+            "length": 203000,
+            "genres": [],
+            "relations": [],
+            "isrcs": [
+              "CBAUX2522814"
+            ],
+            "first-release-date": "2025-10-09",
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "artist": {
+                  "country": "US",
+                  "disambiguation": "",
+                  "name": "Car Culture",
+                  "sort-name": "Car Culture",
+                  "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person"
+                },
+                "name": "Car Culture",
+                "joinphrase": ""
+              }
+            ],
+            "title": "Taste of Honey",
+            "id": "00be5c17-ef56-4640-8d2a-3344c01d81dd",
+            "video": false
+          },
+          "position": 12,
+          "title": "Taste of Honey",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "name": "Car Culture",
+              "artist": {
+                "type": "Person",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+                "sort-name": "Car Culture",
+                "name": "Car Culture",
+                "country": "US",
+                "disambiguation": ""
+              }
+            }
+          ],
+          "number": "12",
+          "length": 203000
+        }
+      ],
+      "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+      "format": "Digital Media"
+    }
+  ],
+  "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+  "artist-credit": [
+    {
+      "joinphrase": "",
+      "artist": {
+        "sort-name": "Car Culture",
+        "genres": [],
+        "disambiguation": "",
+        "country": "US",
+        "name": "Car Culture",
+        "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "type": "Person"
+      },
+      "name": "Car Culture"
+    }
+  ],
+  "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+  },
+  "asin": null,
+  "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+  "release-events": [
+    {
+      "area": {
+        "type": null,
+        "iso-3166-1-codes": [
+          "XW"
+        ],
+        "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+        "type-id": null,
+        "sort-name": "[Worldwide]",
+        "name": "[Worldwide]",
+        "disambiguation": ""
+      },
+      "date": "2025-10-09"
+    }
+  ]
+}

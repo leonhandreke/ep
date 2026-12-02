@@ -1,0 +1,168 @@
+{
+  "releases": [
+    {
+      "asin": null,
+      "country": "GB",
+      "release-group": {
+        "primary-type": "Album",
+        "id": "ca43ab85-9a69-4beb-be0e-f73b36324bba",
+        "artist-credit": [
+          {
+            "artist": {
+              "name": "Paul Haig",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+              "country": "GB",
+              "type": "Person",
+              "disambiguation": "",
+              "sort-name": "Haig, Paul"
+            },
+            "joinphrase": "",
+            "name": "Paul Haig"
+          }
+        ],
+        "first-release-date": "2003-09",
+        "secondary-type-ids": [],
+        "title": "Cinematique 3",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "disambiguation": "",
+        "secondary-types": []
+      },
+      "barcode": "5021272072521",
+      "status": "Official",
+      "artist-credit": [
+        {
+          "artist": {
+            "country": "GB",
+            "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "name": "Paul Haig",
+            "sort-name": "Haig, Paul",
+            "type": "Person",
+            "disambiguation": ""
+          },
+          "name": "Paul Haig",
+          "joinphrase": ""
+        }
+      ],
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "packaging": "Jewel Case",
+      "cover-art-archive": {
+        "back": false,
+        "front": false,
+        "artwork": false,
+        "count": 0,
+        "darkened": false
+      },
+      "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+      "title": "Cinematique 3",
+      "date": "2003-09",
+      "id": "858a289d-1b6a-4f02-871c-025450019c07",
+      "disambiguation": "",
+      "quality": "normal",
+      "release-events": [
+        {
+          "date": "2003-09",
+          "area": {
+            "type-id": null,
+            "name": "United Kingdom",
+            "iso-3166-1-codes": [
+              "GB"
+            ],
+            "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+            "disambiguation": "",
+            "type": null,
+            "sort-name": "United Kingdom"
+          }
+        }
+      ]
+    },
+    {
+      "cover-art-archive": {
+        "artwork": true,
+        "front": true,
+        "count": 1,
+        "back": false,
+        "darkened": false
+      },
+      "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+      "title": "Cinematique 3",
+      "id": "af453a06-13d0-4485-b48f-1839bf4c610a",
+      "date": "2003-10-01",
+      "quality": "normal",
+      "disambiguation": "",
+      "release-events": [
+        {
+          "date": "2003-10-01",
+          "area": {
+            "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+            "iso-3166-1-codes": [
+              "GB"
+            ],
+            "type-id": null,
+            "name": "United Kingdom",
+            "sort-name": "United Kingdom",
+            "disambiguation": "",
+            "type": null
+          }
+        }
+      ],
+      "asin": null,
+      "artist-credit": [
+        {
+          "joinphrase": "",
+          "name": "Paul Haig",
+          "artist": {
+            "type": "Person",
+            "disambiguation": "",
+            "sort-name": "Haig, Paul",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "name": "Paul Haig",
+            "country": "GB",
+            "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c"
+          }
+        }
+      ],
+      "status": "Official",
+      "barcode": "",
+      "release-group": {
+        "disambiguation": "",
+        "secondary-types": [],
+        "primary-type": "Album",
+        "id": "ca43ab85-9a69-4beb-be0e-f73b36324bba",
+        "artist-credit": [
+          {
+            "joinphrase": "",
+            "name": "Paul Haig",
+            "artist": {
+              "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+              "country": "GB",
+              "name": "Paul Haig",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "sort-name": "Haig, Paul",
+              "type": "Person",
+              "disambiguation": ""
+            }
+          }
+        ],
+        "first-release-date": "2003-09",
+        "secondary-type-ids": [],
+        "title": "Cinematique 3",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "country": "GB",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "packaging": "None"
+    }
+  ],
+  "release-offset": 0,
+  "release-count": 2
+}

@@ -1,0 +1,78 @@
+{
+  "created": "2026-12-02T10:39:01.313Z",
+  "count": 1,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "113b63a8-b4ca-44ce-b241-a31db3b3e883",
+      "score": 100,
+      "artist-credit-id": "c959666f-59e0-31fe-b47d-4b30131b7bf4",
+      "title": "Rest Here",
+      "length": 237509,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Car Culture",
+          "artist": {
+            "id": "5f1a871f-0e8a-467e-846e-8f60fff4815d",
+            "name": "Car Culture",
+            "sort-name": "Car Culture"
+          }
+        }
+      ],
+      "first-release-date": "2025-10-09",
+      "releases": [
+        {
+          "id": "c6dbc60f-5475-4a92-ba75-b96804e8e235",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "count": 1,
+          "title": "Rest Here",
+          "status": "Official",
+          "release-group": {
+            "id": "0e48a9f3-1cb4-4648-a8d0-9e5d3b8f1ed4",
+            "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Rest Here",
+            "primary-type": "Album"
+          },
+          "date": "2025-10-09",
+          "country": "XW",
+          "release-events": [
+            {
+              "date": "2025-10-09",
+              "area": {
+                "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                "name": "[Worldwide]",
+                "sort-name": "[Worldwide]",
+                "iso-3166-1-codes": [
+                  "XW"
+                ]
+              }
+            }
+          ],
+          "track-count": 12,
+          "media": [
+            {
+              "id": "069928ad-0e43-44fe-be40-f1c5e2ec62a3",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "ce7fbef9-d852-4933-a71d-449f5532698c",
+                  "number": "4",
+                  "title": "Rest Here",
+                  "length": 237509
+                }
+              ],
+              "track-count": 12,
+              "track-offset": 3
+            }
+          ]
+        }
+      ],
+      "isrcs": [
+        "CBAUX2522805"
+      ]
+    }
+  ]
+}

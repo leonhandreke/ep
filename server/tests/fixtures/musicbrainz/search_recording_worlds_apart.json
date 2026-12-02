@@ -1,0 +1,94 @@
+{
+  "created": "2026-12-02T10:38:43.012Z",
+  "count": 1,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "40c01754-818e-4811-9c96-2fe36d40f700",
+      "score": 100,
+      "artist-credit-id": "78266c43-52cc-309b-8930-e668590a0ee6",
+      "title": "World's Apart",
+      "length": 164777,
+      "video": null,
+      "artist-credit": [
+        {
+          "name": "Phil Angotti",
+          "artist": {
+            "id": "e426986d-9988-4854-8fb5-ace8480a11a5",
+            "name": "Phil Angotti",
+            "sort-name": "Angotti, Phil"
+          }
+        }
+      ],
+      "first-release-date": "2026-11-27",
+      "releases": [
+        {
+          "id": "b6c611af-e2c9-4937-91d2-498e450d66d4",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "11248be1-88ed-30f4-8db8-f5c12344d0e8",
+          "count": 1,
+          "title": "Nothing Ever Was: Compiled by DJ Sundae",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "DJ Sundae",
+              "artist": {
+                "id": "740a1aa6-3d32-4d36-bcf3-afe15604f779",
+                "name": "DJ Sundae",
+                "sort-name": "Sundae, DJ"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "0f3ba3f4-0106-44d6-9b26-127f6f47b917",
+            "type-id": "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "Nothing Ever Was: Compiled by DJ Sundae",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Compilation",
+              "DJ-mix"
+            ],
+            "secondary-type-ids": [
+              "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1",
+              "0d47f47a-3fe5-3d69-ac9d-d566c23968bf"
+            ]
+          },
+          "date": "2026-11-27",
+          "country": "XW",
+          "release-events": [
+            {
+              "date": "2026-11-27",
+              "area": {
+                "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                "name": "[Worldwide]",
+                "sort-name": "[Worldwide]",
+                "iso-3166-1-codes": [
+                  "XW"
+                ]
+              }
+            }
+          ],
+          "track-count": 13,
+          "media": [
+            {
+              "id": "f603861a-d4d7-4ebf-9b89-13058ce28f57",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "42bdf9b7-d8cf-4b2b-8015-33cbf033dde1",
+                  "number": "6",
+                  "title": "World's Apart",
+                  "length": 164777
+                }
+              ],
+              "track-count": 13,
+              "track-offset": 5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

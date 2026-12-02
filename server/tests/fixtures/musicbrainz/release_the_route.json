@@ -1,0 +1,303 @@
+{
+  "title": "The Route",
+  "quality": "normal",
+  "date": "2009",
+  "id": "a291678c-7adc-4248-b3af-8681a4eecada",
+  "genres": [],
+  "relations": [],
+  "packaging": null,
+  "media": [
+    {
+      "track-offset": 0,
+      "tracks": [
+        {
+          "length": 482720,
+          "number": "1",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "name": "The Tobacconists!",
+              "artist": {
+                "sort-name": "Tobacconists, The",
+                "name": "The Tobacconists",
+                "country": null,
+                "disambiguation": "",
+                "type": "Group",
+                "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+                "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+              }
+            }
+          ],
+          "title": "Ocean Drama",
+          "position": 1,
+          "recording": {
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "The Tobacconists!",
+                "artist": {
+                  "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "type": "Group",
+                  "disambiguation": "",
+                  "country": null,
+                  "name": "The Tobacconists",
+                  "sort-name": "Tobacconists, The"
+                }
+              }
+            ],
+            "disambiguation": "",
+            "isrcs": [],
+            "first-release-date": "2009",
+            "genres": [],
+            "relations": [],
+            "length": 482720,
+            "video": false,
+            "id": "89359cb9-7b94-45e2-8e3e-0a74aafcf681",
+            "title": "Ocean Drama"
+          },
+          "id": "652ff8a6-001c-4697-9d59-22f9e1edfdca"
+        },
+        {
+          "id": "0547b850-d0bf-40b2-995f-336c6e44a4f8",
+          "recording": {
+            "genres": [],
+            "relations": [],
+            "length": 201040,
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": "Group",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+                  "sort-name": "Tobacconists, The",
+                  "name": "The Tobacconists",
+                  "country": null,
+                  "disambiguation": ""
+                },
+                "name": "The Tobacconists!",
+                "joinphrase": ""
+              }
+            ],
+            "first-release-date": "2009",
+            "isrcs": [],
+            "title": "Smoke Gets in Your Eyes",
+            "video": false,
+            "id": "33a0577b-d9d4-4f64-9059-703e26badafc"
+          },
+          "position": 2,
+          "title": "Smoke Gets in Your Eyes",
+          "artist-credit": [
+            {
+              "name": "The Tobacconists!",
+              "artist": {
+                "name": "The Tobacconists",
+                "disambiguation": "",
+                "country": null,
+                "sort-name": "Tobacconists, The",
+                "type": "Group",
+                "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2"
+              },
+              "joinphrase": ""
+            }
+          ],
+          "number": "2",
+          "length": 201040
+        },
+        {
+          "position": 3,
+          "title": "Doris",
+          "id": "c9e05fcd-3a3c-42bb-b987-d969a1392f0a",
+          "recording": {
+            "id": "6812fb52-de70-4923-907c-0c204864ccf4",
+            "video": false,
+            "title": "Doris",
+            "first-release-date": "2009",
+            "isrcs": [],
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "name": "The Tobacconists!",
+                "artist": {
+                  "sort-name": "Tobacconists, The",
+                  "country": null,
+                  "disambiguation": "",
+                  "name": "The Tobacconists",
+                  "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "type": "Group"
+                }
+              }
+            ],
+            "disambiguation": "",
+            "length": 218640,
+            "relations": [],
+            "genres": []
+          },
+          "length": 218640,
+          "number": "3",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "name": "The Tobacconists!",
+              "artist": {
+                "sort-name": "Tobacconists, The",
+                "country": null,
+                "disambiguation": "",
+                "name": "The Tobacconists",
+                "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+                "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                "type": "Group"
+              }
+            }
+          ]
+        },
+        {
+          "title": "New Island",
+          "position": 4,
+          "recording": {
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "name": "The Tobacconists",
+                  "country": null,
+                  "disambiguation": "",
+                  "sort-name": "Tobacconists, The",
+                  "type": "Group",
+                  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                  "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2"
+                },
+                "name": "The Tobacconists!"
+              }
+            ],
+            "isrcs": [],
+            "first-release-date": "2009",
+            "genres": [],
+            "relations": [],
+            "length": 354480,
+            "video": false,
+            "id": "93ad3fc5-8f67-40af-8c9c-0de38ab892a8",
+            "title": "New Island"
+          },
+          "id": "bb02868b-04eb-4803-895b-09d169e672b5",
+          "length": 354480,
+          "number": "4",
+          "artist-credit": [
+            {
+              "artist": {
+                "country": null,
+                "disambiguation": "",
+                "name": "The Tobacconists",
+                "sort-name": "Tobacconists, The",
+                "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+                "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+                "type": "Group"
+              },
+              "name": "The Tobacconists!",
+              "joinphrase": ""
+            }
+          ]
+        }
+      ],
+      "id": "39aaaeab-382b-3276-b754-decfb33aab77",
+      "title": "",
+      "track-count": 4,
+      "position": 1,
+      "format": "CD-R",
+      "format-id": "18805d5b-ff3a-3bc0-9b1f-188cc06415c8"
+    }
+  ],
+  "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+  "artist-credit": [
+    {
+      "joinphrase": "",
+      "name": "The Tobacconists!",
+      "artist": {
+        "sort-name": "Tobacconists, The",
+        "genres": [],
+        "disambiguation": "",
+        "country": null,
+        "name": "The Tobacconists",
+        "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+        "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+        "type": "Group"
+      }
+    }
+  ],
+  "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+  },
+  "asin": null,
+  "packaging-id": null,
+  "release-events": [
+    {
+      "date": "2009",
+      "area": {
+        "type-id": null,
+        "id": "ef1b7cc0-cd26-36f4-8ea0-04d9623786c7",
+        "iso-3166-1-codes": [
+          "NL"
+        ],
+        "type": null,
+        "disambiguation": "",
+        "name": "Netherlands",
+        "sort-name": "Netherlands"
+      }
+    }
+  ],
+  "barcode": null,
+  "release-group": {
+    "genres": [
+      {
+        "disambiguation": "",
+        "name": "electronic",
+        "id": "89255676-1f14-4dd8-bbad-fca839d6aff4",
+        "count": 1
+      },
+      {
+        "disambiguation": "",
+        "name": "experimental",
+        "id": "68c81274-5770-4e7b-a4bf-ab0d7d425d99",
+        "count": 1
+      }
+    ],
+    "primary-type-id": "6d0c5bf6-7a33-3420-a519-44fc63eedebf",
+    "disambiguation": "",
+    "artist-credit": [
+      {
+        "joinphrase": "",
+        "name": "The Tobacconists!",
+        "artist": {
+          "id": "c417b5be-eba6-42e1-9d53-2ab6b16263e2",
+          "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+          "type": "Group",
+          "sort-name": "Tobacconists, The",
+          "country": null,
+          "disambiguation": "",
+          "name": "The Tobacconists"
+        }
+      }
+    ],
+    "secondary-types": [],
+    "first-release-date": "2009",
+    "title": "The Route",
+    "primary-type": "EP",
+    "secondary-type-ids": [],
+    "id": "ee818a7f-9ee3-4fa1-b2ef-a4b156aa300e"
+  },
+  "cover-art-archive": {
+    "front": false,
+    "count": 0,
+    "back": false,
+    "artwork": false,
+    "darkened": false
+  },
+  "status": "Official",
+  "country": "NL",
+  "disambiguation": ""
+}

@@ -1,0 +1,87 @@
+{
+  "release-count": 1,
+  "releases": [
+    {
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "artist-credit": [
+        {
+          "artist": {
+            "sort-name": "Felicity J Lord",
+            "name": "Felicity J Lord",
+            "disambiguation": "",
+            "country": null,
+            "type": null,
+            "type-id": null,
+            "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5"
+          },
+          "name": "Felicity J Lord",
+          "joinphrase": ""
+        }
+      ],
+      "release-events": [
+        {
+          "area": {
+            "disambiguation": "",
+            "name": "[Worldwide]",
+            "sort-name": "[Worldwide]",
+            "type-id": null,
+            "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+            "type": null,
+            "iso-3166-1-codes": [
+              "XW"
+            ]
+          },
+          "date": "2025-09-30"
+        }
+      ],
+      "asin": null,
+      "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+      "packaging": "None",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "date": "2025-09-30",
+      "id": "66cd9700-10fd-46f2-9b46-320abfa64287",
+      "title": "FJL",
+      "quality": "normal",
+      "disambiguation": "",
+      "country": "XW",
+      "status": "Official",
+      "cover-art-archive": {
+        "artwork": true,
+        "back": false,
+        "front": true,
+        "count": 1,
+        "darkened": false
+      },
+      "barcode": "",
+      "release-group": {
+        "secondary-types": [],
+        "artist-credit": [
+          {
+            "name": "Felicity J Lord",
+            "artist": {
+              "type": null,
+              "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+              "type-id": null,
+              "name": "Felicity J Lord",
+              "disambiguation": "",
+              "country": null,
+              "sort-name": "Felicity J Lord"
+            },
+            "joinphrase": ""
+          }
+        ],
+        "disambiguation": "",
+        "first-release-date": "2025-09-30",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "primary-type": "Album",
+        "id": "d564fca5-e5df-4ecc-b9cb-1ed8b2562d15",
+        "secondary-type-ids": [],
+        "title": "FJL"
+      }
+    }
+  ],
+  "release-offset": 0
+}

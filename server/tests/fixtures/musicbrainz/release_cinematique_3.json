@@ -1,0 +1,1312 @@
+{
+  "cover-art-archive": {
+    "front": false,
+    "back": false,
+    "count": 0,
+    "darkened": false,
+    "artwork": false
+  },
+  "disambiguation": "",
+  "release-group": {
+    "genres": [],
+    "id": "ca43ab85-9a69-4beb-be0e-f73b36324bba",
+    "secondary-type-ids": [],
+    "artist-credit": [
+      {
+        "name": "Paul Haig",
+        "joinphrase": "",
+        "artist": {
+          "type": "Person",
+          "country": "GB",
+          "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+          "sort-name": "Haig, Paul",
+          "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+          "disambiguation": "",
+          "name": "Paul Haig"
+        }
+      }
+    ],
+    "title": "Cinematique 3",
+    "primary-type": "Album",
+    "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+    "first-release-date": "2003-09",
+    "disambiguation": "",
+    "secondary-types": []
+  },
+  "relations": [],
+  "id": "858a289d-1b6a-4f02-871c-025450019c07",
+  "genres": [],
+  "title": "Cinematique 3",
+  "quality": "normal",
+  "barcode": "5021272072521",
+  "asin": null,
+  "release-events": [
+    {
+      "date": "2003-09",
+      "area": {
+        "type-id": null,
+        "disambiguation": "",
+        "name": "United Kingdom",
+        "type": null,
+        "sort-name": "United Kingdom",
+        "iso-3166-1-codes": [
+          "GB"
+        ],
+        "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed"
+      }
+    }
+  ],
+  "text-representation": {
+    "script": "Latn",
+    "language": "eng"
+  },
+  "media": [
+    {
+      "track-count": 16,
+      "format": "CD",
+      "position": 1,
+      "title": "",
+      "id": "e8b1ee51-b37c-33f6-a29d-7b5577131c61",
+      "tracks": [
+        {
+          "number": "1",
+          "title": "Ice Station X",
+          "artist-credit": [
+            {
+              "artist": {
+                "name": "Paul Haig",
+                "disambiguation": "",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "sort-name": "Haig, Paul",
+                "type": "Person",
+                "country": "GB"
+              },
+              "joinphrase": "",
+              "name": "Paul Haig"
+            }
+          ],
+          "length": 176000,
+          "id": "369b9ce9-22c5-452b-8c69-f1604fee7685",
+          "position": 1,
+          "recording": {
+            "title": "Ice Station X",
+            "artist-credit": [
+              {
+                "name": "Paul Haig",
+                "joinphrase": "",
+                "artist": {
+                  "disambiguation": "",
+                  "name": "Paul Haig",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "sort-name": "Haig, Paul",
+                  "type": "Person",
+                  "country": "GB"
+                }
+              }
+            ],
+            "relations": [
+              {
+                "attribute-values": {},
+                "source-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "direction": "forward",
+                "work": {
+                  "disambiguation": "",
+                  "languages": [
+                    "zxx"
+                  ],
+                  "iswcs": [],
+                  "attributes": [],
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "id": "05912764-4df0-487b-83bd-5419a9aae316",
+                  "language": "zxx",
+                  "title": "Ice Station X",
+                  "type": "Song"
+                },
+                "target-type": "work",
+                "end": null,
+                "begin": null,
+                "target-credit": "",
+                "attributes": [],
+                "attribute-ids": {},
+                "ended": false,
+                "type": "performance"
+              }
+            ],
+            "id": "618ff11e-b159-45f8-bd4d-f4e2b9cd45cf",
+            "genres": [],
+            "isrcs": [],
+            "video": false,
+            "length": 176000,
+            "disambiguation": "",
+            "first-release-date": "2003-09"
+          }
+        },
+        {
+          "artist-credit": [
+            {
+              "artist": {
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "sort-name": "Haig, Paul",
+                "type": "Person",
+                "country": "GB",
+                "disambiguation": "",
+                "name": "Paul Haig",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              },
+              "joinphrase": "",
+              "name": "Paul Haig"
+            }
+          ],
+          "length": 276000,
+          "title": "Nitemute",
+          "number": "2",
+          "id": "8deef2bd-325a-4828-b80b-4c93ffc7bb64",
+          "position": 2,
+          "recording": {
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "",
+                  "name": "Paul Haig",
+                  "country": "GB",
+                  "type": "Person",
+                  "sort-name": "Haig, Paul",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c"
+                },
+                "name": "Paul Haig"
+              }
+            ],
+            "title": "Nitemute",
+            "id": "ceca7f1a-8c22-418d-a2fe-d4bf4b4e1b27",
+            "genres": [],
+            "isrcs": [],
+            "relations": [
+              {
+                "attributes": [],
+                "target-credit": "",
+                "begin": null,
+                "type": "performance",
+                "ended": false,
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "source-credit": "",
+                "attribute-values": {},
+                "end": null,
+                "target-type": "work",
+                "work": {
+                  "title": "Nitemute",
+                  "type": "Song",
+                  "language": "zxx",
+                  "id": "922fc56e-306a-493d-8d7e-fab2ab4056ef",
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "attributes": [],
+                  "iswcs": [],
+                  "disambiguation": "",
+                  "languages": [
+                    "zxx"
+                  ]
+                },
+                "direction": "forward"
+              }
+            ],
+            "length": 276000,
+            "video": false,
+            "first-release-date": "2003-09",
+            "disambiguation": ""
+          }
+        },
+        {
+          "title": "Over Over",
+          "number": "3",
+          "length": 306000,
+          "artist-credit": [
+            {
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "disambiguation": "",
+                "name": "Paul Haig",
+                "country": "GB",
+                "type": "Person",
+                "sort-name": "Haig, Paul",
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c"
+              },
+              "joinphrase": "",
+              "name": "Paul Haig"
+            }
+          ],
+          "recording": {
+            "genres": [],
+            "id": "72ddcfcd-9143-4924-bdbc-e09da29346ba",
+            "isrcs": [],
+            "relations": [
+              {
+                "attributes": [],
+                "target-credit": "",
+                "begin": null,
+                "type": "performance",
+                "ended": false,
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "source-credit": "",
+                "attribute-values": {},
+                "end": null,
+                "target-type": "work",
+                "work": {
+                  "type": "Song",
+                  "title": "Over Over",
+                  "language": "zxx",
+                  "id": "2287857f-9e82-4de1-9ffc-7d1c3c21a2f7",
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "iswcs": [],
+                  "attributes": [],
+                  "disambiguation": "",
+                  "languages": [
+                    "zxx"
+                  ]
+                },
+                "direction": "forward"
+              }
+            ],
+            "artist-credit": [
+              {
+                "name": "Paul Haig",
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "",
+                  "name": "Paul Haig",
+                  "type": "Person",
+                  "country": "GB",
+                  "sort-name": "Haig, Paul",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "title": "Over Over",
+            "first-release-date": "2003-09",
+            "disambiguation": "",
+            "length": 306000,
+            "video": false
+          },
+          "id": "1e1b1e3f-fa37-453f-83d9-b7c78ad8e7c6",
+          "position": 3
+        },
+        {
+          "length": 239000,
+          "artist-credit": [
+            {
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "disambiguation": "",
+                "name": "Paul Haig",
+                "country": "GB",
+                "type": "Person",
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "sort-name": "Haig, Paul"
+              },
+              "joinphrase": "",
+              "name": "Paul Haig"
+            }
+          ],
+          "number": "4",
+          "title": "No Place Within",
+          "recording": {
+            "genres": [],
+            "id": "e268b035-3b20-4354-a7a1-514a75a25f82",
+            "isrcs": [],
+            "relations": [
+              {
+                "ended": false,
+                "attribute-ids": {},
+                "type": "performance",
+                "target-credit": "",
+                "begin": null,
+                "attributes": [],
+                "target-type": "work",
+                "work": {
+                  "disambiguation": "",
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "iswcs": [],
+                  "attributes": [],
+                  "language": "zxx",
+                  "id": "c53d2686-778f-43b4-93cd-3b99e40ca6bb",
+                  "title": "No Place Within",
+                  "type": "Song"
+                },
+                "direction": "forward",
+                "end": null,
+                "source-credit": "",
+                "attribute-values": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0"
+              }
+            ],
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "sort-name": "Haig, Paul",
+                  "country": "GB",
+                  "type": "Person",
+                  "name": "Paul Haig",
+                  "disambiguation": "",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                },
+                "name": "Paul Haig"
+              }
+            ],
+            "title": "No Place Within",
+            "first-release-date": "2003-09",
+            "disambiguation": "",
+            "length": 239000,
+            "video": false
+          },
+          "id": "ed2cd086-3473-4b5e-be8c-8d4d97487169",
+          "position": 4
+        },
+        {
+          "length": 169000,
+          "artist-credit": [
+            {
+              "name": "Paul Haig",
+              "joinphrase": "",
+              "artist": {
+                "sort-name": "Haig, Paul",
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "type": "Person",
+                "country": "GB",
+                "name": "Paul Haig",
+                "disambiguation": "",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              }
+            }
+          ],
+          "title": "Speedway",
+          "number": "5",
+          "recording": {
+            "title": "Speedway",
+            "artist-credit": [
+              {
+                "name": "Paul Haig",
+                "artist": {
+                  "name": "Paul Haig",
+                  "disambiguation": "",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "sort-name": "Haig, Paul",
+                  "type": "Person",
+                  "country": "GB"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "relations": [
+              {
+                "ended": false,
+                "attribute-ids": {},
+                "type": "performance",
+                "target-credit": "",
+                "begin": null,
+                "attributes": [],
+                "work": {
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "attributes": [],
+                  "iswcs": [],
+                  "languages": [
+                    "zxx"
+                  ],
+                  "disambiguation": "",
+                  "title": "Speedway",
+                  "type": "Song",
+                  "language": "zxx",
+                  "id": "cf013b7e-36c7-4780-9386-69d1d70c41a3"
+                },
+                "target-type": "work",
+                "direction": "forward",
+                "end": null,
+                "source-credit": "",
+                "attribute-values": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0"
+              }
+            ],
+            "genres": [],
+            "id": "8f4de5d3-fdca-4d17-8444-871849c2f8d9",
+            "isrcs": [],
+            "video": false,
+            "length": 169000,
+            "disambiguation": "",
+            "first-release-date": "2003-09"
+          },
+          "id": "098090e7-79f2-43d2-adca-d65f6945f4ae",
+          "position": 5
+        },
+        {
+          "recording": {
+            "id": "fa3fa3d5-bd81-4702-92b3-27f30b172cbd",
+            "genres": [],
+            "isrcs": [],
+            "relations": [
+              {
+                "attribute-ids": {},
+                "ended": false,
+                "type": "performance",
+                "begin": null,
+                "target-credit": "",
+                "attributes": [],
+                "direction": "forward",
+                "work": {
+                  "language": "zxx",
+                  "id": "c1d70269-141e-4657-a9b6-21c94f1c47b4",
+                  "type": "Song",
+                  "title": "Electronia",
+                  "languages": [
+                    "zxx"
+                  ],
+                  "disambiguation": "",
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "iswcs": [],
+                  "attributes": []
+                },
+                "target-type": "work",
+                "end": null,
+                "attribute-values": {},
+                "source-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0"
+              }
+            ],
+            "artist-credit": [
+              {
+                "name": "Paul Haig",
+                "joinphrase": "",
+                "artist": {
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "sort-name": "Haig, Paul",
+                  "type": "Person",
+                  "country": "GB",
+                  "disambiguation": "",
+                  "name": "Paul Haig",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                }
+              }
+            ],
+            "title": "Electronia",
+            "first-release-date": "2003-09",
+            "disambiguation": "",
+            "length": 302000,
+            "video": false
+          },
+          "position": 6,
+          "id": "e6376e22-2ae8-4e52-a254-657baae309df",
+          "title": "Electronia",
+          "number": "6",
+          "length": 302000,
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "sort-name": "Haig, Paul",
+                "country": "GB",
+                "type": "Person",
+                "disambiguation": "",
+                "name": "Paul Haig",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              },
+              "name": "Paul Haig"
+            }
+          ]
+        },
+        {
+          "length": 223000,
+          "artist-credit": [
+            {
+              "artist": {
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "sort-name": "Haig, Paul",
+                "country": "GB",
+                "type": "Person",
+                "name": "Paul Haig",
+                "disambiguation": "",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              },
+              "joinphrase": "",
+              "name": "Paul Haig"
+            }
+          ],
+          "title": "Milan",
+          "number": "7",
+          "recording": {
+            "length": 223000,
+            "video": false,
+            "first-release-date": "2003-09",
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Paul Haig",
+                  "disambiguation": "",
+                  "country": "GB",
+                  "type": "Person",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "sort-name": "Haig, Paul"
+                },
+                "name": "Paul Haig"
+              }
+            ],
+            "title": "Milan",
+            "isrcs": [],
+            "genres": [],
+            "id": "48d60146-6826-4612-baec-c980b3496fc4",
+            "relations": [
+              {
+                "begin": null,
+                "target-credit": "",
+                "attributes": [],
+                "attribute-ids": {},
+                "ended": false,
+                "type": "performance",
+                "attribute-values": {},
+                "source-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "direction": "forward",
+                "target-type": "work",
+                "work": {
+                  "iswcs": [],
+                  "attributes": [],
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "disambiguation": "",
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type": "Song",
+                  "title": "Milan",
+                  "id": "0a90bf58-01ea-49d7-91e9-9fd4de553dce",
+                  "language": "zxx"
+                },
+                "end": null
+              }
+            ]
+          },
+          "position": 7,
+          "id": "26793588-ae00-42d0-83eb-4080955afac2"
+        },
+        {
+          "recording": {
+            "title": "Slinky Android",
+            "artist-credit": [
+              {
+                "name": "Paul Haig",
+                "artist": {
+                  "country": "GB",
+                  "type": "Person",
+                  "sort-name": "Haig, Paul",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "",
+                  "name": "Paul Haig"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "relations": [
+              {
+                "attribute-values": {},
+                "source-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "target-type": "work",
+                "work": {
+                  "id": "8686e173-777b-4076-a0fe-799f191650dd",
+                  "language": "zxx",
+                  "type": "Song",
+                  "title": "Slinky Android",
+                  "languages": [
+                    "zxx"
+                  ],
+                  "disambiguation": "",
+                  "attributes": [],
+                  "iswcs": [],
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6"
+                },
+                "direction": "forward",
+                "end": null,
+                "target-credit": "",
+                "begin": null,
+                "attributes": [],
+                "ended": false,
+                "attribute-ids": {},
+                "type": "performance"
+              }
+            ],
+            "genres": [],
+            "id": "2f89aadc-8b24-4505-b066-28633a48b29d",
+            "isrcs": [],
+            "video": false,
+            "length": 113000,
+            "disambiguation": "",
+            "first-release-date": "2003-09"
+          },
+          "position": 8,
+          "id": "5cc8cfa5-6dc0-43dc-9c31-aae992272dc3",
+          "length": 113000,
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "name": "Paul Haig",
+                "disambiguation": "",
+                "country": "GB",
+                "type": "Person",
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "sort-name": "Haig, Paul"
+              },
+              "name": "Paul Haig"
+            }
+          ],
+          "number": "8",
+          "title": "Slinky Android"
+        },
+        {
+          "number": "9",
+          "title": "Siliconic",
+          "length": 296000,
+          "artist-credit": [
+            {
+              "name": "Paul Haig",
+              "artist": {
+                "type": "Person",
+                "country": "GB",
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "sort-name": "Haig, Paul",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "name": "Paul Haig",
+                "disambiguation": ""
+              },
+              "joinphrase": ""
+            }
+          ],
+          "recording": {
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "",
+                  "name": "Paul Haig",
+                  "type": "Person",
+                  "country": "GB",
+                  "sort-name": "Haig, Paul",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c"
+                },
+                "name": "Paul Haig"
+              }
+            ],
+            "title": "Siliconic",
+            "isrcs": [],
+            "genres": [],
+            "id": "8843a036-67bb-4943-b7d4-781ee88c2561",
+            "relations": [
+              {
+                "type": "performance",
+                "attribute-ids": {},
+                "ended": false,
+                "attributes": [],
+                "begin": null,
+                "target-credit": "",
+                "end": null,
+                "direction": "forward",
+                "target-type": "work",
+                "work": {
+                  "attributes": [],
+                  "iswcs": [],
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "languages": [],
+                  "disambiguation": "",
+                  "type": "Song",
+                  "title": "Siliconic",
+                  "id": "86e589e5-03a5-44f1-a50b-0b358302848e",
+                  "language": null
+                },
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-values": {},
+                "source-credit": ""
+              }
+            ],
+            "length": 296000,
+            "video": false,
+            "first-release-date": "2003-09",
+            "disambiguation": ""
+          },
+          "id": "584d7099-c7d7-47ea-a710-0daab28883ea",
+          "position": 9
+        },
+        {
+          "number": "10",
+          "title": "Transportal",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "type": "Person",
+                "country": "GB",
+                "sort-name": "Haig, Paul",
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "disambiguation": "",
+                "name": "Paul Haig"
+              },
+              "name": "Paul Haig"
+            }
+          ],
+          "length": 312000,
+          "id": "886e74e1-50e0-4b35-b3c2-48a1fbfa8601",
+          "position": 10,
+          "recording": {
+            "title": "Transportal",
+            "artist-credit": [
+              {
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Paul Haig",
+                  "disambiguation": "",
+                  "country": "GB",
+                  "type": "Person",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "sort-name": "Haig, Paul"
+                },
+                "joinphrase": "",
+                "name": "Paul Haig"
+              }
+            ],
+            "relations": [
+              {
+                "target-type": "work",
+                "work": {
+                  "language": "zxx",
+                  "id": "d9e90382-d9aa-4180-bd29-9a1eae46180e",
+                  "type": "Song",
+                  "title": "Transportal",
+                  "disambiguation": "",
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "iswcs": [],
+                  "attributes": []
+                },
+                "direction": "forward",
+                "end": null,
+                "attribute-values": {},
+                "source-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "ended": false,
+                "attribute-ids": {},
+                "type": "performance",
+                "target-credit": "",
+                "begin": null,
+                "attributes": []
+              }
+            ],
+            "id": "aea43632-ff3a-4845-9575-9ad099c53411",
+            "genres": [],
+            "isrcs": [],
+            "video": false,
+            "length": 312000,
+            "disambiguation": "",
+            "first-release-date": "2003-09"
+          }
+        },
+        {
+          "id": "12e71789-904f-424f-97a2-f129a9cac8c9",
+          "position": 11,
+          "recording": {
+            "first-release-date": "2003-09",
+            "disambiguation": "",
+            "length": 254000,
+            "video": false,
+            "isrcs": [],
+            "id": "5104d251-f66a-4468-88e7-cdef2fc1873d",
+            "genres": [],
+            "relations": [
+              {
+                "source-credit": "",
+                "attribute-values": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "work": {
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "attributes": [],
+                  "iswcs": [],
+                  "disambiguation": "",
+                  "languages": [
+                    "zxx"
+                  ],
+                  "title": "Ecliptic",
+                  "type": "Song",
+                  "language": "zxx",
+                  "id": "36fd166d-e28a-4006-a1d4-070fc24a9da4"
+                },
+                "target-type": "work",
+                "direction": "forward",
+                "end": null,
+                "target-credit": "",
+                "begin": null,
+                "attributes": [],
+                "ended": false,
+                "attribute-ids": {},
+                "type": "performance"
+              }
+            ],
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": "Person",
+                  "country": "GB",
+                  "sort-name": "Haig, Paul",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Paul Haig",
+                  "disambiguation": ""
+                },
+                "joinphrase": "",
+                "name": "Paul Haig"
+              }
+            ],
+            "title": "Ecliptic"
+          },
+          "artist-credit": [
+            {
+              "artist": {
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "sort-name": "Haig, Paul",
+                "country": "GB",
+                "type": "Person",
+                "disambiguation": "",
+                "name": "Paul Haig",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              },
+              "joinphrase": "",
+              "name": "Paul Haig"
+            }
+          ],
+          "length": 254000,
+          "number": "11",
+          "title": "Ecliptic"
+        },
+        {
+          "number": "12",
+          "title": "Xenogamy",
+          "length": 201000,
+          "artist-credit": [
+            {
+              "artist": {
+                "country": "GB",
+                "type": "Person",
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "sort-name": "Haig, Paul",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "name": "Paul Haig",
+                "disambiguation": ""
+              },
+              "joinphrase": "",
+              "name": "Paul Haig"
+            }
+          ],
+          "recording": {
+            "disambiguation": "",
+            "first-release-date": "2003-09",
+            "video": false,
+            "length": 201000,
+            "relations": [
+              {
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-values": {},
+                "source-credit": "",
+                "end": null,
+                "direction": "forward",
+                "work": {
+                  "languages": [
+                    "zxx"
+                  ],
+                  "disambiguation": "",
+                  "attributes": [],
+                  "iswcs": [],
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "id": "8c5d429c-5695-4d0e-81c1-43a78fcce75c",
+                  "language": "zxx",
+                  "title": "Xenogamy",
+                  "type": "Song"
+                },
+                "target-type": "work",
+                "attributes": [],
+                "begin": null,
+                "target-credit": "",
+                "type": "performance",
+                "attribute-ids": {},
+                "ended": false
+              }
+            ],
+            "genres": [],
+            "id": "5d00ede9-7fb0-4c21-8abb-20de0a3edff1",
+            "isrcs": [],
+            "title": "Xenogamy",
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": "Person",
+                  "country": "GB",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "sort-name": "Haig, Paul",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Paul Haig",
+                  "disambiguation": ""
+                },
+                "joinphrase": "",
+                "name": "Paul Haig"
+              }
+            ]
+          },
+          "position": 12,
+          "id": "0b486466-0e52-40e7-9442-1bbd720369d5"
+        },
+        {
+          "position": 13,
+          "id": "5cc70847-e02f-4e3a-bfbd-c066165490bd",
+          "recording": {
+            "relations": [
+              {
+                "work": {
+                  "language": "zxx",
+                  "id": "0d66beab-1b4e-4edc-9bd3-741694b601b4",
+                  "type": "Song",
+                  "title": "Find Me",
+                  "disambiguation": "",
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "iswcs": [],
+                  "attributes": []
+                },
+                "target-type": "work",
+                "direction": "forward",
+                "end": null,
+                "attribute-values": {},
+                "source-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "ended": false,
+                "attribute-ids": {},
+                "type": "performance",
+                "target-credit": "",
+                "begin": null,
+                "attributes": []
+              }
+            ],
+            "isrcs": [],
+            "genres": [],
+            "id": "eef59a02-cabb-4591-ac78-1873293bb6c1",
+            "title": "Find Me",
+            "artist-credit": [
+              {
+                "name": "Paul Haig",
+                "joinphrase": "",
+                "artist": {
+                  "sort-name": "Haig, Paul",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "type": "Person",
+                  "country": "GB",
+                  "disambiguation": "",
+                  "name": "Paul Haig",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                }
+              }
+            ],
+            "disambiguation": "",
+            "first-release-date": "2003-09",
+            "video": false,
+            "length": 332000
+          },
+          "artist-credit": [
+            {
+              "name": "Paul Haig",
+              "artist": {
+                "disambiguation": "",
+                "name": "Paul Haig",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "sort-name": "Haig, Paul",
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "country": "GB",
+                "type": "Person"
+              },
+              "joinphrase": ""
+            }
+          ],
+          "length": 332000,
+          "title": "Find Me",
+          "number": "13"
+        },
+        {
+          "length": 133000,
+          "artist-credit": [
+            {
+              "name": "Paul Haig",
+              "joinphrase": "",
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "name": "Paul Haig",
+                "disambiguation": "",
+                "type": "Person",
+                "country": "GB",
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "sort-name": "Haig, Paul"
+              }
+            }
+          ],
+          "title": "So Fine",
+          "number": "14",
+          "recording": {
+            "video": false,
+            "length": 133000,
+            "disambiguation": "",
+            "first-release-date": "2003-09",
+            "title": "So Fine",
+            "artist-credit": [
+              {
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "",
+                  "name": "Paul Haig",
+                  "type": "Person",
+                  "country": "GB",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "sort-name": "Haig, Paul"
+                },
+                "joinphrase": "",
+                "name": "Paul Haig"
+              }
+            ],
+            "relations": [
+              {
+                "ended": false,
+                "attribute-ids": {},
+                "type": "performance",
+                "target-credit": "",
+                "begin": null,
+                "attributes": [],
+                "target-type": "work",
+                "work": {
+                  "language": "zxx",
+                  "id": "00b40a9c-fd48-42ac-845c-15824c1860e4",
+                  "title": "So Fine",
+                  "type": "Song",
+                  "disambiguation": "",
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "iswcs": [],
+                  "attributes": []
+                },
+                "direction": "forward",
+                "end": null,
+                "attribute-values": {},
+                "source-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0"
+              }
+            ],
+            "id": "20629b37-8493-4a3b-b636-ff03fa10bdf6",
+            "genres": [],
+            "isrcs": []
+          },
+          "position": 14,
+          "id": "2daca402-1f03-4218-b1ef-133ebaf427c6"
+        },
+        {
+          "length": 312000,
+          "artist-credit": [
+            {
+              "artist": {
+                "disambiguation": "",
+                "name": "Paul Haig",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "sort-name": "Haig, Paul",
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "country": "GB",
+                "type": "Person"
+              },
+              "joinphrase": "",
+              "name": "Paul Haig"
+            }
+          ],
+          "title": "Contact",
+          "number": "15",
+          "recording": {
+            "genres": [],
+            "id": "8b1352d1-fd7a-4da3-932e-277fb3f2785d",
+            "isrcs": [],
+            "relations": [
+              {
+                "source-credit": "",
+                "attribute-values": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "target-type": "work",
+                "work": {
+                  "language": "zxx",
+                  "id": "25113a2b-23e6-4207-9ece-9fff4e41abf4",
+                  "title": "Contact",
+                  "type": "Song",
+                  "disambiguation": "",
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "attributes": [],
+                  "iswcs": []
+                },
+                "direction": "forward",
+                "end": null,
+                "target-credit": "",
+                "begin": null,
+                "attributes": [],
+                "ended": false,
+                "attribute-ids": {},
+                "type": "performance"
+              }
+            ],
+            "artist-credit": [
+              {
+                "name": "Paul Haig",
+                "artist": {
+                  "country": "GB",
+                  "type": "Person",
+                  "sort-name": "Haig, Paul",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Paul Haig",
+                  "disambiguation": ""
+                },
+                "joinphrase": ""
+              }
+            ],
+            "title": "Contact",
+            "first-release-date": "2003-09",
+            "disambiguation": "",
+            "length": 312000,
+            "video": false
+          },
+          "id": "b5b8ab83-38a1-4157-bc2b-ce01b0016a61",
+          "position": 15
+        },
+        {
+          "recording": {
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "type": "Person",
+                  "country": "GB",
+                  "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                  "sort-name": "Haig, Paul",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Paul Haig",
+                  "disambiguation": ""
+                },
+                "name": "Paul Haig"
+              }
+            ],
+            "title": "Storm",
+            "isrcs": [],
+            "genres": [],
+            "id": "5eae53b6-538d-4119-96b1-694d201726b5",
+            "relations": [
+              {
+                "attributes": [],
+                "target-credit": "",
+                "begin": null,
+                "type": "performance",
+                "ended": false,
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "source-credit": "",
+                "attribute-values": {},
+                "end": null,
+                "target-type": "work",
+                "work": {
+                  "iswcs": [],
+                  "attributes": [],
+                  "type-id": "f061270a-2fd6-32f1-a641-f0f8676d14e6",
+                  "disambiguation": "",
+                  "languages": [
+                    "zxx"
+                  ],
+                  "title": "Storm",
+                  "type": "Song",
+                  "id": "89cdb3f1-328b-470d-aabc-ef41ca1fcf03",
+                  "language": "zxx"
+                },
+                "direction": "forward"
+              }
+            ],
+            "length": 274000,
+            "video": false,
+            "first-release-date": "2003-09",
+            "disambiguation": ""
+          },
+          "position": 16,
+          "id": "bb41d70c-f6af-4295-99ee-e9f4962b8346",
+          "number": "16",
+          "title": "Storm",
+          "length": 274000,
+          "artist-credit": [
+            {
+              "name": "Paul Haig",
+              "artist": {
+                "sort-name": "Haig, Paul",
+                "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+                "country": "GB",
+                "type": "Person",
+                "name": "Paul Haig",
+                "disambiguation": "",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              },
+              "joinphrase": ""
+            }
+          ]
+        }
+      ],
+      "track-offset": 0,
+      "format-id": "9712d52a-4509-3d4b-a1a2-67c88c643e31"
+    }
+  ],
+  "artist-credit": [
+    {
+      "joinphrase": "",
+      "artist": {
+        "id": "ed5d5eef-b24b-4d5a-b899-f87dd8f4dd8c",
+        "genres": [],
+        "sort-name": "Haig, Paul",
+        "type": "Person",
+        "country": "GB",
+        "name": "Paul Haig",
+        "disambiguation": "",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+      },
+      "name": "Paul Haig"
+    }
+  ],
+  "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+  "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+  "date": "2003-09",
+  "packaging": "Jewel Case",
+  "status": "Official",
+  "country": "GB"
+}

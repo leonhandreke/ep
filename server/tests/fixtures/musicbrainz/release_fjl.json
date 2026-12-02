@@ -1,0 +1,1346 @@
+{
+  "cover-art-archive": {
+    "front": true,
+    "back": false,
+    "count": 1,
+    "darkened": false,
+    "artwork": true
+  },
+  "disambiguation": "",
+  "release-group": {
+    "genres": [],
+    "id": "d564fca5-e5df-4ecc-b9cb-1ed8b2562d15",
+    "secondary-type-ids": [],
+    "artist-credit": [
+      {
+        "joinphrase": "",
+        "artist": {
+          "country": null,
+          "type": null,
+          "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+          "sort-name": "Felicity J Lord",
+          "type-id": null,
+          "name": "Felicity J Lord",
+          "disambiguation": ""
+        },
+        "name": "Felicity J Lord"
+      }
+    ],
+    "title": "FJL",
+    "primary-type": "Album",
+    "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+    "first-release-date": "2025-09-30",
+    "disambiguation": "",
+    "secondary-types": []
+  },
+  "title": "FJL",
+  "quality": "normal",
+  "asin": null,
+  "release-events": [
+    {
+      "area": {
+        "iso-3166-1-codes": [
+          "XW"
+        ],
+        "sort-name": "[Worldwide]",
+        "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+        "type": null,
+        "name": "[Worldwide]",
+        "disambiguation": "",
+        "type-id": null
+      },
+      "date": "2025-09-30"
+    }
+  ],
+  "barcode": "",
+  "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+  },
+  "media": [
+    {
+      "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+      "track-offset": 0,
+      "tracks": [
+        {
+          "recording": {
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "artist": {
+                  "type-id": null,
+                  "name": "Felicity J Lord",
+                  "disambiguation": "",
+                  "type": null,
+                  "country": null,
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "title": "FJL",
+            "id": "4a03021b-fc3c-4414-9253-746711a7f892",
+            "genres": [],
+            "isrcs": [],
+            "relations": [],
+            "length": 50824,
+            "video": false,
+            "first-release-date": "2025-09-30",
+            "disambiguation": ""
+          },
+          "position": 1,
+          "id": "b6bbe30a-ee2d-4311-9193-6d724fd693f4",
+          "title": "FJL",
+          "number": "1",
+          "length": 50824,
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "country": null,
+                "type": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "type-id": null,
+                "disambiguation": "",
+                "name": "Felicity J Lord"
+              },
+              "name": "Felicity J Lord"
+            }
+          ]
+        },
+        {
+          "title": "Royal Ballet School 2012",
+          "number": "2",
+          "artist-credit": [
+            {
+              "artist": {
+                "type": null,
+                "country": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "type-id": null,
+                "name": "Felicity J Lord",
+                "disambiguation": ""
+              },
+              "joinphrase": "",
+              "name": "Felicity J Lord"
+            }
+          ],
+          "length": 49785,
+          "id": "a60647f8-6c2a-4546-942f-dabe9e456289",
+          "position": 2,
+          "recording": {
+            "isrcs": [],
+            "genres": [],
+            "id": "bbf35689-9dfb-4173-bda2-9289c69b1d58",
+            "relations": [],
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "joinphrase": "",
+                "artist": {
+                  "country": null,
+                  "type": null,
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord",
+                  "type-id": null,
+                  "name": "Felicity J Lord",
+                  "disambiguation": ""
+                }
+              }
+            ],
+            "title": "Royal Ballet School 2012",
+            "first-release-date": "2025-09-30",
+            "disambiguation": "",
+            "length": 49785,
+            "video": false
+          }
+        },
+        {
+          "position": 3,
+          "id": "7aefd660-0a11-4f23-a125-6a282cfa8955",
+          "recording": {
+            "relations": [],
+            "genres": [],
+            "id": "0d59f34d-8b55-4b53-b6de-e75418b6d42e",
+            "isrcs": [],
+            "title": "Vleaned it",
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "artist": {
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord",
+                  "type": null,
+                  "country": null,
+                  "name": "Felicity J Lord",
+                  "disambiguation": "",
+                  "type-id": null
+                },
+                "joinphrase": ""
+              }
+            ],
+            "disambiguation": "",
+            "first-release-date": "2025-09-30",
+            "video": false,
+            "length": 37846
+          },
+          "title": "Vleaned it",
+          "number": "3",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "country": null,
+                "type": null,
+                "disambiguation": "",
+                "name": "Felicity J Lord",
+                "type-id": null
+              },
+              "name": "Felicity J Lord"
+            }
+          ],
+          "length": 37846
+        },
+        {
+          "number": "4",
+          "title": "slideshow",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "disambiguation": "",
+                "name": "Felicity J Lord",
+                "type-id": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "country": null,
+                "type": null
+              },
+              "name": "Felicity J Lord"
+            }
+          ],
+          "length": 36864,
+          "position": 4,
+          "id": "d15f5580-1ef7-462f-8b5d-a154c9f50117",
+          "recording": {
+            "genres": [],
+            "id": "19276ada-2202-4a68-b24f-c4b9cdae6e4b",
+            "isrcs": [],
+            "relations": [],
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": null,
+                  "country": null,
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "type-id": null,
+                  "disambiguation": "",
+                  "name": "Felicity J Lord"
+                },
+                "joinphrase": "",
+                "name": "Felicity J Lord"
+              }
+            ],
+            "title": "slideshow",
+            "first-release-date": "2025-09-30",
+            "disambiguation": "",
+            "length": 36864,
+            "video": false
+          }
+        },
+        {
+          "position": 5,
+          "id": "d8ef14c6-a751-4446-9db8-93d0df642e60",
+          "recording": {
+            "relations": [],
+            "genres": [],
+            "id": "cf43762d-50e8-4b19-b055-26fa0847e721",
+            "isrcs": [],
+            "title": "Brill verb",
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "type": null,
+                  "country": null,
+                  "disambiguation": "",
+                  "name": "Felicity J Lord",
+                  "type-id": null
+                },
+                "name": "Felicity J Lord"
+              }
+            ],
+            "disambiguation": "",
+            "first-release-date": "2025-09-30",
+            "video": false,
+            "length": 108800
+          },
+          "number": "5",
+          "title": "Brill verb",
+          "artist-credit": [
+            {
+              "artist": {
+                "type-id": null,
+                "name": "Felicity J Lord",
+                "disambiguation": "",
+                "type": null,
+                "country": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5"
+              },
+              "joinphrase": "",
+              "name": "Felicity J Lord"
+            }
+          ],
+          "length": 108800
+        },
+        {
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "joinphrase": "",
+              "artist": {
+                "type": null,
+                "country": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "type-id": null,
+                "name": "Felicity J Lord",
+                "disambiguation": ""
+              }
+            }
+          ],
+          "length": 118659,
+          "title": "Pony Patronus",
+          "number": "6",
+          "position": 6,
+          "id": "ad74e1a5-661f-448a-8992-6f1070c6c9a8",
+          "recording": {
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "artist": {
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "type": null,
+                  "country": null,
+                  "name": "Felicity J Lord",
+                  "disambiguation": "",
+                  "type-id": null
+                },
+                "joinphrase": ""
+              }
+            ],
+            "title": "Pony Patronus",
+            "isrcs": [],
+            "genres": [],
+            "id": "1d35593b-106d-4117-86ba-db6a00bbded7",
+            "relations": [],
+            "length": 118659,
+            "video": false,
+            "first-release-date": "2025-09-30",
+            "disambiguation": ""
+          }
+        },
+        {
+          "length": 63244,
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "type": null,
+                "country": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "type-id": null,
+                "name": "Felicity J Lord",
+                "disambiguation": ""
+              },
+              "name": "Felicity J Lord"
+            }
+          ],
+          "title": "Backstage",
+          "number": "7",
+          "recording": {
+            "length": 63244,
+            "video": false,
+            "first-release-date": "2025-09-30",
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "artist": {
+                  "type": null,
+                  "country": null,
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord",
+                  "type-id": null,
+                  "disambiguation": "",
+                  "name": "Felicity J Lord"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "title": "Backstage",
+            "id": "9477b448-f66d-48d3-93a1-fb6931406b20",
+            "genres": [],
+            "isrcs": [],
+            "relations": []
+          },
+          "position": 7,
+          "id": "c59da91f-9154-4d3e-8d53-8ad2b28f7bac"
+        },
+        {
+          "number": "8",
+          "title": "Duet",
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "artist": {
+                "name": "Felicity J Lord",
+                "disambiguation": "",
+                "type-id": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "country": null,
+                "type": null
+              },
+              "joinphrase": ""
+            }
+          ],
+          "length": 110336,
+          "position": 8,
+          "id": "ff79d3e0-fd13-4773-8937-5bf68f7acb7a",
+          "recording": {
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "artist": {
+                  "type-id": null,
+                  "disambiguation": "",
+                  "name": "Felicity J Lord",
+                  "country": null,
+                  "type": null,
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "title": "Duet",
+            "isrcs": [],
+            "genres": [],
+            "id": "0d5209d4-b970-456b-85ac-2de55b7491ba",
+            "relations": [],
+            "length": 110336,
+            "video": false,
+            "first-release-date": "2025-09-30",
+            "disambiguation": ""
+          }
+        },
+        {
+          "id": "2e5cc595-87e4-4ce4-8d5e-b1c8ac783d6e",
+          "position": 9,
+          "recording": {
+            "relations": [],
+            "id": "ce119683-2dd0-4e2f-866d-b68935750520",
+            "genres": [],
+            "isrcs": [],
+            "title": "Kiss and Tell",
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "joinphrase": "",
+                "artist": {
+                  "type": null,
+                  "country": null,
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord",
+                  "type-id": null,
+                  "name": "Felicity J Lord",
+                  "disambiguation": ""
+                }
+              }
+            ],
+            "disambiguation": "",
+            "first-release-date": "2025-09-30",
+            "video": false,
+            "length": 74872
+          },
+          "number": "9",
+          "title": "Kiss and Tell",
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "artist": {
+                "type-id": null,
+                "name": "Felicity J Lord",
+                "disambiguation": "",
+                "country": null,
+                "type": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5"
+              },
+              "joinphrase": ""
+            }
+          ],
+          "length": 74872
+        },
+        {
+          "title": "simply celine",
+          "number": "10",
+          "length": 18361,
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "joinphrase": "",
+              "artist": {
+                "type-id": null,
+                "name": "Felicity J Lord",
+                "disambiguation": "",
+                "type": null,
+                "country": null,
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "sort-name": "Felicity J Lord"
+              }
+            }
+          ],
+          "recording": {
+            "video": false,
+            "length": 18361,
+            "disambiguation": "",
+            "first-release-date": "2025-09-30",
+            "title": "simply celine",
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "joinphrase": "",
+                "artist": {
+                  "type-id": null,
+                  "disambiguation": "",
+                  "name": "Felicity J Lord",
+                  "country": null,
+                  "type": null,
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5"
+                }
+              }
+            ],
+            "relations": [],
+            "isrcs": [],
+            "genres": [],
+            "id": "efeab2ea-de6a-4c84-a84f-edb998f12e04"
+          },
+          "position": 10,
+          "id": "5ad1dd6a-bc40-4ff4-aabf-749965c352a9"
+        },
+        {
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "artist": {
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "type": null,
+                "country": null,
+                "name": "Felicity J Lord",
+                "disambiguation": "",
+                "type-id": null
+              },
+              "joinphrase": ""
+            }
+          ],
+          "length": 72616,
+          "title": "Stella Jenny",
+          "number": "11",
+          "position": 11,
+          "id": "cd368e3f-e934-469e-b33c-ddffc6525afb",
+          "recording": {
+            "id": "cae0b492-5e05-4939-8534-fde74629dc7f",
+            "genres": [],
+            "isrcs": [],
+            "relations": [],
+            "artist-credit": [
+              {
+                "artist": {
+                  "country": null,
+                  "type": null,
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord",
+                  "type-id": null,
+                  "name": "Felicity J Lord",
+                  "disambiguation": ""
+                },
+                "joinphrase": "",
+                "name": "Felicity J Lord"
+              }
+            ],
+            "title": "Stella Jenny",
+            "first-release-date": "2025-09-30",
+            "disambiguation": "",
+            "length": 72616,
+            "video": false
+          }
+        },
+        {
+          "length": 15977,
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "country": null,
+                "type": null,
+                "disambiguation": "",
+                "name": "Felicity J Lord",
+                "type-id": null
+              },
+              "name": "Felicity J Lord"
+            }
+          ],
+          "number": "12",
+          "title": "alex",
+          "recording": {
+            "video": false,
+            "length": 15977,
+            "disambiguation": "",
+            "first-release-date": "2025-09-30",
+            "title": "alex",
+            "artist-credit": [
+              {
+                "artist": {
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord",
+                  "country": null,
+                  "type": null,
+                  "disambiguation": "",
+                  "name": "Felicity J Lord",
+                  "type-id": null
+                },
+                "joinphrase": "",
+                "name": "Felicity J Lord"
+              }
+            ],
+            "relations": [],
+            "id": "3a9aa3a8-a6b7-405e-9487-09ed0b991e71",
+            "genres": [],
+            "isrcs": []
+          },
+          "id": "08ac60d2-b7cf-452e-9962-c5d19e1f4a86",
+          "position": 12
+        },
+        {
+          "id": "a5b34405-232e-4b13-ab31-1f6a7ee3b36e",
+          "position": 13,
+          "recording": {
+            "length": 139379,
+            "video": false,
+            "first-release-date": "2025-09-30",
+            "disambiguation": "",
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "joinphrase": "",
+                "artist": {
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord",
+                  "type": null,
+                  "country": null,
+                  "disambiguation": "",
+                  "name": "Felicity J Lord",
+                  "type-id": null
+                }
+              }
+            ],
+            "title": "Haircut",
+            "genres": [],
+            "id": "be8da5b7-6873-410f-a0b7-c845be313e38",
+            "isrcs": [],
+            "relations": []
+          },
+          "number": "13",
+          "title": "Haircut",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "disambiguation": "",
+                "name": "Felicity J Lord",
+                "type-id": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "country": null,
+                "type": null
+              },
+              "name": "Felicity J Lord"
+            }
+          ],
+          "length": 139379
+        },
+        {
+          "position": 14,
+          "id": "d18c55f7-c68b-4e70-94c7-45c59f2e3272",
+          "recording": {
+            "disambiguation": "",
+            "first-release-date": "2025-09-30",
+            "video": false,
+            "length": 68936,
+            "relations": [],
+            "isrcs": [],
+            "id": "fbed7852-f0d0-48ce-afdb-12008258a9ac",
+            "genres": [],
+            "title": "Astro Turf",
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "joinphrase": "",
+                "artist": {
+                  "disambiguation": "",
+                  "name": "Felicity J Lord",
+                  "type-id": null,
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "type": null,
+                  "country": null
+                }
+              }
+            ]
+          },
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "name": "Felicity J Lord",
+                "disambiguation": "",
+                "type-id": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "type": null,
+                "country": null
+              },
+              "name": "Felicity J Lord"
+            }
+          ],
+          "length": 68936,
+          "title": "Astro Turf",
+          "number": "14"
+        },
+        {
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "joinphrase": "",
+              "artist": {
+                "disambiguation": "",
+                "name": "Felicity J Lord",
+                "type-id": null,
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "sort-name": "Felicity J Lord",
+                "country": null,
+                "type": null
+              }
+            }
+          ],
+          "length": 120000,
+          "number": "15",
+          "title": "Everyday",
+          "position": 15,
+          "id": "05813d68-bfeb-4e8e-a852-549021d642e1",
+          "recording": {
+            "disambiguation": "",
+            "first-release-date": "2025-09-30",
+            "video": false,
+            "length": 120000,
+            "relations": [],
+            "isrcs": [],
+            "genres": [],
+            "id": "c68e9083-ce2b-4cba-bca6-c156e700f03e",
+            "title": "Everyday",
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "artist": {
+                  "name": "Felicity J Lord",
+                  "disambiguation": "",
+                  "type-id": null,
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "country": null,
+                  "type": null
+                },
+                "joinphrase": ""
+              }
+            ]
+          }
+        },
+        {
+          "number": "16",
+          "title": "Sarah Jessica",
+          "length": 70847,
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "joinphrase": "",
+              "artist": {
+                "name": "Felicity J Lord",
+                "disambiguation": "",
+                "type-id": null,
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "sort-name": "Felicity J Lord",
+                "country": null,
+                "type": null
+              }
+            }
+          ],
+          "recording": {
+            "first-release-date": "2025-09-30",
+            "disambiguation": "",
+            "length": 70847,
+            "video": false,
+            "id": "89c777c4-dd10-4795-9449-4d2e2d9cec7e",
+            "genres": [],
+            "isrcs": [],
+            "relations": [],
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "joinphrase": "",
+                "artist": {
+                  "type-id": null,
+                  "name": "Felicity J Lord",
+                  "disambiguation": "",
+                  "type": null,
+                  "country": null,
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord"
+                }
+              }
+            ],
+            "title": "Sarah Jessica"
+          },
+          "position": 16,
+          "id": "afcf4f8f-f3b1-4142-9d1a-5954c0ac5b07"
+        },
+        {
+          "length": 53837,
+          "artist-credit": [
+            {
+              "artist": {
+                "disambiguation": "",
+                "name": "Felicity J Lord",
+                "type-id": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "type": null,
+                "country": null
+              },
+              "joinphrase": "",
+              "name": "Felicity J Lord"
+            }
+          ],
+          "number": "17",
+          "title": "Seo an Scéal",
+          "recording": {
+            "first-release-date": "2025-09-30",
+            "disambiguation": "",
+            "length": 53837,
+            "video": false,
+            "isrcs": [],
+            "genres": [],
+            "id": "e5ea9459-65d2-4779-a0e2-3f86a1731567",
+            "relations": [],
+            "artist-credit": [
+              {
+                "artist": {
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord",
+                  "country": null,
+                  "type": null,
+                  "disambiguation": "",
+                  "name": "Felicity J Lord",
+                  "type-id": null
+                },
+                "joinphrase": "",
+                "name": "Felicity J Lord"
+              }
+            ],
+            "title": "Seo an Scéal"
+          },
+          "id": "0acd5bb5-d0da-4824-9489-46f58cbb9005",
+          "position": 17
+        },
+        {
+          "id": "a51e176e-202b-424f-922b-370b9f8d9d51",
+          "position": 18,
+          "recording": {
+            "video": false,
+            "length": 39025,
+            "disambiguation": "",
+            "first-release-date": "2025-09-30",
+            "title": "Restaurant",
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "joinphrase": "",
+                "artist": {
+                  "type-id": null,
+                  "disambiguation": "",
+                  "name": "Felicity J Lord",
+                  "country": null,
+                  "type": null,
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord"
+                }
+              }
+            ],
+            "relations": [],
+            "id": "807aa46f-5025-45b7-8c76-ed554cc99b4a",
+            "genres": [],
+            "isrcs": []
+          },
+          "title": "Restaurant",
+          "number": "18",
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "artist": {
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "type": null,
+                "country": null,
+                "name": "Felicity J Lord",
+                "disambiguation": "",
+                "type-id": null
+              },
+              "joinphrase": ""
+            }
+          ],
+          "length": 39025
+        },
+        {
+          "id": "5f230b97-a3e0-4e83-8be7-562a50cdd213",
+          "position": 19,
+          "recording": {
+            "first-release-date": "2025-09-30",
+            "disambiguation": "",
+            "length": 53772,
+            "video": false,
+            "isrcs": [],
+            "genres": [],
+            "id": "92e18ee9-5a13-4270-bd60-4fc66ea4dc8d",
+            "relations": [],
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": null,
+                  "country": null,
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord",
+                  "type-id": null,
+                  "name": "Felicity J Lord",
+                  "disambiguation": ""
+                },
+                "joinphrase": "",
+                "name": "Felicity J Lord"
+              }
+            ],
+            "title": "Pub"
+          },
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "artist": {
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "sort-name": "Felicity J Lord",
+                "country": null,
+                "type": null,
+                "name": "Felicity J Lord",
+                "disambiguation": "",
+                "type-id": null
+              },
+              "joinphrase": ""
+            }
+          ],
+          "length": 53772,
+          "title": "Pub",
+          "number": "19"
+        },
+        {
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "joinphrase": "",
+              "artist": {
+                "type": null,
+                "country": null,
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "sort-name": "Felicity J Lord",
+                "type-id": null,
+                "disambiguation": "",
+                "name": "Felicity J Lord"
+              }
+            }
+          ],
+          "length": 144004,
+          "title": "Glow",
+          "number": "20",
+          "position": 20,
+          "id": "be42dbf8-4d14-45e2-a0ad-a8ac69078f1f",
+          "recording": {
+            "relations": [],
+            "isrcs": [],
+            "genres": [],
+            "id": "7b219718-e7ec-46ab-bafc-bd4e1dd67904",
+            "title": "Glow",
+            "artist-credit": [
+              {
+                "artist": {
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "type": null,
+                  "country": null,
+                  "disambiguation": "",
+                  "name": "Felicity J Lord",
+                  "type-id": null
+                },
+                "joinphrase": "",
+                "name": "Felicity J Lord"
+              }
+            ],
+            "disambiguation": "",
+            "first-release-date": "2025-09-30",
+            "video": false,
+            "length": 144004
+          }
+        },
+        {
+          "length": 219130,
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "artist": {
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "country": null,
+                "type": null,
+                "disambiguation": "",
+                "name": "Felicity J Lord",
+                "type-id": null
+              },
+              "joinphrase": ""
+            }
+          ],
+          "title": "£orP",
+          "number": "21",
+          "recording": {
+            "title": "£orP",
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "type": null,
+                  "country": null,
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "type-id": null,
+                  "name": "Felicity J Lord",
+                  "disambiguation": ""
+                },
+                "name": "Felicity J Lord"
+              }
+            ],
+            "relations": [],
+            "id": "5dd0f1d4-0461-48c2-8047-fdde911a3679",
+            "genres": [],
+            "isrcs": [],
+            "video": false,
+            "length": 219130,
+            "disambiguation": "",
+            "first-release-date": "2025-09-30"
+          },
+          "id": "19c8df40-dcc1-439c-8757-41e6e216790e",
+          "position": 21
+        },
+        {
+          "recording": {
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "joinphrase": "",
+                "artist": {
+                  "type": null,
+                  "country": null,
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "type-id": null,
+                  "disambiguation": "",
+                  "name": "Felicity J Lord"
+                }
+              }
+            ],
+            "title": "Tanlined",
+            "genres": [],
+            "id": "60688490-3d85-4569-a1d8-7f630f62ffda",
+            "isrcs": [],
+            "relations": [],
+            "length": 56693,
+            "video": false,
+            "first-release-date": "2025-09-30",
+            "disambiguation": ""
+          },
+          "position": 22,
+          "id": "9721e9ce-0ca1-4a58-8f9d-33291acb2213",
+          "length": 56693,
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "joinphrase": "",
+              "artist": {
+                "disambiguation": "",
+                "name": "Felicity J Lord",
+                "type-id": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "country": null,
+                "type": null
+              }
+            }
+          ],
+          "title": "Tanlined",
+          "number": "22"
+        },
+        {
+          "id": "a2480d9d-7473-4363-bf2b-b28b9219d001",
+          "position": 23,
+          "recording": {
+            "title": "Roy",
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "joinphrase": "",
+                "artist": {
+                  "name": "Felicity J Lord",
+                  "disambiguation": "",
+                  "type-id": null,
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord",
+                  "type": null,
+                  "country": null
+                }
+              }
+            ],
+            "relations": [],
+            "genres": [],
+            "id": "259dc87b-8930-44dd-95f2-30d421640169",
+            "isrcs": [],
+            "video": false,
+            "length": 168000,
+            "disambiguation": "",
+            "first-release-date": "2025-09-30"
+          },
+          "number": "23",
+          "title": "Roy",
+          "artist-credit": [
+            {
+              "artist": {
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "sort-name": "Felicity J Lord",
+                "country": null,
+                "type": null,
+                "name": "Felicity J Lord",
+                "disambiguation": "",
+                "type-id": null
+              },
+              "joinphrase": "",
+              "name": "Felicity J Lord"
+            }
+          ],
+          "length": 168000
+        },
+        {
+          "recording": {
+            "disambiguation": "",
+            "first-release-date": "2025-09-30",
+            "video": false,
+            "length": 60408,
+            "relations": [],
+            "isrcs": [],
+            "id": "9f078d1c-22ca-4bbd-8395-217f7edf7718",
+            "genres": [],
+            "title": "Pretty Pictures",
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "sort-name": "Felicity J Lord",
+                  "country": null,
+                  "type": null,
+                  "disambiguation": "",
+                  "name": "Felicity J Lord",
+                  "type-id": null
+                },
+                "name": "Felicity J Lord"
+              }
+            ]
+          },
+          "id": "b350cdfe-f66f-4c53-9e9b-e6a5b56a6e15",
+          "position": 24,
+          "number": "24",
+          "title": "Pretty Pictures",
+          "length": 60408,
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "type-id": null,
+                "disambiguation": "",
+                "name": "Felicity J Lord",
+                "country": null,
+                "type": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5"
+              },
+              "name": "Felicity J Lord"
+            }
+          ]
+        },
+        {
+          "length": 202969,
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "artist": {
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "type": null,
+                "country": null,
+                "name": "Felicity J Lord",
+                "disambiguation": "",
+                "type-id": null
+              },
+              "joinphrase": ""
+            }
+          ],
+          "number": "25",
+          "title": "Brill verb 2",
+          "recording": {
+            "disambiguation": "",
+            "first-release-date": "2025-09-30",
+            "video": false,
+            "length": 202969,
+            "relations": [],
+            "id": "ade387fc-4009-4ac1-beeb-fea6ccdcfb67",
+            "genres": [],
+            "isrcs": [],
+            "title": "Brill verb 2",
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "type-id": null,
+                  "name": "Felicity J Lord",
+                  "disambiguation": "",
+                  "type": null,
+                  "country": null,
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5"
+                },
+                "name": "Felicity J Lord"
+              }
+            ]
+          },
+          "id": "2fe08602-53e9-4c86-a05f-faf6ae523b0f",
+          "position": 25
+        },
+        {
+          "artist-credit": [
+            {
+              "name": "Felicity J Lord",
+              "joinphrase": "",
+              "artist": {
+                "name": "Felicity J Lord",
+                "disambiguation": "",
+                "type-id": null,
+                "sort-name": "Felicity J Lord",
+                "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                "type": null,
+                "country": null
+              }
+            }
+          ],
+          "length": 154242,
+          "number": "26",
+          "title": "Remove Yourself",
+          "id": "0d78e763-2fef-443b-bf2c-c43cc25914d9",
+          "position": 26,
+          "recording": {
+            "first-release-date": "2025-09-30",
+            "disambiguation": "",
+            "length": 154242,
+            "video": false,
+            "genres": [],
+            "id": "cebbe307-6f26-49c5-a054-706cacfb628d",
+            "isrcs": [],
+            "relations": [],
+            "artist-credit": [
+              {
+                "name": "Felicity J Lord",
+                "artist": {
+                  "sort-name": "Felicity J Lord",
+                  "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+                  "country": null,
+                  "type": null,
+                  "name": "Felicity J Lord",
+                  "disambiguation": "",
+                  "type-id": null
+                },
+                "joinphrase": ""
+              }
+            ],
+            "title": "Remove Yourself"
+          }
+        }
+      ],
+      "id": "058f806b-23d6-4dbd-81e7-71b233d2ce75",
+      "title": "",
+      "position": 1,
+      "format": "Digital Media",
+      "track-count": 26
+    }
+  ],
+  "artist-credit": [
+    {
+      "name": "Felicity J Lord",
+      "artist": {
+        "sort-name": "Felicity J Lord",
+        "id": "6af67ec4-f3c8-4dbd-8481-d92587e74ee5",
+        "genres": [],
+        "country": null,
+        "type": null,
+        "name": "Felicity J Lord",
+        "disambiguation": "",
+        "type-id": null
+      },
+      "joinphrase": ""
+    }
+  ],
+  "relations": [],
+  "genres": [],
+  "id": "66cd9700-10fd-46f2-9b46-320abfa64287",
+  "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+  "date": "2025-09-30",
+  "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+  "country": "XW",
+  "packaging": "None",
+  "status": "Official"
+}

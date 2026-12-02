@@ -96,6 +96,15 @@ MOVEMENT_1 = "7a98380f-91e0-4ba4-8fcb-ded1dc0c8525"
 MOVEMENT_1_ISRC = "USLB12010001"
 # A recording of "Movement 1" in ``search_recording_movement`` only on a DJ mix.
 MOVEMENT_1_DJ_MIX = "4ecdd69e-a8bb-4b01-b510-809a1c3abc71"
+# Recordings of radio snippets that are the station's exact text (recorded 2026-12-02).
+DORIS = "6812fb52-de70-4923-907c-0c204864ccf4"  # 3:39, "The Tobacconists!", an EP
+DORIS_ALBUM = "4b9d209f-5008-4a9c-bf4b-9a7d25dddde3"  # 4:43, "The Tobacconists", an album
+ALL_GONE = "af4d649a-13dc-4640-8884-18c4f6726646"  # 2:54, The Last of Us
+FIND_ME = "eef59a02-cabb-4591-ac78-1873293bb6c1"  # 5:32, Cinematique 3
+WORLDS_APART = "40c01754-818e-4811-9c96-2fe36d40f700"  # 2:45, only on a DJ mix
+SCARLET = "8b44facc-735b-428b-8a82-1dea2020b12e"  # 2:58, an EP without status
+ASTRO_TURF = "fbed7852-f0d0-48ce-afdb-12008258a9ac"  # 1:09, FJL
+REST_HERE = "113b63a8-b4ca-44ce-b241-a31db3b3e883"  # 3:58, Rest Here
 # Radio tracklist entries.
 AREA_GREEN_LIGHT = "3b657f64-a07f-4dc6-b844-298e8891fe6e"
 AREA_GREEN_LIGHT_COMPILATION = "1eb3fead-805f-4421-b0c0-7249a4525e1b"
@@ -144,6 +153,11 @@ LOOKUPS = {
     f"/ws/2/release/{HOSIANNA_MANTRA_JP}": "release_hosianna_mantra_jp",
     f"/ws/2/release/{HOSIANNA_MANTRA_US}": "release_hosianna_mantra_us",
     f"/ws/2/release/{TANTRIC_SONGS_1979}": "release_tantric_songs_1979",
+    "/ws/2/release/a291678c-7adc-4248-b3af-8681a4eecada": "release_the_route",
+    "/ws/2/release/2d6fb74b-e5e5-4e1f-96fa-f42b00392d28": "release_the_last_of_us",
+    "/ws/2/release/858a289d-1b6a-4f02-871c-025450019c07": "release_cinematique_3",
+    "/ws/2/release/66cd9700-10fd-46f2-9b46-320abfa64287": "release_fjl",
+    "/ws/2/release/c6dbc60f-5475-4a92-ba75-b96804e8e235": "release_rest_here",
     f"/ws/2/release/{TANTRIC_SONGS_2012}": "release_tantric_songs_2012",
     f"/ws/2/recording/{HOSIANNA_MANTRA}": "recording_hosianna_mantra",
     f"/ws/2/recording/{AH_US}": "recording_ah_us",
@@ -174,6 +188,14 @@ BROWSE_RELEASES = {
     AH_US: "browse_releases_ah_us",
     WO_BIST_DU: "browse_releases_wo_bist_du",
     IM_GARTEN_DER_RUHE: "browse_releases_im_garten_der_ruhe",
+    DORIS: "browse_releases_doris",
+    DORIS_ALBUM: "browse_releases_doris_album",
+    ALL_GONE: "browse_releases_all_gone",
+    FIND_ME: "browse_releases_find_me",
+    WORLDS_APART: "browse_releases_worlds_apart",
+    SCARLET: "browse_releases_scarlet",
+    ASTRO_TURF: "browse_releases_astro_turf",
+    REST_HERE: "browse_releases_rest_here",
 }
 
 # Searches answered by their exact query: (path, query) -> fixture.
@@ -204,6 +226,24 @@ SEARCHES = {
         'recording:"Missa Humana (excerpt)" AND artist:"Dolly Collins"': (
             "search_recording_missa_humana"
         ),
+        # Snippets the radio played of recordings that are the station's exact text
+        # (recorded 2026-12-02).
+        'recording:"Doris" AND artist:"The Tobacconists!"': "search_recording_doris",
+        'recording:"All Gone (No Escape)" AND artist:"Gustavo Santaolalla"': (
+            "search_recording_all_gone"
+        ),
+        'recording:"Find Me" AND artist:"Paul Haig"': "search_recording_find_me",
+        'recording:"Thursday Afternoon" AND artist:"Brian Eno"': (
+            "search_recording_thursday_afternoon"
+        ),
+        'recording:"World\'s Apart" AND artist:"Phil Angotti"': "search_recording_worlds_apart",
+        # (as the NTS episode has it, the search answers alike)
+        'recording:"World\u2019s Apart" AND artist:"Phil Angotti"': (
+            "search_recording_worlds_apart"
+        ),
+        'recording:"Scarlet" AND artist:"Gyeongsu & June"': "search_recording_scarlet",
+        'recording:"Astro Turf" AND artist:"Felicity J Lord"': "search_recording_astro_turf",
+        'recording:"Rest Here" AND artist:"Car Culture"': "search_recording_rest_here",
     }.items()
 } | {
     ("/ws/2/artist", '"Hiroshi Yoshimura"'): "search_artist_hiroshi_yoshimura",

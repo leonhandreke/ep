@@ -1,0 +1,591 @@
+{
+  "release-count": 7,
+  "releases": [
+    {
+      "quality": "normal",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "status": "Official",
+      "artist-credit": [
+        {
+          "joinphrase": "",
+          "name": "Gustavo Santaolalla",
+          "artist": {
+            "disambiguation": "Argentine score composer",
+            "country": "AR",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "sort-name": "Santaolalla, Gustavo",
+            "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+            "name": "Gustavo Santaolalla",
+            "type": "Person"
+          }
+        }
+      ],
+      "date": "2015-07-22",
+      "asin": null,
+      "packaging-id": null,
+      "id": "0ef0ccd9-2934-488b-984d-865c7c3e36e3",
+      "packaging": null,
+      "release-events": [
+        {
+          "area": {
+            "type-id": null,
+            "sort-name": "United States",
+            "id": "489ce91b-6658-3307-9877-795b68554c98",
+            "name": "United States",
+            "iso-3166-1-codes": [
+              "US"
+            ],
+            "type": null,
+            "disambiguation": ""
+          },
+          "date": "2015-07-22"
+        }
+      ],
+      "title": "The Last of Us",
+      "barcode": "616892278849",
+      "disambiguation": "",
+      "cover-art-archive": {
+        "artwork": true,
+        "front": true,
+        "count": 5,
+        "darkened": false,
+        "back": true
+      },
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "country": "US",
+      "release-group": {
+        "secondary-types": [
+          "Soundtrack"
+        ],
+        "id": "f5250220-994b-400d-8256-9f9cc60e4072",
+        "first-release-date": "2015-07-22",
+        "primary-type": "Album",
+        "title": "The Last of Us",
+        "disambiguation": "1 + 2",
+        "artist-credit": [
+          {
+            "artist": {
+              "disambiguation": "Argentine score composer",
+              "country": "AR",
+              "name": "Gustavo Santaolalla",
+              "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "sort-name": "Santaolalla, Gustavo",
+              "type": "Person"
+            },
+            "name": "Gustavo Santaolalla",
+            "joinphrase": ""
+          }
+        ],
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "secondary-type-ids": [
+          "22a628ad-c082-3c4f-b1b6-d41665107b88"
+        ]
+      }
+    },
+    {
+      "quality": "normal",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "artist-credit": [
+        {
+          "artist": {
+            "country": "AR",
+            "type": "Person",
+            "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+            "name": "Gustavo Santaolalla",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "sort-name": "Santaolalla, Gustavo",
+            "disambiguation": "Argentine score composer"
+          },
+          "name": "Gustavo Santaolalla",
+          "joinphrase": ""
+        }
+      ],
+      "status": "Official",
+      "asin": null,
+      "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+      "date": "2013-06-07",
+      "title": "The Last of Us",
+      "packaging": "None",
+      "id": "2d6fb74b-e5e5-4e1f-96fa-f42b00392d28",
+      "release-events": [
+        {
+          "date": "2013-06-07",
+          "area": {
+            "sort-name": "[Worldwide]",
+            "type-id": null,
+            "name": "[Worldwide]",
+            "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+            "iso-3166-1-codes": [
+              "XW"
+            ],
+            "type": null,
+            "disambiguation": ""
+          }
+        }
+      ],
+      "barcode": "886443853980",
+      "disambiguation": "",
+      "cover-art-archive": {
+        "artwork": true,
+        "front": true,
+        "darkened": false,
+        "count": 1,
+        "back": false
+      },
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "country": "XW",
+      "release-group": {
+        "artist-credit": [
+          {
+            "joinphrase": "",
+            "name": "Gustavo Santaolalla",
+            "artist": {
+              "disambiguation": "Argentine score composer",
+              "sort-name": "Santaolalla, Gustavo",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "name": "Gustavo Santaolalla",
+              "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+              "type": "Person",
+              "country": "AR"
+            }
+          }
+        ],
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "secondary-type-ids": [
+          "22a628ad-c082-3c4f-b1b6-d41665107b88"
+        ],
+        "disambiguation": "",
+        "primary-type": "Album",
+        "title": "The Last of Us",
+        "first-release-date": "2013-06-07",
+        "id": "89d11273-7aad-43a0-8ec7-ad5be83286d8",
+        "secondary-types": [
+          "Soundtrack"
+        ]
+      }
+    },
+    {
+      "barcode": null,
+      "disambiguation": "",
+      "cover-art-archive": {
+        "back": false,
+        "darkened": false,
+        "count": 1,
+        "artwork": true,
+        "front": true
+      },
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "country": "JP",
+      "release-group": {
+        "id": "89d11273-7aad-43a0-8ec7-ad5be83286d8",
+        "first-release-date": "2013-06-07",
+        "primary-type": "Album",
+        "title": "The Last of Us",
+        "secondary-types": [
+          "Soundtrack"
+        ],
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "artist-credit": [
+          {
+            "joinphrase": "",
+            "artist": {
+              "disambiguation": "Argentine score composer",
+              "country": "AR",
+              "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+              "name": "Gustavo Santaolalla",
+              "sort-name": "Santaolalla, Gustavo",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "type": "Person"
+            },
+            "name": "Gustavo Santaolalla"
+          }
+        ],
+        "secondary-type-ids": [
+          "22a628ad-c082-3c4f-b1b6-d41665107b88"
+        ],
+        "disambiguation": ""
+      },
+      "text-representation": {
+        "language": null,
+        "script": null
+      },
+      "quality": "normal",
+      "artist-credit": [
+        {
+          "joinphrase": "",
+          "artist": {
+            "disambiguation": "Argentine score composer",
+            "type": "Person",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "sort-name": "Santaolalla, Gustavo",
+            "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+            "name": "Gustavo Santaolalla",
+            "country": "AR"
+          },
+          "name": "Gustavo Santaolalla"
+        }
+      ],
+      "status": "Official",
+      "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+      "asin": null,
+      "date": "2013-06-10",
+      "title": "The Last of Us",
+      "packaging": "None",
+      "id": "3427b48f-2314-40be-98fb-f19a74a9bb80",
+      "release-events": [
+        {
+          "area": {
+            "disambiguation": "",
+            "iso-3166-1-codes": [
+              "JP"
+            ],
+            "type": null,
+            "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+            "name": "Japan",
+            "sort-name": "Japan",
+            "type-id": null
+          },
+          "date": "2013-06-10"
+        }
+      ]
+    },
+    {
+      "title": "The Last of Us (Video Game Soundtrack)",
+      "packaging": "None",
+      "id": "80c7c6ae-51ff-4807-8bc8-bdb4784bf1de",
+      "release-events": [
+        {
+          "area": null,
+          "date": "2013-06-10"
+        }
+      ],
+      "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+      "asin": null,
+      "date": "2013-06-10",
+      "artist-credit": [
+        {
+          "name": "Gustavo Santaolalla",
+          "artist": {
+            "country": "AR",
+            "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+            "name": "Gustavo Santaolalla",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "sort-name": "Santaolalla, Gustavo",
+            "type": "Person",
+            "disambiguation": "Argentine score composer"
+          },
+          "joinphrase": ""
+        }
+      ],
+      "status": "Official",
+      "text-representation": {
+        "script": "Latn",
+        "language": "eng"
+      },
+      "quality": "normal",
+      "release-group": {
+        "first-release-date": "2013-06-07",
+        "id": "89d11273-7aad-43a0-8ec7-ad5be83286d8",
+        "primary-type": "Album",
+        "title": "The Last of Us",
+        "secondary-types": [
+          "Soundtrack"
+        ],
+        "artist-credit": [
+          {
+            "artist": {
+              "disambiguation": "Argentine score composer",
+              "country": "AR",
+              "sort-name": "Santaolalla, Gustavo",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+              "name": "Gustavo Santaolalla",
+              "type": "Person"
+            },
+            "name": "Gustavo Santaolalla",
+            "joinphrase": ""
+          }
+        ],
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "secondary-type-ids": [
+          "22a628ad-c082-3c4f-b1b6-d41665107b88"
+        ],
+        "disambiguation": ""
+      },
+      "country": null,
+      "cover-art-archive": {
+        "front": true,
+        "artwork": true,
+        "count": 1,
+        "darkened": false,
+        "back": false
+      },
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "disambiguation": "",
+      "barcode": "0886443853973"
+    },
+    {
+      "barcode": "887654931528",
+      "disambiguation": "",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "cover-art-archive": {
+        "artwork": true,
+        "front": true,
+        "back": true,
+        "count": 10,
+        "darkened": false
+      },
+      "country": "US",
+      "release-group": {
+        "secondary-types": [
+          "Soundtrack"
+        ],
+        "title": "The Last of Us",
+        "primary-type": "Album",
+        "first-release-date": "2013-06-07",
+        "id": "89d11273-7aad-43a0-8ec7-ad5be83286d8",
+        "disambiguation": "",
+        "secondary-type-ids": [
+          "22a628ad-c082-3c4f-b1b6-d41665107b88"
+        ],
+        "artist-credit": [
+          {
+            "joinphrase": "",
+            "name": "Gustavo Santaolalla",
+            "artist": {
+              "disambiguation": "Argentine score composer",
+              "country": "AR",
+              "type": "Person",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "sort-name": "Santaolalla, Gustavo",
+              "name": "Gustavo Santaolalla",
+              "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0"
+            }
+          }
+        ],
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "text-representation": {
+        "script": "Latn",
+        "language": "eng"
+      },
+      "quality": "normal",
+      "status": "Official",
+      "artist-credit": [
+        {
+          "joinphrase": "",
+          "name": "Gustavo Santaolalla",
+          "artist": {
+            "disambiguation": "Argentine score composer",
+            "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+            "name": "Gustavo Santaolalla",
+            "sort-name": "Santaolalla, Gustavo",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "type": "Person",
+            "country": "AR"
+          }
+        }
+      ],
+      "date": "2013-06-11",
+      "packaging-id": null,
+      "asin": "B00CDSIMI4",
+      "id": "8440d67b-e5f6-4836-8496-fa3c8f207ea5",
+      "release-events": [
+        {
+          "area": {
+            "disambiguation": "",
+            "type-id": null,
+            "sort-name": "United States",
+            "id": "489ce91b-6658-3307-9877-795b68554c98",
+            "name": "United States",
+            "type": null,
+            "iso-3166-1-codes": [
+              "US"
+            ]
+          },
+          "date": "2013-06-11"
+        }
+      ],
+      "packaging": null,
+      "title": "The Last of Us Original Score"
+    },
+    {
+      "artist-credit": [
+        {
+          "joinphrase": "",
+          "name": "Gustavo Santaolalla",
+          "artist": {
+            "disambiguation": "Argentine score composer",
+            "country": "AR",
+            "type": "Person",
+            "sort-name": "Santaolalla, Gustavo",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "name": "Gustavo Santaolalla",
+            "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0"
+          }
+        }
+      ],
+      "status": "Official",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "quality": "normal",
+      "title": "The Last of Us",
+      "id": "d8c96519-c24a-48f5-94e9-f3a67f0d0027",
+      "packaging": "None",
+      "release-events": [
+        {
+          "area": {
+            "type": null,
+            "iso-3166-1-codes": [
+              "US"
+            ],
+            "id": "489ce91b-6658-3307-9877-795b68554c98",
+            "name": "United States",
+            "type-id": null,
+            "sort-name": "United States",
+            "disambiguation": ""
+          },
+          "date": "2013-06-14"
+        }
+      ],
+      "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+      "asin": "B00D2BHO44",
+      "date": "2013-06-14",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "cover-art-archive": {
+        "front": true,
+        "artwork": true,
+        "darkened": false,
+        "count": 1,
+        "back": false
+      },
+      "disambiguation": "",
+      "barcode": "",
+      "release-group": {
+        "disambiguation": "",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "artist-credit": [
+          {
+            "artist": {
+              "country": "AR",
+              "type": "Person",
+              "sort-name": "Santaolalla, Gustavo",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+              "name": "Gustavo Santaolalla",
+              "disambiguation": "Argentine score composer"
+            },
+            "name": "Gustavo Santaolalla",
+            "joinphrase": ""
+          }
+        ],
+        "secondary-type-ids": [
+          "22a628ad-c082-3c4f-b1b6-d41665107b88"
+        ],
+        "secondary-types": [
+          "Soundtrack"
+        ],
+        "primary-type": "Album",
+        "title": "The Last of Us",
+        "id": "89d11273-7aad-43a0-8ec7-ad5be83286d8",
+        "first-release-date": "2013-06-07"
+      },
+      "country": "US"
+    },
+    {
+      "disambiguation": "",
+      "barcode": "196588870019",
+      "cover-art-archive": {
+        "front": true,
+        "artwork": true,
+        "back": true,
+        "count": 22,
+        "darkened": false
+      },
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "country": "XE",
+      "release-group": {
+        "disambiguation": "",
+        "secondary-type-ids": [
+          "22a628ad-c082-3c4f-b1b6-d41665107b88"
+        ],
+        "artist-credit": [
+          {
+            "joinphrase": "",
+            "name": "Gustavo Santaolalla",
+            "artist": {
+              "country": "AR",
+              "type": "Person",
+              "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+              "name": "Gustavo Santaolalla",
+              "sort-name": "Santaolalla, Gustavo",
+              "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+              "disambiguation": "Argentine score composer"
+            }
+          }
+        ],
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "secondary-types": [
+          "Soundtrack"
+        ],
+        "first-release-date": "2024-06-28",
+        "id": "a5dba461-88ed-42e6-8baa-8c70943d5184",
+        "title": "The Last of Us (10th Anniversary)",
+        "primary-type": "Album"
+      },
+      "quality": "normal",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "status": "Official",
+      "artist-credit": [
+        {
+          "artist": {
+            "country": "AR",
+            "type": "Person",
+            "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+            "sort-name": "Santaolalla, Gustavo",
+            "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+            "name": "Gustavo Santaolalla",
+            "disambiguation": "Argentine score composer"
+          },
+          "name": "Gustavo Santaolalla",
+          "joinphrase": ""
+        }
+      ],
+      "date": "2024-06-28",
+      "asin": null,
+      "packaging-id": "c1668fc7-8944-4a00-bc3e-46e8d861d211",
+      "id": "f05ae4c4-46e7-49c7-a76b-e265675b31e8",
+      "release-events": [
+        {
+          "area": {
+            "iso-3166-1-codes": [
+              "XE"
+            ],
+            "type": null,
+            "sort-name": "Europe",
+            "type-id": null,
+            "name": "Europe",
+            "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
+            "disambiguation": ""
+          },
+          "date": "2024-06-28"
+        }
+      ],
+      "packaging": "Box",
+      "title": "The Last of Us (10th Anniversary)"
+    }
+  ],
+  "release-offset": 0
+}

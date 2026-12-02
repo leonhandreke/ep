@@ -1,0 +1,2792 @@
+{
+  "asin": null,
+  "status": "Official",
+  "title": "The Last of Us",
+  "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+  "id": "2d6fb74b-e5e5-4e1f-96fa-f42b00392d28",
+  "cover-art-archive": {
+    "back": false,
+    "darkened": false,
+    "front": true,
+    "count": 1,
+    "artwork": true
+  },
+  "quality": "normal",
+  "release-group": {
+    "artist-credit": [
+      {
+        "joinphrase": "",
+        "artist": {
+          "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+          "country": "AR",
+          "name": "Gustavo Santaolalla",
+          "type": "Person",
+          "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+          "sort-name": "Santaolalla, Gustavo",
+          "disambiguation": "Argentine score composer"
+        },
+        "name": "Gustavo Santaolalla"
+      }
+    ],
+    "secondary-types": [
+      "Soundtrack"
+    ],
+    "secondary-type-ids": [
+      "22a628ad-c082-3c4f-b1b6-d41665107b88"
+    ],
+    "first-release-date": "2013-06-07",
+    "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+    "id": "89d11273-7aad-43a0-8ec7-ad5be83286d8",
+    "primary-type": "Album",
+    "genres": [
+      {
+        "disambiguation": "",
+        "name": "ambient",
+        "id": "608b0471-7531-4854-a348-e698c69cb699",
+        "count": 1
+      },
+      {
+        "count": 1,
+        "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+        "disambiguation": "",
+        "name": "classical"
+      }
+    ],
+    "title": "The Last of Us",
+    "disambiguation": ""
+  },
+  "disambiguation": "",
+  "genres": [],
+  "date": "2013-06-07",
+  "barcode": "886443853980",
+  "release-events": [
+    {
+      "area": {
+        "disambiguation": "",
+        "sort-name": "[Worldwide]",
+        "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+        "name": "[Worldwide]",
+        "type": null,
+        "iso-3166-1-codes": [
+          "XW"
+        ],
+        "type-id": null
+      },
+      "date": "2013-06-07"
+    }
+  ],
+  "media": [
+    {
+      "track-offset": 0,
+      "track-count": 30,
+      "format": "Digital Media",
+      "format-id": "907a28d9-b3b2-3ef6-89a8-7b18d91d4794",
+      "tracks": [
+        {
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "type": "Person",
+                "name": "Gustavo Santaolalla"
+              },
+              "joinphrase": ""
+            }
+          ],
+          "recording": {
+            "title": "The Quarantine Zone (20 Years Later)",
+            "genres": [],
+            "disambiguation": "",
+            "video": false,
+            "length": 220200,
+            "id": "45a80680-6220-495c-8a7b-221fc81704b9",
+            "first-release-date": "2013-06-07",
+            "artist-credit": [
+              {
+                "name": "Gustavo Santaolalla",
+                "joinphrase": "",
+                "artist": {
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "disambiguation": "Argentine score composer",
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla"
+                }
+              }
+            ],
+            "relations": [
+              {
+                "ended": false,
+                "source-credit": "",
+                "end": null,
+                "target-type": "work",
+                "direction": "forward",
+                "begin": null,
+                "type": "performance",
+                "attribute-values": {},
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "target-credit": "",
+                "work": {
+                  "iswcs": [],
+                  "id": "c3879586-5c11-45d4-a3de-e98180a24237",
+                  "language": "zxx",
+                  "disambiguation": "",
+                  "title": "The Quarantine Zone (20 Years Later)",
+                  "attributes": [],
+                  "type-id": null,
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ]
+                },
+                "attributes": []
+              }
+            ],
+            "isrcs": [
+              "USGSS1300095"
+            ]
+          },
+          "number": "1",
+          "id": "efd417ec-8741-4977-8d69-24301ca1a044",
+          "length": 220200,
+          "position": 1,
+          "title": "The Quarantine Zone (20 Years Later)"
+        },
+        {
+          "position": 2,
+          "length": 61666,
+          "id": "d2c7cd50-0bc1-4c4e-aa04-faf149afc252",
+          "title": "The Hour",
+          "number": "2",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "disambiguation": "Argentine score composer",
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "name": "Gustavo Santaolalla",
+                "type": "Person",
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              },
+              "name": "Gustavo Santaolalla"
+            }
+          ],
+          "recording": {
+            "video": false,
+            "disambiguation": "",
+            "title": "The Hour",
+            "genres": [],
+            "id": "451bf323-d3ad-4029-a0e2-d148a1d4e947",
+            "length": 61666,
+            "first-release-date": "2013-06-07",
+            "isrcs": [
+              "USGSS1300096"
+            ],
+            "relations": [
+              {
+                "begin": null,
+                "direction": "forward",
+                "target-type": "work",
+                "attribute-values": {},
+                "type": "performance",
+                "target-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-ids": {},
+                "attributes": [],
+                "work": {
+                  "type-id": null,
+                  "attributes": [],
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type": null,
+                  "iswcs": [],
+                  "id": "a32a54ad-93c9-4cff-b0d4-d15eb251f258",
+                  "title": "The Hour",
+                  "disambiguation": "",
+                  "language": "zxx"
+                },
+                "source-credit": "",
+                "ended": false,
+                "end": null
+              }
+            ],
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR",
+                  "disambiguation": "Argentine score composer",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo"
+                },
+                "joinphrase": "",
+                "name": "Gustavo Santaolalla"
+              }
+            ]
+          }
+        },
+        {
+          "title": "The Last of Us",
+          "id": "82b47df4-64f1-4d53-9077-ec7c1de9c4ec",
+          "length": 183533,
+          "position": 3,
+          "recording": {
+            "id": "3d4bb4c2-9cd4-41a1-aa14-d66e18b2d0af",
+            "length": 183533,
+            "genres": [],
+            "title": "The Last of Us",
+            "video": false,
+            "disambiguation": "",
+            "relations": [
+              {
+                "target-credit": "",
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attributes": [],
+                "work": {
+                  "type-id": null,
+                  "attributes": [],
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type": null,
+                  "iswcs": [],
+                  "id": "f1a20593-98bf-48f3-93dc-e27c80fe74ca",
+                  "title": "The Last of Us (Main Theme)",
+                  "language": "zxx",
+                  "disambiguation": "The Last of Us"
+                },
+                "direction": "forward",
+                "begin": null,
+                "target-type": "work",
+                "attribute-values": {},
+                "type": "performance",
+                "source-credit": "",
+                "ended": false,
+                "end": null
+              }
+            ],
+            "artist-credit": [
+              {
+                "name": "Gustavo Santaolalla",
+                "joinphrase": "",
+                "artist": {
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR",
+                  "disambiguation": "Argentine score composer",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo"
+                }
+              }
+            ],
+            "isrcs": [
+              "USGSS1300097"
+            ],
+            "first-release-date": "2013-06-07"
+          },
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "type": "Person",
+                "name": "Gustavo Santaolalla",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "disambiguation": "Argentine score composer",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo"
+              },
+              "joinphrase": ""
+            }
+          ],
+          "number": "3"
+        },
+        {
+          "artist-credit": [
+            {
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "name": "Gustavo Santaolalla",
+                "type": "Person"
+              },
+              "joinphrase": "",
+              "name": "Gustavo Santaolalla"
+            }
+          ],
+          "recording": {
+            "relations": [
+              {
+                "begin": null,
+                "direction": "forward",
+                "target-type": "work",
+                "attribute-values": {},
+                "type": "performance",
+                "target-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-ids": {},
+                "attributes": [],
+                "work": {
+                  "iswcs": [],
+                  "id": "43a8dd73-78ba-483c-8ec4-b694d2dfbffe",
+                  "title": "Forgotten Memories",
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "type-id": null,
+                  "attributes": [],
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type": null
+                },
+                "source-credit": "",
+                "ended": false,
+                "end": null
+              }
+            ],
+            "artist-credit": [
+              {
+                "artist": {
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "disambiguation": "Argentine score composer"
+                },
+                "joinphrase": "",
+                "name": "Gustavo Santaolalla"
+              }
+            ],
+            "isrcs": [
+              "USGSS1300098"
+            ],
+            "first-release-date": "2013-06-07",
+            "id": "972cdd75-d370-46e9-abda-faa5c359a048",
+            "length": 67640,
+            "genres": [],
+            "title": "Forgotten Memories",
+            "video": false,
+            "disambiguation": ""
+          },
+          "number": "4",
+          "id": "e130137a-2685-4753-89c6-1a632ebcd5a6",
+          "length": 67640,
+          "position": 4,
+          "title": "Forgotten Memories"
+        },
+        {
+          "recording": {
+            "disambiguation": "",
+            "video": false,
+            "title": "The Outbreak",
+            "genres": [],
+            "length": 91600,
+            "id": "4cf7ab1f-9e9a-4493-a5d2-51b59ee97547",
+            "first-release-date": "2013-06-07",
+            "isrcs": [
+              "USGSS1300099"
+            ],
+            "artist-credit": [
+              {
+                "artist": {
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person",
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "Argentine score composer",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0"
+                },
+                "joinphrase": " & ",
+                "name": "Gustavo Santaolalla"
+              },
+              {
+                "joinphrase": "",
+                "artist": {
+                  "disambiguation": "",
+                  "sort-name": "Umstead, Alan",
+                  "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                  "type": "Person",
+                  "name": "Alan Umstead",
+                  "country": "US",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                },
+                "name": "Alan Umstead"
+              }
+            ],
+            "relations": [
+              {
+                "target-type": "work",
+                "direction": "forward",
+                "begin": null,
+                "type": "performance",
+                "attribute-values": {},
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "target-credit": "",
+                "work": {
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type": null,
+                  "type-id": null,
+                  "attributes": [],
+                  "title": "The Outbreak",
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "iswcs": [],
+                  "id": "966d2493-6371-4457-a2ca-9bdb2e1fbcc8"
+                },
+                "attributes": [],
+                "ended": false,
+                "source-credit": "",
+                "end": null
+              }
+            ]
+          },
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "name": "Gustavo Santaolalla",
+                "type": "Person"
+              },
+              "joinphrase": " & "
+            },
+            {
+              "name": "Alan Umstead",
+              "joinphrase": "",
+              "artist": {
+                "genres": [],
+                "disambiguation": "",
+                "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                "sort-name": "Umstead, Alan",
+                "name": "Alan Umstead",
+                "type": "Person",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "US"
+              }
+            }
+          ],
+          "number": "5",
+          "id": "4be9ddc0-38bb-4390-bd60-cad83008ef26",
+          "length": 91600,
+          "position": 5,
+          "title": "The Outbreak"
+        },
+        {
+          "title": "Vanishing Grace",
+          "length": 126053,
+          "id": "08c85562-9a56-4eee-9694-fdd1d9c62692",
+          "position": 6,
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "disambiguation": "Argentine score composer",
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "type": "Person",
+                "name": "Gustavo Santaolalla",
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              },
+              "name": "Gustavo Santaolalla"
+            }
+          ],
+          "recording": {
+            "genres": [],
+            "title": "Vanishing Grace",
+            "disambiguation": "",
+            "video": false,
+            "length": 126053,
+            "id": "5c70b4e0-81ac-41f6-859a-570478bb161d",
+            "first-release-date": "2013-06-07",
+            "artist-credit": [
+              {
+                "name": "Gustavo Santaolalla",
+                "artist": {
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "disambiguation": "Argentine score composer",
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "relations": [
+              {
+                "end": null,
+                "ended": false,
+                "source-credit": "",
+                "work": {
+                  "attributes": [],
+                  "type-id": null,
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "iswcs": [],
+                  "id": "43b98999-e799-4db7-9758-572dcc439b5a",
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "title": "Vanishing Grace"
+                },
+                "attributes": [],
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "target-credit": "",
+                "type": "performance",
+                "attribute-values": {},
+                "target-type": "work",
+                "begin": null,
+                "direction": "forward"
+              }
+            ],
+            "isrcs": [
+              "USGSS1300100"
+            ]
+          },
+          "number": "6"
+        },
+        {
+          "title": "The Hunters",
+          "length": 119946,
+          "id": "999a0363-5335-4c66-8b83-338ae0a97242",
+          "position": 7,
+          "recording": {
+            "relations": [
+              {
+                "end": null,
+                "ended": false,
+                "source-credit": "",
+                "work": {
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "attributes": [],
+                  "type-id": null,
+                  "language": "zxx",
+                  "disambiguation": "",
+                  "title": "The Hunters",
+                  "id": "f5f87b2c-e42a-4e9a-b36e-55330003cd2a",
+                  "iswcs": []
+                },
+                "attributes": [],
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "target-credit": "",
+                "type": "performance",
+                "attribute-values": {},
+                "target-type": "work",
+                "begin": null,
+                "direction": "forward"
+              }
+            ],
+            "artist-credit": [
+              {
+                "name": "Gustavo Santaolalla",
+                "joinphrase": "",
+                "artist": {
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "disambiguation": "Argentine score composer",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR",
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person"
+                }
+              }
+            ],
+            "isrcs": [
+              "USGSS1300101"
+            ],
+            "first-release-date": "2013-06-07",
+            "id": "d3379104-b577-4162-968f-a6a99be9a9b2",
+            "length": 119947,
+            "title": "The Hunters",
+            "genres": [],
+            "video": false,
+            "disambiguation": ""
+          },
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "name": "Gustavo Santaolalla",
+                "type": "Person",
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "disambiguation": "Argentine score composer"
+              },
+              "name": "Gustavo Santaolalla"
+            }
+          ],
+          "number": "7"
+        },
+        {
+          "recording": {
+            "first-release-date": "2013-06-07",
+            "relations": [
+              {
+                "work": {
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "attributes": [],
+                  "type-id": null,
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "title": "All Gone",
+                  "iswcs": [],
+                  "id": "e8eac69d-39a6-4783-95d5-d5370e854e27"
+                },
+                "attributes": [],
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-ids": {},
+                "target-credit": "",
+                "type": "performance",
+                "attribute-values": {},
+                "target-type": "work",
+                "direction": "forward",
+                "begin": null,
+                "end": null,
+                "ended": false,
+                "source-credit": ""
+              }
+            ],
+            "artist-credit": [
+              {
+                "artist": {
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "disambiguation": "Argentine score composer"
+                },
+                "joinphrase": "",
+                "name": "Gustavo Santaolalla"
+              }
+            ],
+            "isrcs": [
+              "USGSS1300102"
+            ],
+            "title": "All Gone",
+            "genres": [],
+            "video": false,
+            "disambiguation": "",
+            "id": "bd22d7e2-6d91-4621-ae89-56cf54a21da5",
+            "length": 73120
+          },
+          "artist-credit": [
+            {
+              "artist": {
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "disambiguation": "Argentine score composer",
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "name": "Gustavo Santaolalla",
+                "type": "Person"
+              },
+              "joinphrase": "",
+              "name": "Gustavo Santaolalla"
+            }
+          ],
+          "number": "8",
+          "title": "All Gone",
+          "id": "7e4c2ad4-658c-4d77-a0c0-9abe665855e7",
+          "length": 73120,
+          "position": 8
+        },
+        {
+          "length": 55760,
+          "id": "05074d78-c6b0-463e-9611-4f6ab399d881",
+          "position": 9,
+          "title": "Vanishing Grace (Innocence)",
+          "recording": {
+            "first-release-date": "2013-06-07",
+            "isrcs": [
+              "USGSS1300103"
+            ],
+            "relations": [
+              {
+                "ended": false,
+                "source-credit": "",
+                "end": null,
+                "target-type": "work",
+                "begin": null,
+                "direction": "forward",
+                "type": "performance",
+                "attribute-values": {},
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "target-credit": "",
+                "work": {
+                  "attributes": [],
+                  "type-id": null,
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "iswcs": [],
+                  "id": "47c8acca-92a1-4bd0-85a9-4c726b48bab6",
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "title": "Vanishing Grace (Innocence)"
+                },
+                "attributes": []
+              }
+            ],
+            "artist-credit": [
+              {
+                "name": "Gustavo Santaolalla",
+                "artist": {
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR",
+                  "disambiguation": "Argentine score composer",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo"
+                },
+                "joinphrase": " & "
+              },
+              {
+                "name": "Alan Umstead",
+                "joinphrase": "",
+                "artist": {
+                  "country": "US",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Alan Umstead",
+                  "type": "Person",
+                  "sort-name": "Umstead, Alan",
+                  "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                  "disambiguation": ""
+                }
+              }
+            ],
+            "video": false,
+            "disambiguation": "",
+            "genres": [],
+            "title": "Vanishing Grace (Innocence)",
+            "id": "e57ac241-49e9-4333-b7f0-7087f4c67e6c",
+            "length": 55760
+          },
+          "artist-credit": [
+            {
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "name": "Gustavo Santaolalla",
+                "type": "Person",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer"
+              },
+              "joinphrase": " & ",
+              "name": "Gustavo Santaolalla"
+            },
+            {
+              "joinphrase": "",
+              "artist": {
+                "country": "US",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "type": "Person",
+                "name": "Alan Umstead",
+                "sort-name": "Umstead, Alan",
+                "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                "disambiguation": "",
+                "genres": []
+              },
+              "name": "Alan Umstead"
+            }
+          ],
+          "number": "9"
+        },
+        {
+          "position": 10,
+          "length": 113120,
+          "id": "5467071e-93c6-425b-bd9f-631842eaaf25",
+          "title": "By Any Means",
+          "number": "10",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "name": "Gustavo Santaolalla",
+                "type": "Person",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "disambiguation": "Argentine score composer",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo"
+              },
+              "joinphrase": ""
+            }
+          ],
+          "recording": {
+            "video": false,
+            "disambiguation": "",
+            "title": "By Any Means",
+            "genres": [],
+            "id": "a98c2a33-6803-4352-97bc-42178e588101",
+            "length": 113120,
+            "first-release-date": "2013-06-07",
+            "isrcs": [
+              "USGSS1300104"
+            ],
+            "relations": [
+              {
+                "target-credit": "",
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attributes": [],
+                "work": {
+                  "language": "zxx",
+                  "disambiguation": "",
+                  "title": "By Any Means",
+                  "iswcs": [],
+                  "id": "75c5cb0a-c6ce-4472-a496-2ded7e734a7c",
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "attributes": [],
+                  "type-id": null
+                },
+                "begin": null,
+                "direction": "forward",
+                "target-type": "work",
+                "attribute-values": {},
+                "type": "performance",
+                "source-credit": "",
+                "ended": false,
+                "end": null
+              }
+            ],
+            "artist-credit": [
+              {
+                "artist": {
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "disambiguation": "Argentine score composer"
+                },
+                "joinphrase": "",
+                "name": "Gustavo Santaolalla"
+              }
+            ]
+          }
+        },
+        {
+          "recording": {
+            "genres": [],
+            "title": "The Choice",
+            "video": false,
+            "disambiguation": "",
+            "id": "a39fd2cf-b6dd-47eb-94d9-66d127f92ca9",
+            "length": 102373,
+            "first-release-date": "2013-06-07",
+            "relations": [
+              {
+                "target-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-ids": {},
+                "attributes": [],
+                "work": {
+                  "id": "abb1a196-1d67-41db-a3e7-08c79125ec62",
+                  "iswcs": [],
+                  "language": "zxx",
+                  "disambiguation": "",
+                  "title": "The Choice",
+                  "attributes": [],
+                  "type-id": null,
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ]
+                },
+                "begin": null,
+                "direction": "forward",
+                "target-type": "work",
+                "attribute-values": {},
+                "type": "performance",
+                "source-credit": "",
+                "ended": false,
+                "end": null
+              }
+            ],
+            "artist-credit": [
+              {
+                "joinphrase": " & ",
+                "artist": {
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person",
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "Argentine score composer",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0"
+                },
+                "name": "Gustavo Santaolalla"
+              },
+              {
+                "name": "Alan Umstead",
+                "joinphrase": "",
+                "artist": {
+                  "name": "Alan Umstead",
+                  "type": "Person",
+                  "country": "US",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "",
+                  "sort-name": "Umstead, Alan",
+                  "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2"
+                }
+              }
+            ],
+            "isrcs": [
+              "USGSS1300105"
+            ]
+          },
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "type": "Person",
+                "name": "Gustavo Santaolalla",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer"
+              },
+              "joinphrase": " & "
+            },
+            {
+              "name": "Alan Umstead",
+              "joinphrase": "",
+              "artist": {
+                "country": "US",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "name": "Alan Umstead",
+                "type": "Person",
+                "sort-name": "Umstead, Alan",
+                "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                "disambiguation": "",
+                "genres": []
+              }
+            }
+          ],
+          "number": "11",
+          "length": 102373,
+          "id": "306bc33c-5a28-4f64-9bab-2e9d64c2cb75",
+          "position": 11,
+          "title": "The Choice"
+        },
+        {
+          "title": "Smugglers",
+          "position": 12,
+          "id": "fe6d6c8c-0c60-47c8-9d9a-0922ac238bad",
+          "length": 98373,
+          "number": "12",
+          "artist-credit": [
+            {
+              "artist": {
+                "name": "Gustavo Santaolalla",
+                "type": "Person",
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "disambiguation": "Argentine score composer",
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0"
+              },
+              "joinphrase": "",
+              "name": "Gustavo Santaolalla"
+            }
+          ],
+          "recording": {
+            "first-release-date": "2013-06-07",
+            "isrcs": [
+              "USGSS1300106"
+            ],
+            "artist-credit": [
+              {
+                "name": "Gustavo Santaolalla",
+                "joinphrase": "",
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR",
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "disambiguation": "Argentine score composer"
+                }
+              }
+            ],
+            "relations": [
+              {
+                "attribute-values": {},
+                "type": "performance",
+                "direction": "forward",
+                "begin": null,
+                "target-type": "work",
+                "attributes": [],
+                "work": {
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "attributes": [],
+                  "type-id": null,
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "title": "Smugglers",
+                  "id": "caacccc6-a545-4003-857d-e8f227942794",
+                  "iswcs": []
+                },
+                "target-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-ids": {},
+                "end": null,
+                "source-credit": "",
+                "ended": false
+              }
+            ],
+            "disambiguation": "",
+            "video": false,
+            "genres": [],
+            "title": "Smugglers",
+            "length": 98373,
+            "id": "cb12e02c-c546-4e20-aee7-5282656c689b"
+          }
+        },
+        {
+          "recording": {
+            "id": "e3f442b0-c79f-4a65-8b60-8011d9a21747",
+            "length": 61573,
+            "title": "The Last of Us (Never Again)",
+            "genres": [],
+            "video": false,
+            "disambiguation": "",
+            "relations": [
+              {
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "target-credit": "",
+                "work": {
+                  "iswcs": [],
+                  "id": "f8e28be9-c623-412a-9556-ea52333ce3dd",
+                  "title": "The Last of Us (Never Again)",
+                  "language": "zxx",
+                  "disambiguation": "",
+                  "type-id": null,
+                  "attributes": [],
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type": null
+                },
+                "attributes": [],
+                "target-type": "work",
+                "begin": null,
+                "direction": "forward",
+                "type": "performance",
+                "attribute-values": {},
+                "ended": false,
+                "source-credit": "",
+                "end": null
+              }
+            ],
+            "artist-credit": [
+              {
+                "name": "Gustavo Santaolalla",
+                "artist": {
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR",
+                  "disambiguation": "Argentine score composer",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo"
+                },
+                "joinphrase": " & "
+              },
+              {
+                "name": "Alan Umstead",
+                "joinphrase": "",
+                "artist": {
+                  "disambiguation": "",
+                  "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                  "sort-name": "Umstead, Alan",
+                  "name": "Alan Umstead",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "US"
+                }
+              }
+            ],
+            "isrcs": [
+              "USGSS1300107"
+            ],
+            "first-release-date": "2013-06-07"
+          },
+          "artist-credit": [
+            {
+              "joinphrase": " & ",
+              "artist": {
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "disambiguation": "Argentine score composer",
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "name": "Gustavo Santaolalla",
+                "type": "Person"
+              },
+              "name": "Gustavo Santaolalla"
+            },
+            {
+              "joinphrase": "",
+              "artist": {
+                "genres": [],
+                "disambiguation": "",
+                "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                "sort-name": "Umstead, Alan",
+                "name": "Alan Umstead",
+                "type": "Person",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "US"
+              },
+              "name": "Alan Umstead"
+            }
+          ],
+          "number": "13",
+          "id": "09480c3c-0991-4007-a62b-23873f7ad3ae",
+          "length": 61573,
+          "position": 13,
+          "title": "The Last of Us (Never Again)"
+        },
+        {
+          "title": "The Last of Us (Goodnight)",
+          "position": 14,
+          "length": 51000,
+          "id": "52656b27-af30-47ac-a707-1613bc64ad0f",
+          "number": "14",
+          "recording": {
+            "first-release-date": "2013-06-07",
+            "isrcs": [
+              "USGSS1300108"
+            ],
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "Argentine score composer",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0"
+                },
+                "name": "Gustavo Santaolalla"
+              }
+            ],
+            "relations": [
+              {
+                "source-credit": "",
+                "ended": false,
+                "end": null,
+                "begin": null,
+                "direction": "forward",
+                "target-type": "work",
+                "attribute-values": {},
+                "type": "performance",
+                "target-credit": "",
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attributes": [],
+                "work": {
+                  "id": "e9b071ec-ffb1-4de6-9a6b-456e2017479f",
+                  "iswcs": [],
+                  "language": "zxx",
+                  "disambiguation": "",
+                  "title": "The Last of Us (Goodnight)",
+                  "attributes": [],
+                  "type-id": null,
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ]
+                }
+              }
+            ],
+            "disambiguation": "",
+            "video": false,
+            "title": "The Last of Us (Goodnight)",
+            "genres": [],
+            "length": 51000,
+            "id": "78537de8-15fa-4c7b-950c-f280f779fa0b"
+          },
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "disambiguation": "Argentine score composer",
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "name": "Gustavo Santaolalla",
+                "type": "Person",
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              },
+              "name": "Gustavo Santaolalla"
+            }
+          ]
+        },
+        {
+          "id": "87d758e4-f28b-40fb-a412-41564c1d4666",
+          "length": 81626,
+          "position": 15,
+          "title": "I Know What You Are",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "name": "Gustavo Santaolalla",
+                "type": "Person"
+              },
+              "joinphrase": ""
+            }
+          ],
+          "recording": {
+            "relations": [
+              {
+                "source-credit": "",
+                "ended": false,
+                "end": null,
+                "direction": "forward",
+                "begin": null,
+                "target-type": "work",
+                "attribute-values": {},
+                "type": "performance",
+                "target-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-ids": {},
+                "attributes": [],
+                "work": {
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "attributes": [],
+                  "type-id": null,
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "title": "I Know What You Are",
+                  "iswcs": [],
+                  "id": "889d24fb-4a33-4216-ad2c-a1862f062064"
+                }
+              }
+            ],
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "disambiguation": "Argentine score composer",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                },
+                "name": "Gustavo Santaolalla"
+              }
+            ],
+            "isrcs": [
+              "USGSS1300109"
+            ],
+            "first-release-date": "2013-06-07",
+            "id": "a4429a3c-831d-48fc-9353-8942fbeb2cd1",
+            "length": 81626,
+            "genres": [],
+            "title": "I Know What You Are",
+            "video": false,
+            "disambiguation": ""
+          },
+          "number": "15"
+        },
+        {
+          "number": "16",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "joinphrase": "",
+              "artist": {
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "disambiguation": "Argentine score composer",
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "type": "Person",
+                "name": "Gustavo Santaolalla"
+              }
+            }
+          ],
+          "recording": {
+            "id": "6e523248-9229-4d50-9245-38b1f7135296",
+            "length": 187853,
+            "video": false,
+            "disambiguation": "",
+            "title": "Home",
+            "genres": [],
+            "isrcs": [
+              "USGSS1300110"
+            ],
+            "relations": [
+              {
+                "source-credit": "",
+                "ended": false,
+                "end": null,
+                "begin": null,
+                "direction": "forward",
+                "target-type": "work",
+                "attribute-values": {},
+                "type": "performance",
+                "target-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-ids": {},
+                "attributes": [],
+                "work": {
+                  "id": "e7c84010-8da4-4ace-8be1-76194b0ee5d7",
+                  "iswcs": [],
+                  "title": "Home",
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "type-id": null,
+                  "attributes": [],
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type": null
+                }
+              }
+            ],
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR",
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "disambiguation": "Argentine score composer"
+                },
+                "name": "Gustavo Santaolalla"
+              }
+            ],
+            "first-release-date": "2013-06-07"
+          },
+          "position": 16,
+          "length": 187853,
+          "id": "b1933c01-da5e-43c2-80b7-0fa087802998",
+          "title": "Home"
+        },
+        {
+          "recording": {
+            "relations": [
+              {
+                "attributes": [],
+                "work": {
+                  "iswcs": [],
+                  "id": "12640beb-7184-43d4-b459-f850fc8b9b66",
+                  "title": "Infected",
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "type-id": null,
+                  "attributes": [],
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type": null
+                },
+                "target-credit": "",
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-values": {},
+                "type": "performance",
+                "direction": "forward",
+                "begin": null,
+                "target-type": "work",
+                "end": null,
+                "source-credit": "",
+                "ended": false
+              }
+            ],
+            "artist-credit": [
+              {
+                "name": "Gustavo Santaolalla",
+                "joinphrase": "",
+                "artist": {
+                  "disambiguation": "Argentine score composer",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                }
+              }
+            ],
+            "isrcs": [
+              "USGSS1300111"
+            ],
+            "first-release-date": "2013-06-07",
+            "id": "6fce2333-0b7d-4c4b-ab42-17ac2879833d",
+            "length": 76000,
+            "genres": [],
+            "title": "Infected",
+            "video": false,
+            "disambiguation": ""
+          },
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "name": "Gustavo Santaolalla",
+                "type": "Person",
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "disambiguation": "Argentine score composer"
+              },
+              "name": "Gustavo Santaolalla"
+            }
+          ],
+          "number": "17",
+          "title": "Infected",
+          "length": 76013,
+          "id": "4eed0a1d-732d-41f1-9822-d49dfe81100a",
+          "position": 17
+        },
+        {
+          "number": "18",
+          "recording": {
+            "artist-credit": [
+              {
+                "joinphrase": " & ",
+                "artist": {
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "disambiguation": "Argentine score composer",
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person"
+                },
+                "name": "Gustavo Santaolalla"
+              },
+              {
+                "artist": {
+                  "country": "US",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "name": "Alan Umstead",
+                  "sort-name": "Umstead, Alan",
+                  "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                  "disambiguation": ""
+                },
+                "joinphrase": "",
+                "name": "Alan Umstead"
+              }
+            ],
+            "relations": [
+              {
+                "ended": false,
+                "source-credit": "",
+                "end": null,
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-ids": {},
+                "target-credit": "",
+                "work": {
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "attributes": [],
+                  "type-id": null,
+                  "language": "zxx",
+                  "disambiguation": "",
+                  "title": "All Gone (Aftermath)",
+                  "id": "0e963d13-6d98-410c-a113-875c7dd37496",
+                  "iswcs": []
+                },
+                "attributes": [],
+                "target-type": "work",
+                "direction": "forward",
+                "begin": null,
+                "type": "performance",
+                "attribute-values": {}
+              }
+            ],
+            "isrcs": [
+              "USGSS1300112"
+            ],
+            "first-release-date": "2013-06-07",
+            "length": 64440,
+            "id": "189410e9-63ce-4a7e-9e4b-cebb2388a9f8",
+            "genres": [],
+            "title": "All Gone (Aftermath)",
+            "disambiguation": "",
+            "video": false
+          },
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "joinphrase": " & ",
+              "artist": {
+                "disambiguation": "Argentine score composer",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo",
+                "type": "Person",
+                "name": "Gustavo Santaolalla",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR"
+              }
+            },
+            {
+              "joinphrase": "",
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "US",
+                "name": "Alan Umstead",
+                "type": "Person",
+                "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                "sort-name": "Umstead, Alan",
+                "genres": [],
+                "disambiguation": ""
+              },
+              "name": "Alan Umstead"
+            }
+          ],
+          "title": "All Gone (Aftermath)",
+          "position": 18,
+          "length": 64440,
+          "id": "6fd747bd-09dd-4781-832e-417c753dbc2f"
+        },
+        {
+          "position": 19,
+          "id": "0e7df0f9-38a9-4835-8c38-9fcba16a7a3c",
+          "length": 148120,
+          "title": "The Last of Us (A New Dawn)",
+          "number": "19",
+          "recording": {
+            "id": "3711845f-5248-45fb-80b8-8f768a1a02b3",
+            "length": 148120,
+            "video": false,
+            "disambiguation": "",
+            "title": "The Last of Us (A New Dawn)",
+            "genres": [],
+            "isrcs": [
+              "USGSS1300113"
+            ],
+            "relations": [
+              {
+                "type": "performance",
+                "attribute-values": {},
+                "target-type": "work",
+                "begin": null,
+                "direction": "forward",
+                "work": {
+                  "id": "fbfa1f78-de5d-4fc7-98a8-4c0a0a73931b",
+                  "iswcs": [],
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "title": "The Last of Us (A New Dawn)",
+                  "attributes": [],
+                  "type-id": null,
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ]
+                },
+                "attributes": [],
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "target-credit": "",
+                "end": null,
+                "ended": false,
+                "source-credit": ""
+              }
+            ],
+            "artist-credit": [
+              {
+                "joinphrase": "",
+                "artist": {
+                  "disambiguation": "Argentine score composer",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                },
+                "name": "Gustavo Santaolalla"
+              }
+            ],
+            "first-release-date": "2013-06-07"
+          },
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "type": "Person",
+                "name": "Gustavo Santaolalla"
+              },
+              "name": "Gustavo Santaolalla"
+            }
+          ]
+        },
+        {
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "name": "Gustavo Santaolalla",
+                "type": "Person"
+              },
+              "joinphrase": " & "
+            },
+            {
+              "joinphrase": "",
+              "artist": {
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "US",
+                "name": "Alan Umstead",
+                "type": "Person",
+                "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                "sort-name": "Umstead, Alan",
+                "genres": [],
+                "disambiguation": ""
+              },
+              "name": "Alan Umstead"
+            }
+          ],
+          "recording": {
+            "id": "af4d649a-13dc-4640-8884-18c4f6726646",
+            "length": 174333,
+            "title": "All Gone (No Escape)",
+            "genres": [],
+            "video": false,
+            "disambiguation": "",
+            "relations": [
+              {
+                "ended": false,
+                "source-credit": "",
+                "end": null,
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-ids": {},
+                "target-credit": "",
+                "work": {
+                  "attributes": [],
+                  "type-id": null,
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "id": "78294dfb-94ac-4e20-abd3-fce19646ec6a",
+                  "iswcs": [],
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "title": "All Gone (No Escape)"
+                },
+                "attributes": [],
+                "target-type": "work",
+                "begin": null,
+                "direction": "forward",
+                "type": "performance",
+                "attribute-values": {}
+              }
+            ],
+            "artist-credit": [
+              {
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR",
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "disambiguation": "Argentine score composer"
+                },
+                "joinphrase": " & ",
+                "name": "Gustavo Santaolalla"
+              },
+              {
+                "artist": {
+                  "disambiguation": "",
+                  "sort-name": "Umstead, Alan",
+                  "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                  "type": "Person",
+                  "name": "Alan Umstead",
+                  "country": "US",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                },
+                "joinphrase": "",
+                "name": "Alan Umstead"
+              }
+            ],
+            "isrcs": [
+              "USGSS1300114"
+            ],
+            "first-release-date": "2013-06-07"
+          },
+          "number": "20",
+          "title": "All Gone (No Escape)",
+          "id": "de0c9706-fd15-419f-a396-db39203583dc",
+          "length": 174333,
+          "position": 20
+        },
+        {
+          "id": "d120bd05-71db-4850-a365-8b2732d552e9",
+          "length": 101106,
+          "position": 21,
+          "title": "Vanishing Grace (Childhood)",
+          "recording": {
+            "relations": [
+              {
+                "end": null,
+                "ended": false,
+                "source-credit": "",
+                "work": {
+                  "title": "Vanishing Grace (Childhood)",
+                  "language": "zxx",
+                  "disambiguation": "",
+                  "id": "f9e609da-375f-45c5-bf7c-849142b4af70",
+                  "iswcs": [],
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type": null,
+                  "type-id": null,
+                  "attributes": []
+                },
+                "attributes": [],
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "target-credit": "",
+                "type": "performance",
+                "attribute-values": {},
+                "target-type": "work",
+                "direction": "forward",
+                "begin": null
+              }
+            ],
+            "artist-credit": [
+              {
+                "name": "Gustavo Santaolalla",
+                "artist": {
+                  "disambiguation": "Argentine score composer",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person",
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                },
+                "joinphrase": " & "
+              },
+              {
+                "joinphrase": "",
+                "artist": {
+                  "sort-name": "Umstead, Alan",
+                  "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                  "disambiguation": "",
+                  "country": "US",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "name": "Alan Umstead"
+                },
+                "name": "Alan Umstead"
+              }
+            ],
+            "isrcs": [
+              "USGSS1300115"
+            ],
+            "first-release-date": "2013-06-07",
+            "id": "69f67350-cd44-4701-a337-e2dc448979a8",
+            "length": 101106,
+            "genres": [],
+            "title": "Vanishing Grace (Childhood)",
+            "video": false,
+            "disambiguation": ""
+          },
+          "artist-credit": [
+            {
+              "artist": {
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "disambiguation": "Argentine score composer",
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "type": "Person",
+                "name": "Gustavo Santaolalla"
+              },
+              "joinphrase": " & ",
+              "name": "Gustavo Santaolalla"
+            },
+            {
+              "joinphrase": "",
+              "artist": {
+                "disambiguation": "",
+                "genres": [],
+                "sort-name": "Umstead, Alan",
+                "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                "type": "Person",
+                "name": "Alan Umstead",
+                "country": "US",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              },
+              "name": "Alan Umstead"
+            }
+          ],
+          "number": "21"
+        },
+        {
+          "number": "22",
+          "artist-credit": [
+            {
+              "joinphrase": "",
+              "artist": {
+                "disambiguation": "Argentine score composer",
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "type": "Person",
+                "name": "Gustavo Santaolalla",
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              },
+              "name": "Gustavo Santaolalla"
+            }
+          ],
+          "recording": {
+            "title": "The Path",
+            "genres": [],
+            "video": false,
+            "disambiguation": "",
+            "id": "0881d706-8164-434a-8cb0-92f0b40c6510",
+            "length": 88880,
+            "first-release-date": "2013-06-07",
+            "relations": [
+              {
+                "attribute-values": {},
+                "type": "performance",
+                "direction": "forward",
+                "begin": null,
+                "target-type": "work",
+                "attributes": [],
+                "work": {
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "title": "The Path",
+                  "id": "02a8b58a-85cc-4bf0-afd9-7610e739254a",
+                  "iswcs": [],
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "attributes": [],
+                  "type-id": null
+                },
+                "target-credit": "",
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "end": null,
+                "source-credit": "",
+                "ended": false
+              }
+            ],
+            "artist-credit": [
+              {
+                "artist": {
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "disambiguation": "Argentine score composer"
+                },
+                "joinphrase": "",
+                "name": "Gustavo Santaolalla"
+              }
+            ],
+            "isrcs": [
+              "USGSS1300116"
+            ]
+          },
+          "position": 22,
+          "id": "29447958-fe53-4050-9633-f2d32ab9c8cd",
+          "length": 88880,
+          "title": "The Path"
+        },
+        {
+          "number": "23",
+          "recording": {
+            "isrcs": [
+              "USGSS1300117"
+            ],
+            "relations": [
+              {
+                "target-credit": "",
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attributes": [],
+                "work": {
+                  "type-id": null,
+                  "attributes": [],
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type": null,
+                  "id": "2c48da71-9a4a-4e25-9e8e-1dc62c48f568",
+                  "iswcs": [],
+                  "title": "All Gone (Alone)",
+                  "language": "zxx",
+                  "disambiguation": ""
+                },
+                "begin": null,
+                "direction": "forward",
+                "target-type": "work",
+                "attribute-values": {},
+                "type": "performance",
+                "source-credit": "",
+                "ended": false,
+                "end": null
+              }
+            ],
+            "artist-credit": [
+              {
+                "name": "Gustavo Santaolalla",
+                "joinphrase": " & ",
+                "artist": {
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "disambiguation": "Argentine score composer",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR",
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person"
+                }
+              },
+              {
+                "name": "Alan Umstead",
+                "joinphrase": "",
+                "artist": {
+                  "name": "Alan Umstead",
+                  "type": "Person",
+                  "country": "US",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "",
+                  "sort-name": "Umstead, Alan",
+                  "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2"
+                }
+              }
+            ],
+            "first-release-date": "2013-06-07",
+            "id": "17f12f4a-cc2b-40d0-bb45-7bc348ec0195",
+            "length": 82253,
+            "video": false,
+            "disambiguation": "",
+            "genres": [],
+            "title": "All Gone (Alone)"
+          },
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "type": "Person",
+                "name": "Gustavo Santaolalla"
+              },
+              "joinphrase": " & "
+            },
+            {
+              "artist": {
+                "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                "sort-name": "Umstead, Alan",
+                "genres": [],
+                "disambiguation": "",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "US",
+                "type": "Person",
+                "name": "Alan Umstead"
+              },
+              "joinphrase": "",
+              "name": "Alan Umstead"
+            }
+          ],
+          "position": 23,
+          "id": "48ac798b-b2a6-418a-b5ff-3845e2639805",
+          "length": 82253,
+          "title": "All Gone (Alone)"
+        },
+        {
+          "number": "24",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "joinphrase": " & ",
+              "artist": {
+                "disambiguation": "Argentine score composer",
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "type": "Person",
+                "name": "Gustavo Santaolalla",
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              }
+            },
+            {
+              "joinphrase": "",
+              "artist": {
+                "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                "sort-name": "Umstead, Alan",
+                "genres": [],
+                "disambiguation": "",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "US",
+                "type": "Person",
+                "name": "Alan Umstead"
+              },
+              "name": "Alan Umstead"
+            }
+          ],
+          "recording": {
+            "length": 98800,
+            "id": "c72eedb3-54e6-44cc-b3e4-171f414f31c9",
+            "disambiguation": "",
+            "video": false,
+            "genres": [],
+            "title": "Blackout",
+            "isrcs": [
+              "USGSS1300118"
+            ],
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR",
+                  "disambiguation": "Argentine score composer",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo"
+                },
+                "joinphrase": " & ",
+                "name": "Gustavo Santaolalla"
+              },
+              {
+                "name": "Alan Umstead",
+                "joinphrase": "",
+                "artist": {
+                  "sort-name": "Umstead, Alan",
+                  "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                  "disambiguation": "",
+                  "country": "US",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "name": "Alan Umstead"
+                }
+              }
+            ],
+            "relations": [
+              {
+                "attribute-values": {},
+                "type": "performance",
+                "begin": null,
+                "direction": "forward",
+                "target-type": "work",
+                "attributes": [],
+                "work": {
+                  "iswcs": [],
+                  "id": "2ece8a72-4df2-4d7a-a3c4-5becb38d0e83",
+                  "title": "Blackout",
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "type-id": null,
+                  "attributes": [],
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type": null
+                },
+                "target-credit": "",
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "end": null,
+                "source-credit": "",
+                "ended": false
+              }
+            ],
+            "first-release-date": "2013-06-07"
+          },
+          "position": 24,
+          "id": "f6ef5340-4d9f-4a1a-af1a-c0782668fecb",
+          "length": 98800,
+          "title": "Blackout"
+        },
+        {
+          "length": 91493,
+          "id": "ca264c03-6f51-4934-9e3e-4e0ab3324e2f",
+          "position": 25,
+          "title": "The Way It Was",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "joinphrase": "",
+              "artist": {
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "type": "Person",
+                "name": "Gustavo Santaolalla",
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "disambiguation": "Argentine score composer"
+              }
+            }
+          ],
+          "recording": {
+            "relations": [
+              {
+                "end": null,
+                "source-credit": "",
+                "ended": false,
+                "attributes": [],
+                "work": {
+                  "attributes": [],
+                  "type-id": null,
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "id": "385fc417-dfb3-413d-8182-bce3de0eb63d",
+                  "iswcs": [],
+                  "language": "zxx",
+                  "disambiguation": "",
+                  "title": "The Way It Was"
+                },
+                "target-credit": "",
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-values": {},
+                "type": "performance",
+                "direction": "forward",
+                "begin": null,
+                "target-type": "work"
+              }
+            ],
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR",
+                  "disambiguation": "Argentine score composer",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo"
+                },
+                "joinphrase": "",
+                "name": "Gustavo Santaolalla"
+              }
+            ],
+            "isrcs": [
+              "USGSS1300119"
+            ],
+            "first-release-date": "2013-06-07",
+            "id": "2ecff59c-b1e4-4c58-b6b2-65f5dd80d39a",
+            "length": 91493,
+            "genres": [],
+            "title": "The Way It Was",
+            "video": false,
+            "disambiguation": ""
+          },
+          "number": "25"
+        },
+        {
+          "position": 26,
+          "length": 84373,
+          "id": "3929c230-1634-4b61-937a-3b5a2c193d5a",
+          "title": "Breathless",
+          "number": "26",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "name": "Gustavo Santaolalla",
+                "type": "Person",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "disambiguation": "Argentine score composer",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo"
+              },
+              "joinphrase": " & "
+            },
+            {
+              "name": "Alan Umstead",
+              "joinphrase": "",
+              "artist": {
+                "country": "US",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "type": "Person",
+                "name": "Alan Umstead",
+                "sort-name": "Umstead, Alan",
+                "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                "disambiguation": "",
+                "genres": []
+              }
+            }
+          ],
+          "recording": {
+            "length": 84373,
+            "id": "b70f713d-4e91-4eca-a247-4a0c65f3d74a",
+            "title": "Breathless",
+            "genres": [],
+            "disambiguation": "",
+            "video": false,
+            "artist-credit": [
+              {
+                "artist": {
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR",
+                  "disambiguation": "Argentine score composer",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo"
+                },
+                "joinphrase": " & ",
+                "name": "Gustavo Santaolalla"
+              },
+              {
+                "name": "Alan Umstead",
+                "artist": {
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "US",
+                  "name": "Alan Umstead",
+                  "type": "Person",
+                  "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                  "sort-name": "Umstead, Alan",
+                  "disambiguation": ""
+                },
+                "joinphrase": ""
+              }
+            ],
+            "relations": [
+              {
+                "source-credit": "",
+                "ended": false,
+                "end": null,
+                "direction": "forward",
+                "begin": null,
+                "target-type": "work",
+                "attribute-values": {},
+                "type": "performance",
+                "target-credit": "",
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attributes": [],
+                "work": {
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "title": "Breathless",
+                  "id": "bdf0362c-471b-493a-8317-97be33e6b2b1",
+                  "iswcs": [],
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "attributes": [],
+                  "type-id": null
+                }
+              }
+            ],
+            "isrcs": [
+              "USGSS1300120"
+            ],
+            "first-release-date": "2013-06-07"
+          }
+        },
+        {
+          "artist-credit": [
+            {
+              "joinphrase": " & ",
+              "artist": {
+                "type": "Person",
+                "name": "Gustavo Santaolalla",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR",
+                "disambiguation": "Argentine score composer",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo"
+              },
+              "name": "Gustavo Santaolalla"
+            },
+            {
+              "name": "Alan Umstead",
+              "joinphrase": "",
+              "artist": {
+                "country": "US",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "type": "Person",
+                "name": "Alan Umstead",
+                "sort-name": "Umstead, Alan",
+                "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                "disambiguation": "",
+                "genres": []
+              }
+            }
+          ],
+          "recording": {
+            "genres": [],
+            "title": "The Last of Us (You and Me)",
+            "disambiguation": "",
+            "video": false,
+            "length": 128826,
+            "id": "c966f58a-6b08-45ba-9a67-b2d02fc5a3b7",
+            "first-release-date": "2013-06-07",
+            "artist-credit": [
+              {
+                "joinphrase": " & ",
+                "artist": {
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "disambiguation": "Argentine score composer"
+                },
+                "name": "Gustavo Santaolalla"
+              },
+              {
+                "name": "Alan Umstead",
+                "artist": {
+                  "type": "Person",
+                  "name": "Alan Umstead",
+                  "country": "US",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "disambiguation": "",
+                  "sort-name": "Umstead, Alan",
+                  "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "relations": [
+              {
+                "end": null,
+                "source-credit": "",
+                "ended": false,
+                "attributes": [],
+                "work": {
+                  "language": "zxx",
+                  "disambiguation": "",
+                  "title": "The Last of Us (You and Me)",
+                  "id": "962638d0-fc4a-4e08-b0ec-4dbc203d4a5e",
+                  "iswcs": [],
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "attributes": [],
+                  "type-id": null
+                },
+                "target-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-ids": {},
+                "attribute-values": {},
+                "type": "performance",
+                "begin": null,
+                "direction": "forward",
+                "target-type": "work"
+              }
+            ],
+            "isrcs": [
+              "USGSS1300121"
+            ]
+          },
+          "number": "27",
+          "length": 128826,
+          "id": "787c3d38-dd5a-48e8-a2f9-ba46f3f479dd",
+          "position": 27,
+          "title": "The Last of Us (You and Me)"
+        },
+        {
+          "recording": {
+            "disambiguation": "",
+            "video": false,
+            "genres": [],
+            "title": "All Gone (The Outside)",
+            "length": 117907,
+            "id": "6e3432ea-e3a0-4b90-8e0b-25fa0a11d4e3",
+            "first-release-date": "2013-06-07",
+            "isrcs": [
+              "USGSS1300122"
+            ],
+            "artist-credit": [
+              {
+                "artist": {
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "disambiguation": "Argentine score composer"
+                },
+                "joinphrase": " & ",
+                "name": "Gustavo Santaolalla"
+              },
+              {
+                "joinphrase": "",
+                "artist": {
+                  "name": "Alan Umstead",
+                  "type": "Person",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "US",
+                  "disambiguation": "",
+                  "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                  "sort-name": "Umstead, Alan"
+                },
+                "name": "Alan Umstead"
+              }
+            ],
+            "relations": [
+              {
+                "end": null,
+                "source-credit": "",
+                "ended": false,
+                "attribute-values": {},
+                "type": "performance",
+                "direction": "forward",
+                "begin": null,
+                "target-type": "work",
+                "attributes": [],
+                "work": {
+                  "title": "All Gone (The Outside)",
+                  "language": "zxx",
+                  "disambiguation": "",
+                  "iswcs": [],
+                  "id": "9506da14-d760-4a88-91bd-d59747dd27bb",
+                  "languages": [
+                    "zxx"
+                  ],
+                  "type": null,
+                  "type-id": null,
+                  "attributes": []
+                },
+                "target-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-ids": {}
+              }
+            ]
+          },
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "disambiguation": "Argentine score composer",
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "name": "Gustavo Santaolalla",
+                "type": "Person",
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+              },
+              "joinphrase": " & "
+            },
+            {
+              "artist": {
+                "name": "Alan Umstead",
+                "type": "Person",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "US",
+                "genres": [],
+                "disambiguation": "",
+                "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+                "sort-name": "Umstead, Alan"
+              },
+              "joinphrase": "",
+              "name": "Alan Umstead"
+            }
+          ],
+          "number": "28",
+          "id": "a9355b10-3666-441b-bba2-580a32f58eeb",
+          "length": 117906,
+          "position": 28,
+          "title": "All Gone (The Outside)"
+        },
+        {
+          "title": "The Path (A New Beginning)",
+          "length": 167066,
+          "id": "95339a95-c0d0-45d0-8a26-08870ec66a03",
+          "position": 29,
+          "recording": {
+            "relations": [
+              {
+                "attribute-ids": {},
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "target-credit": "",
+                "work": {
+                  "disambiguation": "",
+                  "language": "zxx",
+                  "title": "The Path (A New Beginning)",
+                  "iswcs": [],
+                  "id": "fbdd1397-ec49-4f1a-9770-26ba24e1a550",
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "attributes": [],
+                  "type-id": null
+                },
+                "attributes": [],
+                "target-type": "work",
+                "direction": "forward",
+                "begin": null,
+                "type": "performance",
+                "attribute-values": {},
+                "ended": false,
+                "source-credit": "",
+                "end": null
+              }
+            ],
+            "artist-credit": [
+              {
+                "name": "Gustavo Santaolalla",
+                "artist": {
+                  "disambiguation": "Argentine score composer",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "name": "Gustavo Santaolalla",
+                  "type": "Person",
+                  "country": "AR",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+                },
+                "joinphrase": ""
+              }
+            ],
+            "isrcs": [
+              "USGSS1300123"
+            ],
+            "first-release-date": "2013-06-07",
+            "id": "36655b0d-9958-4dab-b18b-6de45c0b6673",
+            "length": 167066,
+            "genres": [],
+            "title": "The Path (A New Beginning)",
+            "video": false,
+            "disambiguation": ""
+          },
+          "artist-credit": [
+            {
+              "artist": {
+                "disambiguation": "Argentine score composer",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "sort-name": "Santaolalla, Gustavo",
+                "type": "Person",
+                "name": "Gustavo Santaolalla",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "country": "AR"
+              },
+              "joinphrase": "",
+              "name": "Gustavo Santaolalla"
+            }
+          ],
+          "number": "29"
+        },
+        {
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "joinphrase": "",
+              "artist": {
+                "country": "AR",
+                "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                "name": "Gustavo Santaolalla",
+                "type": "Person",
+                "sort-name": "Santaolalla, Gustavo",
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "disambiguation": "Argentine score composer"
+              }
+            }
+          ],
+          "recording": {
+            "video": false,
+            "disambiguation": "",
+            "genres": [],
+            "title": "Returning",
+            "id": "447edbab-d134-43cc-879f-64127f869df0",
+            "length": 215680,
+            "first-release-date": "2013-06-07",
+            "isrcs": [
+              "USGSS1300124"
+            ],
+            "relations": [
+              {
+                "attribute-values": {},
+                "type": "performance",
+                "begin": null,
+                "direction": "forward",
+                "target-type": "work",
+                "attributes": [],
+                "work": {
+                  "type": null,
+                  "languages": [
+                    "zxx"
+                  ],
+                  "attributes": [],
+                  "type-id": null,
+                  "language": "zxx",
+                  "disambiguation": "",
+                  "title": "Returning",
+                  "id": "62b87321-e1da-4495-b1ab-9617778d1386",
+                  "iswcs": []
+                },
+                "target-credit": "",
+                "type-id": "a3005666-a872-32c3-ad06-98af558e99b0",
+                "attribute-ids": {},
+                "end": null,
+                "source-credit": "",
+                "ended": false
+              }
+            ],
+            "artist-credit": [
+              {
+                "artist": {
+                  "disambiguation": "Argentine score composer",
+                  "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                  "sort-name": "Santaolalla, Gustavo",
+                  "type": "Person",
+                  "name": "Gustavo Santaolalla",
+                  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+                  "country": "AR"
+                },
+                "joinphrase": "",
+                "name": "Gustavo Santaolalla"
+              }
+            ]
+          },
+          "number": "30",
+          "id": "5a5d094a-2021-4001-b9d0-60a136201db6",
+          "length": 215680,
+          "position": 30,
+          "title": "Returning"
+        }
+      ],
+      "title": "",
+      "position": 1,
+      "id": "389c25d1-ebaa-343e-a7fe-634dd94408de"
+    }
+  ],
+  "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+  "text-representation": {
+    "language": "eng",
+    "script": "Latn"
+  },
+  "country": "XW",
+  "artist-credit": [
+    {
+      "name": "Gustavo Santaolalla",
+      "joinphrase": "",
+      "artist": {
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "country": "AR",
+        "type": "Person",
+        "name": "Gustavo Santaolalla",
+        "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+        "sort-name": "Santaolalla, Gustavo",
+        "genres": [
+          {
+            "disambiguation": "",
+            "name": "experimental",
+            "id": "68c81274-5770-4e7b-a4bf-ab0d7d425d99",
+            "count": 1
+          },
+          {
+            "id": "b07b5eec-c7f0-4529-a876-e0dd6b350084",
+            "count": 1,
+            "name": "latin rock",
+            "disambiguation": ""
+          }
+        ],
+        "disambiguation": "Argentine score composer"
+      }
+    }
+  ],
+  "packaging": "None",
+  "relations": []
+}

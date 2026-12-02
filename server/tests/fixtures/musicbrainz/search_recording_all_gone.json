@@ -1,0 +1,694 @@
+{
+  "created": "2026-12-02T10:38:37.665Z",
+  "count": 1,
+  "offset": 0,
+  "recordings": [
+    {
+      "id": "af4d649a-13dc-4640-8884-18c4f6726646",
+      "score": 100,
+      "artist-credit-id": "d3d07ca2-4100-4ce8-9ccf-fef374ada1be",
+      "title": "All Gone (No Escape)",
+      "length": 174333,
+      "video": null,
+      "artist-credit": [
+        {
+          "joinphrase": " & ",
+          "name": "Gustavo Santaolalla",
+          "artist": {
+            "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+            "name": "Gustavo Santaolalla",
+            "sort-name": "Santaolalla, Gustavo",
+            "disambiguation": "Argentine score composer",
+            "aliases": [
+              {
+                "sort-name": "Santaolalla, Gustavo",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "Gustavo Santaolalla",
+                "locale": null,
+                "type": "Artist name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Moviola",
+                "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc",
+                "name": "Moviola",
+                "locale": null,
+                "type": "Artist name",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustavo Santaollala",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustavo Santaollala",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustavo Santaollalla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustavo Santaollalla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustavo Santaolala",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustavo Santaolala",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustavo Santalolla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustavo Santalolla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustavo Santalalla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustavo Santalalla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustavo Saintolalla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustavo Saintolalla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustavo Saintaolalla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustavo Saintaolalla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustavo Santa-olalla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustavo Santa-olalla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustavo Santa Olalla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustavo Santa Olalla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustav Santaolalla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustav Santaolalla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gust Santaolalla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gust Santaolalla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Alfredo Santaolalla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Alfredo Santaolalla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustavo Alfredo",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustavo Alfredo",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gus Santaolalla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gus Santaolalla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustavo Santolalla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustavo Santolalla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Santaolalla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Santaolalla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Gustavo Santolla",
+                "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e",
+                "name": "Gustavo Santolla",
+                "locale": null,
+                "type": "Search hint",
+                "primary": null,
+                "begin-date": null,
+                "end-date": null
+              },
+              {
+                "sort-name": "Santaolalla, Gustavo Alfredo",
+                "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf",
+                "name": "Gustavo Alfredo Santaolalla",
+                "locale": null,
+                "type": "Legal name",
+                "primary": null,
+                "begin-date": "1951-08-19",
+                "end-date": null
+              }
+            ]
+          }
+        },
+        {
+          "name": "Alan Umstead",
+          "artist": {
+            "id": "dcd361d9-b0e6-4810-a547-c38ec3a06ea2",
+            "name": "Alan Umstead",
+            "sort-name": "Umstead, Alan"
+          }
+        }
+      ],
+      "first-release-date": "2013-06-07",
+      "releases": [
+        {
+          "id": "80c7c6ae-51ff-4807-8bc8-bdb4784bf1de",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "6158accb-02e4-341c-9405-791ae4669dee",
+          "count": 1,
+          "title": "The Last of Us (Video Game Soundtrack)",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "name": "Gustavo Santaolalla",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "89d11273-7aad-43a0-8ec7-ad5be83286d8",
+            "type-id": "22a628ad-c082-3c4f-b1b6-d41665107b88",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "The Last of Us",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Soundtrack"
+            ],
+            "secondary-type-ids": [
+              "22a628ad-c082-3c4f-b1b6-d41665107b88"
+            ]
+          },
+          "track-count": 30,
+          "media": [
+            {
+              "id": "729ee37f-e433-4302-ab4f-3515c1af5469",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "4e071a1a-aba5-4c4d-9cb7-0d22bf003640",
+                  "number": "20",
+                  "title": "All Gone (No Escape)",
+                  "length": 174333
+                }
+              ],
+              "track-count": 30,
+              "track-offset": 19
+            }
+          ]
+        },
+        {
+          "id": "f05ae4c4-46e7-49c7-a76b-e265675b31e8",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "6158accb-02e4-341c-9405-791ae4669dee",
+          "count": 4,
+          "title": "The Last of Us (10th Anniversary)",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "name": "Gustavo Santaolalla",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "a5dba461-88ed-42e6-8baa-8c70943d5184",
+            "type-id": "22a628ad-c082-3c4f-b1b6-d41665107b88",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "The Last of Us (10th Anniversary)",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Soundtrack"
+            ],
+            "secondary-type-ids": [
+              "22a628ad-c082-3c4f-b1b6-d41665107b88"
+            ]
+          },
+          "date": "2024-06-28",
+          "country": "XE",
+          "release-events": [
+            {
+              "date": "2024-06-28",
+              "area": {
+                "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
+                "name": "Europe",
+                "sort-name": "Europe",
+                "iso-3166-1-codes": [
+                  "XE"
+                ]
+              }
+            }
+          ],
+          "track-count": 55,
+          "media": [
+            {
+              "id": "bbd11bec-8f74-4170-9046-6e8d41969788",
+              "position": 2,
+              "format": "12\" Vinyl",
+              "track": [
+                {
+                  "id": "51999bf0-64bb-46a3-9184-dd1527ae0825",
+                  "number": "C4",
+                  "title": "All Gone (No Escape)",
+                  "length": 174000
+                }
+              ],
+              "track-count": 14,
+              "track-offset": 3
+            }
+          ]
+        },
+        {
+          "id": "8440d67b-e5f6-4836-8496-fa3c8f207ea5",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "6158accb-02e4-341c-9405-791ae4669dee",
+          "count": 1,
+          "title": "The Last of Us Original Score",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "name": "Gustavo Santaolalla",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "89d11273-7aad-43a0-8ec7-ad5be83286d8",
+            "type-id": "22a628ad-c082-3c4f-b1b6-d41665107b88",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "The Last of Us",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Soundtrack"
+            ],
+            "secondary-type-ids": [
+              "22a628ad-c082-3c4f-b1b6-d41665107b88"
+            ]
+          },
+          "date": "2013-06-11",
+          "country": "US",
+          "release-events": [
+            {
+              "date": "2013-06-11",
+              "area": {
+                "id": "489ce91b-6658-3307-9877-795b68554c98",
+                "name": "United States",
+                "sort-name": "United States",
+                "iso-3166-1-codes": [
+                  "US"
+                ]
+              }
+            }
+          ],
+          "track-count": 30,
+          "media": [
+            {
+              "id": "8208e029-123a-33b6-84c8-2bcd284a4e73",
+              "position": 1,
+              "format": "CD",
+              "track": [
+                {
+                  "id": "8a89efa0-075b-42bd-a801-85e35e0fa804",
+                  "number": "20",
+                  "title": "All Gone (No Escape)",
+                  "length": 174333
+                }
+              ],
+              "track-count": 30,
+              "track-offset": 19
+            }
+          ]
+        },
+        {
+          "id": "3427b48f-2314-40be-98fb-f19a74a9bb80",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "6158accb-02e4-341c-9405-791ae4669dee",
+          "count": 1,
+          "title": "The Last of Us",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "name": "Gustavo Santaolalla",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "89d11273-7aad-43a0-8ec7-ad5be83286d8",
+            "type-id": "22a628ad-c082-3c4f-b1b6-d41665107b88",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "The Last of Us",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Soundtrack"
+            ],
+            "secondary-type-ids": [
+              "22a628ad-c082-3c4f-b1b6-d41665107b88"
+            ]
+          },
+          "date": "2013-06-10",
+          "country": "JP",
+          "release-events": [
+            {
+              "date": "2013-06-10",
+              "area": {
+                "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+                "name": "Japan",
+                "sort-name": "Japan",
+                "iso-3166-1-codes": [
+                  "JP"
+                ]
+              }
+            }
+          ],
+          "track-count": 30,
+          "media": [
+            {
+              "id": "feee5f2d-a34d-34ad-90f4-a184b67f2685",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "3bc0bbdd-e781-42d7-a095-e1f61a9b3491",
+                  "number": "20",
+                  "title": "All Gone (No Escape)",
+                  "length": 174333
+                }
+              ],
+              "track-count": 30,
+              "track-offset": 19
+            }
+          ]
+        },
+        {
+          "id": "2d6fb74b-e5e5-4e1f-96fa-f42b00392d28",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "6158accb-02e4-341c-9405-791ae4669dee",
+          "count": 1,
+          "title": "The Last of Us",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "name": "Gustavo Santaolalla",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "89d11273-7aad-43a0-8ec7-ad5be83286d8",
+            "type-id": "22a628ad-c082-3c4f-b1b6-d41665107b88",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "The Last of Us",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Soundtrack"
+            ],
+            "secondary-type-ids": [
+              "22a628ad-c082-3c4f-b1b6-d41665107b88"
+            ]
+          },
+          "date": "2013-06-07",
+          "country": "XW",
+          "release-events": [
+            {
+              "date": "2013-06-07",
+              "area": {
+                "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+                "name": "[Worldwide]",
+                "sort-name": "[Worldwide]",
+                "iso-3166-1-codes": [
+                  "XW"
+                ]
+              }
+            }
+          ],
+          "track-count": 30,
+          "media": [
+            {
+              "id": "389c25d1-ebaa-343e-a7fe-634dd94408de",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "de0c9706-fd15-419f-a396-db39203583dc",
+                  "number": "20",
+                  "title": "All Gone (No Escape)",
+                  "length": 174333
+                }
+              ],
+              "track-count": 30,
+              "track-offset": 19
+            }
+          ]
+        },
+        {
+          "id": "0ef0ccd9-2934-488b-984d-865c7c3e36e3",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "6158accb-02e4-341c-9405-791ae4669dee",
+          "count": 4,
+          "title": "The Last of Us",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "name": "Gustavo Santaolalla",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "f5250220-994b-400d-8256-9f9cc60e4072",
+            "type-id": "22a628ad-c082-3c4f-b1b6-d41665107b88",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "The Last of Us",
+            "disambiguation": "1 + 2",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Soundtrack"
+            ],
+            "secondary-type-ids": [
+              "22a628ad-c082-3c4f-b1b6-d41665107b88"
+            ]
+          },
+          "date": "2015-07-22",
+          "country": "US",
+          "release-events": [
+            {
+              "date": "2015-07-22",
+              "area": {
+                "id": "489ce91b-6658-3307-9877-795b68554c98",
+                "name": "United States",
+                "sort-name": "United States",
+                "iso-3166-1-codes": [
+                  "US"
+                ]
+              }
+            }
+          ],
+          "track-count": 55,
+          "media": [
+            {
+              "id": "85b7c9f7-e01a-3efd-b343-2d25a0635faf",
+              "position": 2,
+              "format": "12\" Vinyl",
+              "track": [
+                {
+                  "id": "14755a23-a247-4879-ab10-83fbd748c954",
+                  "number": "C20",
+                  "title": "All Gone (No Escape)",
+                  "length": 174000
+                }
+              ],
+              "track-count": 15,
+              "track-offset": 4
+            }
+          ]
+        },
+        {
+          "id": "d8c96519-c24a-48f5-94e9-f3a67f0d0027",
+          "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+          "artist-credit-id": "6158accb-02e4-341c-9405-791ae4669dee",
+          "count": 1,
+          "title": "The Last of Us",
+          "status": "Official",
+          "artist-credit": [
+            {
+              "name": "Gustavo Santaolalla",
+              "artist": {
+                "id": "3abc3eb1-7318-41d2-a52b-cbe14a14d8a0",
+                "name": "Gustavo Santaolalla",
+                "sort-name": "Santaolalla, Gustavo",
+                "disambiguation": "Argentine score composer"
+              }
+            }
+          ],
+          "release-group": {
+            "id": "89d11273-7aad-43a0-8ec7-ad5be83286d8",
+            "type-id": "22a628ad-c082-3c4f-b1b6-d41665107b88",
+            "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+            "title": "The Last of Us",
+            "primary-type": "Album",
+            "secondary-types": [
+              "Soundtrack"
+            ],
+            "secondary-type-ids": [
+              "22a628ad-c082-3c4f-b1b6-d41665107b88"
+            ]
+          },
+          "date": "2013-06-14",
+          "country": "US",
+          "release-events": [
+            {
+              "date": "2013-06-14",
+              "area": {
+                "id": "489ce91b-6658-3307-9877-795b68554c98",
+                "name": "United States",
+                "sort-name": "United States",
+                "iso-3166-1-codes": [
+                  "US"
+                ]
+              }
+            }
+          ],
+          "track-count": 30,
+          "media": [
+            {
+              "id": "c517c358-1b0a-3ac4-a49b-a61cb72a397e",
+              "position": 1,
+              "format": "Digital Media",
+              "track": [
+                {
+                  "id": "45d4bcd8-75ff-499e-bd5d-54d1bae8a29e",
+                  "number": "20",
+                  "title": "All Gone (No Escape)",
+                  "length": 174000
+                }
+              ],
+              "track-count": 30,
+              "track-offset": 19
+            }
+          ]
+        }
+      ],
+      "isrcs": [
+        "USGSS1300114"
+      ],
+      "tags": [
+        {
+          "count": 1,
+          "name": "vgm"
+        },
+        {
+          "count": 1,
+          "name": "video game music"
+        }
+      ]
+    }
+  ]
+}

@@ -171,7 +171,8 @@ def test_radio_endpoints(
     assert response.status_code == 204, response.text
     session.expire_all()
     assert count(session, RadioEpisodeTrack) == 0
-    assert count(session, Recording) == recordings - (ENTRIES - 3)
+    # (and "Doris", a track of The Route now)
+    assert count(session, Recording) == recordings - (ENTRIES - 4)
     assert count(session, Artist) < artists
     for kept in (library["evangeline"], library["ruth"], *library["limbos"]):
         assert session.get(Recording, uuid.UUID(kept["id"])) is not None

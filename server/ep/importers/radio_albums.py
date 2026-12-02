@@ -105,7 +105,19 @@ when it is surely the entry's: given by MBID, the only one of an ISRC that fits,
 only one a fingerprint matches that fits (and MusicBrainz knows: AcoustID may name a
 merged recording's old MBID), or the only search hit that fits and on an official
 release that is not live or a DJ mix (``_identifies``: a song's live and DJ-mix
-recordings share its title).
+recordings share its title), or the only hit that is the station's exact text (title and
+artist fit 100, the same numbers, ``_exact``; e.g. Phil Angotti's "World's Apart", only
+on another artist's DJ mix: its MBID, no album).
+
+The station's exact text is also taken whatever the entry played: a hit more than
+``MAX_LENGTH_FACTOR`` times as long as the entry played is not taken (a remix, a
+continuous mix, a long version), unless it is the only hit that is the exact text (of
+several, the only one credited letter for letter, ``_literal``) and is not longer than
+``MAX_EXACT_LENGTH_MS`` (``_only_exact``): the radio played a snippet ("Astro Turf",
+1:09, played for 0:16), or its times are off. Long-form pieces (Brian Eno's "Thursday
+Afternoon", 61 minutes, played for 0:11) stay unmatched; the text guards stay (Two Lone
+Swordsmen's "Still My World (Continuous mix)" is not "Still My World", a remix is not
+the original).
 
 Entries are not looked up when their recording is on a release group in the library
 already (by an earlier import's match, the MBID or the ISRC); such a release group
@@ -159,6 +171,7 @@ warning.
 """
 
 import re
+import unicodedata
 import uuid
 from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
@@ -241,8 +254,11 @@ MAX_SEARCH_HITS = 3
 STRONG_ARTIST_SCORE = 95.0
 # Artists of an entry looked up by alias (an artist search each).
 MAX_ARTIST_SEARCHES = 3
-# A recording more than this many times as long as the entry played is not it.
+# A recording more than this many times as long as the entry played is not it, unless
+# it is the only one that is the station's exact text (``_only_exact``) and not longer
+# than ``MAX_EXACT_LENGTH_MS``.
 MAX_LENGTH_FACTOR = 2
+MAX_EXACT_LENGTH_MS = 20 * 60_000
 # AcoustID results (fingerprint matches) below this score (0-1) are not considered.
 MIN_FINGERPRINT_SCORE = 0.8
 # A recording a fingerprint matches must fit the station's text at least this well
@@ -997,16 +1013,22 @@ class AlbumFinder:
         for how, query, min_artist_score in self._queries(entry, tally):
             tally.requests += 1
             how = f"search by {how}"
+            found = self._search(query)
             scored = [
                 (hit, score)
-                for hit in self._search(query)
+                for hit in found
                 if (score := tally.fit(entry, hit, played_ms, how, min_artist_score)) is not None
             ]
+            if not scored and (exact := _only_exact(entry, found, tally)) is not None:
+                # The station's exact text, one recording: whatever the entry played.
+                tally.misfits.pop(exact.id, None)
+                scored = [(exact, 100.0)]
             if scored:
                 scored.sort(key=lambda pair: _rank(*pair, played_ms))
                 hits = [hit for hit, _ in scored]
                 only = _only(hits)
-                yield how, hits[:MAX_SEARCH_HITS], only if only and _identifies(only) else None
+                sure = only is not None and (_identifies(only) or _exact(entry, only))
+                yield how, hits[:MAX_SEARCH_HITS], only if sure else None
                 return
 
     def _by_fingerprint(
@@ -1367,6 +1389,56 @@ def _identifies(hit: MBRecording) -> bool:
         and not _NOT_THE_PLAY & set(release.release_group.secondary_types)
         for release in hit.releases
     )
+
+
+def _exact(entry: IncomingRadioEpisodeTrack, hit: MBRecording) -> bool:
+    """Whether a recording's title and artist are the station's text exactly (each fits
+    100, the same numbers), whatever its length."""
+    measured = _measure(entry, hit, None)
+    return measured.reason is None and measured.title >= 100 and measured.artist >= 100
+
+
+def _literal(entry: IncomingRadioEpisodeTrack, hit: MBRecording) -> bool:
+    """Whether a recording's title and artist credit are the station's text letter for
+    letter (case and spacing aside)."""
+
+    def text(value: str) -> str:
+        value = unicodedata.normalize("NFKC", value).replace("\u2019", "'")
+        return " ".join(value.casefold().split())
+
+    return text(hit.title) == text(entry.title_text) and text(
+        render_artist_credit(hit.artist_credit)
+    ) == text(entry.artist_text)
+
+
+def _only_exact(
+    entry: IncomingRadioEpisodeTrack, hits: Sequence[MBRecording], tally: _Tally
+) -> MBRecording | None:
+    """The hit that is the station's exact text (``_exact``), when it is the only one
+    of the search's hits that is (of those MusicBrainz scores at least
+    ``MIN_SEARCH_SCORE``; of several, the only one credited with the station's very text,
+    ``_literal``: "The Tobacconists!" rather than "The Tobacconists"), is not excluded,
+    was rejected only for being longer than the entry played, and is not longer than
+    ``MAX_EXACT_LENGTH_MS`` (a long-form piece, a continuous mix): the radio played a
+    snippet, or the station's times are off."""
+    exact = {
+        hit.id: hit
+        for hit in hits
+        if (hit.score is None or hit.score >= MIN_SEARCH_SCORE) and _exact(entry, hit)
+    }
+    if len(exact) > 1:  # the one credited with the station's very text, if only one is
+        literal = [hit for hit in exact.values() if _literal(entry, hit)]
+        exact = {hit.id: hit for hit in literal}
+    if len(exact) != 1:  # (a rejected one counts: the other is not surely it)
+        return None
+    [hit] = exact.values()
+    if (
+        hit.id in tally.exclude
+        or tally.misfits.get(hit.id) != "duration"
+        or (hit.length or 0) > MAX_EXACT_LENGTH_MS
+    ):
+        return None
+    return hit
 
 
 def _only(hits: Sequence[MBRecording]) -> MBRecording | None:
