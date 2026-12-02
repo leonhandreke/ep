@@ -199,8 +199,8 @@ enum Metrics {
     static let largeButtonHeight: CGFloat = 40
     static let coverSmall: CGFloat = 32
     /// The album cover of a list row (albums column, playlist items, radio tracklist):
-    /// 2.5 × the 32 pt thumbnails they had, with `Radius.cover` corners.
-    static let rowCover: CGFloat = 80
+    /// 1.8 × the 32 pt thumbnails they had (57.6, rounded), with `Radius.cover` corners.
+    static let rowCover: CGFloat = 58
     /// Space above and below a row's cover.
     static let rowCoverGap: CGFloat = 3
     /// A hovered cover shown large (`coverPreview(_:)`): about 5 cm on a laptop screen.
