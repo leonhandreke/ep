@@ -17,19 +17,21 @@ from tests.mock_acoustid import MockAcoustId, fixture
 
 
 def test_windows() -> None:
-    """60 s from 30 s into the slice; a shorter slice's middle half (15-60 s); none
-    under 15 s; an estimated offset two windows, 15 s and 60 s in."""
-    assert windows(100_000, 340_000) == [Window(130_000, 60_000)]
-    assert windows(0, 90_000) == [Window(30_000, 60_000)]
-    assert windows(0, 80_000) == [Window(20_000, 40_000)]
-    assert windows(0, 20_000) == [Window(2_500, 15_000)]
+    """From the slice's start, at most 2 minutes, none under 15 s; an estimated offset
+    also a window from 15 s in."""
+    assert windows(100_000, 340_000) == [Window(100_000, 120_000)]
+    assert windows(0, 90_000) == [Window(0, 90_000)]
+    assert windows(0, 15_000) == [Window(0, 15_000)]
     assert windows(0, 14_000) == []
     assert windows(1_000, 241_000, offset_is_estimate=True) == [
-        Window(16_000, 60_000),
-        Window(61_000, 60_000),
+        Window(1_000, 120_000),
+        Window(16_000, 120_000),
     ]
-    # Too short for two: as if it were not an estimate.
-    assert windows(0, 100_000, offset_is_estimate=True) == [Window(30_000, 60_000)]
+    assert windows(0, 100_000, offset_is_estimate=True) == [
+        Window(0, 100_000),
+        Window(15_000, 85_000),
+    ]
+    assert windows(0, 25_000, offset_is_estimate=True) == [Window(0, 25_000)]
     assert str(Window(2_599_000, 60_000)) == "43:19-44:19"
 
 

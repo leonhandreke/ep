@@ -735,8 +735,8 @@ def test_album_cover_not_fetched_is_a_warning(
 
 # Fingerprints (AcoustID, ``ep.importers.radio_albums``): the fake fingerprint of a
 # window names it (``tests.mock_acoustid``). Entry 12 (42:49-45:35) as Area's "Green
-# Lights", which no search finds, is fingerprinted at 43:19-44:19; entry 13 (egoseed,
-# 45:41-48:39) at 46:11-47:11.
+# Lights", which no search finds, is fingerprinted at 42:49-44:49; entry 13 (egoseed,
+# 45:41-48:39) at 45:41-47:41.
 GREEN_LIGHTS_POSITION, EGOSEED_POSITION = 12, 13
 
 
@@ -754,8 +754,8 @@ def _fingerprinting(
     _serve(responses, data)
     mock = MockAcoustId(
         {
-            "FP@2599.000+60.000": "lookup_area_green_light",
-            "FP@2771.000+60.000": ("lookup_area_green_light"),
+            "FP@2569.000+120.000": "lookup_area_green_light",
+            "FP@2741.000+120.000": ("lookup_area_green_light"),
         },
         fallback=nts_transport(responses=responses),
     )
@@ -822,7 +822,7 @@ def test_fingerprints_on_retry(
     green_lights = tracks[GREEN_LIGHTS_POSITION]
     assert green_lights.musicbrainz_lookup is MusicBrainzLookup.album
     assert green_lights.musicbrainz_lookup_detail.startswith(
-        "by fingerprint at 43:19-44:19, score 0.87: Green Light — Area"
+        "by fingerprint at 42:49-44:49, score 0.87: Green Light — Area"
     )
     recording = session.get_one(Recording, green_lights.recording_id)
     assert recording.mbid == uuid.UUID(AREA_GREEN_LIGHT)

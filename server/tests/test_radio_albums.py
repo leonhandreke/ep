@@ -256,8 +256,8 @@ def test_lookup_outcome(
 
 # Fingerprints (AcoustID): ``tests.mock_acoustid``, fingerprints faked by window.
 
-# The fingerprint of the default window of a slice from 0 to 239 s (30-90 s).
-GREEN_LIGHT_PRINT = "FP@30.000+60.000"
+# The fingerprint of the default window of a slice from 0 to 239 s (0-120 s).
+GREEN_LIGHT_PRINT = "FP@0.000+120.000"
 
 
 def _fingerprinted(
@@ -293,7 +293,7 @@ def test_fingerprint_that_fits_the_text(monkeypatch: pytest.MonkeyPatch) -> None
         uuid.UUID(AREA_GREEN_LIGHT),
         uuid.UUID(FRAGMENTS_OF_THE_MORNING),
     )
-    assert found.detail.startswith("by fingerprint at 0:30-1:30, score 0.87: Green Light — Area")
+    assert found.detail.startswith("by fingerprint at 0:00-2:00, score 0.87: Green Light — Area")
     assert [lookup["duration"] for lookup in mock.lookups] == ["239"]
     # The releases of the recording and the release: no recording search.
     assert [request.url.path for request in musicbrainz.requests] == [
@@ -323,7 +323,7 @@ def test_fingerprint_that_contradicts_the_text(
         None,
     )
     assert found.detail.startswith(
-        f"by fingerprint at 0:30-1:30: Green Light — Area ({AREA_GREEN_LIGHT_COMPILATION}) "
+        f"by fingerprint at 0:00-2:00: Green Light — Area ({AREA_GREEN_LIGHT_COMPILATION}) "
         f"(score 0.93, {why}); Green Light — Area ({AREA_GREEN_LIGHT}) (score 0.87, {why}), "
         "which do not fit the station's text; then "
     )
@@ -334,7 +334,7 @@ def test_no_fingerprint_match(monkeypatch: pytest.MonkeyPatch) -> None:
     found, _, _ = _fingerprinted("Area", "Green Light", MockAcoustId(), monkeypatch)
     assert found.outcome is MusicBrainzLookup.album
     assert found.detail.startswith("search by title and artist: Green Light — Area")
-    assert found.detail.endswith("(by fingerprint at 0:30-1:30: no match on AcoustID)")
+    assert found.detail.endswith("(by fingerprint at 0:00-2:00: no match on AcoustID)")
 
 
 @pytest.mark.parametrize("status", [503, 400])

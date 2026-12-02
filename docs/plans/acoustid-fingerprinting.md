@@ -5,10 +5,12 @@ Status: implemented 2026-12-02 (d396946: `ep.fingerprint` windows and `fpcalc`,
 Dockerfile; 312dc33: the candidate source in `AlbumFinder` after the MBID, outcome
 `fingerprint_mismatch`, the episode downloaded while building via
 `framework.download_early`, backfill by retry). Thresholds as below (0.8, text fit 60),
-not tuned yet. Left: the production dry run to tune them (and the windows: AcoustID
-only holds fingerprints of a file's first two minutes, and matches durations within
-`maxdurationdiff`, 30 s at most, of the slice's length, so plays cut short do not
-match); re-recording `tests/fixtures/acoustid/lookup_*.json` as real responses (hand
+not tuned yet. Windows changed after the first production run (66 unmatched entries
+fingerprinted, 0 matches): AcoustID matches a lookup against the start of each
+recording, so a window now starts at the slice's start (2 minutes at most); on 10
+production entries with known recordings the old window (60 s from 30 s in) matched
+none, the new one 3 (scores 0.86-0.88, a 4th at 0.79). Left: tuning the thresholds on
+production; re-recording `tests/fixtures/acoustid/lookup_*.json` as real responses (hand
 made: the key at hand was refused); storing the fingerprint (`source.meta`); the review
 queue for `fingerprint_mismatch` (match-review-queue.md); folder imports. Read
 `server/README.md` and the module docstring of `server/ep/importers/radio_albums.py`
@@ -37,10 +39,10 @@ and AcoustID gives MusicBrainz recording IDs directly.
 
 1. **Fingerprint:** compute a Chromaprint fingerprint of a window inside each radio
    slice. Use `fpcalc` (Chromaprint; Debian package `libchromaprint-tools`) with
-   `-length`, fed by `ffmpeg` cutting the window. Default window: 60 s starting
-   about 30 s into the slice, so it skips the DJ's talk-over and crossfades at the
-   edges; shorter slices use their middle. Slices whose offset is an estimate
-   (`offset_is_estimate`) get a wider window, or two windows.
+   `-length`, fed by `ffmpeg` cutting the window. Window: from the slice's start, 2
+   minutes at most (AcoustID matches from the start of a recording; a window from the
+   middle of the song, as first planned to skip talk-over, matches nothing). Slices
+   whose offset is an estimate (`offset_is_estimate`) also get a window from 15 s in.
 2. **Look up:** `https://api.acoustid.org/v2/lookup` with `client=<key>`,
    `meta=recordings+releasegroups+compress`, `duration`, `fingerprint`. Rate limit:
    3 requests/s. Results are `[{score, recordings: [{id, title, artists, duration,

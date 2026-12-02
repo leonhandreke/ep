@@ -3,19 +3,17 @@ lookups (``ep.metadata.acoustid``) of radio tracklist entries
 (``ep.importers.radio_albums``).
 
 A radio entry is a slice of the episode file; its edges are DJ talk-over and
-crossfades, and its offset may be the station's estimate. ``windows`` picks the part of
-the slice to fingerprint:
+crossfades, and its offset may be the station's estimate. AcoustID holds fingerprints of
+the first two minutes of each file and matches a lookup against them from their start:
+a window from the middle of a song finds nothing (on production, 60 s from 30 s into the
+slice matched 0 of 10 entries whose recording was known; from the slice's start, 3 of
+10 at scores 0.86-0.88). ``windows`` picks the part of the slice to fingerprint:
 
-- a slice of at least ``LEAD_MS + WINDOW_MS``: ``WINDOW_MS`` (60 s) from ``LEAD_MS``
-  (30 s) into it. AcoustID holds fingerprints of the first two minutes of each file, so
-  a window must lie in the recording's first two minutes; this one does when the slice
-  starts within 30 s of the recording;
-- a shorter slice: its middle, half of it (at least ``MIN_WINDOW_MS``, at most
-  ``WINDOW_MS``); a slice shorter than ``MIN_WINDOW_MS`` has none;
-- a slice whose offset is the station's estimate (``offset_is_estimate``): two windows,
-  ``WINDOW_MS`` from ``ESTIMATE_LEADS_MS`` (15 s and 60 s) into it, which together cover
-  15 s to 2 minutes of it (looked up in one request), when it is long enough for both;
-  else as above.
+- from the slice's start, ``WINDOW_MS`` (2 minutes) or the whole slice if shorter; a
+  slice shorter than ``MIN_WINDOW_MS`` has none;
+- a slice whose offset is the station's estimate (``offset_is_estimate``): also a
+  second window from ``ESTIMATE_LEAD_MS`` (15 s) into it, in case the song starts later
+  than the station says (both looked up in one request).
 
 ``fingerprint`` cuts the window with ``ffmpeg`` (raw 16-bit PCM on a pipe, nothing
 written) and fingerprints it with ``fpcalc`` (Chromaprint; Debian package
@@ -27,11 +25,10 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-# The default window: its length, and how far into the slice it starts.
-WINDOW_MS = 60_000
-LEAD_MS = 30_000
-# Windows of a slice whose offset is an estimate start this far into it.
-ESTIMATE_LEADS_MS = (15_000, 60_000)
+# The longest window: AcoustID holds the first two minutes of each recording.
+WINDOW_MS = 120_000
+# The second window of a slice whose offset is an estimate starts this far into it.
+ESTIMATE_LEAD_MS = 15_000
 # Shorter windows are not fingerprinted (too little to identify a recording by).
 MIN_WINDOW_MS = 15_000
 # Seconds ffmpeg and fpcalc may take for one window.
@@ -66,15 +63,13 @@ class Window:
 def windows(start_ms: int, end_ms: int, offset_is_estimate: bool = False) -> list[Window]:
     """The windows to fingerprint of a slice from ``start_ms`` to ``end_ms`` (see the
     module docstring); empty if it is too short."""
-    length = end_ms - start_ms
-    if offset_is_estimate and length >= max(ESTIMATE_LEADS_MS) + WINDOW_MS:
-        return [Window(start_ms + lead, WINDOW_MS) for lead in ESTIMATE_LEADS_MS]
-    if length >= LEAD_MS + WINDOW_MS:
-        return [Window(start_ms + LEAD_MS, WINDOW_MS)]
-    window = min(WINDOW_MS, max(MIN_WINDOW_MS, length // 2))
-    if window > length:
-        return []
-    return [Window(start_ms + (length - window) // 2, window)]
+    leads = (0, ESTIMATE_LEAD_MS) if offset_is_estimate else (0,)
+    result = []
+    for lead in leads:
+        length = min(WINDOW_MS, end_ms - start_ms - lead)
+        if length >= MIN_WINDOW_MS:
+            result.append(Window(start_ms + lead, length))
+    return result
 
 
 def fingerprint(path: Path, window: Window) -> str:
