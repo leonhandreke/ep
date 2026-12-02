@@ -155,21 +155,24 @@ enum Radius {
     static let filterField: CGFloat = 6
     /// Search field.
     static let searchField: CGFloat = 7
-    /// Cover thumbnails: 32 pt / 36–40 pt. Artist, show and episode images are circles.
+    /// Cover thumbnails of 36–40 pt (list rows' covers are square, `Metrics.rowCover`).
+    /// Artist, show and episode images are circles.
     static let coverSmall: CGFloat = 3
     static let cover: CGFloat = 4
 }
 
 enum RowHeight {
     static let artist: CGFloat = 22
-    static let releaseGroup: CGFloat = 42
+    /// Album, playlist item and radio tracklist rows: as high as their cover.
+    static let releaseGroup: CGFloat = Metrics.rowCover
     static let track: CGFloat = 26
     static let playlist: CGFloat = 26
-    /// Playlist items and radio tracklist rows: a 32 pt cover, as in the albums column.
-    static let playlistItem: CGFloat = 42
+    static let playlistItem: CGFloat = Metrics.rowCover
     static let show: CGFloat = 40
     static let episode: CGFloat = 48
-    static let episodeTrack: CGFloat = 42
+    static let episodeTrack: CGFloat = Metrics.rowCover
+    /// The player's queue popover.
+    static let queueItem: CGFloat = 42
     static let searchHit: CGFloat = 46
     static let autocompleteAction: CGFloat = 36
     static let tagSuggestion: CGFloat = 28
@@ -194,6 +197,9 @@ enum Metrics {
     static let smallButtonHeight: CGFloat = 22
     static let largeButtonHeight: CGFloat = 40
     static let coverSmall: CGFloat = 32
+    /// The album cover of a list row (albums column, playlist items, radio tracklist):
+    /// 2.5 × the 32 pt thumbnails they had, the row's full height, square.
+    static let rowCover: CGFloat = 80
     /// The player's cover fills the bar's left corner: square, the bar's full height.
     static let playerCover: CGFloat = playerBarHeight
     static let collapseButton: CGFloat = 24

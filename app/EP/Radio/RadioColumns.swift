@@ -239,7 +239,7 @@ private struct EpisodeRow: View {
 // MARK: - Tracklist
 
 /// Header "14 Mar 2025 — Homage to the night shift" / "31 tracks · 2:00:00 · 22 matched";
-/// 42 pt rows on the grid `12 60 32 1fr 1.3fr 120`: the playing bars, time, the cover of the matched recording's album,
+/// Rows as high as their cover (`Metrics.rowCover`) on the grid `12 60 80 1fr 1.3fr 120`: the playing bars, time, the cover of the matched recording's album,
 /// artist, title, state. Matched tracks'
 /// artist and title have a link icon each that shows them in the Library (`LibraryLinkText`). Double-click or
 /// Return plays the episode from the track; the track playing now shows the bars.
@@ -390,7 +390,7 @@ private struct TracklistRow: View {
             }
             .font(Typography.body)
             .foregroundStyle(colors.tertiary)
-            CoverThumbnail(path: track.coverUrl)
+            CoverThumbnail.row(track.coverUrl)
                 .padding(.trailing, 2)
                 .centeredOnText()
                 .accessibilityHidden(true)

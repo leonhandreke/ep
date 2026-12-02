@@ -109,7 +109,7 @@ private struct QueuePopover: View {
             .accessibilityIdentifier("player.queue.remove.\(index)")
         }
         .padding(.horizontal, 8)
-        .frame(height: RowHeight.releaseGroup)
+        .frame(height: RowHeight.queueItem)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("player.queue.row.\(index)")
     }

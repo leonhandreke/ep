@@ -5,6 +5,8 @@ import SwiftUI
 struct DelayedSkeleton: View {
     var rowHeight: CGFloat
     var cover = false
+    /// The cover square's side: a row cover's is square-cornered.
+    var coverSize = Metrics.coverSmall
     var rows = 8
 
     @State private var visible = false
@@ -13,7 +15,7 @@ struct DelayedSkeleton: View {
         VStack(alignment: .leading, spacing: 0) {
             if visible {
                 ForEach(0..<rows, id: \.self) { index in
-                    SkeletonRow(index: index, cover: cover).frame(height: rowHeight)
+                    SkeletonRow(index: index, cover: cover, coverSize: coverSize).frame(height: rowHeight)
                 }
             }
             Spacer(minLength: 0)
@@ -34,6 +36,7 @@ struct DelayedSkeleton: View {
 private struct SkeletonRow: View {
     let index: Int
     let cover: Bool
+    let coverSize: CGFloat
 
     private static let widths: [(CGFloat, CGFloat)] = [(0.7, 0.44), (0.5, 0.3), (0.62, 0.38), (0.4, 0.26)]
 
@@ -42,9 +45,9 @@ private struct SkeletonRow: View {
         GeometryReader { geometry in
             HStack(spacing: 10) {
                 if cover {
-                    RoundedRectangle(cornerRadius: Radius.coverSmall)
+                    RoundedRectangle(cornerRadius: coverSize >= Metrics.rowCover ? 0 : Radius.coverSmall)
                         .fill(Palette.skel)
-                        .frame(width: Metrics.coverSmall, height: Metrics.coverSmall)
+                        .frame(width: coverSize, height: coverSize)
                 }
                 VStack(alignment: .leading, spacing: 5) {
                     RoundedRectangle(cornerRadius: 3).fill(Palette.skel)

@@ -316,7 +316,7 @@ private struct PlaylistItemRow: View {
                 .foregroundStyle(colors.tertiary)
                 .frame(width: Metrics.trackNumberColumn - 6, alignment: .trailing)
                 .padding(.trailing, 6)
-            CoverThumbnail(path: coverPath)
+            CoverThumbnail.row(coverPath)
                 .padding(.trailing, 10)
                 .centeredOnText()
                 .accessibilityHidden(true)

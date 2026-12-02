@@ -47,7 +47,7 @@ struct ReleaseGroupsColumn: View {
         } else {
             switch browser.releaseGroupsPhase {
             case .failed(let message): ColumnMessage(id: "releaseGroups", text: message) { browser.reload() }
-            default: DelayedSkeleton(rowHeight: RowHeight.releaseGroup, cover: true)
+            default: DelayedSkeleton(rowHeight: RowHeight.releaseGroup, cover: true, coverSize: Metrics.rowCover)
             }
         }
     }
@@ -137,7 +137,7 @@ private struct ReleaseGroupRow: View {
     var body: some View {
         let colors = RowForeground(emphasized: emphasized)
         HStack(spacing: 10) {
-            CoverThumbnail(path: group.coverUrl)
+            CoverThumbnail.row(group.coverUrl)
             VStack(alignment: .leading, spacing: 2) {
                 Text(group.title)
                     .font(Typography.rowTitle)
@@ -185,7 +185,7 @@ private struct RadioOnlyIndicator: View {
     }
 }
 
-/// "Loose tracks · N recordings on no release": the dashed cover slot with a note.
+/// "Loose tracks · N recordings on no release": the dashed cover slot (a row cover's size) with a note.
 private struct LooseTracksRow: View {
     let count: Int
     let emphasized: Bool
@@ -195,7 +195,7 @@ private struct LooseTracksRow: View {
         HStack(spacing: 10) {
             RoundedRectangle(cornerRadius: Radius.coverSmall)
                 .strokeBorder(colors.tertiary, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-                .frame(width: Metrics.coverSmall, height: Metrics.coverSmall)
+                .frame(width: Metrics.rowCover, height: Metrics.rowCover)
                 .overlay {
                     Image(systemName: "music.note.list")
                         .font(Typography.glyph)

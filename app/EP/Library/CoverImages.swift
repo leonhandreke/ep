@@ -40,7 +40,7 @@ final class CoverImages {
 }
 
 /// A rounded-square cover thumbnail with the design's inner hairline; a placeholder when
-/// there is no cover or it cannot be loaded.
+/// there is no cover or it cannot be loaded. `row(_:)` is a list row's cover.
 struct CoverThumbnail: View {
     let path: String?
     var size: CGFloat = Metrics.coverSmall
@@ -49,6 +49,11 @@ struct CoverThumbnail: View {
     @Environment(CoverImages.self) private var covers
     @Environment(ServerConnection.self) private var connection
     @State private var image: NSImage?
+
+    /// A list row's album cover: square, the row's full height.
+    static func row(_ path: String?) -> CoverThumbnail {
+        CoverThumbnail(path: path, size: Metrics.rowCover, radius: 0)
+    }
 
     private var url: URL? {
         path.flatMap(connection.url)
