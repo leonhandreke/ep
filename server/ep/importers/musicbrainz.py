@@ -88,17 +88,17 @@ _PRIMARY_TYPES = {
 }
 
 
-# A MusicBrainz genre becomes a tag only with at least this share of the votes of the
-# entity's most voted genre: anyone can vote, so a much-voted album collects one-vote
+# A MusicBrainz genre becomes a tag only with at least this percentage of the votes of
+# the entity's most voted genre: anyone can vote, so a much-voted album collects one-vote
 # genres that do not fit ("Abbey Road": rock 25 votes, trance 1).
-GENRE_MIN_SHARE = 0.25
+GENRE_MIN_PERCENT = 20
 
 
 def voted_genres(genres: Sequence[MBGenre]) -> list[str]:
     """The names of the genres (of one release or release group) with at least
-    ``GENRE_MIN_SHARE`` of the top genre's votes."""
+    ``GENRE_MIN_PERCENT`` of the top genre's votes."""
     top = max((genre.count for genre in genres), default=0)
-    return [genre.name for genre in genres if genre.count >= GENRE_MIN_SHARE * top]
+    return [genre.name for genre in genres if 100 * genre.count >= GENRE_MIN_PERCENT * top]
 
 
 class ReleaseConflict(Exception):

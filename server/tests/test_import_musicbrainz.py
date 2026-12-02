@@ -391,12 +391,14 @@ def test_genres_become_tags_of_a_new_release_group_only(session: Session) -> Non
     assert release.release_group is not None
     assert [genre.name for genre in release.release_group.genres][:2] == ["ambient", "electronic"]
     release_group = import_release(session, release, tags=["Jazz", "spiritual jazz"])
-    # Release group and release genres with at least a quarter of the top genre's votes
-    # (release group: jazz 5, electronic and third stream 2, and ambient, instrumental
-    # and instrumental jazz 1, left out; release: electronic, jazz and modern classical,
-    # 2 each), and the tags given, once each ignoring case.
+    # Release group and release genres with at least a fifth of the top genre's votes
+    # (here all: jazz has 5, the others 1 or 2), and the tags given, once each ignoring
+    # case.
     expected = [
+        "ambient",
         "electronic",
+        "instrumental",
+        "instrumental jazz",
         "jazz",  # MusicBrainz's spelling came first
         "modern classical",
         "spiritual jazz",
@@ -404,10 +406,10 @@ def test_genres_become_tags_of_a_new_release_group_only(session: Session) -> Non
     ]
     assert _tag_names(session, release_group) == sorted(expected)
     # The user removes one; importing again does not bring it back.
-    electronic = session.exec(select(Tag.id).where(Tag.name == "electronic")).one()
-    session.exec(delete(EntityTag).where(col(EntityTag.tag_id) == electronic))
+    ambient = session.exec(select(Tag.id).where(Tag.name == "ambient")).one()
+    session.exec(delete(EntityTag).where(col(EntityTag.tag_id) == ambient))
     import_release(session, release, tags=["new"])
-    assert "electronic" not in _tag_names(session, release_group)
+    assert "ambient" not in _tag_names(session, release_group)
     assert "new" not in _tag_names(session, release_group)
 
 
@@ -417,9 +419,11 @@ def test_voted_genres() -> None:
 
     # "Abbey Road", 2026-12: 25 votes for rock, one each for trance and house.
     abbey_road = genres(("rock", 25), ("pop rock", 14), ("classic rock", 5), ("trance", 1))
-    assert voted_genres(abbey_road) == ["rock", "pop rock"]
-    # Exactly a quarter is enough; few votes keep all genres with as many as the top.
-    assert voted_genres(genres(("a", 4), ("b", 1), ("c", 0))) == ["a", "b"]
+    assert voted_genres(abbey_road) == ["rock", "pop rock", "classic rock"]
+    # Exactly a fifth is enough (no float rounding: 3 of 15); few votes keep all genres
+    # with as many as the top.
+    assert voted_genres(genres(("a", 5), ("b", 1), ("c", 0))) == ["a", "b"]
+    assert voted_genres(genres(("a", 15), ("b", 3), ("c", 2))) == ["a", "b"]
     assert voted_genres(genres(("a", 1), ("b", 1))) == ["a", "b"]
     assert voted_genres(genres(("a", 0))) == ["a"]
     assert voted_genres([]) == []

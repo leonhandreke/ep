@@ -4,8 +4,10 @@ MusicBrainz genres few people voted for lose them."""
 import uuid
 from datetime import timedelta
 
+import pytest
 from sqlmodel import Session, col, select
 
+import ep.importers.musicbrainz
 from ep.importers.musicbrainz import import_release
 from ep.models import EntityTag, EntityType, ReleaseGroup, Tag
 from ep.notes.tags import add_imported_tags, tag_entity
@@ -23,13 +25,17 @@ def _tag_names(session: Session, release_group: ReleaseGroup) -> set[str]:
     )
 
 
-def test_prune_removes_the_imported_genres_few_voted_for(session: Session) -> None:
-    """The release group of "Promises", imported the old way, also has ambient,
+def test_prune_removes_the_imported_genres_few_voted_for(
+    session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With genres needing a quarter of the top's votes (at the real 20% Promises keeps
+    all of them), the release group of "Promises", imported the old way, also has ambient,
     instrumental and instrumental jazz (one vote each, against 5 for jazz). The first two
     go; instrumental jazz, added by hand a day later, stays, as do the voted genres and
     Bandcamp's tag. "ambient" is on nothing then and is deleted, "instrumental" is still
     on another release group. A release group whose release MusicBrainz no longer has is
     skipped."""
+    monkeypatch.setattr(ep.importers.musicbrainz, "GENRE_MIN_PERCENT", 25)
     musicbrainz = MockMusicBrainz()
     promises = import_release(
         session, musicbrainz.get_release(uuid.UUID(PROMISES_RELEASE)), tags=["spiritual jazz"]
