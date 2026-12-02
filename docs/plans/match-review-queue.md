@@ -1,6 +1,19 @@
 # Plan: a review queue for MusicBrainz near misses
 
-Status: not started. Written 2026-12-02 for a future agent; read `server/README.md`,
+Status: implemented 2026-12-02 (7e75e96: server, table `match_candidate` (migration 0018),
+candidates from `AlbumFinder.lookup`, `ep.match_review`, `GET`/`POST /match-review`, the
+count in `GET /imports/summary` as `match_review`; 114e1e3: the app's match review sheet,
+⌥⇧⌘I and the import sheet's "N matches to review"). Decided by the user: radio entries
+only; accepting adds the album as an auto-match does, with `album: false` to only set the
+recording; no learned aliases. Candidates are also library recordings/tracks
+(`recording_id`, `track_id`; accept re-points the entry) for
+`radio-albums-other-pressing.md`, whose new reasons need no migration (VARCHAR) and decode
+in the app (open enums). Left: existing episodes get candidates only when imported again
+(`POST /imports/{id}/retry`); `CANDIDATE_SCORE` (60) and `MAX_CANDIDATES` (5) untuned on
+production data; the app view was built and unit-tested but not looked at (no seeded
+backend has candidates); no toolbar badge for matches (the count is on the import sheet's
+button and in the Import button's VoiceOver label); folder/Bandcamp/YouTube loose tracks.
+Written 2026-12-02 for a future agent; read `server/README.md`,
 `app/README.md` and the module docstring of `server/ep/importers/radio_albums.py`
 first. Out of scope, on purpose: learning aliases from accepted matches.
 
