@@ -433,9 +433,6 @@ class IncomingRadioEpisodeTrack(Model):
     album: IncomingRadioAlbum | None = None
     # How the MusicBrainz lookup went (stored on the episode track); null before it ran.
     lookup: IncomingRadioLookup | None = None
-    # The near misses of the lookup when it took nothing for sure: the review queue's
-    # candidates (``ep.match_review``), best first.
-    candidates: list[IncomingMatchCandidate] = Field(default_factory=list)
     # A person's decision on the entry's candidates in the library (an earlier import):
     # an accepted entry is not looked up again, a dismissed one keeps that outcome
     # unless the lookup finds something new; null if none.

@@ -1,6 +1,7 @@
 """The review queue of radio entries' MusicBrainz near misses (``ep.match_review``).
 
-``GET /match-review`` lists the radio episode tracks whose last MusicBrainz lookup left
+Nothing feeds the queue at the moment (radio stopped, by the user's decision; album
+imports are meant to, later). ``GET /match-review`` lists the radio episode tracks with
 open candidates (newest episode first, in tracklist order), each with the station's
 text, its episode and show, how to play it, and its candidates (recording, artist,
 length, the release accepting it would add or one it is on, why it was not taken, how

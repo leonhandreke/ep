@@ -1752,112 +1752,6 @@ extension Components {
                 case url
             }
         }
-        /// A recording a radio entry may be that its MusicBrainz lookup did not take without
-        /// asking (``ep.importers.radio_albums``): stored as a ``match_candidate`` for review.
-        /// A MusicBrainz recording (``recording_mbid``) or a library recording
-        /// (``recording_id``, with ``track_id`` if it is that track of an album).
-        ///
-        /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate`.
-        public struct IncomingMatchCandidate: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/artist_credit`.
-            public var artistCredit: Swift.String
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/found_by`.
-            public var foundBy: Swift.String
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/length_ms`.
-            public var lengthMs: Swift.Int?
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/reason`.
-            public var reason: Components.Schemas.MatchCandidateReason
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/reason_detail`.
-            public var reasonDetail: Swift.String
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/recording_id`.
-            public var recordingId: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/recording_mbid`.
-            public var recordingMbid: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/release_addable`.
-            public var releaseAddable: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/release_date`.
-            public var releaseDate: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/release_mbid`.
-            public var releaseMbid: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/release_title`.
-            public var releaseTitle: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/release_type`.
-            public var releaseType: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/score`.
-            public var score: Swift.Double?
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/title`.
-            public var title: Swift.String
-            /// - Remark: Generated from `#/components/schemas/IncomingMatchCandidate/track_id`.
-            public var trackId: Swift.String?
-            /// Creates a new `IncomingMatchCandidate`.
-            ///
-            /// - Parameters:
-            ///   - artistCredit:
-            ///   - foundBy:
-            ///   - lengthMs:
-            ///   - reason:
-            ///   - reasonDetail:
-            ///   - recordingId:
-            ///   - recordingMbid:
-            ///   - releaseAddable:
-            ///   - releaseDate:
-            ///   - releaseMbid:
-            ///   - releaseTitle:
-            ///   - releaseType:
-            ///   - score:
-            ///   - title:
-            ///   - trackId:
-            public init(
-                artistCredit: Swift.String,
-                foundBy: Swift.String,
-                lengthMs: Swift.Int? = nil,
-                reason: Components.Schemas.MatchCandidateReason,
-                reasonDetail: Swift.String,
-                recordingId: Swift.String? = nil,
-                recordingMbid: Swift.String? = nil,
-                releaseAddable: Swift.Bool,
-                releaseDate: Swift.String? = nil,
-                releaseMbid: Swift.String? = nil,
-                releaseTitle: Swift.String? = nil,
-                releaseType: Swift.String? = nil,
-                score: Swift.Double? = nil,
-                title: Swift.String,
-                trackId: Swift.String? = nil
-            ) {
-                self.artistCredit = artistCredit
-                self.foundBy = foundBy
-                self.lengthMs = lengthMs
-                self.reason = reason
-                self.reasonDetail = reasonDetail
-                self.recordingId = recordingId
-                self.recordingMbid = recordingMbid
-                self.releaseAddable = releaseAddable
-                self.releaseDate = releaseDate
-                self.releaseMbid = releaseMbid
-                self.releaseTitle = releaseTitle
-                self.releaseType = releaseType
-                self.score = score
-                self.title = title
-                self.trackId = trackId
-            }
-            public enum CodingKeys: String, CodingKey {
-                case artistCredit = "artist_credit"
-                case foundBy = "found_by"
-                case lengthMs = "length_ms"
-                case reason
-                case reasonDetail = "reason_detail"
-                case recordingId = "recording_id"
-                case recordingMbid = "recording_mbid"
-                case releaseAddable = "release_addable"
-                case releaseDate = "release_date"
-                case releaseMbid = "release_mbid"
-                case releaseTitle = "release_title"
-                case releaseType = "release_type"
-                case score
-                case title
-                case trackId = "track_id"
-            }
-        }
         /// An audio file: in place (``path``), or to be downloaded by EP (``download``).
         ///
         /// A download is done by the framework after review (``Importer.download``), into a
@@ -2153,8 +2047,6 @@ extension Components {
             public var album: Components.Schemas.IncomingRadioAlbum?
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/artist_text`.
             public var artistText: Swift.String
-            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/candidates`.
-            public var candidates: [Components.Schemas.IncomingMatchCandidate]
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/end_ms`.
             public var endMs: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/lookup`.
@@ -2180,7 +2072,6 @@ extension Components {
             /// - Parameters:
             ///   - album:
             ///   - artistText:
-            ///   - candidates:
             ///   - endMs:
             ///   - lookup:
             ///   - mergeRecordingId:
@@ -2194,7 +2085,6 @@ extension Components {
             public init(
                 album: Components.Schemas.IncomingRadioAlbum? = nil,
                 artistText: Swift.String,
-                candidates: [Components.Schemas.IncomingMatchCandidate],
                 endMs: Swift.Int? = nil,
                 lookup: Components.Schemas.IncomingRadioLookup? = nil,
                 mergeRecordingId: Swift.String? = nil,
@@ -2208,7 +2098,6 @@ extension Components {
             ) {
                 self.album = album
                 self.artistText = artistText
-                self.candidates = candidates
                 self.endMs = endMs
                 self.lookup = lookup
                 self.mergeRecordingId = mergeRecordingId
@@ -2223,7 +2112,6 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case album
                 case artistText = "artist_text"
-                case candidates
                 case endMs = "end_ms"
                 case lookup
                 case mergeRecordingId = "merge_recording_id"
@@ -2822,8 +2710,6 @@ extension Components {
             case unsure = "unsure"
             case fingerprint = "fingerprint"
             case searched = "searched"
-            case sameSong = "same_song"
-            case duplicate = "duplicate"
         }
         /// The outcome of the last MusicBrainz lookup of a radio entry's recording and album
         /// (``ep.importers.radio_albums``).

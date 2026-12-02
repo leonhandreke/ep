@@ -8584,160 +8584,6 @@
         ],
         "title": "IncomingImage"
       },
-      "IncomingMatchCandidate": {
-        "properties": {
-          "recording_mbid": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Recording Mbid"
-          },
-          "recording_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Recording Id"
-          },
-          "track_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Track Id"
-          },
-          "title": {
-            "type": "string",
-            "title": "Title"
-          },
-          "artist_credit": {
-            "type": "string",
-            "title": "Artist Credit",
-            "default": ""
-          },
-          "length_ms": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Length Ms"
-          },
-          "release_mbid": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Release Mbid"
-          },
-          "release_title": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Release Title"
-          },
-          "release_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Release Type"
-          },
-          "release_date": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Release Date"
-          },
-          "release_addable": {
-            "type": "boolean",
-            "title": "Release Addable",
-            "default": false
-          },
-          "reason": {
-            "$ref": "#/components/schemas/MatchCandidateReason"
-          },
-          "reason_detail": {
-            "type": "string",
-            "title": "Reason Detail",
-            "default": ""
-          },
-          "found_by": {
-            "type": "string",
-            "title": "Found By",
-            "default": ""
-          },
-          "score": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Score"
-          }
-        },
-        "type": "object",
-        "required": [
-          "recording_mbid",
-          "recording_id",
-          "track_id",
-          "title",
-          "artist_credit",
-          "length_ms",
-          "release_mbid",
-          "release_title",
-          "release_type",
-          "release_date",
-          "release_addable",
-          "reason",
-          "reason_detail",
-          "found_by",
-          "score"
-        ],
-        "title": "IncomingMatchCandidate",
-        "description": "A recording a radio entry may be that its MusicBrainz lookup did not take without\nasking (``ep.importers.radio_albums``): stored as a ``match_candidate`` for review.\nA MusicBrainz recording (``recording_mbid``) or a library recording\n(``recording_id``, with ``track_id`` if it is that track of an album)."
-      },
       "IncomingMedium": {
         "properties": {
           "key": {
@@ -9152,13 +8998,6 @@
               }
             ]
           },
-          "candidates": {
-            "items": {
-              "$ref": "#/components/schemas/IncomingMatchCandidate"
-            },
-            "type": "array",
-            "title": "Candidates"
-          },
           "reviewed": {
             "anyOf": [
               {
@@ -9201,7 +9040,6 @@
           "offset_is_estimate",
           "album",
           "lookup",
-          "candidates",
           "reviewed",
           "rejected_mbids",
           "merge_recording_id"
@@ -10112,9 +9950,7 @@
           "ambiguous",
           "unsure",
           "fingerprint",
-          "searched",
-          "same_song",
-          "duplicate"
+          "searched"
         ],
         "title": "MatchCandidateReason",
         "description": "Why a candidate was not taken without asking (``ep.importers.radio_albums``)."

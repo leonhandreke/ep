@@ -13,7 +13,7 @@ from ep.importers.radio_albums import AlbumFinder, Lookup, SliceFingerprints, _f
 from ep.metadata import acoustid
 from ep.metadata.acoustid import AcoustId
 from ep.metadata.musicbrainz import MBRecording, MBRelease, RateLimiter
-from ep.models import MatchCandidateReason, MusicBrainzLookup
+from ep.models import MusicBrainzLookup
 from tests.mock_acoustid import MockAcoustId, fake_fpcalc, fixture
 from tests.mock_musicbrainz import (
     ALL_I_WANT,
@@ -27,7 +27,6 @@ from tests.mock_musicbrainz import (
     HAZE_WITH_NO_HAZE,
     LISTEN_HE_WHO_VENTURES,
     MISSA_HUMANA,
-    MOVEMENT_1_DJ_MIX,
     PRINCIPAL,
     PROJECTIONS_COLLE_REMIX,
     SOUNDSCAPE_1_SURROUND,
@@ -253,95 +252,42 @@ def test_lookup_outcome(
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
     found = finder.lookup(*_entry(artist, title, played_s))
     assert (found.outcome, found.detail) == (outcome, detail)
-    if outcome in (MusicBrainzLookup.album, MusicBrainzLookup.no_album):
-        assert not found.candidates  # found for sure: nothing to review
 
 
-# Candidates for review: the near misses of a lookup that took nothing for sure.
+# Near misses: radio gives up on them (no candidates for review, the user's decision),
+# the outcome and detail say why.
 
 
 @pytest.mark.parametrize(
-    ("artist", "title", "played_s", "expected"),
+    ("artist", "title", "played_s", "outcome"),
     [
-        # Both recordings fit the text but are too long for 60 s: the album's is
-        # addable, the compilation's (Various Artists) is not.
-        (
-            "Area",
-            "Green Light",
-            60,
-            [
-                (AREA_GREEN_LIGHT_COMPILATION, "duration", "3:45 long, played about 1:00", False),
-                (AREA_GREEN_LIGHT, "duration", "3:47 long, played about 1:00", True),
-            ],
-        ),
-        # The only fitting hit is on a DJ mix only (no MBID taken), then a partial
-        # title and a hit MusicBrainz scored low.
-        (
-            "Floating Points & Pharoah Sanders",
-            "Movement 1",
-            None,
-            [
-                (
-                    MOVEMENT_1_DJ_MIX,
-                    "unsure",
-                    "on no release to add (live, a DJ mix, other artists' compilation)",
-                    False,
-                ),
-                ("58d23770-0b0a-4a12-898d-4bff14f9a185", "title", "title fits 80", True),
-                (
-                    "37cc6da3-808a-460b-b09e-6f8e49311252",
-                    "score",
-                    "MusicBrainz search score 89, title fits 69",
-                    True,
-                ),
-            ],
-        ),
+        # Both recordings fit the text but are too long for 60 s.
+        ("Area", "Green Light", 60, MusicBrainzLookup.rejected),
         # Only the continuous mix of that title, by the artist.
-        (
-            "Two Lone Swordsmen",
-            "Still My World",
-            None,
-            [("c6560aa7-45cc-476f-90da-44a49fd057e1", "title", "title fits 65", True)],
-        ),
-        ("Aedis", "Salt Echoes", None, []),
+        ("Two Lone Swordsmen", "Still My World", None, MusicBrainzLookup.rejected),
+        ("Aedis", "Salt Echoes", None, MusicBrainzLookup.no_hits),
     ],
 )
-def test_near_misses_are_candidates(
-    artist: str, title: str, played_s: int | None, expected: list[tuple[str, str, str, bool]]
+def test_near_misses_give_up(
+    artist: str, title: str, played_s: int | None, outcome: MusicBrainzLookup
 ) -> None:
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
     found = finder.lookup(*_entry(artist, title, played_s))
-    assert found.recording is None
-    assert [
-        (str(c.recording_mbid), c.reason.value, c.reason_detail, c.release_addable)
-        for c in found.candidates
-    ] == expected
-    assert all(c.found_by == "search by title and artist" for c in found.candidates)
-
-
-def test_candidates_cost_no_requests() -> None:
-    """The candidates' releases are those the searches gave (or were looked up): the
-    lookup's three searches are all the requests."""
-    musicbrainz = MockMusicBrainz()
-    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
-    assert finder.lookup(*_entry("Area", "Green Light", 60)).candidates
-    assert [request.url.path for request in musicbrainz.requests] == [
-        "/ws/2/recording",
-        "/ws/2/artist",
-        "/ws/2/recording",
-    ]
+    assert found.recording is None and found.release is None
+    assert found.outcome is outcome
+    assert not hasattr(found, "candidates")
 
 
 def test_rejected_recordings_are_neither_taken_nor_offered() -> None:
-    """A recording a person said the entry is not: never its recording, nor a candidate."""
+    """A recording a person said the entry is not: never its recording."""
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
     green_light = uuid.UUID(AREA_GREEN_LIGHT)
     found = finder.lookup(*_entry("Area", "Green Light", 239), exclude={green_light})
     assert found.recording is not None and found.recording.id != green_light
     found = finder.lookup(*_entry("Area", "Green Light", 60), exclude={green_light})
-    assert [c.recording_mbid for c in found.candidates] == [uuid.UUID(AREA_GREEN_LIGHT_COMPILATION)]
+    assert found.recording is None and "dismissed 1" in found.detail
     entry, track = _entry("Area", "Green Light", 239)
     track.mbid = green_light  # given by MBID: not taken either
     assert finder.lookup(entry, track, exclude={green_light}).recording != green_light
@@ -407,7 +353,7 @@ def test_fingerprint_that_contradicts_the_text(
 ) -> None:
     """A strong fingerprint match whose title or artist does not fit the station's text
     is not taken: the text searches go on, and without anything found the outcome names
-    the recordings (for a review)."""
+    the recordings."""
     mock = MockAcoustId({GREEN_LIGHT_PRINT: "lookup_area_green_light"})
     found, _, _ = _fingerprinted(artist, title, mock, monkeypatch)
     assert (found.outcome, found.recording, found.release) == (
@@ -415,16 +361,6 @@ def test_fingerprint_that_contradicts_the_text(
         None,
         None,
     )
-    assert [(c.recording_mbid, c.reason, c.release_type) for c in found.candidates][:2] == [
-        (
-            uuid.UUID(AREA_GREEN_LIGHT_COMPILATION),
-            MatchCandidateReason.fingerprint,
-            "Album + Compilation",
-        ),
-        (uuid.UUID(AREA_GREEN_LIGHT), MatchCandidateReason.fingerprint, "Album"),
-    ]
-    assert found.candidates[0].found_by.endswith("score 0.93")
-    assert found.candidates[0].reason_detail.startswith("the audio matches (AcoustID score 0.93)")
     assert found.detail.startswith(
         f"by fingerprint at 0:00-2:00: Green Light — Area ({AREA_GREEN_LIGHT_COMPILATION}) "
         f"(score 0.93, {why}); Green Light — Area ({AREA_GREEN_LIGHT}) (score 0.87, {why}), "

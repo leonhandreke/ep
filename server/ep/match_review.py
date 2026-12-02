@@ -1,15 +1,12 @@
 """The review queue of radio entries' MusicBrainz near misses (docs/plans/match-review-queue.md).
 
-The MusicBrainz lookup of a radio entry (``ep.importers.radio_albums.AlbumFinder``)
-takes a recording only when it is sure. When it takes none but had plausible hits, it
-keeps up to ``MAX_CANDIDATES`` of them (``Lookup.candidates``): recordings that fit but
-are not surely the entry's (several fit; the only one is on live or DJ-mix releases
-only), tracks of an album the library has from another pressing that may be the same
-song, recordings the slice's fingerprint matches whose text does not fit, and hits
-that fit the station's text almost (``CANDIDATE_SCORE``) or were rejected for their
-length, numbers or MusicBrainz score. The NTS importer stores them on the episode track
-(``store_candidates``): ``match_candidate`` rows, ``open`` until a person decides. An
-entry with open candidates is in the queue (``GET /match-review``).
+Nothing feeds it at the moment. The radio import did (near misses of an entry's
+MusicBrainz lookup, stored as ``match_candidate`` rows, ``store_candidates``) until the
+user decided that radio gives up on what it cannot match surely
+(``ep.importers.radio_albums``): it now drops the open candidates of the entries it
+imports again (``drop_open_candidates``). The queue is meant for album imports, which
+do not feed it yet. An entry with open candidates is in the queue
+(``GET /match-review``).
 
 A person
 
@@ -32,7 +29,7 @@ A person
   scored against the station's text (``radio_albums.measure``) and stored as open
   candidates (reason ``searched``) before the others, to accept like any.
 
-Imports again (``ep.importers.nts``) keep the decisions: an ``accepted`` entry is not
+Imports again (``ep.importers.nts``) keep the decisions made before: an ``accepted`` entry is not
 looked up again (its outcome stays); rejected recordings are never taken nor offered for
 the entry again (``rejected_mbids``), and a ``dismissed`` entry stays so unless a
 lookup finds something new. An entry whose text changed (the station's tracklist
@@ -126,6 +123,12 @@ def rejected_mbids(track: RadioEpisodeTrack) -> list[uuid.UUID]:
 def clear_candidates(track: RadioEpisodeTrack) -> None:
     """Forget every candidate of the entry, decided or not."""
     track.candidates.clear()
+
+
+def drop_open_candidates(track: RadioEpisodeTrack) -> None:
+    """Forget the entry's open candidates (decided ones stay)."""
+    for candidate in open_candidates(track):
+        track.candidates.remove(candidate)
 
 
 def store_candidates(track: RadioEpisodeTrack, incoming: Iterable[IncomingMatchCandidate]) -> None:
@@ -370,6 +373,7 @@ __all__ = [
     "NotOpen",
     "accept",
     "clear_candidates",
+    "drop_open_candidates",
     "in_review",
     "open_candidates",
     "reject",

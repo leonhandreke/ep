@@ -13,6 +13,12 @@ in the app (open enums). Left: existing episodes get candidates only when import
 production data; the app view was built and unit-tested but not looked at (no seeded
 backend has candidates); no toolbar badge for matches (the count is on the import sheet's
 button and in the Import button's VoiceOver label); folder/Bandcamp/YouTube loose tracks.
+Changed 2026-12-02 by the user's decision: radio does not feed the queue any more. A
+radio entry the importer cannot match surely is left unmatched, its
+`musicbrainz_lookup`/`_detail` saying why, and importing an episode again drops the open
+candidates earlier imports stored (decided ones stay, and so do their effects). The
+queue, its table, API and the app's sheet stay: they are meant for album imports,
+which do not feed it yet.
 Written 2026-12-02 for a future agent; read `server/README.md`,
 `app/README.md` and the module docstring of `server/ep/importers/radio_albums.py`
 first. Out of scope, on purpose: learning aliases from accepted matches.

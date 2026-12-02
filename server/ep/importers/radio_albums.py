@@ -23,8 +23,7 @@ that has an album wins):
    each found "by fingerprint at <window>, score <score>". Recordings it matches that
    do not fit the text (another artist, a translated title) are not taken: the
    lookup goes on, the detail names them, and without anything else found the outcome
-   is ``fingerprint_mismatch`` (the hook for a review of such candidates,
-   docs/plans/match-review-queue.md). The episode file is asked for once, when the
+   is ``fingerprint_mismatch``. The episode file is asked for once, when the
    first entry is fingerprinted (the NTS importer downloads it then, while building,
    if it is not in the library yet: ``ep.importers.framework.download_early``);
    fingerprinting is off for the rest of the job (a warning) without a file,
@@ -85,8 +84,8 @@ track is taken: on a library album, the entry is re-pointed to its recording (ou
 ``same_song``: a new entry maps to it, one imported before loses its loose recording
 if nothing else plays it); on the job's album it is the entry's track (outcome
 ``album``; an entry imported before whose recording has the other MBID gets a recording
-of its own). Several, or only ones that fit by title but not by length, are candidates
-to review (reason ``same_song``), and nothing is taken.
+of its own). Several, or only ones that fit by title but not by length: nothing is
+taken, the detail names them ("its track may be the same song, not surely").
 
 When no track of the library's (or the job's) release is the same song, the recording
 is only on another edition (``AlbumFinder._other_edition``). If that edition is
@@ -129,30 +128,24 @@ artist, numbers, duration; and how the fingerprint lookup went), logged and stor
 episode track (``musicbrainz_lookup``, ``musicbrainz_lookup_detail``; returned with
 the tracklist), so that why an entry has no album can be queried rather than run again.
 
-A lookup that took no recording for sure keeps its near misses for a person to decide
-(``Lookup.candidates``, at most ``MAX_CANDIDATES``; stored by the NTS importer as
-``match_candidate`` rows, ``ep.match_review``): the recordings that fit but are not
-surely the entry's (several fit; the only one is on no release that is not live or a DJ
-mix), those its fingerprint matches whose text does not fit, and hits whose text fits
-at least ``CANDIDATE_SCORE`` (rejected for the title, the artist, or a low MusicBrainz
-score) or fits like a match but is rejected for its length or numbers, and the tracks
-of another pressing's album that may be its song; each with the
-release ``pick_release`` takes among the releases known of it (no extra requests),
-why, and how it was found. Recordings a person rejected for an entry are never taken
-nor offered for it again (``lookup(exclude=)``); an entry a person accepted a candidate
-for is not looked up again, one they dismissed keeps that outcome unless the lookup
-finds something new (``IncomingRadioEpisodeTrack.reviewed``).
+A lookup that takes no recording for sure gives up: the entry stays unmatched (or keeps
+the recording it has), and its outcome and detail say why. Radio does not feed the
+review queue (``ep.match_review``; the user's decision: the queue is meant for album
+imports). Decisions a person made on candidates earlier imports stored stay: recordings
+they rejected for an entry are never taken for it (``lookup(exclude=)``); an entry they
+accepted a candidate for is not looked up again, one they dismissed keeps that outcome
+unless the lookup finds something (``IncomingRadioEpisodeTrack.reviewed``).
 
 An entry imported before as a loose recording without an MBID (matched by text, or
 made of the text) whose lookup finds (or whose station gives) the MBID of another
 library recording is that recording (``_library_duplicate``): the loose one is merged
 into it when applying (``merge_recording_id``, ``ep.recordings.merge_recordings``: its
 slices, sources, playlist items, notes and links follow), unless both have files (a
-library source): then, as when the loose recording has another MBID, the library
-recording is a candidate to review (reason ``duplicate``) and the lookup's recording and
-album are not taken.
+library source): then, as when the loose recording has another MBID, nothing is merged,
+the lookup's recording and album are not taken, and the outcome (``no_album``) says
+why ("not merged: both have files").
 
-``add_albums`` leaves out entries without a recording (waiting for review) and
+``add_albums`` leaves out entries without a recording (waiting for an answer) and
 recordings on a release group by then (matching found them there: a library recording
 without the MBID or ISRC the lookup found); a release that conflicts with the library
 (``ReleaseConflict``, ``RecordingConflict``: e.g. the recording is in the library
@@ -255,12 +248,6 @@ MIN_FINGERPRINT_SCORE = 0.8
 # A recording a fingerprint matches must fit the station's text at least this well
 # (title and artist, as ``_fit`` scores them; text alone must reach ``AUTO_MATCH_SCORE``).
 FINGERPRINT_FIT_SCORE = 60.0
-# A near miss (a hit that does not fit) is a candidate for review if its title and
-# artist fit the station's text at least this well (``_measure``); one rejected only for
-# its length or numbers must fit as well as a match (``AUTO_MATCH_SCORE``).
-CANDIDATE_SCORE = 60.0
-# Candidates kept for review per entry.
-MAX_CANDIDATES = 5
 # Two pressings' recordings of a song this close in length are the same song, if their
 # titles fit (``same_song``).
 SAME_SONG_LENGTH_MS = 15_000
@@ -337,7 +324,6 @@ def _find_albums(
     failed: list[tuple[IncomingRadioEpisodeTrack, Exception]] = []
     for entry in proposal.radio.entries:
         entry.album = None
-        entry.candidates = []
         track = tracks[entry.track_key]
         if entry.reviewed is not None and entry.reviewed.outcome is MusicBrainzLookup.accepted:
             # A person decided (``ep.match_review``): not looked up again.
@@ -363,11 +349,9 @@ def _find_albums(
                 failed.append((entry, e))
                 found = Lookup(outcome=MusicBrainzLookup.unavailable, detail=str(e))
         entry.lookup = IncomingRadioLookup(outcome=found.outcome, detail=found.detail)
-        entry.candidates = list(found.candidates)
         if (
             entry.reviewed is not None
             and found.recording is None
-            and not found.candidates
             and found.outcome is not MusicBrainzLookup.unavailable
         ):
             entry.lookup = entry.reviewed  # dismissed, and nothing new found
@@ -385,7 +369,7 @@ def _find_albums(
             and found.found_as is None
             and _library_duplicate(ctx, entry, track, mb_recording.id)
         ):
-            continue  # to review: neither its MBID nor its album
+            continue  # not merged: neither its MBID nor its album
         if found.found_as is not None and mb_recording is not None:
             # The same song on the album the library or the job has from another pressing.
             if found.outcome is MusicBrainzLookup.same_song:
@@ -488,12 +472,11 @@ def _library_duplicate(
 ) -> bool:
     """The entry's loose recording, made by an earlier import, is not the library
     recording with the MBID the lookup found (or the station gave): the two are the
-    same. Without
-    an MBID of its own, and unless both have files (a library source), it is merged into
-    that one (``merge_recording_id``, ``ep.recordings``, when applying: its slices,
-    sources, playlist items and links follow, and it goes); otherwise that one is a
-    candidate to review (reason ``duplicate``) and the lookup's recording is not taken:
-    returns True then."""
+    same. Without an MBID of its own, and unless both have files (a library source), it
+    is merged into that one (``merge_recording_id``, ``ep.recordings``, when applying:
+    its slices, sources, playlist items and links follow, and it goes); otherwise nothing
+    is done, the outcome (``no_album``) says why, and the lookup's recording is not
+    taken: returns True then."""
     assert entry.lookup is not None
     if not isinstance(track.target, ExistingTarget):
         return False
@@ -519,31 +502,13 @@ def _library_duplicate(
     )
     ctx.log(
         f"{label}: MusicBrainz {mbid} is the library's recording {other.id}, not the entry's "
-        f"{current.id} ({why}): to review",
+        f"{current.id}, not merged: {why}",
         LogLevel.warning,
     )
-    first = other.tracks[0] if other.tracks else None
-    group = first.release_group if first is not None else None
-    entry.candidates = [
-        IncomingMatchCandidate(
-            recording_id=other.id,
-            track_id=first.id if first is not None else None,
-            title=other.title,
-            artist_credit=other.artist_credit.name,
-            length_ms=other.length_ms,
-            release_title=group.title if group is not None else None,
-            release_type=group.type.value if group is not None else None,
-            release_date=group.date if group is not None else None,
-            reason=MatchCandidateReason.duplicate,
-            reason_detail=f"the library's recording of MusicBrainz {mbid}, not merged: {why}",
-            found_by=entry.lookup.detail,
-        ),
-        *entry.candidates,
-    ][:MAX_CANDIDATES]
     entry.lookup = IncomingRadioLookup(
         outcome=MusicBrainzLookup.no_album,
         detail=f"{entry.lookup.detail}; the library has it as another recording "
-        f"({other.id}, {why}): to review",
+        f"({other.id}), not merged: {why}",
     )
     if entry.reviewed is not None:
         entry.lookup = entry.reviewed  # a person decided already
@@ -760,14 +725,13 @@ class AlbumFinder:
         exclude: Collection[uuid.UUID] = (),
     ) -> Lookup:
         """The entry's recording and its album, as far as they are found, and how the
-        lookup went; without a recording found for sure, the near misses to review
-        (``Lookup.candidates``). ``mbid``: its recording's MBID, if known (the track's,
+        lookup went. ``mbid``: its recording's MBID, if known (the track's,
         or the library recording's); ``exclude``: recordings a person said the entry is
         not (never taken, nor offered)."""
         tally = _Tally(exclude=set(exclude))
         identified: tuple[str, MBRecording] | None = None
         fitting: dict[uuid.UUID, tuple[str, MBRecording]] = {}
-        # Tracks of another pressing's album that may be the entry's song, to review.
+        # Tracks of another pressing's album that may be the entry's song, not surely.
         unsure: Lookup | None = None
         mbid = mbid or track.mbid
         if mbid in tally.exclude:
@@ -791,30 +755,26 @@ class AlbumFinder:
                 f"{how}: {_recording_label(mb_recording)}, on no release to add{tally.note()}",
                 mb_recording,
             )
-        candidates = self._candidates(entry, fitting, tally, track.min_length_ms)
         if fitting:
             hows = ", ".join(dict.fromkeys(how for how, _ in fitting.values()))
             return Lookup(
                 MusicBrainzLookup.no_album,
                 f"{len(fitting)} recordings fit ({hows}), none surely the entry's, the ones "
                 f"tried on no release to add{tally.note()}",
-                candidates=candidates,
             )
         if tally.fingerprint_misfits:
-            # The recordings the audio is, whatever the station wrote: for a review
-            # (``ep.match_review``).
+            # The recordings the audio is, whatever the station wrote.
             return Lookup(
                 MusicBrainzLookup.fingerprint_mismatch,
                 f"{tally.fingerprint_how}: {'; '.join(tally.fingerprint_misfits)}, which do "
                 f"not fit the station's text; then {self._nothing(tally)}",
-                candidates=candidates,
             )
         if not tally.requests:
             return Lookup(
                 MusicBrainzLookup.not_searchable, f"unknown artist or title{tally.note()}"
             )
         outcome = MusicBrainzLookup.rejected if tally.misfits else MusicBrainzLookup.no_hits
-        return Lookup(outcome, self._nothing(tally) + tally.note(), candidates=candidates)
+        return Lookup(outcome, self._nothing(tally) + tally.note())
 
     def _place(self, mb_recording: MBRecording, how: str, tally: _Tally) -> Lookup | None:
         """The album of a recording found for the entry (``how``): the release
@@ -866,8 +826,8 @@ class AlbumFinder:
         """The entry's recording is on ``theirs``, another pressing of the album the
         library or the job has from ``ours``: the track of ``ours`` that is the same song
         (``same_song``) if there is one for sure (then the entry is that track's
-        recording); else those that may be, as candidates to review; None if no track
-        fits at all."""
+        recording); else nothing is taken (the detail names those that may be); if no
+        track fits at all, the other edition (``_other_edition``)."""
         full = self._full(mb_recording.id)
         matches = [
             match
@@ -893,14 +853,12 @@ class AlbumFinder:
                 ours,
                 found_as=full,
             )
-        candidates = [self._track_candidate(ours, match, how) for match in matches[:MAX_CANDIDATES]]
         what = "several of its tracks may be" if len(matches) > 1 else "its track may be"
         return Lookup(
             MusicBrainzLookup.no_album,
             f"{found}: {what} the same song, not surely ("
             + "; ".join(f"{m.number} {m.track.title!r}: {m.how}" for m in matches)
             + f"){tally.note()}",
-            candidates=candidates,
         )
 
     def _other_edition(
@@ -950,84 +908,12 @@ class AlbumFinder:
             f"{tally.note()}",
         )
 
-    def _track_candidate(
-        self, release: MBRelease, match: SongMatch, how: str
-    ) -> IncomingMatchCandidate:
-        """A track of the album the library or the job has that may be the entry's song."""
-        recording = match.track.recording
-        group = release.release_group
-        credit = recording.artist_credit or match.track.artist_credit or release.artist_credit
-        return IncomingMatchCandidate(
-            recording_mbid=recording.id,
-            title=match.track.title,
-            artist_credit=render_artist_credit(credit),
-            length_ms=match.track.length or recording.length,
-            release_mbid=release.id,
-            release_title=release.title,
-            release_type=_group_type(group) if group is not None else None,
-            release_date=(group.first_release_date if group is not None else None) or release.date,
-            release_addable=group is not None and group.id in self.chosen,
-            reason=MatchCandidateReason.same_song,
-            reason_detail=f"track {match.number} of {release.title}: {match.how}",
-            found_by=how,
-            score=match.score,
-        )
-
     def _choose(self, release: MBRelease) -> None:
         """The release is this job's for its release group, if the library has none."""
         group = release.release_group
         if group is not None and group.id not in self.library_releases:
             self.library_releases[group.id] = release.id
             self.chosen[group.id] = release.id
-
-    def _candidates(
-        self,
-        entry: IncomingRadioEpisodeTrack,
-        fitting: dict[uuid.UUID, tuple[str, MBRecording]],
-        tally: _Tally,
-        played_ms: int | None,
-    ) -> list[IncomingMatchCandidate]:
-        """The near misses of a lookup that took nothing for sure, best first (at most
-        ``MAX_CANDIDATES``): the recordings that fit but are not surely the entry's
-        (several fit, or the only one is on no release that is not live or a DJ mix),
-        then those its fingerprint matches whose text does not fit, then the hits that
-        fit the text almost (``CANDIDATE_SCORE``), best fit first."""
-        found: dict[uuid.UUID, IncomingMatchCandidate] = {}
-
-        def add(
-            hit: MBRecording,
-            reason: MatchCandidateReason,
-            detail: str,
-            how: str,
-            score: float | None,
-            release: tuple[str | None, str | None, bool] | None = None,
-        ) -> None:
-            if hit.id in found or hit.id in tally.exclude:
-                return
-            found[hit.id] = self.candidate(hit, reason, detail, how, score, release)
-
-        reason = MatchCandidateReason.ambiguous if len(fitting) > 1 else MatchCandidateReason.unsure
-        for how, hit in fitting.values():
-            measured = _measure(entry, hit, played_ms)
-            if reason is MatchCandidateReason.ambiguous:
-                detail = f"{len(fitting)} recordings fit, none surely the entry's"
-            elif self.releases.get(hit.id) or hit.releases:
-                detail = "on no release to add (live, a DJ mix, other artists' compilation)"
-            else:
-                detail = "on no release MusicBrainz knows"
-            add(hit, reason, detail, how, measured.score)
-        for near in tally.fingerprint_hits:
-            add(
-                near.hit,
-                MatchCandidateReason.fingerprint,
-                near.detail,
-                near.how,
-                near.score,
-                near.release,
-            )
-        for near in sorted(tally.near.values(), key=lambda near: -(near.score or 0)):
-            add(near.hit, near.reason, near.detail, near.how, near.score)
-        return list(found.values())[:MAX_CANDIDATES]
 
     def candidate(
         self,
@@ -1038,7 +924,8 @@ class AlbumFinder:
         score: float | None,
         release: tuple[str | None, str | None, bool] | None = None,
     ) -> IncomingMatchCandidate:
-        """A MusicBrainz recording as a candidate for review, with the release
+        """A MusicBrainz recording as a candidate for review (a person's search,
+        ``ep.match_review``; radio lookups make none), with the release
         ``pick_release`` takes among the releases known of it (no request: those a
         search gives with a hit, or looked up already), else the one that says most
         about it; ``release``: title, type and whether it would be added, when only a
@@ -1159,17 +1046,6 @@ class AlbumFinder:
                     tally.fingerprint_misfits.append(
                         f"{_recording_label(hit)} (score {result.score:.2f}, {measured.reason})"
                     )
-                    tally.fingerprint_hits.append(
-                        _Near(
-                            hit,
-                            MatchCandidateReason.fingerprint,
-                            f"the audio matches (AcoustID score {result.score:.2f}), "
-                            f"{why(measured, hit, played_ms)}",
-                            f"{found.how}, score {result.score:.2f}",
-                            measured.score,
-                            _group_release(recording.releasegroups, hit, self.library_releases),
-                        )
-                    )
                     continue
                 score = measured.score
                 rank = _fingerprint_rank(hit, recording.releasegroups, score, result, played_ms)
@@ -1272,15 +1148,12 @@ class Lookup:
     """What ``AlbumFinder.lookup`` found: how it went (``outcome``, ``detail``: what was
     found or why nothing was), the entry's recording (None if none was found for sure),
     the release to add for it (None if it is on none ``pick_release`` takes; the
-    library's release for ``same_song``) and, when no recording was found for sure, the
-    candidates to review."""
+    library's release for ``same_song``)."""
 
     outcome: MusicBrainzLookup
     detail: str = ""
     recording: MBRecording | None = None
     release: MBRelease | None = None
-    # Without a recording found for sure: the near misses, for a review.
-    candidates: Sequence[IncomingMatchCandidate] = ()
     # The recording the entry was found as, when ``recording`` is the same song on the
     # album the library or the job has from another pressing (``_same_song``).
     found_as: MBRecording | None = None
@@ -1361,37 +1234,20 @@ class SliceFingerprints:
         return Fingerprinted(how, problem=why)
 
 
-@dataclass(frozen=True)
-class _Near:
-    """A hit that does not fit the entry but nearly does: a candidate for review, with
-    why, how it was found, how well its text fits, and (fingerprint matches) the title,
-    type and whether it would be added of the release group it is on."""
-
-    hit: MBRecording
-    reason: MatchCandidateReason
-    detail: str
-    how: str
-    score: float | None
-    release: tuple[str | None, str | None, bool] | None = None
-
-
 @dataclass
 class _Tally:
     """One lookup's requests (searches and lookups made or remembered) and the hits
-    that did not fit, each with why (the first reason it was rejected), and those of
-    them that nearly fit (``near``: candidates for review). ``exclude``: recordings a
-    person said the entry is not."""
+    that did not fit, each with why (the first reason it was rejected). ``exclude``:
+    recordings a person said the entry is not."""
 
     exclude: set[uuid.UUID] = field(default_factory=set)
     requests: int = 0
     misfits: dict[uuid.UUID, str] = field(default_factory=dict)
-    near: dict[uuid.UUID, _Near] = field(default_factory=dict)
     # The fingerprint lookup: how it was made, the recordings it matched that do not fit
-    # the station's text (each labelled, with its score and why; and as candidates), and
+    # the station's text (each labelled, with its score and why), and
     # what else came of it (no match, a failure).
     fingerprint_how: str = ""
     fingerprint_misfits: list[str] = field(default_factory=list)
-    fingerprint_hits: list[_Near] = field(default_factory=list)
     fingerprint_notes: list[str] = field(default_factory=list)
 
     def note(self) -> str:
@@ -1414,27 +1270,16 @@ class _Tally:
         min_artist_score: float = 0.0,
     ) -> float | None:
         """``_fit``, for a hit MusicBrainz scored at least ``MIN_SEARCH_SCORE`` (ISRC
-        lookups give no score) and not excluded; a hit that does not fit but nearly does
-        (``_near``) is kept as a candidate, found ``how``."""
+        lookups give no score) and not excluded."""
         if hit.id in self.exclude:
             self.misfits.setdefault(hit.id, "dismissed")
             return None
         measured = _measure(entry, hit, played_ms, min_artist_score)
         if hit.score is not None and hit.score < MIN_SEARCH_SCORE:
             self.misfits.setdefault(hit.id, "score")
-            if measured.score >= CANDIDATE_SCORE and hit.id not in self.near:
-                detail = f"MusicBrainz search score {hit.score}"
-                if measured.reason is not None:
-                    detail += f", {why(measured, hit, played_ms)}"
-                reason = MatchCandidateReason.score
-                self.near[hit.id] = _Near(hit, reason, detail, how, measured.score)
             return None
         if measured.reason is not None:
             self.misfits.setdefault(hit.id, measured.reason)
-            if _near(measured) and hit.id not in self.near:
-                reason = MatchCandidateReason(measured.reason)
-                detail = why(measured, hit, played_ms, min_artist_score)
-                self.near[hit.id] = _Near(hit, reason, detail, how, measured.score)
             return None
         return measured.score
 
@@ -1824,14 +1669,6 @@ def measure(artist_text: str, title_text: str, hit: MBRecording, played_ms: int 
     return _measure(entry, hit, played_ms)
 
 
-def _near(measured: Measured) -> bool:
-    """Whether a hit that does not fit nearly does: its text fits at least
-    ``CANDIDATE_SCORE``, or, rejected for its length or numbers, as well as a match."""
-    if measured.reason in ("duration", "numbers"):
-        return measured.score >= AUTO_MATCH_SCORE
-    return measured.score >= CANDIDATE_SCORE
-
-
 def why(
     measured: Measured, hit: MBRecording, played_ms: int | None, min_artist_score: float = 0.0
 ) -> str:
@@ -1874,30 +1711,6 @@ def _telling_release(releases: Sequence[MBRelease]) -> MBRelease | None:
         return None
     official = [release for release in releases if release.status == "Official"] or releases
     return min(official, key=lambda release: (release.date is None, release.date or ""))
-
-
-def _group_release(
-    groups: Sequence[AcoustIdReleaseGroup],
-    hit: MBRecording,
-    library_releases: dict[uuid.UUID, uuid.UUID | None],
-) -> tuple[str | None, str | None, bool]:
-    """The release group of a fingerprint match to show (studio first, then its
-    artists' compilations): title, type, and whether a release of it could be added."""
-    if not groups:
-        return None, None, False
-    artists = _artist_ids(hit.artist_credit)
-    mb_groups = [_mb_release_group(group) for group in groups]
-
-    def tier(group: MBReleaseGroup) -> int:
-        if _studio_group(group):
-            return 0
-        if _compilation_group(group) and not _artist_ids(group.artist_credit).isdisjoint(artists):
-            return 1
-        return 2
-
-    group = min(mb_groups, key=tier)
-    addable = tier(group) < 2 and library_releases.get(group.id) is None
-    return group.title, _group_type(group), addable
 
 
 def _artist_score(text: str, credit: list[MBArtistCreditPart]) -> float:

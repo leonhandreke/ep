@@ -42,14 +42,16 @@ importer
    an entry found on another pressing of an album the library or the job has becomes
    that album's track of the same song; an entry's loose recording that is a library
    recording (by the MBID found) is merged into it, unless both have files
-   (``ep.recordings``; then it is for a review);
+   (``ep.recordings``; else the outcome says why);
 6. ``apply`` writes the radio rows (``ep.models.radio``): the show and the episode
    (found by station + slug and by URL: importing an episode again updates it), and one
    ``radio_episode_track`` per entry with the station's text, the recording, the
-   slice and how its MusicBrainz lookup went, with the lookup's near misses as
-   candidates for review (``ep.match_review``: a person's decisions on them stay, an
-   accepted entry is not looked up again, rejected recordings are not offered again; an
-   entry whose text changed loses them). Entries already in the library from an
+   slice and how its MusicBrainz lookup went. An entry it cannot match surely is left
+   unmatched, with the outcome saying why: radio does not feed the review queue
+   (``ep.match_review``, the user's decision; open candidates earlier imports stored
+   are dropped). Decisions a person made on them before stay (an accepted entry is not
+   looked up again, rejected recordings are not taken); an entry whose text changed
+   loses them. Entries already in the library from an
    earlier import (same text) keep their recording and time range (as edited since,
    e.g. with ``PATCH /radio/episode-tracks/{id}``). Slices and radio-only recordings
    that no entry plays any more (the station corrected or removed an entry) are
@@ -112,7 +114,7 @@ from ep.importers.proposal import (
     issue_id,
 )
 from ep.importers.radio_albums import add_albums, find_albums
-from ep.match_review import clear_candidates, rejected_mbids, reviewed, store_candidates
+from ep.match_review import clear_candidates, drop_open_candidates, rejected_mbids, reviewed
 from ep.metadata.nts import (
     EpisodeRef,
     Nts,
@@ -128,7 +130,6 @@ from ep.models import (
     EntityType,
     ImportKind,
     JobStage,
-    MusicBrainzLookup,
     RadioEpisode,
     RadioEpisodeTrack,
     RadioShow,
@@ -445,8 +446,9 @@ class NtsImporter(YtDlpImporter):
             if entry.lookup is not None:
                 row.musicbrainz_lookup = entry.lookup.outcome
                 row.musicbrainz_lookup_detail = entry.lookup.detail
-                if entry.lookup.outcome is not MusicBrainzLookup.unavailable:
-                    store_candidates(row, entry.candidates)
+            # Radio does not feed the review queue (the user's decision): open candidates
+            # an earlier import stored go.
+            drop_open_candidates(row)
         for gone in rows.values():  # no longer in NTS's tracklist
             session.delete(gone)
         self._merge(ctx, radio.entries, applied)

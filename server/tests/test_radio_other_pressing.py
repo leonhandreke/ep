@@ -20,7 +20,6 @@ from ep.importers.proposal import IncomingRadioEpisodeTrack, IncomingTrack
 from ep.importers.radio_albums import AlbumFinder, Lookup, edition_problem
 from ep.models import (
     ImportKind,
-    MatchCandidateReason,
     MusicBrainzLookup,
     RadioEpisodeTrack,
     Recording,
@@ -114,19 +113,15 @@ def test_medley_of_the_same_length() -> None:
     assert "(the first part of a medley, the same length)" in found.detail
 
 
-def test_medley_of_another_length_is_for_review() -> None:
-    """A medley's first part of another length may be the song: a candidate to review,
-    nothing taken."""
+def test_medley_of_another_length_gives_up() -> None:
+    """A medley's first part of another length may be the song, not surely: nothing is
+    taken, the detail says why."""
     musicbrainz = _Recording(WO_BIST_DU, relations=[], length=300_000)
     found = _lookup(_tantric_songs_finder(musicbrainz), *WO_BIST_DU_TEXT, WO_BIST_DU)
     assert found.outcome is MusicBrainzLookup.no_album
     assert found.recording is None and found.release is None
-    [candidate] = found.candidates
-    assert candidate.recording_mbid == uuid.UUID(WO_BIST_DU_GESEGNET)
-    assert candidate.reason is MatchCandidateReason.same_song
-    assert candidate.release_mbid == uuid.UUID(TANTRIC_SONGS_1979)
-    assert not candidate.release_addable  # in the library already
-    assert "first part of a medley, 5:00 and 5:45 long" in candidate.reason_detail
+    assert "its track may be the same song, not surely" in found.detail
+    assert "the first part of a medley, 5:00 and 5:45 long" in found.detail
 
 
 def test_same_title_and_length_on_the_job_album() -> None:
@@ -357,7 +352,7 @@ def test_loose_duplicate_is_merged(
     assert not entry.candidates
 
 
-def test_duplicates_with_files_go_to_review(
+def test_duplicates_with_files_are_not_merged(
     client: TestClient,
     session: Session,
     job_queue: InMemoryConnector,
@@ -366,18 +361,18 @@ def test_duplicates_with_files_go_to_review(
     library: dict[str, Any],
     responses: dict[str, httpx2.Response],
 ) -> None:
-    """Both recordings have audio of their own: not merged; the library's is a
-    candidate to review."""
+    """Both recordings have audio of their own: not merged, nothing to review; the
+    outcome says why."""
     loose, album, entry = _loose_then_album(
         client, session, job_queue, settings, ytdlp, responses, files=True
     )
     assert entry.recording_id == loose.id
     assert session.get(Recording, loose.id) is not None
     assert entry.musicbrainz_lookup is MusicBrainzLookup.no_album
-    assert "to review" in entry.musicbrainz_lookup_detail
-    candidate = entry.candidates[0]
-    assert (candidate.reason, candidate.recording_id) == (MatchCandidateReason.duplicate, album.id)
-    assert candidate.recording_mbid is None and candidate.track_id is not None
+    assert f"another recording ({album.id}), not merged: both have files" in (
+        entry.musicbrainz_lookup_detail
+    )
+    assert not entry.candidates
 
 
 GARTEN_TEXT = ("Popol Vuh", "Im Garten der Gemeinschaft")

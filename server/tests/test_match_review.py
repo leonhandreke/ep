@@ -1,6 +1,7 @@
-"""The review queue of radio entries' MusicBrainz near misses (``ep.match_review``,
-``/match-review``): candidates stored by the NTS import, accepted, rejected, searched,
-and kept by imports again."""
+"""The review queue of MusicBrainz candidates (``ep.match_review``, ``/match-review``):
+the NTS import stores none (radio gives up on near misses, the user's decision) and
+drops open ones; candidates stored on radio entries (as earlier imports did) are
+accepted, rejected, searched, and decisions kept by imports again."""
 
 import uuid
 from collections.abc import Iterator
@@ -12,10 +13,13 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from ep.api.deps import get_musicbrainz
+from ep.importers.radio_albums import AlbumFinder, library_releases
 from ep.main import app
+from ep.match_review import store_candidates
 from ep.metadata.musicbrainz import cover_art_url
 from ep.models import (
     MatchCandidate,
+    MatchCandidateReason,
     MatchCandidateState,
     MusicBrainzLookup,
     RadioEpisodeTrack,
@@ -49,11 +53,44 @@ def mb(client: TestClient) -> Iterator[MockMusicBrainz]:
     del app.dependency_overrides[get_musicbrainz]
 
 
+def _seed(session: Session) -> None:
+    """The near misses' candidates, as earlier imports stored them: both "Green Light"
+    recordings (too long), and the DJ-mix "Movement 1"."""
+    mb = MockMusicBrainz()
+    finder = AlbumFinder(mb, mb.get_release, library_releases(session))
+    how = "search by title and artist"
+    green = mb.search_recordings('recording:"Green Light" AND artist:"Area"')
+    movement = mb.search_recordings('recording:"Movement 1"')
+    tracks = episode_tracks(session)
+    store_candidates(
+        tracks[GREEN_LIGHT],
+        [
+            finder.candidate(hit, MatchCandidateReason.duration, "too long", how, 100.0)
+            for hit in green
+            if str(hit.id) in (AREA_GREEN_LIGHT_COMPILATION, AREA_GREEN_LIGHT)
+        ],
+    )
+    store_candidates(
+        tracks[MOVEMENT],
+        [
+            finder.candidate(hit, MatchCandidateReason.unsure, "a DJ mix", how, 100.0)
+            for hit in movement
+            if str(hit.id) == MOVEMENT_1_DJ_MIX
+        ],
+    )
+    session.commit()
+
+
 @pytest.fixture
 def imported(
-    client: TestClient, run_nts: Any, library: dict[str, Any], responses: dict[str, Any]
+    client: TestClient,
+    session: Session,
+    run_nts: Any,
+    library: dict[str, Any],
+    responses: dict[str, Any],
 ) -> dict[str, Any]:
-    """The episode imported with two near misses; the job."""
+    """The episode imported with two near misses, which the import gives up on, and
+    their candidates stored as earlier imports did (``_seed``); the job."""
     data = _episode_data()
     results = data["embeds"]["tracklist"]["results"]
     results[GREEN_LIGHT - 1].update(artist="Area", title="Green Light", duration=60)
@@ -63,6 +100,8 @@ def imported(
     _serve(responses, data)
     job = start(client)
     run_nts()
+    assert _queue(client) == []  # radio feeds the queue nothing
+    _seed(session)
     return job
 
 
@@ -78,9 +117,8 @@ def _post(client: TestClient, entry: dict[str, Any], body: dict[str, Any]) -> ht
     return client.post(f"/match-review/{entry['episode_track_id']}", json=body)
 
 
-def test_near_misses_are_queued(client: TestClient, session: Session, imported: Any) -> None:
-    """The import stores each near miss's candidates; confident matches (by MBID, on a
-    library album) have none."""
+def test_queued_entries(client: TestClient, session: Session, imported: Any) -> None:
+    """The entries with open candidates, as the queue shows them."""
     queue = _queue(client)
     assert [(e["position"], e["title_text"]) for e in queue] == [
         (GREEN_LIGHT, "Green Light"),
@@ -105,8 +143,25 @@ def test_near_misses_are_queued(client: TestClient, session: Session, imported: 
     ]
     assert queue[1]["candidates"][0]["recording_mbid"] == MOVEMENT_1_DJ_MIX
     assert queue[1]["candidates"][0]["reason"] == "unsure"
+
+
+def test_import_drops_open_candidates(
+    client: TestClient, session: Session, imported: Any, run_nts: Any
+) -> None:
+    """Importing the episode again drops the open candidates (radio does not feed the
+    queue) and keeps the decided ones."""
+    green_light, _ = _queue(client)
+    rejected = green_light["candidates"][0]["id"]
+    row = session.get_one(MatchCandidate, uuid.UUID(rejected))
+    row.state = MatchCandidateState.rejected
+    session.commit()
+    start(client, NTS_EPISODE)
+    run_nts()
+    session.expire_all()
+    assert _queue(client) == []
     tracks = episode_tracks(session)
-    assert all(not tracks[p].candidates for p in tracks if p not in (GREEN_LIGHT, MOVEMENT))
+    assert [c.id for c in tracks[GREEN_LIGHT].candidates] == [uuid.UUID(rejected)]
+    assert tracks[MOVEMENT].candidates == []
 
 
 def test_accept_adds_mbid_album_and_cover(
@@ -161,8 +216,8 @@ def test_accept_only_the_mbid(
 def test_reject_keeps_them_from_coming_back(
     client: TestClient, session: Session, imported: dict[str, Any], run_nts: Any
 ) -> None:
-    """None of these: the entry leaves the queue, and importing the episode again offers
-    the same candidates no more (the entry stays dismissed)."""
+    """None of these: the entry leaves the queue, and importing the episode again keeps
+    the decision (the entry stays dismissed)."""
     green_light, _ = _queue(client)
     response = _post(client, green_light, {"action": "reject"})
     assert response.status_code == 200, response.text
@@ -175,7 +230,7 @@ def test_reject_keeps_them_from_coming_back(
     row = episode_tracks(session)[GREEN_LIGHT]
     assert row.musicbrainz_lookup is MusicBrainzLookup.dismissed
     assert {c.state for c in row.candidates} == {MatchCandidateState.rejected}
-    assert [e["position"] for e in _queue(client)] == [MOVEMENT]
+    assert _queue(client) == []  # Movement's open ones dropped
     assert row.musicbrainz_lookup_detail.startswith("2 candidate(s) dismissed by hand")
 
 
