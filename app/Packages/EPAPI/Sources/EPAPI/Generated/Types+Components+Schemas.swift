@@ -2008,6 +2008,8 @@ extension Components {
         public struct IncomingRadioAlbum: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/IncomingRadioAlbum/cover`.
             public var cover: Components.Schemas.IncomingImage?
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioAlbum/edition_of`.
+            public var editionOf: Swift.String?
             /// - Remark: Generated from `#/components/schemas/IncomingRadioAlbum/label`.
             public var label: Swift.String
             /// - Remark: Generated from `#/components/schemas/IncomingRadioAlbum/mb_track_id`.
@@ -2018,22 +2020,26 @@ extension Components {
             ///
             /// - Parameters:
             ///   - cover:
+            ///   - editionOf:
             ///   - label:
             ///   - mbTrackId:
             ///   - releaseMbid:
             public init(
                 cover: Components.Schemas.IncomingImage? = nil,
+                editionOf: Swift.String? = nil,
                 label: Swift.String,
                 mbTrackId: Swift.String,
                 releaseMbid: Swift.String
             ) {
                 self.cover = cover
+                self.editionOf = editionOf
                 self.label = label
                 self.mbTrackId = mbTrackId
                 self.releaseMbid = releaseMbid
             }
             public enum CodingKeys: String, CodingKey {
                 case cover
+                case editionOf = "edition_of"
                 case label
                 case mbTrackId = "mb_track_id"
                 case releaseMbid = "release_mbid"

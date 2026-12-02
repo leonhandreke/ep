@@ -8957,6 +8957,18 @@
                 "type": "null"
               }
             ]
+          },
+          "edition_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edition Of"
           }
         },
         "type": "object",
@@ -8964,7 +8976,8 @@
           "release_mbid",
           "mb_track_id",
           "label",
-          "cover"
+          "cover",
+          "edition_of"
         ],
         "title": "IncomingRadioAlbum",
         "description": "A MusicBrainz release a radio entry plays a track of: applying adds it as a\nrelease group (radio-only until it has files, ``ep.radio``), with the entry's\nrecording as that track."

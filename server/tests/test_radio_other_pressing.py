@@ -8,6 +8,7 @@ import uuid
 from typing import Any
 
 import httpx2
+import pytest
 from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
 from sqlmodel import Session, select
@@ -16,7 +17,7 @@ from ep.importers.framework import Importer
 from ep.importers.musicbrainz import import_release
 from ep.importers.nts import NtsImporter
 from ep.importers.proposal import IncomingRadioEpisodeTrack, IncomingTrack
-from ep.importers.radio_albums import AlbumFinder, Lookup
+from ep.importers.radio_albums import AlbumFinder, Lookup, edition_problem
 from ep.models import (
     ImportKind,
     MatchCandidateReason,
@@ -38,8 +39,10 @@ from tests.mock_musicbrainz import (
     HOSIANNA_MANTRA,
     HOSIANNA_MANTRA_GROUP,
     HOSIANNA_MANTRA_JP,
+    IM_GARTEN_DER_RUHE,
     NACHT_DER_SEELE_GROUP,
     TANTRIC_SONGS_1979,
+    TANTRIC_SONGS_2012,
     WO_BIST_DU,
     WO_BIST_DU_GESEGNET,
     MockMusicBrainz,
@@ -375,3 +378,100 @@ def test_duplicates_with_files_go_to_review(
     candidate = entry.candidates[0]
     assert (candidate.reason, candidate.recording_id) == (MatchCandidateReason.duplicate, album.id)
     assert candidate.recording_mbid is None and candidate.track_id is not None
+
+
+GARTEN_TEXT = ("Popol Vuh", "Im Garten der Gemeinschaft")
+
+
+def _tantric_songs_in_library(
+    session: Session, client: TestClient, change: str | None
+) -> ReleaseGroup:
+    """The library album "Die Nacht der Seele: Tantric Songs" from the 1979 release, as
+    MusicBrainz has it; ``change``: "files" (its first recording gets a link source) or
+    "edited" (its last track removed by hand)."""
+    musicbrainz = MockMusicBrainz()
+    album = import_release(session, musicbrainz.get_release(uuid.UUID(TANTRIC_SONGS_1979)))
+    session.commit()
+    first = sorted(album.tracks, key=lambda t: t.position)
+    if change == "files":
+        uri = "https://www.youtube.com/watch?v=t"
+        post(
+            client,
+            "/sources",
+            {"kind": "youtube", "uri": uri, "recording_id": str(first[0].recording_id)},
+        )
+    elif change == "edited":
+        session.delete(first[-1])
+        session.commit()
+    return album
+
+
+def test_album_follows_a_superset_edition(
+    client: TestClient,
+    session: Session,
+    run_nts: Any,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """The entry's recording is a bonus track of the 2012 reissue only, which has the
+    1979 release's 11 recordings at their positions; the library album (no files)
+    follows the reissue: 4 tracks added, the 11 unchanged, the entry track 15."""
+    album = _tantric_songs_in_library(session, client, None)
+    before = {(t.position, t.id, t.recording_id) for t in album.tracks}
+    _serve_entries(responses, {2: (*GARTEN_TEXT, IM_GARTEN_DER_RUHE)})
+    job = start(client)
+    run_nts()
+    session.expire_all()
+    album = session.get_one(ReleaseGroup, album.id)
+    assert album.release_mbid == uuid.UUID(TANTRIC_SONGS_2012)
+    assert len(album.tracks) == 15
+    assert before <= {(t.position, t.id, t.recording_id) for t in album.tracks}
+    entry = episode_tracks(session)[2]
+    assert entry.recording is not None
+    assert [t.position for t in entry.recording.tracks] == [15]
+    assert entry.musicbrainz_lookup is MusicBrainzLookup.album
+    log = [e["message"] for e in get_job(client, job["id"])["log"]]
+    assert any(
+        m.startswith("album 'Die Nacht der Seele: Tantric Songs' now follows")
+        and "4 track(s) added" in m
+        for m in log
+    )
+
+
+@pytest.mark.parametrize("change", ["files", "edited"])
+def test_album_with_files_or_edited_stays(
+    change: str,
+    client: TestClient,
+    session: Session,
+    run_nts: Any,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """An album with files, or edited by hand, does not follow another edition by
+    itself: the entry gets no album, the detail says why."""
+    album = _tantric_songs_in_library(session, client, change)
+    _serve_entries(responses, {2: (*GARTEN_TEXT, IM_GARTEN_DER_RUHE)})
+    start(client)
+    run_nts()
+    session.expire_all()
+    album = session.get_one(ReleaseGroup, album.id)
+    assert album.release_mbid == uuid.UUID(TANTRIC_SONGS_1979)
+    assert len(album.tracks) == (11 if change == "files" else 10)
+    entry = episode_tracks(session)[2]
+    assert entry.musicbrainz_lookup is MusicBrainzLookup.no_album
+    why = "has files" if change == "files" else "edited"
+    assert "which the album does not follow" in entry.musicbrainz_lookup_detail
+    assert why in entry.musicbrainz_lookup_detail
+
+
+def test_edition_lacking_tracks() -> None:
+    """The 1979 release lacks the reissue's 4 bonus tracks: an album from the reissue
+    cannot follow it."""
+    musicbrainz = MockMusicBrainz()
+    reissue = musicbrainz.get_release(uuid.UUID(TANTRIC_SONGS_2012))
+    original = musicbrainz.get_release(uuid.UUID(TANTRIC_SONGS_1979))
+    assert edition_problem(original, reissue) is None
+    assert (
+        edition_problem(reissue, original)
+        == "it lacks 4 of the album's tracks (or has them elsewhere)"
+    )

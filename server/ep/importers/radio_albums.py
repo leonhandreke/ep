@@ -88,6 +88,18 @@ if nothing else plays it); on the job's album it is the entry's track (outcome
 of its own). Several, or only ones that fit by title but not by length, are candidates
 to review (reason ``same_song``), and nothing is taken.
 
+When no track of the library's (or the job's) release is the same song, the recording
+is only on another edition (``AlbumFinder._other_edition``). If that edition is
+official, of the same release group, not live or a DJ mix, and has every recording of
+the album's release at its position (``edition_problem``: no track changes), the album
+follows it: the job's at once (entries found on the first release get the edition's
+tracks), the library's when applying (``add_albums``: its ``release_mbid`` becomes the
+edition's and ``import_release`` adds the tracks it lacks, logged as a warning, "album
+… now follows …: 4 track(s) added"), but only if the library album's tracks are
+exactly its release's and none has a file or link (``library_edition_problem``; checked
+again when applying). Otherwise nothing is taken (outcome ``no_album``, the detail says
+why).
+
 A recording found without an album to add still gives the entry's track its MBID (a
 new recording has it, a library recording matched by text gains it, as with an album)
 when it is surely the entry's: given by MBID, the only one of an ISRC that fits, the
@@ -307,8 +319,19 @@ def _find_albums(
 ) -> None:
     assert proposal.radio is not None
     tracks = {track.key: track for track in proposal.loose_tracks}
+
+    def library_edition(ours: MBRelease) -> str | None:
+        query = select(ReleaseGroup).where(ReleaseGroup.release_mbid == ours.id)
+        if (release_group := ctx.session.exec(query).first()) is None:
+            return "the library has no album from it"
+        return library_edition_problem(ctx.session, release_group, ours)
+
     finder = AlbumFinder(
-        ctx.musicbrainz, ctx.mb_release, library_releases(ctx.session), fingerprints
+        ctx.musicbrainz,
+        ctx.mb_release,
+        library_releases(ctx.session),
+        fingerprints,
+        library_edition,
     )
     albums = 0
     failed: list[tuple[IncomingRadioEpisodeTrack, Exception]] = []
@@ -378,8 +401,10 @@ def _find_albums(
             mb_track_id=release_track_id(mb_release, mb_recording.id),
             label=_label(mb_release.title, mb_release.artist_credit),
             cover=IncomingImage(url=cover_art_url("release", mb_release.id)),
+            edition_of=found.edition_of.id if found.edition_of is not None else None,
         )
         albums += 1
+    _follow_switched(ctx, proposal, finder.switched)
     covers_by_url: dict[str, IncomingImage] = {}
 
     def fetch(image: IncomingImage) -> IncomingImage:
@@ -422,6 +447,37 @@ def _to_library_track(
         return
     track.target = existing(recording)
     _add_library_covers(proposal, [t.release_group for t in recording.tracks])
+
+
+def _follow_switched(
+    ctx: JobContext, proposal: Proposal, switched: dict[uuid.UUID, uuid.UUID]
+) -> None:
+    """The entries whose album is a release this job left for another edition with all
+    its recordings (``AlbumFinder.switched``) get that edition's track of their
+    recording."""
+    assert proposal.radio is not None
+    for entry in proposal.radio.entries:
+        album = entry.album
+        if album is None or album.release_mbid not in switched:
+            continue
+        release_mbid = album.release_mbid
+        while release_mbid in switched:
+            release_mbid = switched[release_mbid]
+        old, new = ctx.mb_release(album.release_mbid), ctx.mb_release(release_mbid)
+        recording = next(
+            track.recording.id
+            for medium in old.media
+            for track in medium.tracks
+            if track.id == album.mb_track_id
+        )
+        entry.album = album.model_copy(
+            update={
+                "release_mbid": new.id,
+                "mb_track_id": release_track_id(new, recording),
+                "label": _label(new.title, new.artist_credit),
+                "cover": IncomingImage(url=cover_art_url("release", new.id)),
+            }
+        )
 
 
 def _library_duplicate(
@@ -528,6 +584,8 @@ def add_albums(
     without one; returns how many releases were added."""
     session = ctx.session
     releases: dict[uuid.UUID, dict[uuid.UUID, Recording]] = {}
+    # Releases a library album is to follow instead of the one it is from.
+    editions: dict[uuid.UUID, uuid.UUID] = {}
     cover_of: dict[uuid.UUID, IncomingImage | None] = {}
     # Releases in the library already, as the release group the entry's recording is on.
     in_library: dict[uuid.UUID, ReleaseGroup] = {}
@@ -556,18 +614,36 @@ def add_albums(
             )
             continue
         cover_of[album.release_mbid] = album.cover
+        if album.edition_of is not None:
+            editions[album.release_mbid] = album.edition_of
     added = 0
     for release_mbid, prematched in releases.items():
         mb_release = ctx.mb_release(release_mbid)
+        followed: tuple[ReleaseGroup, int] | None = None
         try:
             with session.begin_nested():
+                if (edition_of := editions.get(release_mbid)) is not None:
+                    followed = _follow_edition(ctx, edition_of, mb_release)
                 release_group = import_release(
                     session, mb_release, prematched, musicbrainz=ctx.musicbrainz
                 )
+        except EditionConflict as e:
+            ctx.log(f"album {mb_release.title!r} left as it is: {e}", LogLevel.warning)
+            continue
         except (ReleaseConflict, RecordingConflict) as e:
             ctx.log(f"album {mb_release.title!r} left out: {e}", LogLevel.warning)
             continue
-        added += 1
+        if followed is not None:
+            library_group, before = followed
+            session.expire(library_group, ["tracks"])
+            ctx.log(
+                f"album {library_group.title!r} now follows {_release_label(mb_release)}, "
+                f"another edition with all its tracks: "
+                f"{len(library_group.tracks) - before} track(s) added",
+                LogLevel.warning,
+            )
+        else:
+            added += 1
         _cover(ctx, release_group, cover_of.get(release_mbid))
     # An album in the library already (imported without its cover, or by an import
     # that could not fetch it) gets the cover now.
@@ -578,6 +654,32 @@ def add_albums(
         if (release_group := session.get(ReleaseGroup, library_cover.release_group_id)) is not None:
             _cover(ctx, release_group, library_cover.cover)
     return added
+
+
+class EditionConflict(Exception):
+    """A library album cannot follow another edition of its release (why: ``str()``)."""
+
+
+def _follow_edition(
+    ctx: JobContext, edition_of: uuid.UUID, edition: MBRelease
+) -> tuple[ReleaseGroup, int]:
+    """The library album from release ``edition_of`` follows ``edition`` (another
+    edition with all its tracks): its ``release_mbid``, for ``import_release`` to add
+    the tracks it lacks. Checked again (``edition_problem``, ``library_edition_problem``:
+    the library may have changed since building); raises ``EditionConflict``. Returns
+    the release group and how many tracks it had."""
+    session = ctx.session
+    query = select(ReleaseGroup).where(ReleaseGroup.release_mbid == edition_of)
+    if (release_group := session.exec(query).first()) is None:
+        raise EditionConflict(f"no library album is from release {edition_of} any more")
+    ours = ctx.mb_release(edition_of)
+    if problem := edition_problem(ours, edition) or library_edition_problem(
+        session, release_group, ours
+    ):
+        raise EditionConflict(problem)
+    before = len(release_group.tracks)
+    release_group.release_mbid = edition.id
+    return release_group, before
 
 
 def _lookups_failed(
@@ -618,7 +720,9 @@ class AlbumFinder:
     ``mb_release``: a release in full (``JobContext.mb_release``, which keeps it for
     applying); ``library_releases``: the library's release groups with a MusicBrainz
     ID, each with the release it is from (``pick_release``); ``fingerprints``: AcoustID
-    lookups of the entries' slices (None: off).
+    lookups of the entries' slices (None: off); ``library_edition``: why the library's
+    album from a release cannot follow another edition of it (None: it can;
+    ``library_edition_problem``).
 
     One release per release group in a job: an album found for an entry counts, for
     the entries after it, as if the library had it (``library_releases``, ``chosen``),
@@ -630,13 +734,18 @@ class AlbumFinder:
         mb_release: Callable[[uuid.UUID], MBRelease],
         library_releases: dict[uuid.UUID, uuid.UUID | None],
         fingerprints: SliceFingerprints | None = None,
+        library_edition: Callable[[MBRelease], str | None] = lambda _: None,
     ) -> None:
         self.musicbrainz = musicbrainz
+        self.library_edition = library_edition
         self.mb_release = mb_release
         # The library's release groups and those chosen in this job so far.
         self.library_releases = dict(library_releases)
         # Release groups not in the library whose release this job chose: group -> release.
         self.chosen: dict[uuid.UUID, uuid.UUID] = {}
+        # Releases this job chose and then left for another edition with all their
+        # recordings (``_other_edition``): release -> the edition.
+        self.switched: dict[uuid.UUID, uuid.UUID] = {}
         self.fingerprints = fingerprints
         self.releases: dict[uuid.UUID, list[MBRelease]] = {}
         self.searches: dict[str, list[MBRecording]] = {}
@@ -765,12 +874,12 @@ class AlbumFinder:
             for match in same_song(full, ours)
             if match.track.recording.id not in tally.exclude
         ]
-        if not matches:
-            return None
         found = (
             f"{how}: {_recording_label(full)}, on {_release_label(theirs)}, another pressing "
             f"of {_release_label(ours)}"
         )
+        if not matches:
+            return self._other_edition(full, how, ours, theirs, found, tally)
         sure = [match for match in matches if match.sure]
         if len(sure) == 1:
             [match] = sure
@@ -792,6 +901,53 @@ class AlbumFinder:
             + "; ".join(f"{m.number} {m.track.title!r}: {m.how}" for m in matches)
             + f"){tally.note()}",
             candidates=candidates,
+        )
+
+    def _other_edition(
+        self,
+        mb_recording: MBRecording,
+        how: str,
+        ours: MBRelease,
+        theirs: MBRelease,
+        found: str,
+        tally: _Tally,
+    ) -> Lookup:
+        """The entry's recording is only on ``theirs``, another edition of the album the
+        library or the job has from ``ours`` (no track of it is the same song). If it
+        has all of ours' recordings at their positions (``edition_problem``), the album
+        is to follow it: the job's album at once (``switched``: entries found on ours
+        before get its tracks), the library's when applying (``Lookup.edition_of``, and
+        ``find_albums`` checks the library album: its tracks as on ours, no files).
+        Otherwise nothing is taken (outcome ``no_album``, the detail says why)."""
+        release = self.mb_release(theirs.id)
+        problem = edition_problem(ours, release)
+        assert ours.release_group is not None
+        group = ours.release_group.id
+        if problem is None and group not in self.chosen:
+            problem = self.library_edition(ours)
+        if problem is None and _has_recording(release, mb_recording.id):
+            note = f"{found}: only on that edition, which has all the album's tracks"
+            if group in self.chosen:
+                self.library_releases[group] = self.chosen[group] = release.id
+                self.switched[ours.id] = release.id
+                return Lookup(
+                    MusicBrainzLookup.album,
+                    f"{note}; this import adds it instead{tally.note()}",
+                    mb_recording,
+                    release,
+                )
+            return Lookup(
+                MusicBrainzLookup.album,
+                f"{note}; the library album is to follow it{tally.note()}",
+                mb_recording,
+                release,
+                edition_of=ours,
+            )
+        problem = problem or "the recording is not on it"
+        return Lookup(
+            MusicBrainzLookup.no_album,
+            f"{found}: only on that edition, which the album does not follow: {problem}"
+            f"{tally.note()}",
         )
 
     def _track_candidate(
@@ -1128,6 +1284,9 @@ class Lookup:
     # The recording the entry was found as, when ``recording`` is the same song on the
     # album the library or the job has from another pressing (``_same_song``).
     found_as: MBRecording | None = None
+    # The release the library's album is from, when ``release`` is another edition of
+    # it with all its recordings, for the album to follow (``_other_edition``).
+    edition_of: MBRelease | None = None
 
 
 @dataclass(frozen=True)
@@ -1545,6 +1704,55 @@ class SongMatch:
         """The track's number as printed ("3", "A1"), with its disc if not the first."""
         number = self.track.number or str(self.track.position)
         return number if self.disc == 1 else f"{self.disc}-{number}"
+
+
+def edition_problem(ours: MBRelease, theirs: MBRelease) -> str | None:
+    """Why an album from release ``ours`` cannot just follow ``theirs`` instead (None:
+    it can): ``theirs`` must be an official release of the same release group, not live
+    or a DJ mix, with every recording of ``ours`` at its position (so that no track of
+    the album changes; only tracks are added)."""
+    group = theirs.release_group
+    if theirs.status != "Official":
+        return f"it is {(theirs.status or 'of unknown status').lower()}"
+    if group is None or ours.release_group is None or group.id != ours.release_group.id:
+        return "it is of another release group"
+    if _NOT_THE_PLAY & set(group.secondary_types):
+        return "it is live or a DJ mix"
+    positions = {
+        (medium.position or index, track.position): track.recording.id
+        for index, medium in enumerate(theirs.media, start=1)
+        for track in medium.tracks
+    }
+    missing = [
+        track
+        for index, medium in enumerate(ours.media, start=1)
+        for track in medium.tracks
+        if positions.get((medium.position or index, track.position)) != track.recording.id
+    ]
+    if missing:
+        return f"it lacks {len(missing)} of the album's tracks (or has them elsewhere)"
+    return None
+
+
+def library_edition_problem(
+    session: Session, release_group: ReleaseGroup, ours: MBRelease, files: bool = False
+) -> str | None:
+    """Why the library album cannot follow another edition of ``ours`` (None: it can):
+    its tracks must be exactly ours' (positions and MBIDs: not edited by hand) and,
+    unless ``files``, none of its recordings may have a file or link (a library source:
+    an album with files follows another edition only when a person says so)."""
+    expected = {
+        (medium.position or index, track.position, track.recording.id)
+        for index, medium in enumerate(ours.media, start=1)
+        for track in medium.tracks
+    }
+    tracks = session.exec(select(Track).where(Track.release_group_id == release_group.id)).all()
+    actual = {(track.disc, track.position, track.recording.mbid) for track in tracks}
+    if actual != expected:
+        return "the library album's tracks are not those of its release (edited)"
+    if not files and any(has_library_source(session, track.recording_id) for track in tracks):
+        return "the library album has files"
+    return None
 
 
 def same_song(recording: MBRecording, release: MBRelease) -> list[SongMatch]:

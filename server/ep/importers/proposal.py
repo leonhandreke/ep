@@ -495,6 +495,9 @@ class IncomingRadioAlbum(Model):
     # The Cover Art Archive's front cover (the release group's if the release has none),
     # fetched while building.
     cover: IncomingImage | None = None
+    # The release a library album is from that is to follow this one instead, another
+    # edition with all its tracks (``ep.importers.radio_albums``); null if none.
+    edition_of: uuid.UUID | None = None
 
 
 class IncomingRadioCover(Model):
