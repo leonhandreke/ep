@@ -3,14 +3,16 @@
 Links are resolved twice: on save, ``note_link.target_id`` is the entity the UUID named
 then; on read (``GET /notes``, backlinks), the UUID is looked up again, so a link
 written before its target existed, or with an internal ID of an entity that gained an
-MBID since, still resolves. The user's text is never rewritten.
+MBID since, still resolves. The user's text is rewritten only when a recording is
+merged into another (``ep.recordings``): links naming it by its internal ID then name
+the other.
 
 Never deleted as a side effect (``annotated``): a recording radio created that has a note,
 a tag or an inbound link (or is in a playlist) outlives its tracklist entries
 (``ep.radio.delete_unused_recordings``), and so does an annotated artist left uncredited.
 Attaching an incoming track to a library recording moves nothing. Merging two
 recordings (``ep.recordings``) moves the merged one's note (appended to the other's),
-tags and links (``target_id``) to the other.
+tags and links (``target_id``) to the other, and rewrites links by its ID.
 """
 
 import uuid

@@ -10,9 +10,9 @@ to the review queue but give up, the outcome and detail saying why (several or u
 same-song tracks; duplicates that both have files, never merged automatically; an
 edition the album cannot follow). The job's release of a release group is the one
 with the most of its entries' recordings (a first pass of lookups,
-`AlbumFinder.prefer`; ties: the first entry's). Left open: the Aguirre case has no fixtures; the app has
-no UI for the merge endpoint; notes re-saved after a merge keep links by the merged
-recording's old ID only where reads fall back on the saved target.
+`AlbumFinder.prefer`; ties: the first entry's). A merge rewrites links that name the merged recording by its ID
+to the other's MBID (or ID). Left open: the Aguirre case has no fixtures; the app has
+no UI for the merge endpoint.
 Written 2026-12-02 for a future agent. Read `server/README.md`
 and the module docstring of `server/ep/importers/radio_albums.py` first. This plan
 turns into importer behaviour the fixes that were made by hand on production on

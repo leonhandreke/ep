@@ -6,9 +6,9 @@ recording, ``ep.importers.radio_albums``).
 deletes the first: the radio entries that play it and its sources (files, links and
 radio slices), its tracks on release groups, playlist items, review candidates, external
 IDs (those the other lacks), its tags, its note (appended to the other's, if that has
-one) and the links to it (``note_link.target_id``: the notes' text is never rewritten;
-reads fall back on the saved target when the UUID written names nothing, so a link by
-the deleted recording's internal ID keeps working until its note is saved again). The
+one) and the links to it (``note_link.target_id``; a link that names it by its
+internal ID is rewritten in the linking note's text to the other's MBID, or ID if it has
+none, so it still works once the note is saved again: ``_rewrite_links``). The
 other recording keeps its title, credit and length (gaining the length, the MBID and
 the preferred source if it has none). Two recordings with different MBIDs are not
 merged (``MergeConflict``): MusicBrainz says they are not the same.
@@ -24,11 +24,13 @@ from ep.models import (
     EntityTag,
     EntityType,
     ExternalId,
+    Note,
     NoteLink,
     RadioEpisodeTrack,
     Recording,
     Source,
 )
+from ep.notes.links import format_link, parse_links
 from ep.notes.store import get_note, save_note
 from ep.radio import delete_recording_row
 
@@ -78,6 +80,26 @@ def merge_recordings(session: Session, merged: Recording, into: Recording) -> No
     if into.preferred_source_id is None:
         into.preferred_source_id = preferred
     delete_recording_row(session, merged)
+    _rewrite_links(session, old, into.mbid or new)
+
+
+def _rewrite_links(session: Session, old: uuid.UUID, ref: uuid.UUID) -> None:
+    """In every note with a link to recording ``old`` by that ID, the link names ``ref``
+    instead (its display text kept); the note's links are rebuilt. Links by the merged
+    recording's MBID stay as written: the other recording has that MBID now."""
+    query = (
+        select(Note)
+        .join(NoteLink, col(NoteLink.note_id) == Note.id)
+        .where(col(NoteLink.target_type) == EntityType.recording, col(NoteLink.target_ref) == old)
+        .distinct()
+    )
+    for note in list(session.exec(query).all()):
+        body = note.body
+        for link in reversed(parse_links(body)):
+            if link.type is EntityType.recording and link.ref == old:
+                raw = format_link(link.type, ref, link.display)
+                body = body[: link.start] + raw + body[link.end :]
+        save_note(session, note.entity_type, note.entity_id, body)
 
 
 def _move_external_ids(session: Session, old: uuid.UUID, new: uuid.UUID) -> None:

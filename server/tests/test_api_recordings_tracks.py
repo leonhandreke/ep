@@ -277,7 +277,9 @@ def test_merge_recordings(client: TestClient, session: Session) -> None:
     assert note["body"] == "The album take.\n\nPlayed at night."
     [backlink] = client.get(f"/backlinks/recording/{into['id']}").json()
     assert backlink["source"]["id"] == nina["id"]
-    [artist_link] = client.get(f"/notes/artist/{nina['id']}").json()["links"]
+    artist_note = client.get(f"/notes/artist/{nina['id']}").json()
+    assert artist_note["body"] == f"Hear [[recording:{mbid}|the radio one]]"
+    [artist_link] = artist_note["links"]
     assert artist_link["target"]["id"] == into["id"]
 
     other = make_recording(client, nina, "Sinnerman (live)", mbid=str(uuid.uuid4()))
