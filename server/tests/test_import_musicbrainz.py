@@ -12,10 +12,11 @@ from ep.importers.musicbrainz import (
     ReleaseConflict,
     import_release,
     propose_recordings,
+    voted_genres,
 )
 from ep.main import app
 from ep.matching import Decision, MatchMethod
-from ep.metadata.musicbrainz import MBArtist, MBRelease, MusicBrainzError, cover_art_url
+from ep.metadata.musicbrainz import MBArtist, MBGenre, MBRelease, MusicBrainzError, cover_art_url
 from ep.models import (
     Artist,
     ArtistCredit,
@@ -390,12 +391,12 @@ def test_genres_become_tags_of_a_new_release_group_only(session: Session) -> Non
     assert release.release_group is not None
     assert [genre.name for genre in release.release_group.genres][:2] == ["ambient", "electronic"]
     release_group = import_release(session, release, tags=["Jazz", "spiritual jazz"])
-    # Release group and release genres, and the tags given, once each ignoring case.
+    # Release group and release genres with at least a quarter of the top genre's votes
+    # (release group: jazz 5, electronic and third stream 2, and ambient, instrumental
+    # and instrumental jazz 1, left out; release: electronic, jazz and modern classical,
+    # 2 each), and the tags given, once each ignoring case.
     expected = [
-        "ambient",
         "electronic",
-        "instrumental",
-        "instrumental jazz",
         "jazz",  # MusicBrainz's spelling came first
         "modern classical",
         "spiritual jazz",
@@ -403,11 +404,25 @@ def test_genres_become_tags_of_a_new_release_group_only(session: Session) -> Non
     ]
     assert _tag_names(session, release_group) == sorted(expected)
     # The user removes one; importing again does not bring it back.
-    ambient = session.exec(select(Tag.id).where(Tag.name == "ambient")).one()
-    session.exec(delete(EntityTag).where(col(EntityTag.tag_id) == ambient))
+    electronic = session.exec(select(Tag.id).where(Tag.name == "electronic")).one()
+    session.exec(delete(EntityTag).where(col(EntityTag.tag_id) == electronic))
     import_release(session, release, tags=["new"])
-    assert "ambient" not in _tag_names(session, release_group)
+    assert "electronic" not in _tag_names(session, release_group)
     assert "new" not in _tag_names(session, release_group)
+
+
+def test_voted_genres() -> None:
+    def genres(*votes: tuple[str, int]) -> list[MBGenre]:
+        return [MBGenre(name=name, count=count) for name, count in votes]
+
+    # "Abbey Road", 2026-12: 25 votes for rock, one each for trance and house.
+    abbey_road = genres(("rock", 25), ("pop rock", 14), ("classic rock", 5), ("trance", 1))
+    assert voted_genres(abbey_road) == ["rock", "pop rock"]
+    # Exactly a quarter is enough; few votes keep all genres with as many as the top.
+    assert voted_genres(genres(("a", 4), ("b", 1), ("c", 0))) == ["a", "b"]
+    assert voted_genres(genres(("a", 1), ("b", 1))) == ["a", "b"]
+    assert voted_genres(genres(("a", 0))) == ["a"]
+    assert voted_genres([]) == []
 
 
 # Artists not named in Latin script

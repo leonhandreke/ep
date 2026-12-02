@@ -47,6 +47,7 @@ from ep.matching.normalize import normalize_title
 from ep.metadata.musicbrainz import (
     MBArtist,
     MBArtistCreditPart,
+    MBGenre,
     MBRecording,
     MBRelease,
     MBReleaseGroup,
@@ -85,6 +86,19 @@ _PRIMARY_TYPES = {
     "EP": ReleaseGroupType.ep,
     "Single": ReleaseGroupType.single,
 }
+
+
+# A MusicBrainz genre becomes a tag only with at least this share of the votes of the
+# entity's most voted genre: anyone can vote, so a much-voted album collects one-vote
+# genres that do not fit ("Abbey Road": rock 25 votes, trance 1).
+GENRE_MIN_SHARE = 0.25
+
+
+def voted_genres(genres: Sequence[MBGenre]) -> list[str]:
+    """The names of the genres (of one release or release group) with at least
+    ``GENRE_MIN_SHARE`` of the top genre's votes."""
+    top = max((genre.count for genre in genres), default=0)
+    return [genre.name for genre in genres if genre.count >= GENRE_MIN_SHARE * top]
 
 
 class ReleaseConflict(Exception):
@@ -154,7 +168,8 @@ def import_release(
     confident match, else created.
 
     A release group this creates gets the genres of the MusicBrainz release group and
-    release, and ``tags`` (e.g. Bandcamp's), as tags; one already in the library keeps
+    release that enough people voted for (``voted_genres``), and ``tags`` (e.g.
+    Bandcamp's), as tags; one already in the library keeps
     the tags it has (``ep.notes.tags``).
 
     ``musicbrainz``: asked for the aliases of a new artist not named in Latin script
@@ -171,7 +186,7 @@ def import_release(
     created = release_group in session.new
     session.flush()
     if created:
-        genres = [genre.name for genre in (*release.release_group.genres, *release.genres)]
+        genres = [*voted_genres(release.release_group.genres), *voted_genres(release.genres)]
         add_imported_tags(session, EntityType.release_group, release_group.id, [*genres, *tags])
     existing = {(track.disc, track.position): track for track in release_group.tracks}
     for disc_index, medium in enumerate(release.media, start=1):
