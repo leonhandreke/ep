@@ -62,7 +62,9 @@ EP/                   the app target
                       logs, actions, toast, library reloads), ImportDraft (link kind via
                       /links/classify), ReviewModel (issues as
                       questions, defaults, keys, answers); the import and review sheets,
-                      toolbar button, toast, PasteLinkMonitor (⌘V)
+                      toolbar button, toast, PasteLinkMonitor (⌘V); MatchReviewModel and
+                      MatchReviewSheet (radio entries' MusicBrainz candidates: accept,
+                      none of these, search; GET/POST /match-review)
   Player/             Player (one for the app: item, queue, transport), PlayItem (spans,
                       long-file entries), player bar, Now Playing, Space key
     Audio/            engines: AVPlayer, and AVAudioEngine fed by decoders for Ogg
@@ -144,7 +146,7 @@ names).
   server's document stays as it is.
 - Generated enums are closed (one unknown value fails the whole response). The schemas a
   newer server may extend (`openEnums` in `EPOpenAPINormalize`: `IssueKind`, `JobState`,
-  `Choice`) are rewritten into the generator's documented open-enum pattern: the closed
+  `Choice`, `MusicBrainzLookup`, `MatchCandidateReason`) are rewritten into the generator's documented open-enum pattern: the closed
   enum becomes `Known<Name>` (also what query parameters take), `<Name>` a struct with the
   known case or the raw string. `OpenEnum.swift` adds `known` (nil: unknown), `rawValue`,
   `init(_ known:)` and `==` with a known case; `switch` on `.known`, with a generic branch.
@@ -216,7 +218,11 @@ with `.open`, `.close`), the toolbar's `toolbar.import` (its label says the badg
 the review sheet `review` (`.sheet`, `.title`, `.headline`, `.filter`, `.questions`,
 `.row.<issue id>`, `.detail`, `.eyebrow`, `.question`, `.comparison`, `.options`,
 `.option.<choice>:<candidate>`, `.search` with `.field` and `.row.<n>`, `.later`,
-`.confirm`, `.error`). Containers a test needs to find (columns,
+`.confirm`, `.error`), the match review sheet `matchReview` (`.sheet`, `.title`,
+`.headline`, `.addAlbum`, `.entries`, `.row.<episode track id>`, `.detail`, `.eyebrow`,
+`.play`, `.question`, `.candidates`, `.candidate.<candidate id>`, `.accept`, `.reject`,
+`.search` with `.field` and `.run`, `.error`, `.done`, `.empty`, `.message`) and the import
+sheet's `import.matchReview`. Containers a test needs to find (columns,
   panels, banner, player bar) use `.accessibilityElement(children: .contain)` plus an
   identifier, so their controls stay reachable. Identifiers are API for the harness; do
   not rename them casually.
@@ -274,6 +280,11 @@ the review sheet `review` (`.sheet`, `.title`, `.headline`, `.filter`, `.questio
   job queued again after review shows the answers given (`Issue.answer`) above the log of
   its expanded row. ⇧⌘I opens the sheet for its jobs (Return reviews
   the newest job waiting); ⌘V with a link (not in a text field) opens it with the link.
+  Radio entries whose MusicBrainz lookup kept candidates (`GET /match-review`, counted
+  by the summary's `match_review`) are reviewed in the match review sheet (⌥⇧⌘I, or the
+  import sheet's "N matches to review"): ↑↓ entry, 1–9 candidate, ↩ accept (with its
+  album unless A turns that off), ⌫ none of these, / search MusicBrainz, Space plays the
+  entry's slice of the episode (`ReviewPreview`). Accepting bumps `libraryChanges`.
 - **Playback**: `Player` (in the environment of every window) plays what
   `LibraryBrowser.play(_:)` asks for and, for the Radio view, `playEpisode(_:from:)`.
   An item is a span of one file streamed from `GET /sources/{id}/stream`; a
@@ -294,7 +305,7 @@ the review sheet `review` (`.sheet`, `.title`, `.headline`, `.filter`, `.questio
   `--selsoft` itself (`softSelection`). An artist shown by navigation that the filter hides
   clears the filter, then shows radio-only artists.
 - **Menus**: Go (Back ⌘[, Forward ⌘]), File (New Artist/Album/Recording…, Import… ⇧⌘I,
-  Import Link from Clipboard — ⌘V outside text fields), Edit (Edit… ⌘E, Search… ⌘K,
+  Review Matches… ⌥⇧⌘I, Import Link from Clipboard — ⌘V outside text fields), Edit (Edit… ⌘E, Search… ⌘K,
   Find… ⌘F), View (Library ⌘1, Radio ⌘2, Playlists ⌘3, Hide/Show Detail Panels ⌥⌘D), Controls
   (Play/Pause — Space outside text fields and sheets, Next, Previous, Show Playing ⌘L),
   Settings… ⌘,. Space in the review sheet previews the incoming track.

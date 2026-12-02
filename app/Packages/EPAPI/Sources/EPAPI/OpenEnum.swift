@@ -28,3 +28,5 @@ extension OpenEnum {
 extension Components.Schemas.IssueKind: OpenEnum {}
 extension Components.Schemas.JobState: OpenEnum {}
 extension Components.Schemas.Choice: OpenEnum {}
+extension Components.Schemas.MusicBrainzLookup: OpenEnum {}
+extension Components.Schemas.MatchCandidateReason: OpenEnum {}

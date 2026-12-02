@@ -13,6 +13,8 @@ struct ImportSheet: View {
     var focusLink = true
     /// Opens the review sheet of a job (replaces this sheet).
     let review: (String) -> Void
+    /// Opens the match review sheet (replaces this sheet).
+    var reviewMatches: () -> Void = {}
     /// Shows an album already in the library (a release conflict's "Show existing").
     let showExisting: (EntityRef) -> Void
 
@@ -111,6 +113,16 @@ struct ImportSheet: View {
             TextRow {
                 Text("Jobs").sectionLabelStyle()
                 Spacer()
+                if imports.matchesToReview > 0 {
+                    Button(action: reviewMatches) {
+                        Text(
+                            imports.matchesToReview == 1
+                                ? "1 match to review" : "\(imports.matchesToReview) matches to review")
+                    }
+                    .buttonStyle(SmallBorderedButtonStyle())
+                    .help("Radio entries MusicBrainz was not sure about (⌥⇧⌘I)")
+                    .accessibilityIdentifier("import.matchReview")
+                }
                 if let watching = imports.summary?.watching, watching > 0 {
                     Text(watching == 1 ? "Watching 1 repository" : "Watching \(watching) repositories")
                         .font(Typography.secondary)

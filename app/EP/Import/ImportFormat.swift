@@ -114,3 +114,44 @@ enum ImportFormat {
         (score / 100).formatted(.number.precision(.fractionLength(2)))
     }
 }
+
+// MARK: - Match review
+
+/// What the match review sheet says about a radio entry.
+extension Components.Schemas.MatchReviewEntryRead {
+    /// "Area — Green Light", as the station wrote it.
+    var displayTitle: String { "\(artistText) — \(titleText)" }
+
+    /// "Late Night Tapes · Episode 12 · 14 Mar 2025".
+    var episodeLine: String {
+        [show.name, episode.name, Format.day(episode.broadcastAt)].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// "43:19" into the episode ("~43:19": an estimate); nil without a time.
+    var time: String? {
+        guard let startMs else { return nil }
+        return (offsetIsEstimate ? "~" : "") + ImportFormat.position(ms: startMs)
+    }
+}
+
+/// What the match review sheet says about a candidate.
+extension Components.Schemas.MatchCandidateRead {
+    /// "Green Light — Area".
+    var displayTitle: String { artistCredit.isEmpty ? title : "\(title) — \(artistCredit)" }
+
+    /// "Fragments of the Morning · Album · 1990", with "not added" when accepting adds no
+    /// album (the release it is on is a compilation of others, live, a DJ mix); nil if no
+    /// release is known.
+    var releaseLine: String? {
+        guard let releaseTitle else { return nil }
+        let parts = [releaseTitle, releaseType, Format.year(releaseDate)].compactMap { $0 }
+        let line = parts.joined(separator: " · ")
+        return releaseAddable ? line : String(localized: "\(line) (not added)")
+    }
+
+    /// "3:47 · title fits 80 · search by title and artist".
+    var detailLine: String {
+        [Format.duration(ms: lengthMs), reasonDetail.isEmpty ? nil : reasonDetail, foundBy.isEmpty ? nil : foundBy]
+            .compactMap { $0 }.joined(separator: " · ")
+    }
+}

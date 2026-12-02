@@ -103,7 +103,7 @@ func remainingNullSchemas(_ value: Any, at path: String = "#") -> [String] {
 }
 
 /// Enums a newer server may extend; see "Open enums" above.
-let openEnums = ["IssueKind", "JobState", "Choice"]
+let openEnums = ["IssueKind", "JobState", "Choice", "MusicBrainzLookup", "MatchCandidateReason"]
 
 /// Replaces `$ref`s to the open enums by `$ref`s to their closed `Known<Name>`.
 func referToKnown(_ value: Any) -> Any {

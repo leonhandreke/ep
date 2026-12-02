@@ -242,6 +242,11 @@ final class WindowModel {
         sheet = WindowSheet(kind: .importer(link: nil, focusLink: false))
     }
 
+    /// The match review sheet (File ▸ Review Matches…, the import sheet's button).
+    func openMatchReview() {
+        sheet = WindowSheet(kind: .matchReview)
+    }
+
     /// The toast's button: a job to review opens its review sheet; any other shows the
     /// import sheet.
     func open(_ toast: ImportStore.Toast) {

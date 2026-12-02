@@ -2797,6 +2797,36 @@ extension Components {
             case failed = "failed"
             case dismissed = "dismissed"
         }
+        /// Why a candidate was not taken without asking (``ep.importers.radio_albums``).
+        ///
+        /// - Remark: Generated from `#/components/schemas/KnownMatchCandidateReason`.
+        @frozen public enum KnownMatchCandidateReason: String, Codable, Hashable, Sendable, CaseIterable {
+            case score = "score"
+            case title = "title"
+            case artist = "artist"
+            case numbers = "numbers"
+            case duration = "duration"
+            case ambiguous = "ambiguous"
+            case unsure = "unsure"
+            case fingerprint = "fingerprint"
+            case searched = "searched"
+        }
+        /// The outcome of the last MusicBrainz lookup of a radio entry's recording and album
+        /// (``ep.importers.radio_albums``).
+        ///
+        /// - Remark: Generated from `#/components/schemas/KnownMusicBrainzLookup`.
+        @frozen public enum KnownMusicBrainzLookup: String, Codable, Hashable, Sendable, CaseIterable {
+            case inLibrary = "in_library"
+            case notSearchable = "not_searchable"
+            case unavailable = "unavailable"
+            case noHits = "no_hits"
+            case rejected = "rejected"
+            case noAlbum = "no_album"
+            case fingerprintMismatch = "fingerprint_mismatch"
+            case album = "album"
+            case accepted = "accepted"
+            case dismissed = "dismissed"
+        }
         /// - Remark: Generated from `#/components/schemas/LibraryCountsRead`.
         public struct LibraryCountsRead: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/LibraryCountsRead/artists`.
@@ -3094,16 +3124,51 @@ extension Components {
         /// Why a candidate was not taken without asking (``ep.importers.radio_albums``).
         ///
         /// - Remark: Generated from `#/components/schemas/MatchCandidateReason`.
-        @frozen public enum MatchCandidateReason: String, Codable, Hashable, Sendable, CaseIterable {
-            case score = "score"
-            case title = "title"
-            case artist = "artist"
-            case numbers = "numbers"
-            case duration = "duration"
-            case ambiguous = "ambiguous"
-            case unsure = "unsure"
-            case fingerprint = "fingerprint"
-            case searched = "searched"
+        public struct MatchCandidateReason: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MatchCandidateReason/value1`.
+            public var value1: Components.Schemas.KnownMatchCandidateReason?
+            /// - Remark: Generated from `#/components/schemas/MatchCandidateReason/value2`.
+            public var value2: Swift.String?
+            /// Creates a new `MatchCandidateReason`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.KnownMatchCandidateReason? = nil,
+                value2: Swift.String? = nil
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                var errors: [any Swift.Error] = []
+                do {
+                    self.value1 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                do {
+                    self.value2 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                    [
+                        self.value1,
+                        self.value2
+                    ],
+                    type: Self.self,
+                    codingPath: decoder.codingPath,
+                    errors: errors
+                )
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                    self.value1,
+                    self.value2
+                ])
+            }
         }
         /// - Remark: Generated from `#/components/schemas/MatchReviewAction`.
         @frozen public enum MatchReviewAction: String, Codable, Hashable, Sendable, CaseIterable {
@@ -3328,17 +3393,51 @@ extension Components {
         /// (``ep.importers.radio_albums``).
         ///
         /// - Remark: Generated from `#/components/schemas/MusicBrainzLookup`.
-        @frozen public enum MusicBrainzLookup: String, Codable, Hashable, Sendable, CaseIterable {
-            case inLibrary = "in_library"
-            case notSearchable = "not_searchable"
-            case unavailable = "unavailable"
-            case noHits = "no_hits"
-            case rejected = "rejected"
-            case noAlbum = "no_album"
-            case fingerprintMismatch = "fingerprint_mismatch"
-            case album = "album"
-            case accepted = "accepted"
-            case dismissed = "dismissed"
+        public struct MusicBrainzLookup: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzLookup/value1`.
+            public var value1: Components.Schemas.KnownMusicBrainzLookup?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzLookup/value2`.
+            public var value2: Swift.String?
+            /// Creates a new `MusicBrainzLookup`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.KnownMusicBrainzLookup? = nil,
+                value2: Swift.String? = nil
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                var errors: [any Swift.Error] = []
+                do {
+                    self.value1 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                do {
+                    self.value2 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                    [
+                        self.value1,
+                        self.value2
+                    ],
+                    type: Self.self,
+                    codingPath: decoder.codingPath,
+                    errors: errors
+                )
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                    self.value1,
+                    self.value2
+                ])
+            }
         }
         /// - Remark: Generated from `#/components/schemas/MusicBrainzSearchType`.
         @frozen public enum MusicBrainzSearchType: String, Codable, Hashable, Sendable, CaseIterable {

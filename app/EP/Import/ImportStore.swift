@@ -94,6 +94,9 @@ final class ImportStore {
         return summary.needsReview > 0 ? .review(summary.needsReview) : .none
     }
 
+    /// Radio entries with MusicBrainz candidates to review (the match review sheet).
+    var matchesToReview: Int { summary?.matchReview ?? 0 }
+
     /// The progress ring: how far the running job is (0 while it has no measure yet);
     /// nil when nothing runs.
     var progress: Double? {
@@ -109,6 +112,7 @@ final class ImportStore {
         if summary.queued > 0 { parts.append(String(localized: "\(summary.queued) queued")) }
         if summary.needsReview > 0 { parts.append(String(localized: "\(summary.needsReview) waiting for review")) }
         if summary.failed > 0 { parts.append(String(localized: "\(summary.failed) failed")) }
+        if summary.matchReview > 0 { parts.append(String(localized: "\(summary.matchReview) matches to review")) }
         return parts.isEmpty
             ? String(localized: "Import") : String(localized: "Import — \(parts.joined(separator: ", "))")
     }
@@ -117,6 +121,10 @@ final class ImportStore {
     var firstToReview: Job? { jobs.first { $0.actions.contains(.review) } }
 
     func job(id: String) -> Job? { jobs.first { $0.id == id } }
+
+    /// Something outside the jobs put rows into the library (a match accepted with its
+    /// album): windows reload what they show.
+    func libraryDidChange() { libraryChanges += 1 }
 
     // MARK: - Polling
 

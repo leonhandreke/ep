@@ -196,12 +196,15 @@ struct MainWindow: View {
             ImportSheet(
                 link: link, focusLink: focusLink,
                 review: { id in model.present(WindowSheet(kind: .review(jobID: id))) },
+                reviewMatches: { model.openMatchReview() },
                 showExisting: { ref in
                     model.sheet = nil
                     model.open(OpenTarget(entity: ref))
                 })
         case .review(let jobID):
             ReviewSheet(jobID: jobID) { job in imports.started(job) }
+        case .matchReview:
+            MatchReviewSheet()
         }
     }
 

@@ -197,8 +197,8 @@ private struct OptionView: View {
     }
 }
 
-/// `.kbd`: min width 16, padding 0 4, 1 pt border, radius 4, 11 pt.
-private struct KeyCap: View {
+/// `.kbd`: min width 16, padding 0 4, 1 pt border, radius 4, 11 pt (the review sheets).
+struct KeyCap: View {
     let key: String
     init(_ key: String) { self.key = key }
 

@@ -128,6 +128,9 @@ struct AppCommands: Commands {
             Button("Import…") { window?.openImports() }
                 .keyboardShortcut("i", modifiers: [.command, .shift])
                 .disabled(window == nil)
+            Button("Review Matches…") { window?.openMatchReview() }
+                .keyboardShortcut("i", modifiers: [.command, .shift, .option])
+                .disabled(window == nil)
             // ⌘V outside text fields does this (`PasteLinkMonitor`); Edit ▸ Paste keeps ⌘V.
             Button("Import Link from Clipboard") { window?.importClipboardLink() }
                 .disabled(window == nil)

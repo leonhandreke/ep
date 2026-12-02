@@ -16,6 +16,8 @@ struct WindowSheet: Identifiable {
         case importer(link: String?, focusLink: Bool = true)
         /// The review sheet of an import job.
         case review(jobID: String)
+        /// The radio entries whose MusicBrainz candidates wait for a decision.
+        case matchReview
     }
 
     let id = UUID()
