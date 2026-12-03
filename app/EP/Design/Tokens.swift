@@ -203,8 +203,8 @@ enum Metrics {
     static let rowCover: CGFloat = 58
     /// Space above and below a row's cover.
     static let rowCoverGap: CGFloat = 3
-    /// A hovered cover shown large (`coverPreview(_:)`): about 5 cm on a laptop screen.
-    static let coverPreview: CGFloat = 240
+    /// A hovered cover shown large (`coverPreview(_:)`): about 10 cm on a laptop screen.
+    static let coverPreview: CGFloat = 480
     /// How long a cover is hovered before it is shown large.
     static let coverPreviewDelay: Duration = .milliseconds(100)
     /// The player's cover fills the bar's left corner: square, the bar's full height.
