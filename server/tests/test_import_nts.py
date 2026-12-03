@@ -57,6 +57,7 @@ from tests.imports import (
 )
 from tests.mock_acoustid import MockAcoustId, fake_fpcalc
 from tests.mock_musicbrainz import (
+    ALCHEMY,
     AREA_GREEN_LIGHT,
     DORIS,
     FLOATING_POINTS,
@@ -66,6 +67,8 @@ from tests.mock_musicbrainz import (
     MOVEMENT_1_ISRC,
     PROMISES_RELEASE,
     PROMISES_RELEASE_GROUP,
+    STONE_CIRCLE,
+    STONE_CIRCLE_MERGED,
     WORLDS_APART,
     MockMusicBrainz,
 )
@@ -636,6 +639,121 @@ def test_reimport_adds_albums_to_entries_imported_before(
     assert track.release_group.mbid == uuid.UUID(PROMISES_RELEASE_GROUP)
     assert track.release_group.cover_uri is not None
     assert count(session, ReleaseGroup) == 3  # and The Route, Doris's EP
+
+
+class _MergesUnknownMusicBrainz(MockMusicBrainz):
+    """MusicBrainz as the import saw it before it followed merged MBIDs: the merged
+    "Stone Circle" on no release (its lookup a 404)."""
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        if request.url.path == f"/ws/2/recording/{STONE_CIRCLE_MERGED}":
+            self.requests.append(request)
+            return httpx2.Response(404, content=b'{"error": "Not Found"}')
+        return super()._handle(request)
+
+
+def _stone_circle_episode(responses: dict[str, httpx2.Response]) -> None:
+    """The episode with Third Ear Band's "Stone Circle" as its 3rd entry, by the MBID
+    MusicBrainz has merged into another recording."""
+    data = _episode_data()
+    entry = data["embeds"]["tracklist"]["results"][2]
+    entry.update(
+        artist="Third Ear Band", title="Stone Circle", musicbrainz_track_id=STONE_CIRCLE_MERGED
+    )
+    entry.pop("isrc_id", None)
+    _serve(responses, data)
+
+
+def test_merged_mbid_is_the_current_recording(
+    client: TestClient,
+    session: Session,
+    run_nts: Any,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """An entry whose MBID MusicBrainz merged into another recording is that one: its
+    recording has the current MBID and is the track of its album (the album's tracks
+    name only the current MBID)."""
+    _stone_circle_episode(responses)
+    job = start(client)
+    run_nts()
+
+    row = episode_tracks(session)[3]
+    recording = session.get_one(Recording, row.recording_id)
+    assert recording.mbid == uuid.UUID(STONE_CIRCLE)
+    [track] = recording.tracks
+    assert track.release_group.release_mbid == uuid.UUID(ALCHEMY)
+    assert row.musicbrainz_lookup is MusicBrainzLookup.album
+    log = [e["message"] for e in get_job(client, job["id"])["log"]]
+    assert (
+        f"3. Third Ear Band — Stone Circle: MusicBrainz recording {STONE_CIRCLE_MERGED} is "
+        f"merged into {STONE_CIRCLE}" in log
+    )
+
+
+def test_reimport_follows_a_merged_mbid(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """The entry's loose recording an earlier import made with the merged MBID gets the
+    current one and becomes the album's track when the episode is imported again."""
+    _stone_circle_episode(responses)
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
+    }
+    start(client)
+    run_queued(session, job_queue, settings, _MergesUnknownMusicBrainz(), importers)
+    recording_id = episode_tracks(session)[3].recording_id
+    assert recording_id is not None
+    assert session.get_one(Recording, recording_id).mbid == uuid.UUID(STONE_CIRCLE_MERGED)
+
+    start(client, NTS_EPISODE)
+    run_queued(session, job_queue, settings, MockMusicBrainz(), importers)
+    session.expire_all()
+    row = episode_tracks(session)[3]
+    assert row.recording_id == recording_id
+    recording = session.get_one(Recording, recording_id)
+    assert recording.mbid == uuid.UUID(STONE_CIRCLE)
+    [track] = recording.tracks
+    assert track.release_group.release_mbid == uuid.UUID(ALCHEMY)
+
+
+def test_reimport_merges_a_merged_mbid_into_the_library_recording(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """The entry's loose recording with the merged MBID, made by an earlier import
+    beside the library's album that has the current recording, is merged into that
+    one when the episode is imported again (the library had the song twice)."""
+    _stone_circle_episode(responses)
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
+    }
+    musicbrainz = MockMusicBrainz()
+    alchemy = import_release(session, musicbrainz.get_release(uuid.UUID(ALCHEMY)))
+    [stone_circle] = [t.recording for t in alchemy.tracks if t.position == 4]
+    start(client)
+    run_queued(session, job_queue, settings, _MergesUnknownMusicBrainz(), importers)
+    loose_id = episode_tracks(session)[3].recording_id
+    assert loose_id is not None and loose_id != stone_circle.id
+
+    start(client, NTS_EPISODE)
+    run_queued(session, job_queue, settings, musicbrainz, importers)
+    session.expire_all()
+    row = episode_tracks(session)[3]
+    assert row.recording_id == stone_circle.id
+    assert row.musicbrainz_lookup is MusicBrainzLookup.in_library
+    assert session.get(Recording, loose_id) is None
 
 
 class _SearchFindsMovement1(MockMusicBrainz):

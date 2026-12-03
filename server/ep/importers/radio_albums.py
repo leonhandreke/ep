@@ -119,6 +119,18 @@ Afternoon", 61 minutes, played for 0:11) stay unmatched; the text guards stay (T
 Swordsmen's "Still My World (Continuous mix)" is not "Still My World", a remix is not
 the original).
 
+An MBID MusicBrainz has merged into another recording (NTS gives some old ones) is
+the other's: its lookup gives the current recording (``AlbumFinder.current_mbid``),
+whose MBID the releases list on their tracks. Before anything else, the MBID of each
+entry not on a library album already (the station's, else that of its library
+recording) is looked up once, and a merged one is replaced by the current MBID
+(``_follow_merges``; logged, ``merged_mbid`` keeps the old one). Matching and the
+lookup then use the current MBID; the entry's library recording that still has the old
+one, made by an earlier import, gets the current one when applying (``ep.importers.
+nts``), or, if a library recording has it already, is merged into that one
+(``_library_duplicate``). An MBID MusicBrainz does not know, or cannot be asked about,
+stays as it is.
+
 Entries are not looked up when their recording is on a release group in the library
 already (by an earlier import's match, the MBID or the ISRC); such a release group
 without a cover gets the Cover Art Archive's (``IncomingRadio.library_covers``: its
@@ -337,6 +349,7 @@ def _find_albums(
         fingerprints,
         library_edition,
     )
+    _follow_merges(ctx, finder, proposal, tracks)
     errors: dict[int, MusicBrainzError | ValidationError] = {}
 
     def look_up(index: int, entry: IncomingRadioEpisodeTrack) -> Lookup:
@@ -453,6 +466,49 @@ def _find_albums(
         _lookups_failed(ctx, proposal, failed)
 
 
+def _follow_merges(
+    ctx: JobContext,
+    finder: AlbumFinder,
+    proposal: Proposal,
+    tracks: dict[str, IncomingTrack],
+) -> None:
+    """Replace each entry's MBID that MusicBrainz merged into another recording by the
+    current one (see the module docstring): the station's, else its library
+    recording's; not for entries a person accepted, nor those on a library album by
+    it."""
+    assert proposal.radio is not None
+    for entry in proposal.radio.entries:
+        reviewed = entry.reviewed
+        if reviewed is not None and reviewed.outcome is MusicBrainzLookup.accepted:
+            continue
+        track = tracks[entry.track_key]
+        mbid = track.mbid or _library_mbid(ctx, track)
+        if mbid is None or _on_library_album(ctx, mbid):
+            continue
+        try:
+            current = finder.current_mbid(mbid)
+        except MusicBrainzError, ValidationError:
+            continue  # unknown to MusicBrainz, or not asked now: the lookup tells
+        if current == mbid:
+            continue
+        ctx.log(
+            f"{entry.position}. {entry.artist_text} — {entry.title_text}: MusicBrainz "
+            f"recording {mbid} is merged into {current}"
+        )
+        entry.merged_mbid = mbid
+        track.mbid = current  # (matching comes after: it finds the current one)
+
+
+def _on_library_album(ctx: JobContext, mbid: uuid.UUID) -> bool:
+    """A library recording with this MBID is a track of a release group."""
+    query = (
+        select(Track.id)
+        .join(Recording, col(Recording.id) == col(Track.recording_id))
+        .where(Recording.mbid == mbid)
+    )
+    return ctx.session.exec(query).first() is not None
+
+
 def _to_library_track(
     ctx: JobContext,
     proposal: Proposal,
@@ -531,7 +587,9 @@ def _library_duplicate(
         return False  # (one on an album is no loose duplicate)
     label = f"{entry.position}. {entry.artist_text} — {entry.title_text}"
     files = has_library_source(session, current.id) and has_library_source(session, other.id)
-    if current.mbid is None and not files:
+    # Its MBID merged into the other's (``_follow_merges``) is none of its own.
+    own_mbid = current.mbid if current.mbid != entry.merged_mbid else None
+    if own_mbid is None and not files:
         track.target = existing(other)
         entry.merge_recording_id = current.id
         ctx.log(
@@ -541,8 +599,8 @@ def _library_duplicate(
         return False
     why = (
         "both have files"
-        if current.mbid is None
-        else f"the entry's recording is MusicBrainz {current.mbid}"
+        if own_mbid is None
+        else f"the entry's recording is MusicBrainz {own_mbid}"
     )
     ctx.log(
         f"{label}: MusicBrainz {mbid} is the library's recording {other.id}, not the entry's "
@@ -1247,6 +1305,11 @@ class AlbumFinder:
         if isrc not in self.isrcs:
             self.isrcs[isrc] = self.musicbrainz.recordings_by_isrc(isrc)
         return self.isrcs[isrc]
+
+    def current_mbid(self, mbid: uuid.UUID) -> uuid.UUID:
+        """The MBID of the recording now: another one if MusicBrainz merged this one
+        into it (a lookup of the old MBID gives the recording it was merged into)."""
+        return self._full(mbid).id
 
     def _full(self, mbid: uuid.UUID) -> MBRecording:
         """The recording looked up (its credit, length and works), once a job."""

@@ -74,6 +74,12 @@ also with ``inc=recording-level-rels+work-rels``, recording lookups with
   and releases), linked to the work of the original's track 4 "Wo bist Du… / Gesegnet
   Du…" (``WO_BIST_DU_GESEGNET``); the bonus track "Im Garten der Ruhe (Piano Session
   Version)" (``IM_GARTEN_DER_RUHE``, only on the reissue)
+
+A recording MusicBrainz merged into another (recorded 2026-12-03): Third Ear Band,
+"Stone Circle", as NTS gives it (``STONE_CIRCLE_MERGED``): its lookup
+(``recording_stone_circle_merged``) is the recording it was merged into
+(``STONE_CIRCLE``), whose releases (``browse_releases_stone_circle``) have the album
+"Alchemy" (1969, ``release_alchemy``); browsing the old MBID's releases is a 404 here.
 """
 
 import json
@@ -137,6 +143,10 @@ TANTRIC_SONGS_2012 = "e037f469-cd49-447f-8d10-c645ecb63adf"
 WO_BIST_DU = "75882bbf-4871-4e64-934a-872564117834"
 WO_BIST_DU_GESEGNET = "aefc633c-382b-4ced-b135-8604cb3a015a"
 IM_GARTEN_DER_RUHE = "9f9e0d77-5fc5-4479-8be8-491439672378"
+# A recording merged into another.
+STONE_CIRCLE_MERGED = "53d52b63-deb3-4d55-8f3c-ca90c912d109"
+STONE_CIRCLE = "acc37334-62ab-44b3-9212-9e72aae8b986"
+ALCHEMY = "1fa7d3f4-d5c6-41ca-8e92-77717ad3524e"
 
 LOOKUPS = {
     f"/ws/2/release/{PROMISES_RELEASE}": "release_promises",
@@ -163,6 +173,8 @@ LOOKUPS = {
     f"/ws/2/recording/{AH_US}": "recording_ah_us",
     f"/ws/2/recording/{WO_BIST_DU}": "recording_wo_bist_du",
     f"/ws/2/recording/{IM_GARTEN_DER_RUHE}": "recording_im_garten_der_ruhe",
+    f"/ws/2/recording/{STONE_CIRCLE_MERGED}": "recording_stone_circle_merged",
+    f"/ws/2/release/{ALCHEMY}": "release_alchemy",
     f"/ws/2/artist/{FLOATING_POINTS}": "artist_floating_points",
     f"/ws/2/artist/{SHINICHI_ATOBE}": "artist_shinichi_atobe",
     f"/ws/2/release-group/{PROMISES_RELEASE_GROUP}": "release_group_promises",
@@ -196,6 +208,7 @@ BROWSE_RELEASES = {
     SCARLET: "browse_releases_scarlet",
     ASTRO_TURF: "browse_releases_astro_turf",
     REST_HERE: "browse_releases_rest_here",
+    STONE_CIRCLE: "browse_releases_stone_circle",
 }
 
 # Searches answered by their exact query: (path, query) -> fixture.

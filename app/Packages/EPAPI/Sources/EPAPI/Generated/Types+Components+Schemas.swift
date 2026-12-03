@@ -2053,6 +2053,8 @@ extension Components {
             public var lookup: Components.Schemas.IncomingRadioLookup?
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/merge_recording_id`.
             public var mergeRecordingId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/merged_mbid`.
+            public var mergedMbid: Swift.String?
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/offset_is_estimate`.
             public var offsetIsEstimate: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/position`.
@@ -2075,6 +2077,7 @@ extension Components {
             ///   - endMs:
             ///   - lookup:
             ///   - mergeRecordingId:
+            ///   - mergedMbid:
             ///   - offsetIsEstimate:
             ///   - position:
             ///   - rejectedMbids:
@@ -2088,6 +2091,7 @@ extension Components {
                 endMs: Swift.Int? = nil,
                 lookup: Components.Schemas.IncomingRadioLookup? = nil,
                 mergeRecordingId: Swift.String? = nil,
+                mergedMbid: Swift.String? = nil,
                 offsetIsEstimate: Swift.Bool,
                 position: Swift.Int,
                 rejectedMbids: [Swift.String],
@@ -2101,6 +2105,7 @@ extension Components {
                 self.endMs = endMs
                 self.lookup = lookup
                 self.mergeRecordingId = mergeRecordingId
+                self.mergedMbid = mergedMbid
                 self.offsetIsEstimate = offsetIsEstimate
                 self.position = position
                 self.rejectedMbids = rejectedMbids
@@ -2115,6 +2120,7 @@ extension Components {
                 case endMs = "end_ms"
                 case lookup
                 case mergeRecordingId = "merge_recording_id"
+                case mergedMbid = "merged_mbid"
                 case offsetIsEstimate = "offset_is_estimate"
                 case position
                 case rejectedMbids = "rejected_mbids"

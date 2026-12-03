@@ -56,7 +56,9 @@ importer
    e.g. with ``PATCH /radio/episode-tracks/{id}``). Slices and radio-only recordings
    that no entry plays any more (the station corrected or removed an entry) are
    deleted (``ep.radio.delete_unused_recordings``), after the loose recordings found
-   to be library recordings are merged into those (``merge_recording_id``).
+   to be library recordings are merged into those (``merge_recording_id``). An
+   entry's recording whose MBID MusicBrainz merged into another (``merged_mbid``)
+   gets the current MBID first, unless a library recording has it.
 
 NTS genres and moods (``radio.episode.genres``/``moods``) become tags of the episode
 when the import creates it; importing it again leaves its tags alone (``ep.notes.tags``).
@@ -451,6 +453,7 @@ class NtsImporter(YtDlpImporter):
             drop_open_candidates(row)
         for gone in rows.values():  # no longer in NTS's tracklist
             session.delete(gone)
+        self._follow_merged_mbids(ctx, proposal, applied)
         self._merge(ctx, radio.entries, applied)
         delete_unused_slices(session, old_slices)
         if dropped := delete_unused_recordings(session, old_recordings):
@@ -462,6 +465,34 @@ class NtsImporter(YtDlpImporter):
             f"radio: {show.name!r} / {episode.name!r}, {len(radio.entries)} entries, "
             f"{matched} with a recording, {albums} album(s) added from MusicBrainz"
         )
+
+    def _follow_merged_mbids(self, ctx: JobContext, proposal: Proposal, applied: Applied) -> None:
+        """An entry's recording, made by an earlier import, with an MBID MusicBrainz has
+        merged into another (``merged_mbid``, ``ep.importers.radio_albums``) gets the
+        current MBID, unless another recording has it (then ``_merge`` merges it into
+        that one, if the lookup found so)."""
+        assert proposal.radio is not None
+        session = ctx.session
+        tracks = {track.key: track for track in proposal.loose_tracks}
+        for entry in proposal.radio.entries:
+            recording = applied.recordings.get(entry.track_key)
+            current = tracks[entry.track_key].mbid
+            if (
+                entry.merged_mbid is None
+                or recording is None
+                or current is None
+                or recording.mbid != entry.merged_mbid
+            ):
+                continue
+            taken = session.exec(select(Recording.id).where(Recording.mbid == current)).first()
+            if taken is not None:
+                continue
+            recording.mbid = current
+            session.flush()
+            ctx.log(
+                f"radio: recording {recording.id} ({recording.title!r}) now has MusicBrainz "
+                f"{current}, into which {entry.merged_mbid} was merged"
+            )
 
     def _merge(
         self, ctx: JobContext, entries: list[IncomingRadioEpisodeTrack], applied: Applied
@@ -479,7 +510,7 @@ class NtsImporter(YtDlpImporter):
             if merged is None or merged.id == into.id:
                 continue  # merged already (another entry of it)
             if (
-                merged.mbid is not None
+                merged.mbid not in (None, entry.merged_mbid)
                 or merged.tracks
                 or (has_library_source(session, merged.id) and has_library_source(session, into.id))
             ):
@@ -490,6 +521,8 @@ class NtsImporter(YtDlpImporter):
                 )
                 continue
             title, merged_id = merged.title, merged.id
+            if merged.mbid is not None:  # merged on MusicBrainz into ``into``'s
+                merged.mbid = None
             merge_recordings(session, merged, into)
             ctx.log(
                 f"radio: recording {merged_id} ({title!r}) merged into {into.id} "

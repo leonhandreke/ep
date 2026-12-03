@@ -443,6 +443,11 @@ class IncomingRadioEpisodeTrack(Model):
     # is the library recording the lookup found (the track's target): applying merges it
     # into that one (``ep.recordings``); null if none.
     merge_recording_id: uuid.UUID | None = None
+    # The MBID the station gave (or the entry's library recording has) when MusicBrainz
+    # has merged that recording into another: the track has the current MBID, and the
+    # entry's library recording with this one gets it when applying, or is merged into
+    # the library recording with it (``ep.importers.radio_albums``); null if none.
+    merged_mbid: uuid.UUID | None = None
 
 
 class IncomingRadioLookup(Model):
