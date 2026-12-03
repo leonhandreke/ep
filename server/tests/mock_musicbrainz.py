@@ -80,6 +80,13 @@ A recording MusicBrainz merged into another (recorded 2026-12-03): Third Ear Ban
 (``recording_stone_circle_merged``) is the recording it was merged into
 (``STONE_CIRCLE``), whose releases (``browse_releases_stone_circle``) have the album
 "Alchemy" (1969, ``release_alchemy``); browsing the old MBID's releases is a 404 here.
+
+A release numbered otherwise than files tagged 1-21 on one disc (recorded 2026-12-03):
+Heron, "Twice as Nice & Half the Price" (``TWICE_AS_NICE``, ``release_twice_as_nice``),
+the 1971 UK 2x12" vinyl, media of 10 and 11 tracks; ``search_release_twice_as_nice_tracks``
+(``release:"Twice As Nice & Half The Price" AND artist:"Heron" AND tracks:"21"``) answers
+the folder importer's searches mentioning "twice as nice": this release and the 2004 JP
+CD (whose lookup is a 404 here).
 """
 
 import json
@@ -147,6 +154,8 @@ IM_GARTEN_DER_RUHE = "9f9e0d77-5fc5-4479-8be8-491439672378"
 STONE_CIRCLE_MERGED = "53d52b63-deb3-4d55-8f3c-ca90c912d109"
 STONE_CIRCLE = "acc37334-62ab-44b3-9212-9e72aae8b986"
 ALCHEMY = "1fa7d3f4-d5c6-41ca-8e92-77717ad3524e"
+# A release of two media for files numbered on one disc.
+TWICE_AS_NICE = "c76143b5-e429-4fb4-99cb-2ba41e47909c"
 
 LOOKUPS = {
     f"/ws/2/release/{PROMISES_RELEASE}": "release_promises",
@@ -175,6 +184,7 @@ LOOKUPS = {
     f"/ws/2/recording/{IM_GARTEN_DER_RUHE}": "recording_im_garten_der_ruhe",
     f"/ws/2/recording/{STONE_CIRCLE_MERGED}": "recording_stone_circle_merged",
     f"/ws/2/release/{ALCHEMY}": "release_alchemy",
+    f"/ws/2/release/{TWICE_AS_NICE}": "release_twice_as_nice",
     f"/ws/2/artist/{FLOATING_POINTS}": "artist_floating_points",
     f"/ws/2/artist/{SHINICHI_ATOBE}": "artist_shinichi_atobe",
     f"/ws/2/release-group/{PROMISES_RELEASE_GROUP}": "release_group_promises",
@@ -312,6 +322,8 @@ def fixture_name(request: httpx2.Request) -> str | None:
             return "search_release_neighborhoods"
         if "barcode:" in query:
             return "barcode_promises"
+        if "tracks:" in query and "twice as nice" in query.lower():
+            return "search_release_twice_as_nice_tracks"
         if "tracks:" in query:  # the folder importer's search
             return (
                 "search_release_promises_tracks"

@@ -21,6 +21,11 @@ Fitting means: every incoming track has a MusicBrainz track (by tagged track MBI
 recording MBID, else disc and position), no two the same, and lengths within the
 matcher's tolerance where both are known. ``align_by_title`` instead pairs tracks by
 title, for inputs whose order means nothing (a playlist).
+
+A release the user picked in the ``uncertain_metadata`` issue is used if its tracks can
+be paired at all (``align_picked``): as above, else in running order (tracks 1-21 of
+one disc are a vinyl's sides of 10 and 11), else by title; lengths are not compared,
+since the user chose it over the warning that they do not fit.
 """
 
 import re
@@ -281,6 +286,32 @@ def align(release: IncomingRelease, mb_release: MBRelease) -> dict[str, MBTrack]
     return aligned
 
 
+def align_in_order(release: IncomingRelease, mb_release: MBRelease) -> dict[str, MBTrack] | None:
+    """Incoming track key -> the MusicBrainz track at the same place in the running
+    order (disc, then position; across all media), or None if the numbers of tracks
+    differ or two incoming tracks have the same disc and position."""
+    positions = track_positions(mb_release)
+    mb_tracks = sorted(_mb_tracks(mb_release), key=lambda track: positions[track.id])
+    tracks = sorted(release.tracks, key=lambda track: (track.disc, track.position))
+    places = {(track.disc, track.position) for track in tracks}
+    if len(tracks) != len(mb_tracks) or len(places) != len(tracks):
+        return None
+    return {track.key: mb_track for track, mb_track in zip(tracks, mb_tracks, strict=True)}
+
+
+def align_picked(release: IncomingRelease, mb_release: MBRelease) -> dict[str, MBTrack] | None:
+    """Incoming track key -> MusicBrainz track for a release the user picked, or None if
+    the tracks cannot be paired: ``align``, else ``align_in_order``, else
+    ``align_by_title`` if it pairs every track. Lengths are not compared."""
+    aligned = align(release, mb_release)
+    if aligned is None:
+        aligned = align_in_order(release, mb_release)
+    if aligned is None:
+        by_title = align_by_title(release, mb_release, lengths=False)
+        aligned = by_title if len(by_title) == len(release.tracks) else None
+    return aligned
+
+
 def _length_fits(length_ms: int | None, mb_track: MBTrack) -> bool:
     mb_length = mb_track.length or mb_track.recording.length
     if length_ms is None or mb_length is None:
@@ -297,15 +328,17 @@ def durations_fit(release: IncomingRelease, aligned: dict[str, MBTrack]) -> bool
     )
 
 
-def align_by_title(release: IncomingRelease, mb_release: MBRelease) -> dict[str, MBTrack]:
+def align_by_title(
+    release: IncomingRelease, mb_release: MBRelease, *, lengths: bool = True
+) -> dict[str, MBTrack]:
     """Incoming track key -> the MusicBrainz track with the same title (normalised,
-    at least ``AUTO_MATCH_SCORE``) and a fitting length; each track used once, best
-    pairs first. Tracks without such a partner are left out."""
+    at least ``AUTO_MATCH_SCORE``) and a fitting length (``lengths``: else any); each
+    track used once, best pairs first. Tracks without such a partner are left out."""
     pairs = []
     for track in release.tracks:
         ours = normalize_title(track.title)
         for mb_track in _mb_tracks(mb_release):
-            if not _length_fits(track.length_ms, mb_track):
+            if lengths and not _length_fits(track.length_ms, mb_track):
                 continue
             score = max(
                 text_score(ours, normalize_title(theirs))
@@ -331,8 +364,19 @@ def use_musicbrainz(
 ) -> bool:
     """Take the release's metadata from MusicBrainz; False (kept as entered) if the
     tracks do not fit its track list. ``aligned`` (e.g. from ``align_by_title``) must
-    cover every track of ``release``; default: ``align``."""
-    aligned = aligned if aligned is not None else align(release, mb_release)
+    cover every track of ``release``; default: ``align``, or ``align_picked`` if the user
+    picked this release in the release's ``uncertain_metadata`` issue."""
+    if aligned is None:
+        if _picked(ctx, release, mb_release):
+            aligned = align_picked(release, mb_release)
+            if aligned is not None and align(release, mb_release) is None:
+                ctx.log(
+                    f"the tracks of {release_label(release)!r} are numbered otherwise than "
+                    f"on MusicBrainz release {mb_release.id}, which the user picked; paired "
+                    "with its tracks in running order, else by title"
+                )
+        else:
+            aligned = align(release, mb_release)
     if aligned is None or mb_release.release_group is None:
         ctx.log(
             f"the tracks of {release_label(release)!r} do not fit MusicBrainz release "
@@ -359,6 +403,17 @@ def use_musicbrainz(
         track.mbid, track.mb_track_id = mb_track.recording.id, mb_track.id
         track.isrcs = sorted({*track.isrcs, *mb_track.recording.isrcs})
     return True
+
+
+def _picked(ctx: JobContext, release: IncomingRelease, mb_release: MBRelease) -> bool:
+    """Whether the user answered the release's ``uncertain_metadata`` issue
+    (``search_release``) by picking this MusicBrainz release."""
+    answer = ctx.answers.get(issue_id(IssueKind.uncertain_metadata, release.key))
+    return (
+        answer is not None
+        and answer.choice is Choice.pick_candidate
+        and answer.candidate_id == mb_release.id
+    )
 
 
 def mb_label(mb_release: MBRelease) -> str:

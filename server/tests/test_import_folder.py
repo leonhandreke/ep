@@ -13,11 +13,12 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from ep.importers import resolve
 from ep.importers.folder import FolderImporter
-from ep.importers.resolve import catalog_number_in, search_titles
+from ep.importers.proposal import IncomingRelease, IncomingTrack
+from ep.importers.resolve import align_picked, catalog_number_in, search_titles
 from ep.metadata.musicbrainz import MBRelease, cover_art_url
 from ep.models import (
     Artist,
@@ -45,11 +46,19 @@ from tests.imports import (
     run_queued,
     write_audio,
 )
-from tests.mock_musicbrainz import PROMISES_RELEASE, PROMISES_RELEASE_GROUP, fixture
+from tests.mock_musicbrainz import (
+    PROMISES_RELEASE,
+    PROMISES_RELEASE_GROUP,
+    TWICE_AS_NICE,
+    fixture,
+)
 
 PROMISES = MBRelease.model_validate_json(fixture("release_promises"))
 PROMISES_TRACKS = PROMISES.media[0].tracks
 PROMISES_ARTIST = "Floating Points, Pharoah Sanders & The London Symphony Orchestra"
+# Heron's 2x12" vinyl: sides A-B (10 tracks) and C-D (11 tracks).
+TWICE = MBRelease.model_validate_json(fixture("release_twice_as_nice"))
+TWICE_TRACKS = [track for medium in TWICE.media for track in medium.tracks]
 
 
 def digest(path: Path) -> str:
@@ -387,6 +396,80 @@ def test_musicbrainz_candidates_that_do_not_fit(
         PROMISES_ARTIST if choice == "pick_candidate" else "Floating Points"
     )
     assert count(session, Source) == 9
+
+
+@pytest.mark.parametrize("lengths", ["musicbrainz", "short"])
+def test_picked_musicbrainz_release_numbered_otherwise(
+    client: TestClient, session: Session, music: Path, run: Any, lengths: str
+) -> None:
+    """Files numbered 1-21 on one disc, a release of two media (10 and 11 tracks): no
+    release fits by position, so the import asks; the picked release is used, its
+    tracks paired in running order, with its discs. Lengths do not count for a pick:
+    "short" files are far shorter than on MusicBrainz."""
+    album = music / "Heron - Twice As Nice & Half The Price (1971) [16-48-VINYL]"
+    for n, track in enumerate(TWICE_TRACKS, start=1):
+        write_audio(
+            album / f"{n:02d} {track.title}.flac",
+            (track.length or 0) / 1000 if lengths == "musicbrainz" else 1,
+            {"title": track.title, "artist": "Heron",
+             "album": "Twice As Nice & Half The Price", "track": n},
+        )  # fmt: skip
+    job = post_import(client, album)
+    assert run() == {uuid.UUID(job["id"]): JobState.needs_review}
+    [issue] = get_job(client, job["id"])["proposal"]["issues"]
+    assert issue["kind"] == "uncertain_metadata"
+    assert issue["candidates"][0]["id"] == TWICE_AS_NICE
+
+    answer = {"issue_id": issue["id"], "choice": "pick_candidate", "candidate_id": TWICE_AS_NICE}
+    review(client, job["id"], answer)
+    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    rg = release_group(session)
+    assert rg.release_mbid == uuid.UUID(TWICE_AS_NICE)
+    assert rg.title == "Twice as Nice & Half the Price"
+    tracks = session.exec(select(Track).order_by(col(Track.disc), col(Track.position))).all()
+    assert [(t.disc, t.position) for t in tracks] == [
+        *((1, n) for n in range(1, 11)),
+        *((2, n) for n in range(1, 12)),
+    ]
+    assert [t.recording.mbid for t in tracks] == [t.recording.id for t in TWICE_TRACKS]
+    assert [t.recording.title for t in tracks] == [t.title for t in TWICE_TRACKS]
+    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    assert not any("do not fit MusicBrainz release" in message for message in log)
+
+
+def test_align_picked() -> None:
+    """A picked release's tracks: by position, else in running order, else by title
+    (every track, whatever their lengths), else not at all."""
+    credit: list[Any] = []
+
+    def release(*tracks: tuple[int, int, str]) -> IncomingRelease:
+        return IncomingRelease(
+            key="r", title="Twice", credit=credit,
+            tracks=[
+                IncomingTrack(key=f"{disc}.{position}", medium_key=None, disc=disc,
+                              position=position, title=title, credit=credit, length_ms=1000)
+                for disc, position, title in tracks
+            ],
+        )  # fmt: skip
+
+    titles = [track.title for track in TWICE_TRACKS]
+    # In running order: disc 1, positions 1-21 (titles not compared).
+    one_disc = release(*((1, n, "?") for n in range(1, 22)))
+    aligned = align_picked(one_disc, TWICE)
+    assert aligned is not None
+    assert [aligned[f"1.{n}"].id for n in range(1, 22)] == [t.id for t in TWICE_TRACKS]
+    # Not in running order: one track missing; by title instead.
+    missing = release(*((1, n, title) for n, title in enumerate(titles, start=1) if n != 3))
+    aligned = align_picked(missing, TWICE)
+    assert aligned is not None and len(aligned) == 20
+    assert aligned["1.21"].id == TWICE_TRACKS[-1].id
+    assert aligned["1.4"].title == titles[3]
+    # Neither: two tracks missing and one MusicBrainz does not have.
+    other = release(*((1, n, title) for n, title in enumerate(titles[:-2], start=1)), (1, 30, "X"))
+    assert align_picked(other, TWICE) is None
+    # Two tracks at the same place are no running order.
+    twice = release(*((1, min(n, 20), "?") for n in range(1, 22)))
+    assert align_picked(twice, TWICE) is None
 
 
 def test_folder_cover_only_image(
