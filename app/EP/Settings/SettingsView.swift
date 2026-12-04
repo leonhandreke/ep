@@ -2,12 +2,14 @@ import EPAPI
 import SwiftUI
 
 /// Settings: one pane. Server address with its connection status, the server's
-/// version and library counts (`GET /server`), and the server's repositories (read-only,
-/// set in the server's settings), each with Scan.
+/// version and library counts (`GET /server`), whether this Mac is the server's proxy for
+/// Bandcamp and YouTube (`RelayClient`), and the server's repositories (read-only, set in
+/// the server's settings), each with Scan.
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(ServerConnection.self) private var connection
     @Environment(Repositories.self) private var repositories
+    @Environment(RelayClient.self) private var relay
     @State private var address = ""
     @State private var isInvalid = false
 
@@ -17,6 +19,10 @@ struct SettingsView: View {
                 GridRow {
                     label("Server")
                     server
+                }
+                GridRow {
+                    label("Proxy")
+                    proxy
                 }
             }
             repositoryList
@@ -90,6 +96,31 @@ struct SettingsView: View {
                 EmptyView()
             }
         }
+    }
+
+    /// Whether the server sends its Bandcamp and YouTube requests through this Mac.
+    private var proxy: some View {
+        let (text, color): (String, Color) =
+            switch relay.state {
+            case .off:
+                (String(localized: "Not used: the server's relay is off"), Palette.text3)
+            case .connecting:
+                (String(localized: "Connecting…"), Palette.text3)
+            case .connected:
+                (
+                    String(
+                        localized:
+                            "Bandcamp and YouTube imports use this Mac's connection · \(Format.count(relay.relayed)) connections"
+                    ), Palette.text2
+                )
+            case .reconnecting(let message):
+                (String(localized: "Reconnecting · \(message)"), Palette.text3)
+            }
+        return Text(text)
+            .font(Typography.secondary)
+            .foregroundStyle(color)
+            .lineLimit(2)
+            .accessibilityIdentifier("settings.proxy")
     }
 
     /// Return in the field, or Test / Retry: a changed address is saved and used; the same

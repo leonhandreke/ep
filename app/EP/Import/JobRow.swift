@@ -126,6 +126,9 @@ struct JobRow: View {
         case .queued:
             Image(systemName: "clock").foregroundStyle(Palette.text3)
                 .accessibilityLabel("Waiting")
+        case .waitingForProxy:
+            Image(systemName: "network.slash").foregroundStyle(Palette.text3)
+                .accessibilityLabel("Waiting for Proxy")
         case .done:
             Image(systemName: "checkmark").foregroundStyle(Palette.text3)
                 .accessibilityLabel("Done")
@@ -164,6 +167,11 @@ struct JobRow: View {
                 return (String(localized: "Waiting · starts after \(ahead.title ?? ahead.displayTitle)"), Palette.text2)
             }
             return (String(localized: "Waiting"), Palette.text2)
+        case .waitingForProxy:
+            return (
+                String(localized: "Waiting for Proxy · goes on when an EP app is open to lend its connection"),
+                Palette.text2
+            )
         case .done:
             return (job.doneDetail, Palette.text2)
         case nil:

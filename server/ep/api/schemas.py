@@ -1266,7 +1266,8 @@ class JobAction(StrEnum):
     retry = "retry"
     # Remove it from the inbox: ``POST /imports/{id}/dismiss``.
     dismiss = "dismiss"
-    # Stop it (queued or running) and remove it: ``POST /imports/{id}/cancel``.
+    # Stop it (queued, running or waiting for proxy) and remove it:
+    # ``POST /imports/{id}/cancel``.
     cancel = "cancel"
 
 

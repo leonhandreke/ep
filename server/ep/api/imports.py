@@ -17,7 +17,7 @@ running download counted partly: ``import_job.progress_item``).
 ``failed``: ``ep.importers.framework.ATTENTION``), ``attention=false`` the others.
 ``GET /imports/summary`` is the cheap poll (counts per state, running fraction, watched
 repositories, radio entries with MusicBrainz candidates to review, ``changed_at``).
-``POST /imports/{id}/cancel`` stops a queued or running job (the
+``POST /imports/{id}/cancel`` stops a queued, running or waiting-for-proxy job (the
 worker checks on every commit of the job's progress, killing a running download; an
 ``applying`` job finishes): it becomes ``dismissed``. ``GET /imports/{id}/stream?
 track_key=`` serves an incoming track's file, to preview it in review (once the file is

@@ -73,7 +73,7 @@ final class ImportStore {
     @ObservationIgnored private var pollAgain = false
 
     static let states: [Components.Schemas.KnownJobState] = [
-        .queued, .running, .applying, .needsReview, .done, .failed,
+        .queued, .waitingForProxy, .running, .applying, .needsReview, .done, .failed,
     ]
     static let pageSize = 100
 
@@ -110,6 +110,9 @@ final class ImportStore {
         var parts: [String] = []
         if summary.running > 0 { parts.append(String(localized: "\(summary.running) running")) }
         if summary.queued > 0 { parts.append(String(localized: "\(summary.queued) queued")) }
+        if summary.waitingForProxy > 0 {
+            parts.append(String(localized: "\(summary.waitingForProxy) waiting for proxy"))
+        }
         if summary.needsReview > 0 { parts.append(String(localized: "\(summary.needsReview) waiting for review")) }
         if summary.failed > 0 { parts.append(String(localized: "\(summary.failed) failed")) }
         if summary.matchReview > 0 { parts.append(String(localized: "\(summary.matchReview) matches to review")) }

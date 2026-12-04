@@ -40,6 +40,8 @@ struct EPApp: App {
     @State private var repositories: Repositories
     /// The playlists all windows share.
     @State private var playlists: PlaylistStore
+    /// Lends this Mac's connection to the server for Bandcamp and YouTube (Settings).
+    @State private var relay: RelayClient
 
     init() {
         let settings = AppSettings()
@@ -55,6 +57,8 @@ struct EPApp: App {
         repositories.onQueued = { [weak imports] in imports?.refresh() }
         _repositories = State(initialValue: repositories)
         _playlists = State(initialValue: PlaylistStore(connection: connection))
+        let relay = RelayClient(connection: connection)
+        _relay = State(initialValue: relay)
         let covers = CoverImages()
         _covers = State(initialValue: covers)
         LaunchOptions.applyAppearance()
@@ -63,6 +67,7 @@ struct EPApp: App {
             player.nowPlaying = NowPlayingCenter(player: player, covers: covers, connection: connection)
             PlaybackKeys.install(player)
             Task { await connection.connect() }
+            relay.start()
         }
     }
 
@@ -93,6 +98,7 @@ struct EPApp: App {
                 .environment(settings)
                 .environment(connection)
                 .environment(repositories)
+                .environment(relay)
         }
     }
 }

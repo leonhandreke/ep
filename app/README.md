@@ -16,6 +16,8 @@ EP/                   the app target
   App/                EPApp (scenes, menu commands, focused values)
   Connection/         ServerConnection (app-wide API client + connected/unreachable, retries
                       by itself while unreachable: 5, 10, 20, then 30 s), the banner,
+                      RelayClient (lends this Mac's connection to the server's relay for
+                      Bandcamp and YouTube while the app runs; Settings shows it),
                       ConnectionStatusText; LoadPhase (a store's load state), SheetPhase
                       (a sheet's) and ServerConnection.load (cancel the load before, run,
                       drop stale failures, report); allPages (every page of a paged list)
