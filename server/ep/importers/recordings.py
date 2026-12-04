@@ -153,14 +153,21 @@ _THE = re.compile(r"^the\s+", re.IGNORECASE)
 @dataclass(frozen=True)
 class RecordingQuery:
     """What is known of a recording to look up: its artist and title text (a station's
-    tracklist entry), its ISRCs, how long it played (``played_ms``: roughly, an upper
-    bound; see ``_measure``), and its audio, to fingerprint."""
+    tracklist entry, a video's title), its ISRCs, how long it played (``played_ms``:
+    roughly, an upper bound; see ``_measure``), and its audio, to fingerprint.
+
+    ``file``: it is a whole file of the recording (a video), ``length_ms`` long (None:
+    unknown). A hit must then be as long, within ``DURATION_TOLERANCE_MS``, and only a
+    hit of a known length can be sure (``RecordingFinder.candidates``); the exact text is
+    not taken whatever its length (``_only_exact``: that is for radio snippets)."""
 
     artist: str
     title: str
     isrcs: Sequence[str] = ()
     played_ms: int | None = None
     audio: AudioSlice | None = None
+    file: bool = False
+    length_ms: int | None = None
 
     @property
     def searchable(self) -> bool:
@@ -204,13 +211,15 @@ class RecordingFinder:
         query: RecordingQuery,
         mbid: uuid.UUID | None,
         tally: Tally,
+        max_hits: int = MAX_SEARCH_HITS,
     ) -> Iterator[tuple[str, list[MBRecording], MBRecording | None]]:
         """The MusicBrainz recordings the entry may be, surest first, in groups (lazily:
         each group is only looked up if the ones before have no album), each with how
         it was found and the recording it identifies even without an album, if any: the
         only one that fits, given by MBID or ISRC, or found by a search and on an
         official release that is not live or a DJ mix (other recordings of the same
-        title often are). Hits that do not fit go to ``tally``."""
+        title often are; ``_sure_hit``). Hits that do not fit go to ``tally``;
+        ``max_hits``: the search hits given at most (best first)."""
         if mbid is not None:
             known = MBRecording(id=mbid, title=query.title)
             yield "by MBID", [known], known
@@ -237,16 +246,18 @@ class RecordingFinder:
                 for hit in found
                 if (score := tally.fit(query, hit, played_ms, how, min_artist_score)) is not None
             ]
-            if not scored and (exact := _only_exact(query, found, tally)) is not None:
+            if (
+                not scored
+                and not query.file
+                and (exact := _only_exact(query, found, tally)) is not None
+            ):
                 # The station's exact text, one recording: whatever the entry played.
                 tally.misfits.pop(exact.id, None)
                 scored = [(exact, 100.0)]
             if scored:
                 scored.sort(key=lambda pair: _rank(*pair, played_ms))
                 hits = [hit for hit, _ in scored]
-                only = _only(hits)
-                sure = only is not None and (_identifies(only) or _exact(query, only))
-                yield how, hits[:MAX_SEARCH_HITS], only if sure else None
+                yield how, hits[:max_hits], _sure_hit(query, hits)
                 return
 
     def _by_fingerprint(
@@ -489,6 +500,20 @@ def _only_exact(
     return hit
 
 
+def _sure_hit(query: RecordingQuery, hits: Sequence[MBRecording]) -> MBRecording | None:
+    """The search hit (of those that fit, best first) that is surely the recording, even
+    without an album: the only one, on an official release that is not live or a DJ mix
+    (``_identifies``) or the exact text (``_exact``); for a file of a known length, the
+    only one of a known length (as long as the file, or ``_measure`` would have rejected
+    it)."""
+    if query.file:
+        if query.length_ms is None:
+            return None
+        return _only([hit for hit in hits if hit.length is not None])
+    only = _only(hits)
+    return only if only is not None and (_identifies(only) or _exact(query, only)) else None
+
+
 def _only(hits: Sequence[MBRecording]) -> MBRecording | None:
     return hits[0] if len({hit.id for hit in hits}) == 1 else None
 
@@ -605,6 +630,11 @@ def _measure(
         hit.length is not None
         and played_ms is not None
         and hit.length > MAX_LENGTH_FACTOR * played_ms + DURATION_TOLERANCE_MS
+    ) or (
+        query.file
+        and hit.length is not None
+        and query.length_ms is not None
+        and abs(hit.length - query.length_ms) > DURATION_TOLERANCE_MS
     ):
         reason = "duration"
     elif numbers(ours) != numbers(theirs):

@@ -11,8 +11,11 @@ Metadata: yt-dlp's artist/track/album fields where YouTube has them (YouTube Mus
 removing video noise ("(Official Video)", "[HD]", "lyrics", catalogue numbers, ...),
 and the artist falls back to the channel. Then MusicBrainz:
 
-- a loose track: a recording search; exactly one hit with the same title, artist and
-  length identifies it; several, or hits without a length, are an
+- a loose track: looked up as radio entries are (``ep.importers.recordings``: searches
+  by title and artist, by each of several artists, by an artist's alias, by title only;
+  hits ranked, studio releases first), as a whole file: a hit must be as long as the
+  video (``DURATION_TOLERANCE_MS``), and the only one of a known length identifies it;
+  several, or hits without a length, or a video without one, are an
   ``uncertain_metadata`` issue (pick one, keep as entered, skip);
 - a chaptered video: a release search with the chapter count, tracks fitting by
   position and length (``ep.importers.resolve``);
@@ -66,21 +69,19 @@ from ep.importers.proposal import (
     UrlCover,
     issue_id,
 )
+from ep.importers.recordings import RecordingFinder, RecordingQuery, Tally
 from ep.importers.resolve import (
-    MIN_SEARCH_SCORE,
     align_by_title,
     mb_label,
     prune_artists,
     search_release,
     use_musicbrainz,
 )
-from ep.matching.match import AUTO_MATCH_SCORE, DURATION_TOLERANCE_MS, text_score
-from ep.matching.normalize import normalize_artist, normalize_title
+from ep.matching.normalize import normalize_artist
 from ep.metadata.musicbrainz import (
     MBRecording,
     MBRelease,
     MusicBrainzError,
-    lucene_query,
     render_artist_credit,
 )
 from ep.metadata.ytdlp import (
@@ -325,32 +326,22 @@ class YouTubeImporter(YtDlpImporter):
     def _identify_recording(
         self, ctx: JobContext, proposal: Proposal, track: IncomingTrack
     ) -> None:
-        """Take MusicBrainz's recording if one hit fits (see the module docstring)."""
+        """Take MusicBrainz's recording if one is surely the video's (see the module
+        docstring)."""
         artist = credit_name(track.credit)
-        query = lucene_query(
-            recording=track.title, artist=artist if artist != UNKNOWN_ARTIST else None
+        query = RecordingQuery(
+            artist if artist != UNKNOWN_ARTIST else "[unknown]",
+            track.title,
+            file=True,
+            length_ms=track.length_ms,
         )
+        finder = RecordingFinder(ctx.musicbrainz)
         try:
-            hits = ctx.musicbrainz.search_recordings(query, limit=25)
+            found = list(finder.candidates(query, None, Tally(), max_hits=MAX_RECORDING_CANDIDATES))
         except MusicBrainzError as e:
             raise ImportFailed(f"MusicBrainz search failed: {e}") from e
-        title, credit = normalize_title(track.title), normalize_artist(artist)
-        alike = [
-            hit
-            for hit in hits
-            if (hit.score or 0) >= MIN_SEARCH_SCORE
-            and text_score(title, normalize_title(hit.title)) >= AUTO_MATCH_SCORE
-            and text_score(credit, normalize_artist(render_artist_credit(hit.artist_credit)))
-            >= AUTO_MATCH_SCORE
-        ]
-        fitting = [
-            hit
-            for hit in alike
-            if hit.length is not None
-            and track.length_ms is not None
-            and abs(hit.length - track.length_ms) <= DURATION_TOLERANCE_MS
-        ]
-        unsure = [hit for hit in alike if hit.length is None or track.length_ms is None]
+        hits = list({hit.id: hit for _, group, _ in found for hit in group}.values())
+        sure = next(((how, hit) for how, _, hit in found if hit is not None), None)
         issue = Issue(
             id=issue_id(IssueKind.uncertain_metadata, track.key),
             kind=IssueKind.uncertain_metadata,
@@ -359,26 +350,25 @@ class YouTubeImporter(YtDlpImporter):
                 "or import the video as entered."
             ),
             subject=Subject(type=SubjectType.track, key=track.key, label=track_label(track)),
-            candidates=[
-                _recording_candidate(hit) for hit in [*fitting, *unsure][:MAX_RECORDING_CANDIDATES]
-            ],
+            candidates=[_recording_candidate(hit) for hit in hits[:MAX_RECORDING_CANDIDATES]],
             choices=[Choice.pick_candidate, Choice.keep_as_entered, Choice.skip],
         )
         chosen: MBRecording | None = None
-        if len(fitting) == 1:
-            chosen = fitting[0]
-        elif fitting or unsure:
+        how = "picked"
+        if sure is not None:
+            how, chosen = sure
+        elif hits:
             answer = ctx.raise_issue(issue)  # open: matching waits for the answer
             if answer is None or answer.choice is Choice.keep_as_entered:
                 return
             if answer.choice is Choice.skip:
                 track.target = SKIP
                 return
-            chosen = next(hit for hit in [*fitting, *unsure] if hit.id == answer.candidate_id)
+            chosen = next(hit for hit in hits if hit.id == answer.candidate_id)
         if chosen is None:
             ctx.log(f"'{track.title} — {artist}' not found in MusicBrainz; importing it as entered")
             return
-        ctx.log(f"found in MusicBrainz: recording {chosen.title!r} ({chosen.id})")
+        ctx.log(f"found in MusicBrainz ({how}): recording {chosen.title!r} ({chosen.id})")
         track.title = chosen.title
         track.credit = mb_credit(proposal, chosen.artist_credit)
         track.mbid = chosen.id

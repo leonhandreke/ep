@@ -158,11 +158,15 @@ def test_single_video_is_a_loose_recording(
     assert ytdlp.downloads == [SINGLE_VIDEO]
 
 
-def movement_video(ytdlp: FakeYtDlp, seconds: float | None) -> str:
+def movement_video(
+    ytdlp: FakeYtDlp,
+    seconds: float | None,
+    title: str = "Floating Points, Pharoah Sanders - Movement 1 [Official Audio]",
+) -> str:
     url = "https://www.youtube.com/watch?v=bbbbbbbbbbb"
     ytdlp.videos[url] = VideoInfo(
         id="bbbbbbbbbbb",
-        title="Floating Points, Pharoah Sanders - Movement 1 [Official Audio]",
+        title=title,
         webpage_url=url,
         channel="Luaka Bop",
         duration=seconds,
@@ -184,6 +188,23 @@ def test_single_video_identified_in_musicbrainz(
     )
     artists = session.exec(select(Artist)).all()
     assert len(artists) == 3 and all(artist.mbid for artist in artists)
+
+
+def test_single_video_naming_one_of_the_artists(
+    client: TestClient, session: Session, run_youtube: Any, ytdlp: FakeYtDlp
+) -> None:
+    """A video naming only one of the recording's artists is found as radio entries are
+    (``ep.importers.recordings``: any one artist of the credit fits): the only hit of
+    the video's length; the others are longer or shorter."""
+    job = post_video(client, movement_video(ytdlp, 360, "Pharoah Sanders - Movement 1"))
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.done}
+    recording = session.exec(select(Recording)).one()
+    assert recording.mbid == uuid.UUID(MOVEMENT_1_SEARCH_HIT)
+    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    assert (
+        "found in MusicBrainz (search by title and artist): recording 'Movement 1' "
+        f"({MOVEMENT_1_SEARCH_HIT})"
+    ) in log
 
 
 def test_single_video_uncertain_in_musicbrainz(
