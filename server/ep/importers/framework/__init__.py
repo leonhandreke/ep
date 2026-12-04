@@ -13,7 +13,10 @@ framework does the rest, identically for every kind:
   a row without MBID by name, which gains it) and never a homonym with another MBID.
   Lookups are cached for the run; an artist whose lookup fails is matched by name,
   the others are still looked up, and a warning names them (a retry looks them up).
-  An issue offers its choices most
+  A track's recording MBID MusicBrainz merged into another (old Picard tags) is the
+  current one before matching, if no library recording has it and the track is not on a
+  release resolved to MusicBrainz (``_follow_merged_mbids``; radio entries follow theirs
+  in ``ep.importers.radio_albums``). An issue offers its choices most
   likely first (``issue_choices``);
 - ``run_job``: the job state machine. A job with open (blocking) issues stops at
   ``needs_review``; answers (``record_answers``) re-run it from the start, each stage

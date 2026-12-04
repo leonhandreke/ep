@@ -60,6 +60,7 @@ def match_proposal(ctx: JobContext, proposal: Proposal) -> None:
     last, and only those an imported item credits."""
     tracks = proposal.all_tracks()
     ctx.stage(JobStage.match, len(tracks) + len(proposal.artists))
+    _follow_merged_mbids(ctx, proposal)
     taken: set[uuid.UUID] = set()
     for release in proposal.releases:
         if ctx.waiting(release.key):
@@ -81,6 +82,39 @@ def match_proposal(ctx: JobContext, proposal: Proposal) -> None:
             track.target = _match_track(ctx, proposal, track, None if track.optional else taken)
         ctx.advance()
     _match_artists(ctx, proposal)
+
+
+def _follow_merged_mbids(ctx: JobContext, proposal: Proposal) -> None:
+    """A track's recording MBID that MusicBrainz merged into another recording is the
+    other's (a lookup of the old MBID gives the current recording): matching and the new
+    recording use the current one. Only for undecided tracks whose MBID no library
+    recording has (one that has it is the track's: matched by it), not on a release
+    resolved to MusicBrainz (whose lookup gives current MBIDs), and not radio entries
+    (``ep.importers.radio_albums`` follows theirs, with their library recordings). An
+    MBID MusicBrainz does not know, or cannot be asked about, stays as it is."""
+    resolved = {
+        track.key
+        for release in proposal.releases
+        if release.release_mbid is not None
+        for track in release.tracks
+    }
+    for track in proposal.all_tracks():
+        mbid = track.mbid
+        if (
+            mbid is None
+            or track.optional
+            or track.key in resolved
+            or track.target.kind is not TargetKind.undecided
+            or ctx.session.exec(select(Recording.id).where(Recording.mbid == mbid)).first()
+        ):
+            continue
+        try:
+            current = ctx.musicbrainz.get_recording(mbid).id
+        except MusicBrainzError, ValidationError:
+            continue
+        if current != mbid:
+            ctx.log(f"{track_label(track)}: MusicBrainz recording {mbid} is merged into {current}")
+            track.mbid = current
 
 
 def _used_artist_keys(ctx: JobContext, proposal: Proposal) -> dict[str, bool]:

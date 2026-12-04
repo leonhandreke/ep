@@ -49,6 +49,8 @@ from tests.imports import (
 from tests.mock_musicbrainz import (
     PROMISES_RELEASE,
     PROMISES_RELEASE_GROUP,
+    STONE_CIRCLE,
+    STONE_CIRCLE_MERGED,
     TWICE_AS_NICE,
     fixture,
 )
@@ -671,6 +673,26 @@ def test_folder_not_in_musicbrainz(
         in log
     )
     assert get_job(client, job["id"])["proposal"]["issues"] == []
+
+
+def test_merged_recording_mbid_is_the_current_one(
+    client: TestClient, session: Session, music: Path, run: Any
+) -> None:
+    """A file tagged with a recording MBID MusicBrainz merged into another, on an album
+    MusicBrainz does not find: its recording has the current MBID
+    (``framework.match._follow_merged_mbids``)."""
+    album = music / "Third Ear Band" / "Live"
+    tags = {"title": "Stone Circle", "artist": "Third Ear Band", "album": "Live", "track": 1}
+    write_audio(album / "01.flac", 1, {**tags, "MUSICBRAINZ_TRACKID": STONE_CIRCLE_MERGED})
+    job = post_import(client, album)
+    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    recording = session.exec(select(Recording)).one()
+    assert recording.mbid == uuid.UUID(STONE_CIRCLE)
+    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    assert any(
+        f"MusicBrainz recording {STONE_CIRCLE_MERGED} is merged into {STONE_CIRCLE}" in m
+        for m in log
+    ), log
 
 
 def test_reimport_does_nothing(client: TestClient, session: Session, music: Path, run: Any) -> None:
