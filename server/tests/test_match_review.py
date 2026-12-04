@@ -13,7 +13,8 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from ep.api.deps import get_musicbrainz
-from ep.importers.radio_albums import AlbumFinder, library_releases
+from ep.importers.albums import AlbumFinder
+from ep.importers.mb_releases import library_releases
 from ep.main import app
 from ep.match_review import store_candidates
 from ep.metadata.musicbrainz import cover_art_url

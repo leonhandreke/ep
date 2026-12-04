@@ -233,7 +233,7 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 | `ep/matching/` | normalisation (`normalize`, with its SQL twin), matching against the library (`match`), autocomplete search (`search`), trigram SQL (`sql`) |
 | `ep/metadata/` | clients: `musicbrainz`, `acoustid`, `wikidata`, `bandcamp`, `nts`, `ytdlp`, `web` |
 | `ep/fingerprint.py` | Chromaprint fingerprints of a window of an audio file (`ffmpeg` and `fpcalc`), for AcoustID lookups of radio slices |
-| `ep/importers/` | import kinds (`folder`, `bandcamp`, `youtube`, `nts`, `musicbrainz`), `resolve` (release lookup), `proposal` (the review UI's contract) and `framework/` (the pipeline shared by all, its state machine) |
+| `ep/importers/` | import kinds (`folder`, `bandcamp`, `youtube`, `nts` with `radio_albums`, `musicbrainz`), `resolve` (release lookup), `recordings` (recording lookup by text, ISRC, MBID and fingerprint), `fingerprints` (AcoustID), `albums` and `mb_releases` (a recording's album, other pressings and editions), `proposal` (the review UI's contract) and `framework/` (the pipeline shared by all, its state machine) |
 | `ep/jobs/` | Procrastinate queue (`queue`, `tasks`), `worker` (queue worker and watcher), `watcher` |
 | `ep/subsonic/` | the Subsonic API for players (`/subsonic`, see "Subsonic API"): `protocol` (parameters, envelope, ids), `library` (the catalogue and radio as artists, albums, songs), `media` and `stream` (streams, cuts, covers), `playlists`, `router` (the methods) |
 | `ep/relocate.py` | moving a managed file to where an import would put it now, from the catalogue, and rewriting what names it (`POST /sources/{id}/move`) |

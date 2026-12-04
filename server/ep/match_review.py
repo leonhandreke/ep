@@ -26,7 +26,7 @@ A person
 - rejects them all (``reject``): they become ``rejected`` and the outcome
   ``dismissed``;
 - searches (``search``): a MusicBrainz recording search for free text, its hits
-  scored against the station's text (``radio_albums.measure``) and stored as open
+  scored against the station's text (``ep.importers.recordings.measure``) and stored as open
   candidates (reason ``searched``) before the others, to accept like any.
 
 Imports again (``ep.importers.nts``) keep the decisions made before: an ``accepted`` entry is not
@@ -43,6 +43,8 @@ from dataclasses import dataclass
 from sqlalchemy import ColumnElement, exists
 from sqlmodel import Session, col, func, select
 
+from ep.importers.albums import AlbumFinder
+from ep.importers.mb_releases import library_releases, release_track_id
 from ep.importers.musicbrainz import (
     RecordingConflict,
     ReleaseConflict,
@@ -50,13 +52,7 @@ from ep.importers.musicbrainz import (
     import_release,
 )
 from ep.importers.proposal import IncomingMatchCandidate, IncomingRadioLookup
-from ep.importers.radio_albums import (
-    AlbumFinder,
-    library_releases,
-    measure,
-    release_track_id,
-    why,
-)
+from ep.importers.recordings import measure, why
 from ep.metadata.musicbrainz import (
     MBRecording,
     MBRelease,

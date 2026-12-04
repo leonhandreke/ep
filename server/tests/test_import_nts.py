@@ -13,9 +13,9 @@ from sqlmodel import Session, select
 
 from ep import fingerprint
 from ep.importers.framework import Importer
+from ep.importers.mb_releases import pick_release
 from ep.importers.musicbrainz import import_release
 from ep.importers.nts import NtsImporter
-from ep.importers.radio_albums import pick_release
 from ep.metadata.musicbrainz import PATIENT, MBRelease
 from ep.models import (
     Artist,

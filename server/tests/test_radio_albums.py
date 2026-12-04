@@ -8,8 +8,11 @@ from pathlib import Path
 import pytest
 
 from ep import fingerprint
+from ep.importers.albums import AlbumFinder, Lookup
+from ep.importers.fingerprints import Fingerprints
 from ep.importers.proposal import IncomingRadioEpisodeTrack, IncomingTrack
-from ep.importers.radio_albums import AlbumFinder, Lookup, SliceFingerprints, _fits
+from ep.importers.radio_albums import entry_query, lookup_entry
+from ep.importers.recordings import fits
 from ep.metadata import acoustid
 from ep.metadata.acoustid import AcoustId
 from ep.metadata.musicbrainz import MBRecording, MBRelease, RateLimiter
@@ -73,7 +76,7 @@ def _album(
     """The album found for the entry and its recording, if any."""
     musicbrainz = musicbrainz or MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
-    found = finder.lookup(*_entry(artist, title, played_s))
+    found = lookup_entry(finder, *_entry(artist, title, played_s))
     if found.release is None:
         return None
     assert found.recording is not None
@@ -100,11 +103,11 @@ def test_continuous_mix_is_not_the_track() -> None:
     [mix] = MockMusicBrainz().search_recordings(
         'recording:"Still My World" AND artist:"Two Lone Swordsmen"'
     )
-    entry, _ = _entry("Two Lone Swordsmen", "Still My World")
+    entry, track = _entry("Two Lone Swordsmen", "Still My World")
     same_title = mix.model_copy(update={"title": "Still My World"})
-    assert _fits(entry, same_title, None)
-    assert _fits(entry, same_title, 1_200_000)
-    assert not _fits(entry, same_title, 400_000)
+    assert fits(entry_query(entry, track), same_title, None)
+    assert fits(entry_query(entry, track), same_title, 1_200_000)
+    assert not fits(entry_query(entry, track), same_title, 400_000)
 
 
 def test_recording_on_a_studio_album_is_tried_first() -> None:
@@ -151,7 +154,7 @@ def test_remix_is_not_the_original() -> None:
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
     entry, track = _entry("Maria Somerville, Colle", "Projections (Colle Remix)")
-    found = finder.lookup(entry, track)
+    found = lookup_entry(finder, entry, track)
     assert found.recording is not None and found.release is None
     assert found.recording.id == uuid.UUID(PROJECTIONS_COLLE_REMIX)
     originals = musicbrainz.search_recordings(
@@ -159,7 +162,9 @@ def test_remix_is_not_the_original() -> None:
     )
     assert {hit.title for hit in originals} == {"Projections", "Projections (Colle remix)"}
     for hit in originals:
-        assert _fits(entry, hit, None) == (hit.id == uuid.UUID(PROJECTIONS_COLLE_REMIX))
+        assert fits(entry_query(entry, track), hit, None) == (
+            hit.id == uuid.UUID(PROJECTIONS_COLLE_REMIX)
+        )
 
 
 def test_title_only_search_needs_the_artist() -> None:
@@ -191,7 +196,7 @@ def test_compilation_of_the_artist_when_no_studio_release() -> None:
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
     entry, track = _entry("Popol Vuh", "Listen He Who Ventures")
-    by_mbid = finder.lookup(entry, track, uuid.UUID(LISTEN_HE_WHO_VENTURES))
+    by_mbid = lookup_entry(finder, entry, track, uuid.UUID(LISTEN_HE_WHO_VENTURES))
     assert by_mbid.release is not None and by_mbid.release.id == uuid.UUID(TANTRIC_SONGS)
     assert [request.url.path for request in musicbrainz.requests] == [
         f"/ws/2/recording/{LISTEN_HE_WHO_VENTURES}",  # it fits; its credit
@@ -208,7 +213,7 @@ def test_given_mbid_that_does_not_fit_the_text() -> None:
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
     entry, track = _entry("Caetano Veloso", "Cucurrucucú Paloma", 220)
-    found = finder.lookup(entry, track, uuid.UUID(CUCURRUCUCU_IGLESIAS))
+    found = lookup_entry(finder, entry, track, uuid.UUID(CUCURRUCUCU_IGLESIAS))
     assert found.outcome is MusicBrainzLookup.album
     assert found.recording is not None and found.recording.id == uuid.UUID(CUCURRUCUCU)
     assert found.release is not None and found.release.id == uuid.UUID(HABLE_CON_ELLA)
@@ -226,8 +231,8 @@ def test_given_mbid_that_does_not_fit_is_taken_without_another() -> None:
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
     entry, track = _entry("Caetano Veloso", "Cucurrucucú Paloma", 220)
-    found = finder.lookup(
-        entry, track, uuid.UUID(CUCURRUCUCU_IGLESIAS), exclude={uuid.UUID(CUCURRUCUCU)}
+    found = lookup_entry(
+        finder, entry, track, uuid.UUID(CUCURRUCUCU_IGLESIAS), exclude={uuid.UUID(CUCURRUCUCU)}
     )
     assert found.outcome is MusicBrainzLookup.no_album  # only on a promo compilation
     assert found.recording is not None
@@ -243,7 +248,7 @@ def test_recording_found_without_an_album() -> None:
     the recording is found all the same."""
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
-    found = finder.lookup(*_entry("Dolly Collins", "Missa Humana (excerpt)"))
+    found = lookup_entry(finder, *_entry("Dolly Collins", "Missa Humana (excerpt)"))
     assert found.release is None
     assert found.recording is not None and found.recording.id == uuid.UUID(MISSA_HUMANA)
 
@@ -298,7 +303,7 @@ def test_lookup_outcome(
 ) -> None:
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
-    found = finder.lookup(*_entry(artist, title, played_s))
+    found = lookup_entry(finder, *_entry(artist, title, played_s))
     assert (found.outcome, found.detail) == (outcome, detail)
 
 
@@ -321,7 +326,7 @@ def test_near_misses_give_up(
 ) -> None:
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
-    found = finder.lookup(*_entry(artist, title, played_s))
+    found = lookup_entry(finder, *_entry(artist, title, played_s))
     assert found.recording is None and found.release is None
     assert found.outcome is outcome
     assert not hasattr(found, "candidates")
@@ -353,7 +358,7 @@ def test_exact_text_whatever_played(
 ) -> None:
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
-    found = finder.lookup(*_entry(artist, title, played_s))
+    found = lookup_entry(finder, *_entry(artist, title, played_s))
     assert found.recording is not None and found.recording.id == uuid.UUID(recording)
     if album is None:
         assert found.outcome is MusicBrainzLookup.no_album and found.release is None
@@ -368,7 +373,7 @@ def test_exact_text_of_a_long_piece_is_not_a_snippet() -> None:
     are the exact text; one alone is still longer than ``MAX_EXACT_LENGTH_MS``."""
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
-    found = finder.lookup(*_entry("Brian Eno", "Thursday Afternoon", 11))
+    found = lookup_entry(finder, *_entry("Brian Eno", "Thursday Afternoon", 11))
     assert (found.outcome, found.recording) == (MusicBrainzLookup.rejected, None)
 
     class _OneOnly(MockMusicBrainz):
@@ -377,7 +382,7 @@ def test_exact_text_of_a_long_piece_is_not_a_snippet() -> None:
 
     musicbrainz = _OneOnly()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
-    found = finder.lookup(*_entry("Brian Eno", "Thursday Afternoon", 11))
+    found = lookup_entry(finder, *_entry("Brian Eno", "Thursday Afternoon", 11))
     assert (found.outcome, found.recording) == (MusicBrainzLookup.rejected, None)
     assert "duration" in found.detail
 
@@ -389,7 +394,7 @@ def test_exact_text_needs_one_recording() -> None:
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
     exclude = {uuid.UUID(AREA_GREEN_LIGHT)}
     for excluded in (set(), exclude):
-        found = finder.lookup(*_entry("Area", "Green Light", 60), exclude=excluded)
+        found = lookup_entry(finder, *_entry("Area", "Green Light", 60), exclude=excluded)
         assert (found.outcome, found.recording) == (MusicBrainzLookup.rejected, None)
 
 
@@ -398,13 +403,13 @@ def test_rejected_recordings_are_neither_taken_nor_offered() -> None:
     musicbrainz = MockMusicBrainz()
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
     green_light = uuid.UUID(AREA_GREEN_LIGHT)
-    found = finder.lookup(*_entry("Area", "Green Light", 239), exclude={green_light})
+    found = lookup_entry(finder, *_entry("Area", "Green Light", 239), exclude={green_light})
     assert found.recording is not None and found.recording.id != green_light
-    found = finder.lookup(*_entry("Area", "Green Light", 60), exclude={green_light})
+    found = lookup_entry(finder, *_entry("Area", "Green Light", 60), exclude={green_light})
     assert found.recording is None and "dismissed 1" in found.detail
     entry, track = _entry("Area", "Green Light", 239)
     track.mbid = green_light  # given by MBID: not taken either
-    assert finder.lookup(entry, track, exclude={green_light}).recording != green_light
+    assert lookup_entry(finder, entry, track, exclude={green_light}).recording != green_light
 
 
 # Fingerprints (AcoustID): ``tests.mock_acoustid``, fingerprints faked by window.
@@ -419,18 +424,18 @@ def _fingerprinted(
     mock: MockAcoustId,
     monkeypatch: pytest.MonkeyPatch,
     musicbrainz: MockMusicBrainz | None = None,
-) -> tuple[Lookup, SliceFingerprints, list[str]]:
+) -> tuple[Lookup, Fingerprints, list[str]]:
     """The lookup of an entry played from 0 to 239 s whose slice is fingerprinted, the
     fingerprints and the job log."""
     monkeypatch.setattr(fingerprint, "run_pipeline", fake_fpcalc)
     musicbrainz = musicbrainz or MockMusicBrainz()
     log: list[str] = []
     client = AcoustId("key", transport=mock.transport, limiter=RateLimiter(0))
-    prints = SliceFingerprints(client, lambda: Path("/episode.opus"), lambda m, _: log.append(m))
+    prints = Fingerprints(client, lambda _: Path("/episode.opus"), lambda m, _: log.append(m))
     finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {}, prints)
     entry, track = _entry(artist, title, 239)
     entry.start_ms, entry.end_ms = 0, 239_000
-    return finder.lookup(entry, track), prints, log
+    return lookup_entry(finder, entry, track), prints, log
 
 
 def test_fingerprint_that_fits_the_text(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -503,6 +508,6 @@ def test_fingerprints_off(status: int, monkeypatch: pytest.MonkeyPatch) -> None:
     assert found.detail.startswith("search by title and artist")
     assert prints.off is not None and len(log) == 1 and "fingerprints off" in log[0]
     asked = len(mock.lookups)
-    entry, _ = _entry("Area", "Green Light", 239)
+    entry, track = _entry("Area", "Green Light", 239)
     entry.start_ms, entry.end_ms = 0, 239_000
-    assert prints.lookup(entry) is None and len(mock.lookups) == asked
+    assert prints.lookup(entry_query(entry, track).audio) is None and len(mock.lookups) == asked

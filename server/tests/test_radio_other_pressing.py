@@ -13,11 +13,12 @@ from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
 from sqlmodel import Session, select
 
+from ep.importers.albums import AlbumFinder, Lookup, edition_problem
 from ep.importers.framework import Importer
 from ep.importers.musicbrainz import import_release
 from ep.importers.nts import NtsImporter
 from ep.importers.proposal import IncomingRadioEpisodeTrack, IncomingTrack
-from ep.importers.radio_albums import AlbumFinder, Lookup, edition_problem
+from ep.importers.radio_albums import lookup_entry
 from ep.models import (
     ImportKind,
     MusicBrainzLookup,
@@ -80,7 +81,7 @@ def _lookup(finder: AlbumFinder, artist: str, title: str, mbid: str) -> Lookup:
         position=1, track_key="e", artist_text=artist, title_text=title
     )
     track = IncomingTrack(key="e", medium_key=None, position=1, title=title, credit=[])
-    return finder.lookup(entry, track, uuid.UUID(mbid))
+    return lookup_entry(finder, entry, track, uuid.UUID(mbid))
 
 
 def _tantric_songs_finder(musicbrainz: MockMusicBrainz) -> AlbumFinder:
