@@ -8628,6 +8628,70 @@ public struct Client: APIProtocol {
             }
         )
     }
+    /// Get Relay
+    ///
+    /// Whether the server sends Bandcamp and YouTube requests through a client
+    /// (``EP_RELAY``), and the clients connected for it. A client connects
+    /// (``/relay/control``) only when ``enabled``.
+    ///
+    /// - Remark: HTTP `GET /relay`.
+    /// - Remark: Generated from `#/paths//relay/get(get_relay)`.
+    public func getRelay(_ input: Operations.GetRelay.Input) async throws -> Operations.GetRelay.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.GetRelay.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/relay",
+                    parameters: []
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetRelay.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.RelayRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
     /// Create Release Group
     ///
     /// - Remark: HTTP `POST /release-groups`.

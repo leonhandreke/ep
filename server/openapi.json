@@ -6748,6 +6748,28 @@
           }
         }
       }
+    },
+    "/relay": {
+      "get": {
+        "tags": [
+          "relay"
+        ],
+        "summary": "Get Relay",
+        "description": "Whether the server sends Bandcamp and YouTube requests through a client\n(``EP_RELAY``), and the clients connected for it. A client connects\n(``/relay/control``) only when ``enabled``.",
+        "operationId": "get_relay",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelayRead"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8363,6 +8385,10 @@
             "type": "integer",
             "title": "Running"
           },
+          "waiting_for_proxy": {
+            "type": "integer",
+            "title": "Waiting For Proxy"
+          },
           "needs_review": {
             "type": "integer",
             "title": "Needs Review"
@@ -8407,6 +8433,7 @@
         "required": [
           "queued",
           "running",
+          "waiting_for_proxy",
           "needs_review",
           "failed",
           "running_fraction",
@@ -9606,6 +9633,7 @@
         "enum": [
           "queued",
           "running",
+          "waiting_for_proxy",
           "needs_review",
           "applying",
           "done",
@@ -12689,6 +12717,28 @@
         "type": "object",
         "title": "RecordingUpdate",
         "description": "Changes (PATCH): omitted fields stay as they are; ``null`` clears a nullable field."
+      },
+      "RelayRead": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "clients": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Clients"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "clients"
+        ],
+        "title": "RelayRead",
+        "description": "The relay (``ep.relay``): whether Bandcamp and YouTube requests go out through a\nconnected EP client (``EP_RELAY``), and the names of the clients connected for it."
       },
       "ReleaseGroupCreate": {
         "properties": {

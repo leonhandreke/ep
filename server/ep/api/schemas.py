@@ -1359,6 +1359,9 @@ class ImportsSummaryRead(BaseModel):
 
     queued: int
     running: int
+    # Bandcamp and YouTube jobs waiting for proxy: for an EP client to lend its
+    # connection (``ep.relay``); they go on by themselves once one connects.
+    waiting_for_proxy: int
     needs_review: int
     failed: int
     # Progress of the running job (``ProgressRead.fraction``); null if none runs.
@@ -1461,3 +1464,11 @@ class ServiceLinkRead(BaseModel):
     url: str
     # Wikipedia: the article's language code (``en``, ``de``, ...); null for the others.
     label: str | None
+
+
+class RelayRead(BaseModel):
+    """The relay (``ep.relay``): whether Bandcamp and YouTube requests go out through a
+    connected EP client (``EP_RELAY``), and the names of the clients connected for it."""
+
+    enabled: bool
+    clients: list[str]

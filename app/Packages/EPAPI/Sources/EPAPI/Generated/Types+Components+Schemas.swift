@@ -1523,6 +1523,8 @@ extension Components {
             public var running: Swift.Int
             /// - Remark: Generated from `#/components/schemas/ImportsSummaryRead/running_fraction`.
             public var runningFraction: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ImportsSummaryRead/waiting_for_proxy`.
+            public var waitingForProxy: Swift.Int
             /// - Remark: Generated from `#/components/schemas/ImportsSummaryRead/watching`.
             public var watching: Swift.Int
             /// Creates a new `ImportsSummaryRead`.
@@ -1535,6 +1537,7 @@ extension Components {
             ///   - queued:
             ///   - running:
             ///   - runningFraction:
+            ///   - waitingForProxy:
             ///   - watching:
             public init(
                 changedAt: Foundation.Date? = nil,
@@ -1544,6 +1547,7 @@ extension Components {
                 queued: Swift.Int,
                 running: Swift.Int,
                 runningFraction: Swift.Double? = nil,
+                waitingForProxy: Swift.Int,
                 watching: Swift.Int
             ) {
                 self.changedAt = changedAt
@@ -1553,6 +1557,7 @@ extension Components {
                 self.queued = queued
                 self.running = running
                 self.runningFraction = runningFraction
+                self.waitingForProxy = waitingForProxy
                 self.watching = watching
             }
             public enum CodingKeys: String, CodingKey {
@@ -1563,6 +1568,7 @@ extension Components {
                 case queued
                 case running
                 case runningFraction = "running_fraction"
+                case waitingForProxy = "waiting_for_proxy"
                 case watching
             }
         }
@@ -2697,6 +2703,7 @@ extension Components {
         @frozen public enum KnownJobState: String, Codable, Hashable, Sendable, CaseIterable {
             case queued = "queued"
             case running = "running"
+            case waitingForProxy = "waiting_for_proxy"
             case needsReview = "needs_review"
             case applying = "applying"
             case done = "done"
@@ -5581,6 +5588,32 @@ extension Components {
                 case lengthMs = "length_ms"
                 case mbid
                 case title
+            }
+        }
+        /// The relay (``ep.relay``): whether Bandcamp and YouTube requests go out through a
+        /// connected EP client (``EP_RELAY``), and the names of the clients connected for it.
+        ///
+        /// - Remark: Generated from `#/components/schemas/RelayRead`.
+        public struct RelayRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RelayRead/clients`.
+            public var clients: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/RelayRead/enabled`.
+            public var enabled: Swift.Bool
+            /// Creates a new `RelayRead`.
+            ///
+            /// - Parameters:
+            ///   - clients:
+            ///   - enabled:
+            public init(
+                clients: [Swift.String],
+                enabled: Swift.Bool
+            ) {
+                self.clients = clients
+                self.enabled = enabled
+            }
+            public enum CodingKeys: String, CodingKey {
+                case clients
+                case enabled
             }
         }
         /// - Remark: Generated from `#/components/schemas/ReleaseGroupCreate`.

@@ -44,12 +44,16 @@ class WebUnavailable(WebError):
         self.retry_after = retry_after
 
 
-def client(transport: httpx2.BaseTransport | None = None) -> httpx2.Client:
+def client(
+    transport: httpx2.BaseTransport | None = None, proxy: str | None = None
+) -> httpx2.Client:
+    """``proxy``: a proxy URL for every request (the relay's, ``ep.relay``)."""
     return httpx2.Client(
         headers={"User-Agent": USER_AGENT},
         timeout=TIMEOUT,
         follow_redirects=True,
         transport=transport,
+        proxy=proxy,
     )
 
 
@@ -90,6 +94,8 @@ def _get_bytes(http: httpx2.Client, url: str) -> bytes:
         raise WebError(f"{url}: {e}") from e
 
 
-def fetch(url: str, transport: httpx2.BaseTransport | None = None) -> bytes:
-    with client(transport) as http:
+def fetch(
+    url: str, transport: httpx2.BaseTransport | None = None, proxy: str | None = None
+) -> bytes:
+    with client(transport, proxy) as http:
         return get_bytes(http, url)

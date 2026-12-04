@@ -53,11 +53,17 @@ class JobCancelled(Exception):
     """The user cancelled the running job (``POST /imports/{id}/cancel``)."""
 
 
+class WaitingForProxy(Exception):
+    """The job's requests go through the relay (``ep.relay``) and no EP client is
+    connected (any more): the job is waiting for proxy (``waiting_for_proxy``) until one
+    connects."""
+
+
 # Transitions the user can make (the worker makes the others).
 REVIEWABLE = frozenset({JobState.needs_review, JobState.failed})
 RETRYABLE = frozenset({JobState.needs_review, JobState.failed, JobState.done})
 DISMISSABLE = frozenset({JobState.needs_review, JobState.failed})
-CANCELLABLE = frozenset({JobState.queued, JobState.running})
+CANCELLABLE = frozenset({JobState.queued, JobState.running, JobState.waiting_for_proxy})
 # Jobs that wait for the user (a decision, or a retry or dismiss): the inbox.
 ATTENTION = frozenset({JobState.needs_review, JobState.failed})
 
@@ -91,6 +97,9 @@ class JobContext:
         # in this run: medium key -> the error (the download stage raises the issue).
         self.download_errors: dict[str, str] = {}
         self.in_transaction = False
+        # Whether the importer's web requests go through the relay when it is on
+        # (``Importer.relayed``; set by ``run_job``).
+        self.relayed = False
         # Undo actions for files written in the apply transaction (run if it fails).
         self.rollback_actions: list[Callable[[], None]] = []
 
@@ -111,6 +120,26 @@ class JobContext:
         """The file of a URI, confined to its repository (``ep.repositories``: InvalidUri,
         NotInRepository)."""
         return confined_path(uri, self.settings)
+
+    def proxy(self) -> str | None:
+        """The proxy for the importer's web requests and yt-dlp: the relay's
+        (``ep.relay``) for an importer that is ``relayed`` while the relay is on, else
+        None (direct). ``WaitingForProxy`` if no client is connected for it."""
+        if not (self.relayed and self.settings.relay):
+            return None
+        from ep.relay import RELAY
+
+        if (url := RELAY.proxy_url()) is None:
+            raise WaitingForProxy("no EP client is connected to lend its connection")
+        return url
+
+    def check_relay(self) -> None:
+        """After a failed request: ``WaitingForProxy`` if it went through the relay and
+        the client is gone (rather than an issue the user has to retry)."""
+        try:
+            self.proxy()
+        except WaitingForProxy as e:
+            raise WaitingForProxy("the EP client disconnected") from e
 
     def save(self) -> None:
         """Commit the job's log and progress (not while applying); raise
@@ -232,6 +261,9 @@ class Importer:
     kind: ImportKind
     # The transport of the importer's web requests (covers, pages, APIs): a mock in tests.
     transport: httpx2.BaseTransport | None = None
+    # Whether its web requests and yt-dlp go through the relay when it is on
+    # (``ep.relay``, ``JobContext.proxy``): Bandcamp and YouTube.
+    relayed: bool = False
 
     def __init__(self, transport: httpx2.BaseTransport | None = None) -> None:
         self.transport = transport
@@ -253,10 +285,10 @@ class Importer:
         ``DownloadError`` on failure."""
         raise NotImplementedError(f"{self.kind} imports do not download")
 
-    def fetch_cover(self, url: str) -> bytes:
-        """The image at a cover URL (``UrlCover``), fetched before applying; raise
-        ``WebError`` on failure."""
-        return web.fetch(url, self.transport)
+    def fetch_cover(self, url: str, proxy: str | None = None) -> bytes:
+        """The image at a cover URL (``UrlCover``), fetched before applying (through
+        ``proxy``, ``JobContext.proxy``); raise ``WebError`` on failure."""
+        return web.fetch(url, self.transport, proxy=proxy)
 
     def library_path(self, proposal: Proposal, medium: IncomingMedium) -> PurePath:
         """Where a downloaded medium goes in the managed library, relative to it and

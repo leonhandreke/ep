@@ -10,7 +10,13 @@ from sqlalchemy import update
 from sqlmodel import Session, col
 
 from ep.importers.framework.apply import apply_proposal
-from ep.importers.framework.context import Importer, ImportFailed, JobCancelled, JobContext
+from ep.importers.framework.context import (
+    Importer,
+    ImportFailed,
+    JobCancelled,
+    JobContext,
+    WaitingForProxy,
+)
 from ep.importers.framework.downloads import _download
 from ep.importers.framework.match import match_proposal
 from ep.importers.framework.paths import discard_work
@@ -68,6 +74,8 @@ def run_job(
         ctx.load_answers()
         ctx.log("started" if not ctx.answers else f"started with {len(ctx.answers)} answer(s)")
         importer = importers[job.kind]
+        ctx.relayed = importer.relayed
+        ctx.proxy()  # waits for a client before doing anything, if it needs one
         proposal = importer.build(ctx)
         match_proposal(ctx, proposal)
         if _stop_for_review(ctx, proposal):
@@ -88,6 +96,9 @@ def run_job(
             job.state = JobState.needs_review
             ctx.log(f"applied; needs review: {len(waiting)} open issue(s) left out for now")
         session.commit()
+    except WaitingForProxy as e:
+        _wait_for_proxy(ctx, job_id, e)
+        return session.get_one(ImportJob, job_id).state
     except JobCancelled:
         session.rollback()
         job = session.get_one(ImportJob, job_id)
@@ -142,6 +153,34 @@ def _stop_for_review(ctx: JobContext, proposal: Proposal) -> bool:
         return True
     ctx.save()
     return False
+
+
+def _wait_for_proxy(ctx: JobContext, job_id: uuid.UUID, reason: WaitingForProxy) -> None:
+    """Park the job until an EP client connects to the relay (``ep.relay``; the relay
+    queues ``waiting_for_proxy`` jobs again then: ``ep.jobs.tasks.release_waiting_jobs``).
+    Its work directory stays: finished downloads are reused, partial ones resumed. Not
+    while applying (no relayed requests then)."""
+    session = ctx.session
+    session.rollback()
+    result = session.exec(
+        update(ImportJob)
+        .where(col(ImportJob.id) == job_id, col(ImportJob.state) == JobState.running)
+        .values(
+            state=JobState.waiting_for_proxy,
+            stage=None,
+            progress_item=None,
+            updated_at=utcnow(),
+        )
+    )
+    session.commit()
+    job = session.get_one(ImportJob, job_id, populate_existing=True)
+    if result.rowcount == 0:  # cancelled meanwhile
+        job.log = [*job.log, _entry(LogLevel.info, "cancelled")]
+        session.commit()
+        discard_work(ctx.settings.library_dir, job_id)
+        return
+    job.log = [*job.log, _entry(LogLevel.info, f"{reason}: waiting for proxy")]
+    session.commit()
 
 
 def _fail(ctx: JobContext, job_id: uuid.UUID, error: Exception) -> None:

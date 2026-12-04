@@ -18,6 +18,9 @@ the ``ytdlp_args`` setting (``EP_YTDLP_ARGS``) adds arguments to every call inst
 tracking parameters) to ``https://www.youtube.com/watch?v=<id>`` or
 ``https://www.youtube.com/playlist?list=<id>``, so that a link is one ``source`` row.
 
+``proxy`` (every call): yt-dlp's ``--proxy``, the relay's ``socks5h://`` URL
+(``ep.relay``) when the job's requests go through an EP client.
+
 URLs are passed after ``--`` and must be ``http(s)`` (``YtDlp``); importers download only
 canonical YouTube video, Bandcamp track, SoundCloud track and NTS episode URLs
 (``ep.importers.download.is_downloadable``). Metadata calls time out after 5 minutes,
@@ -261,10 +264,10 @@ class YtDlp:
             raise YtDlpError(f"not a web URL: {url!r}")
         return url
 
-    def _json(self, *args: str) -> dict[str, Any]:
+    def _json(self, *args: str, proxy: str | None) -> dict[str, Any]:
         try:
             result = subprocess.run(
-                [*self.command, "--dump-single-json", "--no-warnings", *args],
+                [*self.command, *_proxy_args(proxy), "--dump-single-json", "--no-warnings", *args],
                 capture_output=True,
                 text=True,
                 timeout=METADATA_TIMEOUT,
@@ -279,15 +282,17 @@ class YtDlp:
         except json.JSONDecodeError as e:
             raise YtDlpError(f"yt-dlp printed no JSON: {e}") from e
 
-    def video(self, url: str) -> VideoInfo:
-        data = self._json("--no-playlist", "--", self._check_url(url))
+    def video(self, url: str, proxy: str | None = None) -> VideoInfo:
+        data = self._json("--no-playlist", "--", self._check_url(url), proxy=proxy)
         try:
             return VideoInfo.model_validate(data)
         except ValidationError as e:
             raise YtDlpError(f"unexpected yt-dlp metadata for {url}: {e}") from e
 
-    def playlist(self, url: str) -> PlaylistInfo:
-        data = self._json("--flat-playlist", "--yes-playlist", "--", self._check_url(url))
+    def playlist(self, url: str, proxy: str | None = None) -> PlaylistInfo:
+        data = self._json(
+            "--flat-playlist", "--yes-playlist", "--", self._check_url(url), proxy=proxy
+        )
         if data.get("_type") != "playlist":
             raise YtDlpError(f"{url} is not a playlist")
         try:
@@ -301,6 +306,7 @@ class YtDlp:
         directory: Path,
         progress: Callable[[Progress], None] | None = None,
         timeout: float = DOWNLOAD_TIMEOUT,
+        proxy: str | None = None,
     ) -> Path:
         """Download the audio of ``url`` into ``directory`` (``<id>.<ext>``, original
         codec) and return the file's path. Resumes a partial download there. yt-dlp is
@@ -311,6 +317,7 @@ class YtDlp:
         )
         args = [
             *self.command,
+            *_proxy_args(proxy),
             *("--extract-audio", "--format", "bestaudio/best", "--no-playlist"),
             *("--continue", "--no-mtime", "--newline", "--no-simulate", "--progress"),
             *("--progress-template", template),
@@ -357,6 +364,10 @@ class YtDlp:
         if len(files) != 1 or not files[0].is_file():
             raise YtDlpError(f"yt-dlp reported {len(files)} file(s), expected one audio file")
         return files[0]
+
+
+def _proxy_args(proxy: str | None) -> list[str]:
+    return ["--proxy", proxy] if proxy else []
 
 
 def _report(line: str, progress: Callable[[Progress], None]) -> None:

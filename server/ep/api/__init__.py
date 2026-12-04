@@ -12,6 +12,7 @@ from ep.api import (
     playlists,
     radio,
     recordings,
+    relay,
     release_groups,
     repositories,
     search,
@@ -44,3 +45,4 @@ router.include_router(imports.router)
 router.include_router(match_review.router)
 router.include_router(urls.router)
 router.include_router(repositories.router)
+router.include_router(relay.router)

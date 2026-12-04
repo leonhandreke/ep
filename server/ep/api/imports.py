@@ -122,7 +122,12 @@ def get_imports_summary(session: SessionDep, settings: SettingsDep) -> ImportsSu
     MusicBrainz candidates to review (``GET /match-review``)."""
     counts = {
         state: func.count(col(ImportJob.id)).filter(col(ImportJob.state) == state)
-        for state in (JobState.queued, JobState.needs_review, JobState.failed)
+        for state in (
+            JobState.queued,
+            JobState.waiting_for_proxy,
+            JobState.needs_review,
+            JobState.failed,
+        )
     }
     running = func.count(col(ImportJob.id)).filter(
         col(ImportJob.state).in_((JobState.running, JobState.applying))
@@ -132,6 +137,7 @@ def get_imports_summary(session: SessionDep, settings: SettingsDep) -> ImportsSu
         .execute(
             sa_select(
                 counts[JobState.queued],
+                counts[JobState.waiting_for_proxy],
                 running,
                 counts[JobState.needs_review],
                 counts[JobState.failed],
@@ -140,7 +146,7 @@ def get_imports_summary(session: SessionDep, settings: SettingsDep) -> ImportsSu
         )
         .one()
     )
-    queued, n_running, needs_review, failed, changed_at = row
+    queued, waiting_for_proxy, n_running, needs_review, failed, changed_at = row
     fraction = None
     if n_running:
         job = session.exec(
@@ -152,6 +158,7 @@ def get_imports_summary(session: SessionDep, settings: SettingsDep) -> ImportsSu
         fraction = progress_read(job).fraction if job else None
     return ImportsSummaryRead(
         queued=queued,
+        waiting_for_proxy=waiting_for_proxy,
         running=n_running,
         needs_review=needs_review,
         failed=failed,

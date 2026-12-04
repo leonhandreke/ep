@@ -46,11 +46,13 @@ def ytdlp_download(
     url: str,
     directory: Path,
     timeout: float = DOWNLOAD_TIMEOUT,
+    proxy: str | None = None,
 ) -> Path:
     """The audio of ``url`` (a canonical URL, ``is_downloadable``: only hosts EP knows
     reach yt-dlp) downloaded into ``directory`` (see ``YtDlp.download``, which kills
     yt-dlp after ``timeout`` seconds); ``DownloadError`` with yt-dlp's message on
-    failure."""
+    failure, or ``WaitingForProxy`` if it went through the relay and the client is
+    gone (``JobContext.check_relay``)."""
     if not is_downloadable(url):
         raise DownloadError(f"not a canonical YouTube, Bandcamp, SoundCloud or NTS URL: {url!r}")
     steps = list(PROGRESS_STEPS)
@@ -73,8 +75,9 @@ def ytdlp_download(
 
     ctx.log(f"downloading {url}")
     try:
-        path = ytdlp.download(url, directory, progress, timeout)
+        path = ytdlp.download(url, directory, progress, timeout, proxy=proxy)
     except YtDlpError as e:
+        ctx.check_relay()
         raise DownloadError(str(e)) from e
     ctx.log(f"downloaded {url}: {path.name}, {_size(path.stat().st_size)}")
     return path
@@ -95,5 +98,10 @@ class YtDlpImporter(Importer):
     def download(self, ctx: JobContext, medium: IncomingMedium, directory: Path) -> Path:
         assert medium.origin is not None
         return ytdlp_download(
-            ctx, self.ytdlp, medium.origin.uri, directory, timeout=self.download_timeout
+            ctx,
+            self.ytdlp,
+            medium.origin.uri,
+            directory,
+            timeout=self.download_timeout,
+            proxy=ctx.proxy(),
         )

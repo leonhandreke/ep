@@ -57,6 +57,11 @@ class Settings(BaseSettings):
     # downloads): e.g. ``["--cookies", "/cookies/youtube.txt"]`` for YouTube's bot check.
     # A JSON list in ``EP_YTDLP_ARGS``.
     ytdlp_args: list[str] = Field(default_factory=list)
+    # Send Bandcamp and YouTube requests (pages, yt-dlp, covers) through a connected EP
+    # client's internet connection (``ep.relay``); their jobs are waiting for proxy until
+    # one connects. Needs the worker in the API process (``run_worker``): the relay
+    # lives there.
+    relay: bool = False
     # AcoustID (``ep.metadata.acoustid``): the application's API key, to identify radio
     # entries also by a fingerprint of their slice (``ep.importers.radio_albums``); None
     # turns it off. The user's API key is sent with lookups when set (AcoustID announces

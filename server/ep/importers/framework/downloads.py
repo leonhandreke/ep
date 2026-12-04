@@ -130,6 +130,7 @@ def fetch_image(ctx: JobContext, importer: Importer, url: str) -> Path | None:
         ctx.log(f"no front cover for the release, trying its release group's: {fallback}")
         return fetch_image(ctx, importer, fallback)
     except WebError as e:
+        ctx.check_relay()
         ctx.log(f"cover not fetched: {e}", LogLevel.warning)
         return None
 
@@ -153,7 +154,7 @@ def _fetch_image(ctx: JobContext, importer: Importer, url: str) -> Path | None:
     name = hashlib.sha256(url.encode()).hexdigest()[:16]
     if found := sorted(directory.glob(f"{name}.*")):
         return found[0]
-    data = importer.fetch_cover(url)
+    data = importer.fetch_cover(url, proxy=ctx.proxy())
     if (extension := covers.image_extension(data)) is None:
         ctx.log(f"cover {url} is not a JPEG, PNG or WebP image", LogLevel.warning)
         return None

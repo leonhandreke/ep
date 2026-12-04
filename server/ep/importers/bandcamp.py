@@ -82,13 +82,14 @@ def artist_credit(proposal: Proposal, name: str) -> list[IncomingCreditPart]:
 
 class BandcampImporter(YtDlpImporter):
     kind = ImportKind.bandcamp
+    relayed = True
 
     def build(self, ctx: JobContext) -> Proposal:
         url = ctx.job.input
         proposal = Proposal()
         ctx.stage(JobStage.fetch)
         try:
-            with Bandcamp(transport=self.transport) as bandcamp:
+            with Bandcamp(transport=self.transport, proxy=ctx.proxy()) as bandcamp:
                 page = bandcamp.get_release(url)
         except BandcampNotFound as e:
             ctx.raise_issue(
@@ -102,6 +103,7 @@ class BandcampImporter(YtDlpImporter):
             )
             return proposal
         except BandcampUnreachable as e:
+            ctx.check_relay()
             # A bot check, the network, a server error: the inbox offers a retry.
             ctx.raise_issue(
                 Issue(

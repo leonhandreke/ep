@@ -63,6 +63,7 @@ Environment variables, over the TOML file named by `EP_CONFIG` (same names witho
 | `EP_WATCH_SETTLE_SECONDS` | `60` | watcher: quiet time before a changed folder is imported |
 | `EP_WATCH_RESCAN_SECONDS` | `900` | watcher: seconds between full rescans |
 | `EP_YTDLP_ARGS` | `[]` | extra yt-dlp arguments for every call (JSON list), e.g. `["--cookies", "/cookies/youtube.txt"]` when YouTube asks to sign in ("confirm you're not a bot"); yt-dlp writes refreshed cookies back, so mount the file writable |
+| `EP_RELAY` | `false` | send Bandcamp and YouTube requests (pages, yt-dlp, covers) through a connected EP client's internet connection (`ep/relay.py`): their jobs are `waiting_for_proxy` until a client connects to `/relay/control`. Needs `EP_RUN_WORKER` (the relay lives in the API process) |
 | `EP_ACOUSTID_API_KEY` | none | AcoustID application API key: radio entries are also identified by a Chromaprint fingerprint of their slice (`ep.importers.radio_albums`; needs `ffmpeg` and `fpcalc` on the `PATH`). Unset: off |
 | `EP_ACOUSTID_USER_KEY` | none | AcoustID user API key, sent with lookups when set (AcoustID announces it as required from 2027) |
 

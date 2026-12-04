@@ -7,9 +7,11 @@ from collections.abc import AsyncGenerator
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 from sqlalchemy.exc import DataError, IntegrityError
+from sqlmodel import Session
 
 from ep.api import router
 from ep.api.errors import data_error_handler, integrity_error_handler
+from ep.relay import RELAY
 from ep.settings import get_settings
 from ep.subsonic import router as subsonic_router
 
@@ -34,21 +36,62 @@ def _worker_stopped(task: asyncio.Task[None]) -> None:
     signal.raise_signal(signal.SIGTERM)  # uvicorn shuts down as on Ctrl-C
 
 
+def _release_waiting_jobs() -> None:
+    from ep.db import get_engine
+    from ep.jobs.tasks import release_waiting_jobs
+
+    with Session(get_engine()) as session:
+        if released := release_waiting_jobs(session, "an EP client connected"):
+            logger.info("queued %d job(s) waiting for proxy again", len(released))
+
+
+def _on_client_connected() -> None:
+    """A client connected to the relay: queue the jobs that wait for one (a thread: the
+    database layer is synchronous)."""
+    task = asyncio.create_task(asyncio.to_thread(_release_waiting_jobs))
+    _background.add(task)
+    task.add_done_callback(_background.discard)
+    task.add_done_callback(_log_failure)
+
+
+def _log_failure(task: asyncio.Task[None]) -> None:
+    if not task.cancelled() and (exc := task.exception()):
+        logger.error("queueing the jobs waiting for proxy failed", exc_info=exc)
+
+
+_background: set[asyncio.Task[None]] = set()
+
+
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
-    """With ``EP_RUN_WORKER`` (the standard setup), the import worker and the watcher run
-    in this process (``ep.jobs.worker``), so run one such process only; shutting down
+    """With ``EP_RELAY``, the relay (``ep.relay``) runs in this process. With
+    ``EP_RUN_WORKER`` (the standard setup), the import worker and the watcher run in
+    this process (``ep.jobs.worker``), so run one such process only; shutting down
     waits for a running import to finish. If the worker stops on its own, the server
     stops too (``_worker_stopped``)."""
+    settings = get_settings()
+    if settings.relay or settings.run_worker:
+        # Uvicorn configures only its own loggers; the worker's, the watcher's and the
+        # relay's log too.
+        logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s %(message)s")
+        # No line per HTTP request (retried MusicBrainz 503s included); callers log failures.
+        logging.getLogger("httpx2").setLevel(logging.WARNING)
+    async with contextlib.AsyncExitStack() as stack:
+        if settings.relay:
+            await RELAY.start()
+            RELAY.on_connect = _on_client_connected
+            stack.push_async_callback(RELAY.stop)
+        async with _worker():
+            yield
+
+
+@contextlib.asynccontextmanager
+async def _worker() -> AsyncGenerator[None]:
     if not get_settings().run_worker:
         yield
         return
     from ep.jobs import worker  # the queue's connection pool only when it is used
 
-    # Uvicorn configures only its own loggers; the worker's and the watcher's log too.
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s %(message)s")
-    # No line per HTTP request (retried MusicBrainz 503s included); callers log failures.
-    logging.getLogger("httpx2").setLevel(logging.WARNING)
     logger.info("running the import worker and the watcher in this process")
     task = asyncio.create_task(worker.run(install_signal_handlers=False), name="ep-worker")
     task.add_done_callback(_worker_stopped)

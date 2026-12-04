@@ -605,6 +605,15 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `PATCH /recordings/{id}/sources/{source_id}`.
     /// - Remark: Generated from `#/paths//recordings/{id}/sources/{source_id}/patch(update_recording_source)`.
     func updateRecordingSource(_ input: Operations.UpdateRecordingSource.Input) async throws -> Operations.UpdateRecordingSource.Output
+    /// Get Relay
+    ///
+    /// Whether the server sends Bandcamp and YouTube requests through a client
+    /// (``EP_RELAY``), and the clients connected for it. A client connects
+    /// (``/relay/control``) only when ``enabled``.
+    ///
+    /// - Remark: HTTP `GET /relay`.
+    /// - Remark: Generated from `#/paths//relay/get(get_relay)`.
+    func getRelay(_ input: Operations.GetRelay.Input) async throws -> Operations.GetRelay.Output
     /// Create Release Group
     ///
     /// - Remark: HTTP `POST /release-groups`.
@@ -2082,6 +2091,17 @@ extension APIProtocol {
             headers: headers,
             body: body
         ))
+    }
+    /// Get Relay
+    ///
+    /// Whether the server sends Bandcamp and YouTube requests through a client
+    /// (``EP_RELAY``), and the clients connected for it. A client connects
+    /// (``/relay/control``) only when ``enabled``.
+    ///
+    /// - Remark: HTTP `GET /relay`.
+    /// - Remark: Generated from `#/paths//relay/get(get_relay)`.
+    public func getRelay(headers: Operations.GetRelay.Input.Headers = .init()) async throws -> Operations.GetRelay.Output {
+        try await getRelay(Operations.GetRelay.Input(headers: headers))
     }
     /// Create Release Group
     ///

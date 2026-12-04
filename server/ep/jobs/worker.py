@@ -28,7 +28,7 @@ logger = logging.getLogger("ep.worker")
 
 def _recover() -> None:
     with Session(get_engine()) as session:
-        if recovered := recover_interrupted_jobs(session):
+        if recovered := recover_interrupted_jobs(session, relay=get_settings().relay):
             logger.info("queued %d interrupted import job(s) again", len(recovered))
         if removed := discard_stale_work(session, get_settings().library_dir):
             logger.info("removed the work directories of %d finished job(s)", len(removed))
@@ -56,4 +56,9 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     # No line per HTTP request (retried MusicBrainz 503s included); callers log failures.
     logging.getLogger("httpx2").setLevel(logging.WARNING)
+    if get_settings().relay:
+        logger.warning(
+            "EP_RELAY is on, but the relay runs in the API process (EP_RUN_WORKER): "
+            "Bandcamp and YouTube jobs of this worker are waiting for proxy for ever"
+        )
     asyncio.run(run())

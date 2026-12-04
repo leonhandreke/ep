@@ -44,10 +44,19 @@ framework does the rest, identically for every kind:
 State machine::
 
     queued → running → needs_review ─(review / retry)→ queued
+                     → waiting_for_proxy ─(an EP client connects to the relay)→ queued
                      → applying → done ─(retry: creates nothing new)→ queued
                                 → needs_review (optional tracks still open)
                      → failed ─(retry / review)→ queued
     queued, needs_review, failed ─(dismiss)→ dismissed
+    queued, running, waiting_for_proxy ─(cancel)→ dismissed
+
+An importer that is ``relayed`` (Bandcamp, YouTube) sends its web requests and yt-dlp
+through the relay when it is on (``EP_RELAY``, ``ep.relay``; ``JobContext.proxy``).
+Without a connected client the job is ``waiting_for_proxy`` (``WaitingForProxy``), also
+when the client goes away during the run (a failed request then checks,
+``JobContext.check_relay``, so it is no ``fetch_failed`` or ``download_failed`` issue).
+Its work directory stays: the next run reuses finished downloads and resumes partial ones.
 
 Jobs leave the inbox only as ``done`` or ``dismissed``. Any exception while running
 makes the job ``failed`` with the error and a traceback in its log.
@@ -108,6 +117,7 @@ from ep.importers.framework.context import (
     ImportFailed,
     JobCancelled,
     JobContext,
+    WaitingForProxy,
     answer_fits,
     record_answers,
     requeue,
@@ -138,6 +148,7 @@ __all__ = [
     "IncomingArtist",
     "JobCancelled",
     "JobContext",
+    "WaitingForProxy",
     "answer_fits",
     "apply_proposal",
     "credit_name",

@@ -31,6 +31,9 @@ class JobState(StrEnum):
     queued = "queued"
     # Fetching, resolving metadata, matching: building the proposal.
     running = "running"
+    # A Bandcamp or YouTube job with the relay on (``ep.relay``), and no EP client
+    # connected to lend its connection: queued again when one connects.
+    waiting_for_proxy = "waiting_for_proxy"
     # The proposal has open issues: waiting for the user's answers.
     needs_review = "needs_review"
     # Writing the proposal to the library (one transaction).

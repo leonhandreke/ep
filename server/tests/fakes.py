@@ -110,6 +110,8 @@ class FakeYtDlp(YtDlp):
 
     ``videos`` adds or replaces videos by URL; ``unavailable`` URLs fail like a removed
     video; ``failing_downloads`` fail to download (until removed from the set).
+    ``proxies``: the proxy of each call, in order. ``on_call`` runs first in each call
+    (e.g. a client disconnecting).
     """
 
     def __init__(self) -> None:
@@ -119,8 +121,16 @@ class FakeYtDlp(YtDlp):
         self.failing_downloads: set[str] = set()
         self.downloads: list[str] = []
         self.metadata_calls: list[str] = []
+        self.proxies: list[str | None] = []
+        self.on_call: Callable[[str], None] | None = None
 
-    def video(self, url: str) -> VideoInfo:
+    def _call(self, url: str, proxy: str | None) -> None:
+        self.proxies.append(proxy)
+        if self.on_call is not None:
+            self.on_call(url)
+
+    def video(self, url: str, proxy: str | None = None) -> VideoInfo:
+        self._call(url, proxy)
         self.metadata_calls.append(url)
         if url in self.unavailable:
             raise YtDlpError("[youtube] Video unavailable. This video has been removed")
@@ -132,7 +142,8 @@ class FakeYtDlp(YtDlp):
             raise YtDlpError(f"[generic] no fixture for {url}")
         return VideoInfo.model_validate_json(path.read_bytes())
 
-    def playlist(self, url: str) -> PlaylistInfo:
+    def playlist(self, url: str, proxy: str | None = None) -> PlaylistInfo:
+        self._call(url, proxy)
         self.metadata_calls.append(url)
         parsed = youtube_url(url)
         path = YTDLP / f"playlist_{parsed.id if parsed else url}.json"
@@ -146,7 +157,9 @@ class FakeYtDlp(YtDlp):
         directory: Path,
         progress: Callable[[Progress], None] | None = None,
         timeout: float = 0,
+        proxy: str | None = None,
     ) -> Path:
+        self._call(url, proxy)
         self.downloads.append(url)
         if url in self.failing_downloads:
             raise YtDlpError(

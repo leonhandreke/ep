@@ -245,6 +245,7 @@ def _recording_candidate(hit: MBRecording) -> IssueCandidate:
 
 class YouTubeImporter(YtDlpImporter):
     kind = ImportKind.youtube
+    relayed = True
 
     def build(self, ctx: JobContext) -> Proposal:
         parsed = youtube_url(ctx.job.input)
@@ -279,16 +280,18 @@ class YouTubeImporter(YtDlpImporter):
             ctx.raise_issue(issue)
             return None
         try:
-            return self.ytdlp.video(url)
+            return self.ytdlp.video(url, proxy=ctx.proxy())
         except YtDlpError as e:
+            ctx.check_relay()
             issue.message = f"{label}: the video cannot be read: {e}"
             ctx.raise_issue(issue)
             return None
 
     def _playlist_info(self, ctx: JobContext, url: str) -> PlaylistInfo | None:
         try:
-            return self.ytdlp.playlist(url)
+            return self.ytdlp.playlist(url, proxy=ctx.proxy())
         except YtDlpError as e:
+            ctx.check_relay()
             ctx.raise_issue(
                 Issue(
                     id=issue_id(IssueKind.metadata_not_found, url),

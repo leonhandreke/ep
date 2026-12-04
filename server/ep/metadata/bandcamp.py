@@ -336,8 +336,10 @@ def parse_release_page(page: str, url: str) -> BandcampRelease:
 class Bandcamp:
     """Fetches Bandcamp pages. Use as a context manager, or call ``close``."""
 
-    def __init__(self, *, transport: httpx2.BaseTransport | None = None) -> None:
-        self._http = client(transport)
+    def __init__(
+        self, *, transport: httpx2.BaseTransport | None = None, proxy: str | None = None
+    ) -> None:
+        self._http = client(transport, proxy)
 
     def __enter__(self) -> Self:
         return self

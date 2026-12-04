@@ -12,6 +12,11 @@ retried by the worker by itself, after ``AUTO_RETRY_DELAYS`` (15 minutes, 1 hour
 hours), each logged in the job; after the last one the job waits for the user as
 before. An automatic retry does nothing if the job changed since it was scheduled (the
 user retried, reviewed or dismissed it: their run counts from the first delay again).
+
+A job whose requests go through the relay (``EP_RELAY``, ``ep.relay``) waits for an EP
+client (``waiting_for_proxy``) instead of running without one; ``release_waiting_jobs``
+queues them again when a client connects (``ep.main`` hooks it to the relay), and at
+worker start when the relay is off.
 """
 
 import uuid
@@ -30,6 +35,7 @@ from ep.jobs.queue import IMPORT_QUEUE, RUN_IMPORT, app, enqueue_import, schedul
 from ep.metadata.musicbrainz import PATIENT, MusicBrainz
 from ep.models import ImportJob, ImportKind, JobState
 from ep.models.base import utcnow
+from ep.relay import RELAY
 from ep.settings import Settings, get_settings
 
 IMPORTERS: dict[ImportKind, Importer] = {
@@ -90,7 +96,27 @@ def run_import_job(
         schedule_retry(session, job_id, delay, auto_retry + 1, job.updated_at.isoformat())
         session.commit()
 
-    return run_job(session, job_id, importers, musicbrainz, settings, retry_later)
+    state = run_job(session, job_id, importers, musicbrainz, settings, retry_later)
+    if state is JobState.waiting_for_proxy and RELAY.connected:
+        # A client connected while the job stopped: the relay's release missed it.
+        release_waiting_jobs(session, "an EP client is connected")
+        return session.get_one(ImportJob, job_id).state
+    return state
+
+
+def release_waiting_jobs(session: Session, reason: str) -> list[uuid.UUID]:
+    """Queue the jobs waiting for proxy (for an EP client) again (``reason`` logged in each)."""
+    jobs = session.exec(
+        select(ImportJob)
+        .where(col(ImportJob.state) == JobState.waiting_for_proxy)
+        .with_for_update()
+    ).all()
+    for job in jobs:
+        _log(job, f"{reason}: queued again")
+        requeue(job)
+        enqueue_import(session, job.id)
+    session.commit()
+    return [job.id for job in jobs]
 
 
 def _log(job: ImportJob, message: str, level: LogLevel = LogLevel.info) -> None:
@@ -98,12 +124,15 @@ def _log(job: ImportJob, message: str, level: LogLevel = LogLevel.info) -> None:
     job.log = [*job.log, entry.model_dump(mode="json")]
 
 
-def recover_interrupted_jobs(session: Session) -> list[uuid.UUID]:
+def recover_interrupted_jobs(session: Session, relay: bool = False) -> list[uuid.UUID]:
     """Queue again the jobs a stopped worker left ``running`` or ``applying`` (an
     interrupted apply was rolled back, so running again is safe), and make sure every
     ``queued`` job has its queue entry (one lost to a failed task would wait forever;
-    the queueing lock keeps this from adding a second one). For worker start-up, when
-    no job of this (single) worker can be running. Returns the jobs re-queued."""
+    the queueing lock keeps this from adding a second one). Without the relay
+    (``relay``: ``EP_RELAY``), jobs waiting for proxy are queued too: they go
+    direct now. For worker start-up, when no job of this (single) worker can be
+    running. Returns the jobs re-queued."""
+    released = [] if relay else release_waiting_jobs(session, "the relay is off")
     states = [JobState.running, JobState.applying, JobState.queued]
     jobs = session.exec(select(ImportJob).where(col(ImportJob.state).in_(states))).all()
     recovered = []
@@ -114,4 +143,4 @@ def recover_interrupted_jobs(session: Session) -> list[uuid.UUID]:
         if enqueue_import(session, job.id) or interrupted:
             recovered.append(job.id)
     session.commit()
-    return recovered
+    return [*released, *recovered]
