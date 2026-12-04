@@ -13,14 +13,17 @@ from sqlmodel import Session, select
 
 from ep import covers
 from ep.credits import CreditPart, get_or_create_artist_credit
+from ep.importers.albums import EditionConflict, follow_edition
 from ep.importers.framework._common import (
     credit_name,
     mb_artist_key,
     mb_release_artists,
+    release_label,
     track_label,
 )
-from ep.importers.framework.context import Applied, Importer, JobContext
+from ep.importers.framework.context import Applied, Importer, ImportFailed, JobContext
 from ep.importers.framework.paths import library_file
+from ep.importers.mb_releases import mb_release_label
 from ep.importers.musicbrainz import (
     add_isrcs,
     credited_as,
@@ -317,6 +320,17 @@ class _Applier:
             if isinstance(release.target, ExistingTarget)
             else None
         )
+        followed: int | None = None
+        if given is not None and given.release_mbid not in (None, mb_release.id):
+            # Matching found it is to follow this edition (``match._follows_edition``).
+            assert given.release_mbid is not None
+            try:
+                given, followed = follow_edition(self.ctx, given.release_mbid, mb_release)
+            except EditionConflict as e:
+                raise ImportFailed(
+                    f"{release_label(release)!r}: the library album cannot follow MusicBrainz "
+                    f"release {mb_release.id}: {e}"
+                ) from e
         release_group = import_release(
             self.session,
             mb_release,
@@ -326,6 +340,14 @@ class _Applier:
             tags=release.tags,
             musicbrainz=self.ctx.musicbrainz,
         )
+        if followed is not None:
+            self.session.expire(release_group, ["tracks"])
+            self.ctx.log(
+                f"album {release_group.title!r} now follows {mb_release_label(mb_release)}, "
+                f"another edition with all its tracks: "
+                f"{len(release_group.tracks) - followed} track(s) added",
+                LogLevel.warning,
+            )
         by_track_id = {
             mb_track.id: (medium.position or index, mb_track.position)
             for index, medium in enumerate(mb_release.media, start=1)

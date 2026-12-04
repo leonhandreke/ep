@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from sqlalchemy.orm import selectinload
 from sqlmodel import col, select
 
+from ep.importers.albums import edition_problem, library_edition_problem, same_song
 from ep.importers.artist_lookup import find_mb_artist
 from ep.importers.framework._common import (
     _add_mb_artist,
@@ -19,6 +20,7 @@ from ep.importers.framework._common import (
 )
 from ep.importers.framework.context import JobContext
 from ep.importers.framework.issues import _issue_candidate, decide, existing
+from ep.importers.mb_releases import mb_release_label
 from ep.importers.musicbrainz import (
     ArtistNames,
     artist_names,
@@ -50,7 +52,14 @@ from ep.importers.proposal import (
 )
 from ep.matching import match_recording, match_release_group
 from ep.matching.normalize import normalize_artist
-from ep.metadata.musicbrainz import MBArtist, MusicBrainzError, is_latin, render_artist_credit
+from ep.metadata.musicbrainz import (
+    MBArtist,
+    MBRelease,
+    MusicBrainzError,
+    MusicBrainzNotFound,
+    is_latin,
+    render_artist_credit,
+)
 from ep.models import JobStage, Recording, ReleaseGroup, Track, rel
 
 
@@ -278,7 +287,11 @@ def _match_mb_release(
         if release.mbid
         else None
     )
-    if by_mbid is not None and by_mbid.release_mbid not in (None, release.release_mbid):
+    if (
+        by_mbid is not None
+        and by_mbid.release_mbid not in (None, release.release_mbid)
+        and not _follows_edition(ctx, release, by_mbid, mb_release)
+    ):
         _release_conflict(ctx, proposal, release, by_mbid, subject, taken)
         return
     if by_mbid is not None:
@@ -362,8 +375,81 @@ def _release_conflict(
             track.target = SKIP
     else:
         release.target = existing(release_group)
+        _pair_same_songs(ctx, release, release_group, taken)
         release.release_mbid = None  # the tracks attach to the library's tracks
         _match_tracks(ctx, proposal, release, taken)
+
+
+def _follows_edition(
+    ctx: JobContext, release: IncomingRelease, release_group: ReleaseGroup, theirs: MBRelease
+) -> bool:
+    """Whether the library's release group, from another release of it, is to follow
+    this one (``theirs``) instead: ``theirs`` has all its release's recordings at their
+    positions (``ep.importers.albums.edition_problem``), and the library album has
+    exactly its release's tracks and no files (``library_edition_problem``: an album
+    radio added, say). Then the release goes into it (its tracks take the library's
+    recordings at their positions), and when applying it follows ``theirs``
+    (``follow_edition``: ``import_release`` adds the tracks it lacks)."""
+    assert release_group.release_mbid is not None
+    try:
+        ours = ctx.mb_release(release_group.release_mbid)
+    except MusicBrainzNotFound:
+        return False
+    if edition_problem(ours, theirs) or library_edition_problem(ctx.session, release_group, ours):
+        return False
+    ctx.log(
+        f"{release_label(release)!r}: the library album {release_group.title!r} is from "
+        f"{mb_release_label(ours)}, which this edition has all the tracks of; it is to follow "
+        f"{mb_release_label(theirs)}"
+    )
+    release.target = existing(release_group)
+    return True
+
+
+def _pair_same_songs(
+    ctx: JobContext,
+    release: IncomingRelease,
+    release_group: ReleaseGroup,
+    taken: set[uuid.UUID],
+) -> None:
+    """Tracks of a MusicBrainz release going into the library's album from another
+    release of it (the answer to ``release_conflict``) take the library recording of
+    the album's track that is the same song: the same recording, else the one track
+    ``ep.importers.albums.same_song`` is sure of (a recording of the same work, else the
+    same title by an artist of it and of the same length). The others are matched as
+    before (by position, then like loose tracks)."""
+    if release.release_mbid is None or release_group.release_mbid is None:
+        return
+    theirs = ctx.mb_release(release.release_mbid)
+    try:
+        ours = ctx.mb_release(release_group.release_mbid)
+    except MusicBrainzNotFound:
+        return
+    mb_tracks = {track.id: track for medium in theirs.media for track in medium.tracks}
+    on_ours = {track.recording.id for medium in ours.media for track in medium.tracks}
+    for track in release.tracks:
+        mb_track = mb_tracks.get(track.mb_track_id) if track.mb_track_id else None
+        if track.target.kind is not TargetKind.undecided or mb_track is None:
+            continue
+        how = "the same recording"
+        mbid = mb_track.recording.id
+        if mbid not in on_ours:
+            sure = [match for match in same_song(mb_track.recording, ours) if match.sure]
+            if len(sure) != 1:
+                continue
+            [match] = sure
+            how = f"the same song as its track {match.number} {match.track.title!r} ({match.how})"
+            mbid = match.track.recording.id
+        recording = ctx.session.exec(select(Recording).where(Recording.mbid == mbid)).first()
+        if (
+            recording is None
+            or recording.id in taken
+            or all(t.release_group_id != release_group.id for t in recording.tracks)
+        ):
+            continue
+        track.target = existing(recording)
+        taken.add(recording.id)
+        ctx.log(f"{track_label(track)}: on {release_group.title!r}, {how}")
 
 
 def _match_tracks_by_position(

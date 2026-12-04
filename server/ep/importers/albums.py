@@ -42,7 +42,7 @@ from dataclasses import dataclass, replace
 from sqlmodel import Session, select
 
 from ep.importers.fingerprints import Fingerprints
-from ep.importers.framework import JobContext
+from ep.importers.framework.context import JobContext
 from ep.importers.mb_releases import (
     NOT_THE_PLAY,
     artist_ids,

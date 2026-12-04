@@ -17,6 +17,7 @@ from sqlmodel import Session, col, select
 
 from ep.importers import resolve
 from ep.importers.folder import FolderImporter
+from ep.importers.musicbrainz import import_release
 from ep.importers.proposal import IncomingRelease, IncomingTrack
 from ep.importers.resolve import align_picked, catalog_number_in, search_titles
 from ep.metadata.musicbrainz import MBRelease, cover_art_url
@@ -47,11 +48,16 @@ from tests.imports import (
     write_audio,
 )
 from tests.mock_musicbrainz import (
+    HOSIANNA_MANTRA_JP,
+    HOSIANNA_MANTRA_US,
     PROMISES_RELEASE,
     PROMISES_RELEASE_GROUP,
     STONE_CIRCLE,
     STONE_CIRCLE_MERGED,
+    TANTRIC_SONGS_1979,
+    TANTRIC_SONGS_2012,
     TWICE_AS_NICE,
+    MockMusicBrainz,
     fixture,
 )
 
@@ -895,6 +901,90 @@ def test_release_conflict(
     assert len(tracks) == 9
     assert tracks[0]["recording"]["id"] == vinyl["id"]  # the track at that position
     assert count(session, ReleaseGroup) == 1
+
+
+def tagged_tracks(directory: Path, release_mbid: str, positions: list[int]) -> Path:
+    """Files tagged (Picard style) with the tracks of a MusicBrainz release at these
+    positions (of its first medium)."""
+    mb_release = MockMusicBrainz().get_release(uuid.UUID(release_mbid))
+    for position in positions:
+        track = mb_release.media[0].tracks[position - 1]
+        write_audio(
+            directory / f"{position:02d}.flac",
+            1,
+            {
+                "title": track.title,
+                "artist": "Popol Vuh",
+                "album": mb_release.title,
+                "track": position,
+                "MUSICBRAINZ_ALBUMID": release_mbid,
+                "MUSICBRAINZ_RELEASETRACKID": str(track.id),
+                "MUSICBRAINZ_TRACKID": str(track.recording.id),
+            },
+        )
+    return directory
+
+
+def library_album(session: Session, release_mbid: str) -> ReleaseGroup:
+    """A library album as an import from MusicBrainz makes it (radio, say): no files."""
+    album = import_release(session, MockMusicBrainz().get_release(uuid.UUID(release_mbid)))
+    session.commit()
+    return album
+
+
+def test_album_follows_an_edition_with_all_its_tracks(
+    client: TestClient, session: Session, music: Path, run: Any
+) -> None:
+    """Files of the 2012 reissue of "Tantric Songs", which has the 1979 release's 11
+    recordings at their positions and 4 bonus tracks: the library album from the 1979
+    release (no files, as imported) follows the reissue, and the files are its tracks 1
+    and 15, without an issue."""
+    album = library_album(session, TANTRIC_SONGS_1979)
+    before = {(t.position, t.id, t.recording_id) for t in album.tracks}
+    tagged_tracks(music / "Tantric Songs", TANTRIC_SONGS_2012, [1, 15])
+    job = post_import(client, music / "Tantric Songs")
+    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    session.expire_all()
+    album = session.get_one(ReleaseGroup, album.id)
+    assert count(session, ReleaseGroup) == 1
+    assert album.release_mbid == uuid.UUID(TANTRIC_SONGS_2012)
+    assert len(album.tracks) == 15
+    assert before <= {(t.position, t.id, t.recording_id) for t in album.tracks}
+    played = {
+        source.recording_id
+        for source in session.exec(select(Source).where(Source.kind == SourceKind.file))
+    }
+    at = {t.position: t.recording_id for t in album.tracks}
+    assert played == {at[1], at[15]}
+    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    assert any("it is to follow" in m for m in log), log
+    assert any("now follows" in m and "4 track(s) added" in m for m in log), log
+
+
+def test_other_pressing_pairs_the_same_songs(
+    client: TestClient, session: Session, music: Path, run: Any
+) -> None:
+    """Files of the US LP of "Hosianna Mantra", whose recordings are others than the
+    library album's JP CD's: the release_conflict issue as before; added to the library
+    album, a file takes the recording of its track that is the same song (same title and
+    length: "Ah!", 283 and 286 s)."""
+    album = library_album(session, HOSIANNA_MANTRA_JP)
+    tagged_tracks(music / "Hosianna Mantra", HOSIANNA_MANTRA_US, [1])
+    job = post_import(client, music / "Hosianna Mantra")
+    assert run() == {uuid.UUID(job["id"]): JobState.needs_review}
+    [issue] = get_job(client, job["id"])["proposal"]["issues"]
+    assert issue["kind"] == "release_conflict"
+    choice = {"issue_id": issue["id"], "choice": "pick_candidate", "candidate_id": str(album.id)}
+    review(client, job["id"], choice)
+    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    session.expire_all()
+    album = session.get_one(ReleaseGroup, album.id)
+    assert (album.release_mbid, len(album.tracks)) == (uuid.UUID(HOSIANNA_MANTRA_JP), 9)
+    ah = next(t for t in album.tracks if t.position == 1)
+    file = session.exec(select(Source).where(Source.kind == SourceKind.file)).one()
+    assert file.recording_id == ah.recording_id
+    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    assert any("the same song as its track 1 'Ah!'" in m for m in log), log
 
 
 def test_import_input_is_validated(client: TestClient, music: Path, tmp_path: Path) -> None:

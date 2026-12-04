@@ -16,7 +16,15 @@ framework does the rest, identically for every kind:
   A track's recording MBID MusicBrainz merged into another (old Picard tags) is the
   current one before matching, if no library recording has it and the track is not on a
   release resolved to MusicBrainz (``_follow_merged_mbids``; radio entries follow theirs
-  in ``ep.importers.radio_albums``). An issue offers its choices most
+  in ``ep.importers.radio_albums``). A release whose release group the library has from
+  another MusicBrainz release goes into it without asking if it has all that release's
+  recordings at their positions and the library album is as imported and has no files
+  (``_follows_edition``, ``ep.importers.albums``: an album radio added, say): when
+  applying, the album follows this release and gains the tracks it lacks. Otherwise it
+  is a ``release_conflict`` issue; added to the library album, a track takes the
+  recording of its track that is the same recording or surely the same song
+  (``_pair_same_songs``: same work, else same title and length), the others by
+  position, then like loose tracks. An issue offers its choices most
   likely first (``issue_choices``);
 - ``run_job``: the job state machine. A job with open (blocking) issues stops at
   ``needs_review``; answers (``record_answers``) re-run it from the start, each stage
