@@ -448,6 +448,12 @@ class IncomingRadioEpisodeTrack(Model):
     # entry's library recording with this one gets it when applying, or is merged into
     # the library recording with it (``ep.importers.radio_albums``); null if none.
     merged_mbid: uuid.UUID | None = None
+    # The MBID the station gave (or the entry's library recording has) when its
+    # recording does not fit the station's text and the lookup found another that does:
+    # the track has that one's MBID, and the entry's library recording with this one
+    # gets it when applying, or is merged into the library recording with it, as for
+    # ``merged_mbid`` (``ep.importers.radio_albums``); null if none.
+    replaced_mbid: uuid.UUID | None = None
 
 
 class IncomingRadioLookup(Model):

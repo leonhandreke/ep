@@ -87,6 +87,14 @@ the 1971 UK 2x12" vinyl, media of 10 and 11 tracks; ``search_release_twice_as_ni
 (``release:"Twice As Nice & Half The Price" AND artist:"Heron" AND tracks:"21"``) answers
 the folder importer's searches mentioning "twice as nice": this release and the 2004 JP
 CD (whose lookup is a 404 here).
+
+An MBID NTS gives that is not the entry's (recorded 2026-12-04): Caetano Veloso,
+"Cucurrucucú Paloma" (played 220 s), given as ``CUCURRUCUCU_IGLESIAS``, a recording
+credited to Alberto Iglesias (``recording_cucurrucucu_paloma_iglesias``) only on a
+promo compilation (``browse_releases_cucurrucucu_paloma_iglesias``); the search
+(``search_recording_cucurrucucu_paloma``) finds Caetano Veloso's ``CUCURRUCUCU`` on
+the soundtrack "Hable con ella" (``browse_releases_cucurrucucu_paloma``,
+``release_hable_con_ella``, 2002).
 """
 
 import json
@@ -156,6 +164,10 @@ STONE_CIRCLE = "acc37334-62ab-44b3-9212-9e72aae8b986"
 ALCHEMY = "1fa7d3f4-d5c6-41ca-8e92-77717ad3524e"
 # A release of two media for files numbered on one disc.
 TWICE_AS_NICE = "c76143b5-e429-4fb4-99cb-2ba41e47909c"
+# An MBID NTS gives that is not the entry's, and the entry's recording.
+CUCURRUCUCU_IGLESIAS = "413af4db-55d4-431e-90d2-180d9a348288"
+CUCURRUCUCU = "44bd23c5-21a8-49e5-b76b-bd3c6efd8c36"
+HABLE_CON_ELLA = "13cd4b71-8868-4c3f-946c-6f70c79674fc"
 
 LOOKUPS = {
     f"/ws/2/release/{PROMISES_RELEASE}": "release_promises",
@@ -185,6 +197,8 @@ LOOKUPS = {
     f"/ws/2/recording/{STONE_CIRCLE_MERGED}": "recording_stone_circle_merged",
     f"/ws/2/release/{ALCHEMY}": "release_alchemy",
     f"/ws/2/release/{TWICE_AS_NICE}": "release_twice_as_nice",
+    f"/ws/2/recording/{CUCURRUCUCU_IGLESIAS}": "recording_cucurrucucu_paloma_iglesias",
+    f"/ws/2/release/{HABLE_CON_ELLA}": "release_hable_con_ella",
     f"/ws/2/artist/{FLOATING_POINTS}": "artist_floating_points",
     f"/ws/2/artist/{SHINICHI_ATOBE}": "artist_shinichi_atobe",
     f"/ws/2/release-group/{PROMISES_RELEASE_GROUP}": "release_group_promises",
@@ -219,6 +233,8 @@ BROWSE_RELEASES = {
     ASTRO_TURF: "browse_releases_astro_turf",
     REST_HERE: "browse_releases_rest_here",
     STONE_CIRCLE: "browse_releases_stone_circle",
+    CUCURRUCUCU_IGLESIAS: "browse_releases_cucurrucucu_paloma_iglesias",
+    CUCURRUCUCU: "browse_releases_cucurrucucu_paloma",
 }
 
 # Searches answered by their exact query: (path, query) -> fixture.
@@ -267,6 +283,9 @@ SEARCHES = {
         'recording:"Scarlet" AND artist:"Gyeongsu & June"': "search_recording_scarlet",
         'recording:"Astro Turf" AND artist:"Felicity J Lord"': "search_recording_astro_turf",
         'recording:"Rest Here" AND artist:"Car Culture"': "search_recording_rest_here",
+        'recording:"Cucurrucucú Paloma" AND artist:"Caetano Veloso"': (
+            "search_recording_cucurrucucu_paloma"
+        ),
     }.items()
 } | {
     ("/ws/2/artist", '"Hiroshi Yoshimura"'): "search_artist_hiroshi_yoshimura",

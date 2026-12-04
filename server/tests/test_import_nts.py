@@ -59,8 +59,11 @@ from tests.mock_acoustid import MockAcoustId, fake_fpcalc
 from tests.mock_musicbrainz import (
     ALCHEMY,
     AREA_GREEN_LIGHT,
+    CUCURRUCUCU,
+    CUCURRUCUCU_IGLESIAS,
     DORIS,
     FLOATING_POINTS,
+    HABLE_CON_ELLA,
     MISSA_HUMANA,
     MOVEMENT_1,
     MOVEMENT_1_DJ_MIX,
@@ -71,6 +74,7 @@ from tests.mock_musicbrainz import (
     STONE_CIRCLE_MERGED,
     WORLDS_APART,
     MockMusicBrainz,
+    fixture,
 )
 
 
@@ -754,6 +758,105 @@ def test_reimport_merges_a_merged_mbid_into_the_library_recording(
     assert row.recording_id == stone_circle.id
     assert row.musicbrainz_lookup is MusicBrainzLookup.in_library
     assert session.get(Recording, loose_id) is None
+
+
+def _cucurrucucu_episode(responses: dict[str, httpx2.Response]) -> None:
+    """The episode with Caetano Veloso's "Cucurrucucú Paloma" as its 3rd entry, by the
+    MBID NTS gave it on the 3 Dec 2026 episode: a recording credited to Alberto
+    Iglesias, only on a promo compilation."""
+    data = _episode_data()
+    entry = data["embeds"]["tracklist"]["results"][2]
+    entry.update(
+        artist="Caetano Veloso",
+        title="Cucurrucucú Paloma",
+        musicbrainz_track_id=CUCURRUCUCU_IGLESIAS,
+    )
+    entry.pop("isrc_id", None)
+    _serve(responses, data)
+
+
+class _SearchFindsNothing(MockMusicBrainz):
+    """MusicBrainz whose recording searches find nothing (as for an entry only the
+    given MBID's recording is known for)."""
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        if request.url.path == "/ws/2/recording":
+            self.requests.append(request)
+            return httpx2.Response(200, content=fixture("search_recording_empty"))
+        return super()._handle(request)
+
+
+def test_station_mbid_that_does_not_fit_the_text(
+    client: TestClient,
+    session: Session,
+    run_nts: Any,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """An MBID NTS gives whose recording does not fit the station's text (another
+    artist) is not the entry's when the search finds one that fits: the entry's
+    recording has that one's MBID and is the track of its album."""
+    _cucurrucucu_episode(responses)
+    start(client)
+    run_nts()
+
+    row = episode_tracks(session)[3]
+    recording = session.get_one(Recording, row.recording_id)
+    assert recording.mbid == uuid.UUID(CUCURRUCUCU)
+    [track] = recording.tracks
+    assert track.release_group.release_mbid == uuid.UUID(HABLE_CON_ELLA)
+    assert row.musicbrainz_lookup is MusicBrainzLookup.album
+    assert "not the given MBID's recording Cucurrucucú paloma — Alberto Iglesias " in (
+        row.musicbrainz_lookup_detail
+    )
+    assert (
+        session.exec(
+            select(Recording).where(Recording.mbid == uuid.UUID(CUCURRUCUCU_IGLESIAS))
+        ).first()
+        is None
+    )
+
+
+def test_reimport_replaces_a_station_mbid_that_does_not_fit(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    library: dict[str, Any],
+    responses: dict[str, httpx2.Response],
+) -> None:
+    """Without a search hit that fits, the MBID NTS gives is taken as before, the
+    detail saying its recording does not fit; when the episode is imported again and
+    the search finds the entry's recording, the entry's loose recording gets that
+    one's MBID and becomes the track of its album."""
+    _cucurrucucu_episode(responses)
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.nts: NtsImporter(ytdlp, nts_transport(responses=responses))
+    }
+    start(client)
+    run_queued(session, job_queue, settings, _SearchFindsNothing(), importers)
+    row = episode_tracks(session)[3]
+    recording_id = row.recording_id
+    assert recording_id is not None
+    assert session.get_one(Recording, recording_id).mbid == uuid.UUID(CUCURRUCUCU_IGLESIAS)
+    assert row.musicbrainz_lookup is MusicBrainzLookup.no_album
+    assert "though the given MBID's recording" in row.musicbrainz_lookup_detail
+
+    job = start(client, NTS_EPISODE)
+    run_queued(session, job_queue, settings, MockMusicBrainz(), importers)
+    session.expire_all()
+    row = episode_tracks(session)[3]
+    assert row.recording_id == recording_id
+    recording = session.get_one(Recording, recording_id)
+    assert recording.mbid == uuid.UUID(CUCURRUCUCU)
+    [track] = recording.tracks
+    assert track.release_group.release_mbid == uuid.UUID(HABLE_CON_ELLA)
+    log = [e["message"] for e in get_job(client, job["id"])["log"]]
+    assert (
+        f"radio: recording {recording_id} ('Cucurrucucú Paloma') now has MusicBrainz "
+        f"{CUCURRUCUCU}, not {CUCURRUCUCU_IGLESIAS}, which does not fit the station's text" in log
+    )
 
 
 class _SearchFindsMovement1(MockMusicBrainz):

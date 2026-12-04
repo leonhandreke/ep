@@ -2067,6 +2067,8 @@ extension Components {
             public var position: Swift.Int
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/rejected_mbids`.
             public var rejectedMbids: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/replaced_mbid`.
+            public var replacedMbid: Swift.String?
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/reviewed`.
             public var reviewed: Components.Schemas.IncomingRadioLookup?
             /// - Remark: Generated from `#/components/schemas/IncomingRadioEpisodeTrack/start_ms`.
@@ -2087,6 +2089,7 @@ extension Components {
             ///   - offsetIsEstimate:
             ///   - position:
             ///   - rejectedMbids:
+            ///   - replacedMbid:
             ///   - reviewed:
             ///   - startMs:
             ///   - titleText:
@@ -2101,6 +2104,7 @@ extension Components {
                 offsetIsEstimate: Swift.Bool,
                 position: Swift.Int,
                 rejectedMbids: [Swift.String],
+                replacedMbid: Swift.String? = nil,
                 reviewed: Components.Schemas.IncomingRadioLookup? = nil,
                 startMs: Swift.Int? = nil,
                 titleText: Swift.String,
@@ -2115,6 +2119,7 @@ extension Components {
                 self.offsetIsEstimate = offsetIsEstimate
                 self.position = position
                 self.rejectedMbids = rejectedMbids
+                self.replacedMbid = replacedMbid
                 self.reviewed = reviewed
                 self.startMs = startMs
                 self.titleText = titleText
@@ -2130,6 +2135,7 @@ extension Components {
                 case offsetIsEstimate = "offset_is_estimate"
                 case position
                 case rejectedMbids = "rejected_mbids"
+                case replacedMbid = "replaced_mbid"
                 case reviewed
                 case startMs = "start_ms"
                 case titleText = "title_text"

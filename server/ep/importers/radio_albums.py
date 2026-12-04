@@ -12,7 +12,19 @@ Finding the MusicBrainz recording of an entry (``AlbumFinder``), in order (the f
 that has an album wins):
 
 1. the entry's MusicBrainz recording ID (NTS gives one for some entries), or that of
-   the library recording an earlier import of the episode matched;
+   the library recording an earlier import of the episode matched, if its recording
+   (looked up once, ``AlbumFinder._given_misfit``) fits the station's text at the bar
+   a fingerprint match must reach (``FINGERPRINT_FIT_SCORE``, the numbers and the
+   length too). One that does not is only a hint: NTS gives some wrong ones (Caetano
+   Veloso's "Cucurrucucú Paloma" as a recording credited to Alberto Iglesias, only on
+   a promo compilation; Joe Hisaishi's "One Summer's Day" with the London Symphony
+   Orchestra as あの夏へ, a music box arrangement on a Various Artists album). The
+   lookup goes on with the steps below; if they find the entry's recording, it is
+   that one (its MBID replaces the given one: ``replaced_mbid``; the detail names the
+   given one and why it does not fit), else the given MBID is taken as before (a
+   translated title: nothing is lost), the detail saying it does not fit. A given
+   MBID MusicBrainz does not know, or an entry without artist or title, is taken
+   unchecked;
 2. with ``Settings.acoustid_api_key`` set, a fingerprint of its slice of the episode
    file (``SliceFingerprints``; the windows: ``ep.fingerprint``) looked up on AcoustID
    (one request, ``ep.metadata.acoustid``): the recordings of the tracks it matches
@@ -188,7 +200,7 @@ import uuid
 from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from contextlib import suppress
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -240,6 +252,7 @@ from ep.metadata.musicbrainz import (
     MBTrack,
     MusicBrainz,
     MusicBrainzError,
+    MusicBrainzNotFound,
     cover_art_url,
     lucene_query,
     normalize_isrc,
@@ -405,6 +418,11 @@ def _find_albums(
             except (MusicBrainzError, ValidationError) as e:
                 failed.append((entry, e))
                 found = Lookup(outcome=MusicBrainzLookup.unavailable, detail=str(e))
+            if found.replaced_mbid is not None:
+                # Not the entry's: the recording found's MBID is the track's (below).
+                entry.replaced_mbid = found.replaced_mbid
+                if track.mbid == found.replaced_mbid:
+                    track.mbid = None
         entry.lookup = IncomingRadioLookup(outcome=found.outcome, detail=found.detail)
         if (
             entry.reviewed is not None
@@ -587,8 +605,11 @@ def _library_duplicate(
         return False  # (one on an album is no loose duplicate)
     label = f"{entry.position}. {entry.artist_text} — {entry.title_text}"
     files = has_library_source(session, current.id) and has_library_source(session, other.id)
-    # Its MBID merged into the other's (``_follow_merges``) is none of its own.
-    own_mbid = current.mbid if current.mbid != entry.merged_mbid else None
+    # Its MBID merged into the other's (``_follow_merges``), or one that is not the
+    # entry's (``replaced_mbid``), is none of its own.
+    own_mbid = (
+        current.mbid if current.mbid not in (entry.merged_mbid, entry.replaced_mbid) else None
+    )
     if own_mbid is None and not files:
         track.target = existing(other)
         entry.merge_recording_id = current.id
@@ -836,15 +857,52 @@ class AlbumFinder:
         """The entry's recording and its album, as far as they are found, and how the
         lookup went. ``mbid``: its recording's MBID, if known (the track's,
         or the library recording's); ``exclude``: recordings a person said the entry is
-        not (never taken, nor offered)."""
+        not (never taken, nor offered). A given MBID whose recording does not fit the
+        station's text is only a hint (see the module docstring, step 1)."""
         tally = _Tally(exclude=set(exclude))
+        mbid = mbid or track.mbid
+        if mbid in tally.exclude:
+            mbid = None
+        if mbid is None or (misfit := self._given_misfit(entry, track, mbid)) is None:
+            return self._look_up(entry, track, mbid, tally)
+        found = self._look_up(entry, track, None, tally)
+        given = f"the given MBID's recording {misfit}, which does not fit the station's text"
+        if found.recording is not None:
+            return replace(found, detail=f"{found.detail}; not {given}", replaced_mbid=mbid)
+        taken = self._look_up(entry, track, mbid, _Tally(exclude=tally.exclude))
+        return replace(taken, detail=f"{taken.detail}; though {given} (then: {found.detail})")
+
+    def _given_misfit(
+        self, entry: IncomingRadioEpisodeTrack, track: IncomingTrack, mbid: uuid.UUID
+    ) -> str | None:
+        """The given MBID's recording, labelled with why it is not the entry, if it does
+        not fit the station's text at the bar a fingerprint match must reach
+        (``FINGERPRINT_FIT_SCORE``: the station may misspell a title, or name only some
+        artists); None if it fits, if MusicBrainz does not know it (the lookup by MBID
+        tells) or if the entry has no artist or title to compare."""
+        if {entry.artist_text, entry.title_text} & _UNKNOWN:
+            return None
+        try:
+            given = self._full(mbid)
+        except MusicBrainzNotFound:
+            return None
+        measured = _measure(entry, given, track.min_length_ms, min_score=FINGERPRINT_FIT_SCORE)
+        if measured.reason is None:
+            return None
+        return f"{_recording_label(given)} ({measured.reason})"
+
+    def _look_up(
+        self,
+        entry: IncomingRadioEpisodeTrack,
+        track: IncomingTrack,
+        mbid: uuid.UUID | None,
+        tally: _Tally,
+    ) -> Lookup:
+        """``lookup``, with the given MBID taken as it is (None: found otherwise)."""
         identified: tuple[str, MBRecording] | None = None
         fitting: dict[uuid.UUID, tuple[str, MBRecording]] = {}
         # Tracks of another pressing's album that may be the entry's song, not surely.
         unsure: Lookup | None = None
-        mbid = mbid or track.mbid
-        if mbid in tally.exclude:
-            mbid = None
         for how, recordings, sure in self._recordings(entry, track, mbid, tally):
             for mb_recording in recordings:
                 fitting.setdefault(mb_recording.id, (how, mb_recording))
@@ -1335,6 +1393,9 @@ class Lookup:
     # The release the library's album is from, when ``release`` is another edition of
     # it with all its recordings, for the album to follow (``_other_edition``).
     edition_of: MBRelease | None = None
+    # The given MBID, when ``recording`` is another one because the given one's
+    # recording does not fit the station's text (``AlbumFinder._given_misfit``).
+    replaced_mbid: uuid.UUID | None = None
 
 
 @dataclass(frozen=True)

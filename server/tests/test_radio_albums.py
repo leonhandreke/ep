@@ -24,10 +24,13 @@ from tests.mock_musicbrainz import (
     ASTRO_TURF,
     BENEDICTUS,
     BLUE,
+    CUCURRUCUCU,
+    CUCURRUCUCU_IGLESIAS,
     DORIS,
     FIND_ME,
     FRAGMENTS_OF_THE_MORNING,
     GRAVE_NEW_WORLD,
+    HABLE_CON_ELLA,
     HAZE_WITH_NO_HAZE,
     LISTEN_HE_WHO_VENTURES,
     MISSA_HUMANA,
@@ -173,8 +176,9 @@ def test_title_only_search_needs_the_artist() -> None:
 
 def test_compilation_of_the_artist_when_no_studio_release() -> None:
     """Popol Vuh's "Listen He Who Ventures" is only on compilations: the oldest one
-    credited to Popol Vuh, found by search or given by MBID (then the recording's
-    credit is looked up to know whose compilation it is)."""
+    credited to Popol Vuh, found by search or given by MBID (then the recording, looked
+    up first to check it fits the station's text, gives the credit that says whose
+    compilation it is)."""
     found = _album("Popol Vuh", "Listen He Who Ventures")
     assert found is not None
     assert (found[0].id, found[1].id) == (
@@ -190,10 +194,47 @@ def test_compilation_of_the_artist_when_no_studio_release() -> None:
     by_mbid = finder.lookup(entry, track, uuid.UUID(LISTEN_HE_WHO_VENTURES))
     assert by_mbid.release is not None and by_mbid.release.id == uuid.UUID(TANTRIC_SONGS)
     assert [request.url.path for request in musicbrainz.requests] == [
+        f"/ws/2/recording/{LISTEN_HE_WHO_VENTURES}",  # it fits; its credit
         "/ws/2/release",  # its releases
-        f"/ws/2/recording/{LISTEN_HE_WHO_VENTURES}",  # its credit
         f"/ws/2/release/{TANTRIC_SONGS}",
     ]
+
+
+def test_given_mbid_that_does_not_fit_the_text() -> None:
+    """NTS gave Caetano Veloso's "Cucurrucucú Paloma" a recording credited to Alberto
+    Iglesias, only on a promo compilation: not the entry's, as the search finds one
+    that fits (on the soundtrack "Hable con ella"); the detail names the given one. A
+    given MBID that fits is taken as before (Popol Vuh's, above)."""
+    musicbrainz = MockMusicBrainz()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    entry, track = _entry("Caetano Veloso", "Cucurrucucú Paloma", 220)
+    found = finder.lookup(entry, track, uuid.UUID(CUCURRUCUCU_IGLESIAS))
+    assert found.outcome is MusicBrainzLookup.album
+    assert found.recording is not None and found.recording.id == uuid.UUID(CUCURRUCUCU)
+    assert found.release is not None and found.release.id == uuid.UUID(HABLE_CON_ELLA)
+    assert found.replaced_mbid == uuid.UUID(CUCURRUCUCU_IGLESIAS)
+    assert found.detail.endswith(
+        "; not the given MBID's recording Cucurrucucú paloma — Alberto Iglesias "
+        f"({CUCURRUCUCU_IGLESIAS}) (artist), which does not fit the station's text"
+    )
+
+
+def test_given_mbid_that_does_not_fit_is_taken_without_another() -> None:
+    """A given MBID that does not fit the station's text is still taken when nothing
+    else is found (here the search's recording is one a person rejected): a translated
+    title is no reason to lose it. The detail says it does not fit."""
+    musicbrainz = MockMusicBrainz()
+    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, {})
+    entry, track = _entry("Caetano Veloso", "Cucurrucucú Paloma", 220)
+    found = finder.lookup(
+        entry, track, uuid.UUID(CUCURRUCUCU_IGLESIAS), exclude={uuid.UUID(CUCURRUCUCU)}
+    )
+    assert found.outcome is MusicBrainzLookup.no_album  # only on a promo compilation
+    assert found.recording is not None
+    assert found.recording.id == uuid.UUID(CUCURRUCUCU_IGLESIAS)
+    assert found.replaced_mbid is None
+    assert found.detail.startswith(f"by MBID: Cucurrucucú Paloma ({CUCURRUCUCU_IGLESIAS})")
+    assert "; though the given MBID's recording" in found.detail
 
 
 def test_recording_found_without_an_album() -> None:

@@ -9066,6 +9066,18 @@
               }
             ],
             "title": "Merged Mbid"
+          },
+          "replaced_mbid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaced Mbid"
           }
         },
         "type": "object",
@@ -9082,7 +9094,8 @@
           "reviewed",
           "rejected_mbids",
           "merge_recording_id",
-          "merged_mbid"
+          "merged_mbid",
+          "replaced_mbid"
         ],
         "title": "IncomingRadioEpisodeTrack",
         "description": "A radio episode track (a tracklist row): the station's text, and the loose\ntrack (``track_key``) that maps it to a recording and, with a time range, to a\nslice of the episode file."
