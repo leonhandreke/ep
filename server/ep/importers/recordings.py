@@ -226,7 +226,7 @@ class RecordingFinder:
             return  # the recording is known: no guessing
         played_ms = query.played_ms
         if self.fingerprints is not None:
-            yield from self._by_fingerprint(query, played_ms, tally)
+            yield from self._by_fingerprint(query, played_ms, tally, max_hits)
         for isrc in query.isrcs:
             tally.requests += 1
             hits = [
@@ -261,7 +261,7 @@ class RecordingFinder:
                 return
 
     def _by_fingerprint(
-        self, query: RecordingQuery, played_ms: int | None, tally: Tally
+        self, query: RecordingQuery, played_ms: int | None, tally: Tally, max_hits: int
     ) -> Iterator[tuple[str, list[MBRecording], MBRecording | None]]:
         """The recordings a fingerprint of the entry's slice matches on AcoustID (at
         least ``MIN_FINGERPRINT_SCORE``) that also fit the station's text, at the lower
@@ -312,8 +312,15 @@ class RecordingFinder:
         for _, hit, score in ranked:  # each once, best first
             hits.setdefault(hit.id, (hit, score))
         only = _only([hit for hit, _ in hits.values()])
+        if only is None and query.file:
+            # A file's audio on several recordings (an album's, a compilation's): the
+            # best, if it ranks above all others (``_fingerprint_rank``: a studio release
+            # group before compilations, those before live and other artists').
+            tiers = {hit.id: rank[0] for rank, hit, _ in reversed(ranked)}
+            best, *others = hits
+            only = hits[best][0] if all(tiers[best] < tiers[o] for o in others) else None
         sure = only if only is not None and self.releases_of(only.id) else None
-        for hit, score in list(hits.values())[:MAX_SEARCH_HITS]:
+        for hit, score in list(hits.values())[:max_hits]:
             yield f"{found.how}, score {score:.2f}", [hit], sure
 
     def _queries(self, query: RecordingQuery, tally: Tally) -> Iterator[tuple[str, str, float]]:

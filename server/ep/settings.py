@@ -63,7 +63,8 @@ class Settings(BaseSettings):
     # lives there.
     relay: bool = False
     # AcoustID (``ep.metadata.acoustid``): the application's API key, to identify radio
-    # entries also by a fingerprint of their slice (``ep.importers.radio_albums``); None
+    # entries also by a fingerprint of their slice, and YouTube videos and folder albums
+    # that text and tags leave open by theirs (``ep.importers.fingerprints``); None
     # turns it off. The user's API key is sent with lookups when set (AcoustID announces
     # it as required from 2027).
     acoustid_api_key: str | None = None

@@ -19,7 +19,10 @@ importer
    album, album artist and track count, and a few candidates are fetched to compare
    track durations (``ep.importers.resolve``). Nothing fitting: the tags are kept as
    entered, which is a normal outcome. Candidates that do not fit but are otherwise
-   exact: an ``uncertain_metadata`` issue.
+   exact: an ``uncertain_metadata`` issue. With ``Settings.acoustid_api_key``, an album
+   the search does not find (and no issue is about) is looked up by its files'
+   fingerprints (``ep.importers.fingerprints``; a cue sheet's tracks by their slices):
+   the release most of them are on, if its tracks fit (``fingerprinted_release``).
 
 Matching and applying are the framework's (``ep.importers.framework``). The cover is an
 image file named cover/folder/front next to the files (or in an artwork subfolder:
@@ -48,6 +51,7 @@ import re
 import uuid
 from collections import Counter, defaultdict
 from collections.abc import Iterable
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import unquote
@@ -56,6 +60,7 @@ from sqlmodel import Session, col, func, select
 
 from ep import covers
 from ep.importers.cue import CueError, CueSheet, read_cue
+from ep.importers.fingerprints import AudioSlice, Fingerprints
 from ep.importers.framework import (
     Applied,
     Importer,
@@ -83,10 +88,18 @@ from ep.importers.proposal import (
     Proposal,
     Subject,
     SubjectType,
+    TargetKind,
     UrlCover,
     issue_id,
 )
-from ep.importers.resolve import prune_artists, search_release, skip_release, use_musicbrainz
+from ep.importers.resolve import (
+    fingerprinted_release,
+    prune_artists,
+    search_release,
+    skip_release,
+    use_musicbrainz,
+)
+from ep.metadata.acoustid import AcoustId
 from ep.metadata.musicbrainz import MusicBrainzError, MusicBrainzNotFound, cover_art_url
 from ep.models import (
     ImportKind,
@@ -269,17 +282,29 @@ class FolderImporter(Importer):
 
         albums = self._group(ctx, root, probed)
         ctx.stage(JobStage.resolve, len(albums) + len(reread))
-        for album in albums:
-            release = self._release(proposal, album, ctx.settings)
-            proposal.releases.append(release)
-            self._resolve(ctx, proposal, release, album)
-            self._url_cover(release)
-            ctx.advance()
+        with ExitStack() as stack:
+            fingerprints = self._fingerprints(ctx, stack)
+            for album in albums:
+                release = self._release(proposal, album, ctx.settings)
+                proposal.releases.append(release)
+                self._resolve(ctx, proposal, release, album, fingerprints=fingerprints)
+                self._url_cover(release)
+                ctx.advance()
         for release_group, sources, results in reread:
             self._relink(ctx, proposal, root, release_group, sources, results)
             ctx.advance()
         prune_artists(proposal)
         return proposal
+
+    def _fingerprints(self, ctx: JobContext, stack: ExitStack) -> Fingerprints | None:
+        """AcoustID lookups of the files of albums nothing else resolves, with
+        ``Settings.acoustid_api_key`` (None without)."""
+        key = ctx.settings.acoustid_api_key
+        if key is None:
+            return None
+        acoustid = AcoustId(key, user_key=ctx.settings.acoustid_user_key, transport=self.transport)
+        stack.enter_context(acoustid)
+        return Fingerprints(acoustid, ctx.local_path, ctx.log)
 
     @staticmethod
     def _url_cover(release: IncomingRelease) -> None:
@@ -588,8 +613,11 @@ class FolderImporter(Importer):
         album: _Album,
         *,
         ask: bool = True,
+        fingerprints: Fingerprints | None = None,
     ) -> None:
-        """``ask``: False raises no issues (an album already in the library)."""
+        """``ask``: False raises no issues (an album already in the library).
+        ``fingerprints``: for an album the search does not find (and no issue is about),
+        the release its files' fingerprints are on (``fingerprinted_release``)."""
         subject = Subject(type=SubjectType.release, key=release.key, label=release_label(release))
         if release.release_mbid is not None:
             try:
@@ -625,6 +653,23 @@ class FolderImporter(Importer):
         )
         if mb_release is not None:
             use_musicbrainz(ctx, proposal, release, mb_release)
+        elif (
+            fingerprints is not None
+            and release.target.kind is not TargetKind.skip
+            and not ctx.waiting(release.key)
+            and issue_id(IssueKind.uncertain_metadata, release.key) not in ctx.answers
+        ):
+            slices = {
+                track.key: AudioSlice(
+                    track.medium_key,
+                    track.start_ms or 0,
+                    (track.start_ms or 0) + track.length_ms if track.length_ms else None,
+                )
+                for track in release.tracks
+                if track.medium_key is not None
+            }
+            if found := fingerprinted_release(ctx, release, fingerprints, slices):
+                use_musicbrainz(ctx, proposal, release, *found)
 
 
 # Tags

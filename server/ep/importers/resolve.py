@@ -35,7 +35,9 @@ from collections.abc import Callable, Iterable
 
 from sqlmodel import col, select
 
+from ep.importers.fingerprints import AudioSlice, Fingerprints, as_mb_release_group
 from ep.importers.framework import ImportFailed, JobContext, answer_fits, mb_credit, release_label
+from ep.importers.mb_releases import is_studio_group
 from ep.importers.musicbrainz import release_group_type
 from ep.importers.proposal import (
     SKIP,
@@ -51,8 +53,10 @@ from ep.importers.proposal import (
     Subject,
     issue_id,
 )
+from ep.importers.recordings import MIN_FINGERPRINT_SCORE
 from ep.matching.match import AUTO_MATCH_SCORE, DURATION_TOLERANCE_MS, text_score
 from ep.matching.normalize import normalize, normalize_title, strip_edition
+from ep.metadata.acoustid import AcoustIdRecording
 from ep.metadata.musicbrainz import (
     MBRelease,
     MBTrack,
@@ -446,3 +450,108 @@ def prune_artists(proposal: Proposal) -> None:
         for part in item.credit
     }
     proposal.artists = [artist for artist in proposal.artists if artist.key in used]
+
+
+def fingerprinted_release(
+    ctx: JobContext,
+    release: IncomingRelease,
+    fingerprints: Fingerprints,
+    slices: dict[str, AudioSlice],
+) -> tuple[MBRelease, dict[str, MBTrack]] | None:
+    """The MusicBrainz release the tracks are, by the fingerprints of their audio
+    (``slices``, by track key), for an album the tags and searches did not resolve:
+    AcoustID's recordings for each track (scores of at least ``MIN_FINGERPRINT_SCORE``),
+    the release group most tracks are on (a studio one first on a tie), and of the
+    releases of it that its recordings are on (official first, oldest first; at most
+    ``MAX_RELEASE_LOOKUPS`` fetched) the one most tracks are by their recording,
+    the others by disc and position, with every track as long as its own
+    (``durations_fit``). Each track and its MusicBrainz track; None if none fits
+    (logged)."""
+    recordings: dict[str, list[AcoustIdRecording]] = {}
+    for track in release.tracks:
+        found = fingerprints.lookup(slices.get(track.key))
+        if found is None or found.problem is not None:
+            continue
+        matches = {
+            recording.id: recording
+            for result in sorted(found.results, key=lambda result: -result.score)
+            if result.score >= MIN_FINGERPRINT_SCORE
+            for recording in result.recordings
+        }
+        if matches:
+            recordings[track.key] = list(matches.values())
+    votes: Counter[uuid.UUID] = Counter()
+    studio: set[uuid.UUID] = set()
+    on_group: dict[uuid.UUID, uuid.UUID] = {}  # release group -> a recording on it
+    for matches in recordings.values():
+        groups = {}
+        for recording in matches:
+            for group in recording.releasegroups:
+                groups[group.id] = group
+                on_group.setdefault(group.id, recording.id)
+        votes.update(groups.keys())
+        studio |= {i for i, g in groups.items() if is_studio_group(as_mb_release_group(g))}
+    label = release_label(release)
+    if not votes:
+        ctx.log(f"{label!r}: no fingerprint matches on AcoustID")
+        return None
+    group = min(votes, key=lambda group: (-votes[group], group not in studio))
+    try:
+        releases = ctx.musicbrainz.releases_of_recording(on_group[group])
+    except MusicBrainzNotFound:
+        releases = []
+    candidates = sorted(
+        (r for r in releases if r.release_group is not None and r.release_group.id == group),
+        key=lambda r: (r.status != "Official", r.date is None, r.date or ""),
+    )
+    best: tuple[int, MBRelease, dict[str, MBTrack]] | None = None
+    for hit in candidates[:MAX_RELEASE_LOOKUPS]:
+        try:
+            mb_release = _lookup(ctx, hit.id)
+        except MusicBrainzNotFound:
+            continue
+        aligned, by_recording = _align_fingerprinted(release, mb_release, recordings)
+        fits = aligned is not None and by_recording and durations_fit(release, aligned)
+        if fits and aligned is not None and (best is None or by_recording > best[0]):
+            best = by_recording, mb_release, aligned
+    if best is None:
+        ctx.log(f"{label!r}: no release its fingerprints are on fits its tracks")
+        return None
+    by_recording, mb_release, aligned = best
+    ctx.log(
+        f"found in MusicBrainz by fingerprints ({by_recording} of {len(release.tracks)} "
+        f"tracks): {mb_label(mb_release)} ({mb_release.id})"
+    )
+    return mb_release, aligned
+
+
+def _align_fingerprinted(
+    release: IncomingRelease,
+    mb_release: MBRelease,
+    recordings: dict[str, list[AcoustIdRecording]],
+) -> tuple[dict[str, MBTrack] | None, int]:
+    """Incoming track key -> MusicBrainz track: by a recording the track's fingerprint
+    matches, else by disc and position (None if a track has neither, or two have the
+    same); and how many by their recording."""
+    mb_tracks = _mb_tracks(mb_release)
+    counts = Counter(track.recording.id for track in mb_tracks)
+    by_recording = {t.recording.id: t for t in mb_tracks if counts[t.recording.id] == 1}
+    positions = track_positions(mb_release)
+    by_position = {positions[track.id]: track for track in mb_tracks}
+    aligned: dict[str, MBTrack] = {}
+    matched = 0
+    for track in release.tracks:
+        mb_track = next(
+            (by_recording[r.id] for r in recordings.get(track.key, []) if r.id in by_recording),
+            None,
+        )
+        if mb_track is not None:
+            matched += 1
+        else:
+            mb_track = by_position.get((track.disc, track.position))
+        if mb_track is None:
+            return None, 0
+        aligned[track.key] = mb_track
+    if len({t.id for t in aligned.values()}) != len(aligned):
+        return None, 0
+    return aligned, matched

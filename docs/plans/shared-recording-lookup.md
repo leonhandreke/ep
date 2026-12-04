@@ -1,7 +1,9 @@
 # Plan: the radio recording and album lookup for every importer
 
-Status: in progress (2026-12-04). Read the module docstrings of
-`server/ep/importers/recordings.py`, `albums.py` and `radio_albums.py` first.
+Status: implemented 2026-12-05 (chapters 0-5 below, one commit each). Read the module
+docstrings of `server/ep/importers/recordings.py`, `albums.py` and `radio_albums.py`
+first. Left: thresholds not tuned on production; the fingerprint fixtures are made by
+hand (`tests/mock_acoustid.py`).
 
 ## Why
 
@@ -44,7 +46,8 @@ Dependencies go one way: `mb_releases`, `fingerprints` ← `recordings` ← `alb
    before, but "add to the library album" pairs the files with its tracks by
    `same_song` (same work, else title and length) before position and text.
 4. YouTube loose track → album: decided by the user: automatically, when the recording
-   is sure and `pick_release` finds its album (the same rule as radio): a one-track
+   is sure (or picked by the user in the issue) and `pick_release` finds its album (the
+   same rule as radio): a one-track
    MusicBrainz release (`import_release` adds the whole album; the other tracks have no
    file). Cover from the Cover Art Archive, not the thumbnail. Other pressings as
    radio: the library album's track that is the same song.
@@ -52,4 +55,7 @@ Dependencies go one way: `mb_releases`, `fingerprints` ← `recordings` ← `alb
    folder albums the tags and search did not resolve (each file fingerprinted, the
    release most of their recordings are on tried, its tracks must still fit); a
    YouTube video whose text lookup finds no sure recording (downloaded early,
-   `download_early`).
+   `download_early`). For a file, a fingerprint matching several recordings (the same
+   audio on an album and a compilation) takes the one that ranks above all others
+   (`_fingerprint_rank`'s tier: studio before compilation before the rest); radio keeps
+   "the only one".

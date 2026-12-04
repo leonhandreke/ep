@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
 from sqlmodel import Session, select
 
+from ep import fingerprint
 from ep.importers.framework import Importer, JobContext, match_proposal
 from ep.importers.musicbrainz import import_release
 from ep.importers.youtube import (
@@ -43,6 +44,7 @@ from tests.fakes import (
     web_transport,
 )
 from tests.imports import count, get_job, review, run_queued
+from tests.mock_acoustid import MockAcoustId, fake_fpcalc
 from tests.mock_musicbrainz import (
     AH_JP,
     AH_US,
@@ -271,6 +273,40 @@ def test_single_video_picked_is_a_track_of_its_album(
     assert track.recording.mbid == uuid.UUID(AREA_GREEN_LIGHT)
     log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
     assert any(m.startswith("album from MusicBrainz: picked: Green Light") for m in log), log
+
+
+def test_single_video_found_by_fingerprint(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """With an AcoustID key, a video the text lookup is not sure of (two recordings of
+    "Green Light" as long as it) is downloaded and fingerprinted: AcoustID matches both
+    (the compilation's reuses the album's audio); the one on a studio album ranks above
+    the other, so it is the video's, and the video its track on that album."""
+    monkeypatch.setattr(fingerprint, "run_pipeline", fake_fpcalc)
+    settings.acoustid_api_key = "test-key"
+    mock = MockAcoustId({"FP@0.000+120.000": "lookup_area_green_light"}, web_transport())
+    url = video(ytdlp, "Area - Green Light", 226)
+    job = post_video(client, url)
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.youtube: YouTubeImporter(ytdlp, mock.transport)
+    }
+    states = run_queued(session, job_queue, settings, importers=importers)
+    assert states == {uuid.UUID(job["id"]): JobState.done}
+    assert ytdlp.downloads == [url] and len(mock.lookups) == 1
+    album = session.exec(select(ReleaseGroup)).one()
+    assert album.release_mbid == uuid.UUID(FRAGMENTS_OF_THE_MORNING)
+    file = session.exec(select(Source).where(Source.kind == SourceKind.file)).one()
+    assert session.get_one(Recording, file.recording_id).mbid == uuid.UUID(AREA_GREEN_LIGHT)
+    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    assert (
+        "found in MusicBrainz (by fingerprint at 0:00-2:00, score 0.87): recording "
+        f"'Green Light' ({AREA_GREEN_LIGHT})"
+    ) in log
 
 
 class _AhSearch(MockMusicBrainz):

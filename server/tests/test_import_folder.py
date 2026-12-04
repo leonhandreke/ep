@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
 from sqlmodel import Session, col, select
 
+from ep import fingerprint
 from ep.importers import resolve
 from ep.importers.folder import FolderImporter
 from ep.importers.musicbrainz import import_release
@@ -47,7 +48,10 @@ from tests.imports import (
     run_queued,
     write_audio,
 )
+from tests.mock_acoustid import MockAcoustId, fake_fpcalc
 from tests.mock_musicbrainz import (
+    AREA_GREEN_LIGHT,
+    FRAGMENTS_OF_THE_MORNING,
     HOSIANNA_MANTRA_JP,
     HOSIANNA_MANTRA_US,
     PROMISES_RELEASE,
@@ -985,6 +989,47 @@ def test_other_pressing_pairs_the_same_songs(
     assert file.recording_id == ah.recording_id
     log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
     assert any("the same song as its track 1 'Ah!'" in m for m in log), log
+
+
+def test_unresolved_album_found_by_fingerprint(
+    client: TestClient,
+    session: Session,
+    music: Path,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """With an AcoustID key, an album without tags MusicBrainz's search does not find is
+    looked up by its files' fingerprints: AcoustID matches "Green Light" on Area's
+    "Fragments of the Morning" and on a compilation; the studio album's release that has
+    the recording and fits the file is used (``resolve.fingerprinted_release``)."""
+    monkeypatch.setattr(fingerprint, "run_pipeline", fake_fpcalc)
+    settings.acoustid_api_key = "test-key"
+    mock = MockAcoustId({"FP@0.000+120.000": "lookup_area_green_light"}, web_transport())
+    write_audio(music / "Untitled" / "01 Green Light.flac", 226)
+    job = post_import(client, music / "Untitled")
+    importers = {**TEST_IMPORTERS, ImportKind.folder: FolderImporter(mock.transport)}
+    states = run_queued(session, job_queue, settings, importers=importers)
+    assert states == {uuid.UUID(job["id"]): JobState.done}, get_job(client, job["id"])["log"]
+    album = release_group(session)
+    assert album.release_mbid == uuid.UUID(FRAGMENTS_OF_THE_MORNING)
+    file = session.exec(select(Source).where(Source.kind == SourceKind.file)).one()
+    assert session.get_one(Recording, file.recording_id).mbid == uuid.UUID(AREA_GREEN_LIGHT)
+    assert len(mock.lookups) == 1
+    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    assert any(m.startswith("found in MusicBrainz by fingerprints (1 of 1 tracks)") for m in log)
+
+
+def test_no_fingerprints_without_a_key(
+    client: TestClient, session: Session, music: Path, run: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Without an AcoustID key nothing is fingerprinted: the album as entered."""
+    cuts: list[list[str]] = []
+    monkeypatch.setattr(fingerprint, "run_pipeline", lambda cut, calc: cuts.append(cut) or "")
+    write_audio(music / "Untitled" / "01 Green Light.flac", 226)
+    job = post_import(client, music / "Untitled")
+    assert run() == {uuid.UUID(job["id"]): JobState.done}
+    assert release_group(session).mbid is None and cuts == []
 
 
 def test_import_input_is_validated(client: TestClient, music: Path, tmp_path: Path) -> None:

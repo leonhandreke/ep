@@ -1,6 +1,6 @@
 """Chromaprint fingerprints of a time range of an audio file (``fpcalc``), for AcoustID
-lookups (``ep.metadata.acoustid``) of radio tracklist entries
-(``ep.importers.recordings``, ``ep.importers.fingerprints``).
+lookups (``ep.metadata.acoustid``) of radio tracklist entries, YouTube videos and
+folder albums (``ep.importers.fingerprints``).
 
 A radio entry is a slice of the episode file; its edges are DJ talk-over and
 crossfades, and its offset may be the station's estimate. AcoustID holds fingerprints of

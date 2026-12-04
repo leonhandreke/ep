@@ -17,7 +17,12 @@ and the artist falls back to the channel. Then MusicBrainz:
   hits ranked, studio releases first), as a whole file: a hit must be as long as the
   video (``DURATION_TOLERANCE_MS``), and the only one of a known length identifies it;
   several, or hits without a length, or a video without one, are an
-  ``uncertain_metadata`` issue (pick one, keep as entered, skip). A recording found
+  ``uncertain_metadata`` issue (pick one, keep as entered, skip). With
+  ``Settings.acoustid_api_key``, a video the text leaves open is first downloaded and
+  fingerprinted (``download_early``): a recording AcoustID matches that fits the text
+  and length is the video's, the only one or the one that ranks above the others (a
+  studio release group before compilations: the same audio is often on both); the
+  others are candidates of the issue with the text's. A recording found
   (or picked) that is on an album MusicBrainz has to add (``ep.importers.albums``, as
   for radio entries: a studio album, EP or single, else a compilation of its artists)
   makes the video that album's track: the import adds the album with all its tracks
@@ -46,13 +51,16 @@ the channel.
 import re
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import replace
 
 from ep.importers.albums import AlbumFinder
 from ep.importers.download import YtDlpImporter
+from ep.importers.fingerprints import AudioSlice, Fingerprints
 from ep.importers.framework import (
     ImportFailed,
     JobContext,
     credit_name,
+    download_early,
     mb_credit,
     release_label,
     track_label,
@@ -86,6 +94,7 @@ from ep.importers.resolve import (
     use_musicbrainz,
 )
 from ep.matching.normalize import normalize_artist
+from ep.metadata.acoustid import AcoustId
 from ep.metadata.musicbrainz import (
     MBRecording,
     MBRelease,
@@ -348,6 +357,8 @@ class YouTubeImporter(YtDlpImporter):
         finder = RecordingFinder(ctx.musicbrainz)
         try:
             found = list(finder.candidates(query, None, Tally(), max_hits=MAX_RECORDING_CANDIDATES))
+            if not any(sure for _, _, sure in found) and ctx.settings.acoustid_api_key:
+                found = self._fingerprinted(ctx, proposal, track, finder, query) + found
         except MusicBrainzError as e:
             raise ImportFailed(f"MusicBrainz search failed: {e}") from e
         hits = list({hit.id: hit for _, group, _ in found for hit in group}.values())
@@ -384,6 +395,32 @@ class YouTubeImporter(YtDlpImporter):
         track.mbid = chosen.id
         track.isrcs = sorted({*track.isrcs, *chosen.isrcs})
         self._album(ctx, proposal, track, chosen, how)
+
+    def _fingerprinted(
+        self,
+        ctx: JobContext,
+        proposal: Proposal,
+        track: IncomingTrack,
+        finder: RecordingFinder,
+        query: RecordingQuery,
+    ) -> list[tuple[str, list[MBRecording], MBRecording | None]]:
+        """The recordings a fingerprint of the video matches on AcoustID that fit its
+        text and length (``ep.importers.recordings``), for a video the text lookup found
+        no sure recording of: downloaded now (``download_early``; the download stage
+        finds it done)."""
+        assert track.medium_key is not None and ctx.settings.acoustid_api_key is not None
+        audio = AudioSlice(track.medium_key, 0, track.length_ms)
+        with AcoustId(
+            ctx.settings.acoustid_api_key,
+            user_key=ctx.settings.acoustid_user_key,
+            transport=self.transport,
+        ) as acoustid:
+            finder.fingerprints = Fingerprints(
+                acoustid, lambda key: download_early(ctx, self, proposal.medium(key)), ctx.log
+            )
+            query = replace(query, audio=audio)
+            found = finder.candidates(query, None, Tally(), max_hits=MAX_RECORDING_CANDIDATES)
+            return [group for group in found if group[0].startswith("by fingerprint")]
 
     def _album(
         self,
