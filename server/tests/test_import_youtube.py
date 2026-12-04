@@ -1,14 +1,17 @@
 """YouTube import end to end: saved yt-dlp output, MusicBrainz from the mock, fake downloads."""
 
+import json
 import uuid
 from typing import Any
 
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from procrastinate.testing import InMemoryConnector
 from sqlmodel import Session, select
 
 from ep.importers.framework import Importer, JobContext, match_proposal
+from ep.importers.musicbrainz import import_release
 from ep.importers.youtube import (
     YouTubeImporter,
     clean_chapter_title,
@@ -40,7 +43,17 @@ from tests.fakes import (
     web_transport,
 )
 from tests.imports import count, get_job, review, run_queued
-from tests.mock_musicbrainz import NEIGHBORHOODS_RELEASE
+from tests.mock_musicbrainz import (
+    AH_JP,
+    AH_US,
+    AREA_GREEN_LIGHT,
+    AREA_GREEN_LIGHT_COMPILATION,
+    FRAGMENTS_OF_THE_MORNING,
+    HOSIANNA_MANTRA_JP,
+    NEIGHBORHOODS_RELEASE,
+    MockMusicBrainz,
+    fixture,
+)
 
 MOVEMENT_1_SEARCH_HIT = "4ecdd69e-a8bb-4b01-b510-809a1c3abc71"  # 6:00, in the search fixture
 NEIGHBORHOODS = [
@@ -223,6 +236,82 @@ def test_single_video_uncertain_in_musicbrainz(
     assert run_youtube() == {uuid.UUID(job["id"]): JobState.done}
     recording = session.exec(select(Recording)).one()
     assert (recording.title, recording.mbid) == ("Movement 1", None)
+
+
+def video(ytdlp: FakeYtDlp, title: str, seconds: float) -> str:
+    url = "https://www.youtube.com/watch?v=ccccccccccc"
+    ytdlp.videos[url] = VideoInfo(
+        id="ccccccccccc", title=title, webpage_url=url, channel="Some Channel", duration=seconds
+    )
+    return url
+
+
+def test_single_video_picked_is_a_track_of_its_album(
+    client: TestClient, session: Session, run_youtube: Any, ytdlp: FakeYtDlp
+) -> None:
+    """Area's "Green Light" has two recordings as long as the video: the studio one is
+    offered first. Picked, the video is its track on the album "Fragments of the
+    Morning", which the import adds with all its tracks (``AlbumFinder.album_of``)."""
+    job = post_video(client, video(ytdlp, "Area - Green Light", 226))
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.needs_review}
+    [issue] = issues(client, job)
+    assert [c["id"] for c in issue["candidates"]] == [
+        AREA_GREEN_LIGHT,
+        AREA_GREEN_LIGHT_COMPILATION,
+    ]
+    choice = {"issue_id": issue["id"], "choice": "pick_candidate", "candidate_id": AREA_GREEN_LIGHT}
+    review(client, job["id"], choice)
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.done}
+
+    album = session.exec(select(ReleaseGroup)).one()
+    assert album.release_mbid == uuid.UUID(FRAGMENTS_OF_THE_MORNING)
+    assert len(album.tracks) > 1
+    file = session.exec(select(Source).where(Source.kind == SourceKind.file)).one()
+    [track] = [t for t in album.tracks if t.recording_id == file.recording_id]
+    assert track.recording.mbid == uuid.UUID(AREA_GREEN_LIGHT)
+    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    assert any(m.startswith("album from MusicBrainz: picked: Green Light") for m in log), log
+
+
+class _AhSearch(MockMusicBrainz):
+    """MusicBrainz whose recording search for Popol Vuh's "Ah!" finds the US LP's
+    recording (its lookup, with the releases it is on)."""
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        if request.url.path == "/ws/2/recording" and "Ah!" in request.url.params["query"]:
+            self.requests.append(request)
+            hit = json.loads(fixture("recording_ah_us")) | {"score": 100}
+            hit["releases"] = json.loads(fixture("browse_releases_ah_us"))["releases"]
+            return httpx2.Response(200, content=json.dumps({"recordings": [hit]}))
+        return super()._handle(request)
+
+
+def test_single_video_of_the_same_song_on_a_library_album(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+) -> None:
+    """The video is the US LP's "Ah!"; the library has "Hosianna Mantra" from the JP CD,
+    whose "Ah!" is the same song (same title and length): the video plays that
+    recording, no other pressing is added."""
+    album = import_release(session, MockMusicBrainz().get_release(uuid.UUID(HOSIANNA_MANTRA_JP)))
+    session.commit()
+    job = post_video(client, video(ytdlp, "Popol Vuh - Ah!", 283))
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.youtube: YouTubeImporter(ytdlp, web_transport())
+    }
+    states = run_queued(session, job_queue, settings, _AhSearch(), importers)
+    assert states == {uuid.UUID(job["id"]): JobState.done}
+    assert count(session, ReleaseGroup) == 1
+    file = session.exec(select(Source).where(Source.kind == SourceKind.file)).one()
+    recording = session.get_one(Recording, file.recording_id)
+    assert recording.mbid == uuid.UUID(AH_JP)
+    assert [t.release_group_id for t in recording.tracks] == [album.id]
+    assert session.exec(select(Recording).where(Recording.mbid == uuid.UUID(AH_US))).first() is None
+    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    assert any(m.startswith("on a library album:") for m in log), log
 
 
 def test_unavailable_video_is_an_issue(

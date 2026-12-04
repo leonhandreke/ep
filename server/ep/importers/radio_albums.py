@@ -126,14 +126,12 @@ from ep.importers.albums import (
     EditionConflict,
     Lookup,
     follow_edition,
-    library_edition_problem,
 )
 from ep.importers.fingerprints import AudioSlice, Fingerprints
 from ep.importers.framework import Applied, Importer, JobContext, existing
 from ep.importers.framework.downloads import fetch_incoming_image
 from ep.importers.mb_releases import (
     credit_label,
-    library_releases,
     mb_release_label,
     release_track_id,
 )
@@ -159,7 +157,6 @@ from ep.importers.proposal import (
 from ep.importers.recordings import RecordingQuery
 from ep.metadata.acoustid import AcoustId
 from ep.metadata.musicbrainz import (
-    MBRelease,
     MusicBrainzError,
     cover_art_url,
     normalize_isrc,
@@ -206,19 +203,7 @@ def _find_albums(
     assert proposal.radio is not None
     tracks = {track.key: track for track in proposal.loose_tracks}
 
-    def library_edition(ours: MBRelease) -> str | None:
-        query = select(ReleaseGroup).where(ReleaseGroup.release_mbid == ours.id)
-        if (release_group := ctx.session.exec(query).first()) is None:
-            return "the library has no album from it"
-        return library_edition_problem(ctx.session, release_group, ours)
-
-    finder = AlbumFinder(
-        ctx.musicbrainz,
-        ctx.mb_release,
-        library_releases(ctx.session),
-        fingerprints,
-        library_edition,
-    )
+    finder = AlbumFinder.for_job(ctx, fingerprints)
     _follow_merges(ctx, finder, proposal, tracks)
     errors: dict[int, MusicBrainzError | ValidationError] = {}
 

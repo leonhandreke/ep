@@ -2,8 +2,9 @@
 
 Input: a canonical YouTube video or playlist URL (``ep.metadata.ytdlp.youtube_url``).
 
-- **A video** is one recording without release group (a loose track), or, if it has
-  chapters, a single-file album: one file, a ``slice`` per chapter.
+- **A video** is one recording without release group (a loose track; a track of its
+  recording's album, if MusicBrainz has one), or, if it has chapters, a single-file
+  album: one file, a ``slice`` per chapter.
 - **A playlist** is one release group, one file per entry.
 
 Metadata: yt-dlp's artist/track/album fields where YouTube has them (YouTube Music
@@ -16,7 +17,12 @@ and the artist falls back to the channel. Then MusicBrainz:
   hits ranked, studio releases first), as a whole file: a hit must be as long as the
   video (``DURATION_TOLERANCE_MS``), and the only one of a known length identifies it;
   several, or hits without a length, or a video without one, are an
-  ``uncertain_metadata`` issue (pick one, keep as entered, skip);
+  ``uncertain_metadata`` issue (pick one, keep as entered, skip). A recording found
+  (or picked) that is on an album MusicBrainz has to add (``ep.importers.albums``, as
+  for radio entries: a studio album, EP or single, else a compilation of its artists)
+  makes the video that album's track: the import adds the album with all its tracks
+  (the others without a file) and its Cover Art Archive cover; on another pressing of a
+  library album, the video is the recording of its track that is the same song;
 - a chaptered video: a release search with the chapter count, tracks fitting by
   position and length (``ep.importers.resolve``);
 - a playlist: a release search without track count, entries paired with release
@@ -41,6 +47,7 @@ import re
 from collections import Counter
 from collections.abc import Sequence
 
+from ep.importers.albums import AlbumFinder
 from ep.importers.download import YtDlpImporter
 from ep.importers.framework import (
     ImportFailed,
@@ -62,6 +69,7 @@ from ep.importers.proposal import (
     Issue,
     IssueCandidate,
     IssueKind,
+    LogLevel,
     Origin,
     Proposal,
     Subject,
@@ -82,6 +90,8 @@ from ep.metadata.musicbrainz import (
     MBRecording,
     MBRelease,
     MusicBrainzError,
+    MusicBrainzNotFound,
+    cover_art_url,
     render_artist_credit,
 )
 from ep.metadata.ytdlp import (
@@ -91,7 +101,7 @@ from ep.metadata.ytdlp import (
     YtDlpError,
     youtube_url,
 )
-from ep.models import ImportKind, JobStage, SourceKind
+from ep.models import ImportKind, JobStage, MusicBrainzLookup, SourceKind
 
 UNKNOWN_ARTIST = "Unknown Artist"
 # Candidates shown in an uncertain_metadata issue for a recording.
@@ -373,6 +383,55 @@ class YouTubeImporter(YtDlpImporter):
         track.credit = mb_credit(proposal, chosen.artist_credit)
         track.mbid = chosen.id
         track.isrcs = sorted({*track.isrcs, *chosen.isrcs})
+        self._album(ctx, proposal, track, chosen, how)
+
+    def _album(
+        self,
+        ctx: JobContext,
+        proposal: Proposal,
+        track: IncomingTrack,
+        recording: MBRecording,
+        how: str,
+    ) -> None:
+        """The video is a track of its recording's album, if MusicBrainz has one to add
+        (``ep.importers.albums.AlbumFinder.album_of``, as for radio entries): the loose
+        track becomes the one track of that MusicBrainz release, which the import adds
+        with all its tracks, and its cover from the Cover Art Archive. The track of a
+        library album from another pressing that is the same song: the video is its
+        recording's. A lookup that fails leaves the track loose (logged)."""
+        finder = AlbumFinder.for_job(ctx)
+        try:
+            found = finder.album_of(recording, how)
+        except MusicBrainzNotFound:
+            found = None
+        except MusicBrainzError as e:
+            ctx.log(f"album of {track_label(track)!r} not looked up: {e}", LogLevel.warning)
+            return
+        if found is None or found.recording is None:
+            if found is not None:
+                ctx.log(f"no album added: {found.detail}")
+            return
+        if found.outcome is MusicBrainzLookup.same_song:
+            track.mbid = found.recording.id  # matching finds the library's recording
+            ctx.log(f"on a library album: {found.detail}")
+            return
+        mb_release = found.release
+        assert mb_release is not None
+        mb_track = next(
+            mb_track
+            for medium in mb_release.media
+            for mb_track in medium.tracks
+            if mb_track.recording.id == found.recording.id
+        )
+        release = IncomingRelease(
+            key=f"album|{track.key}", title=mb_release.title, credit=track.credit, tracks=[track]
+        )
+        if not use_musicbrainz(ctx, proposal, release, mb_release, {track.key: mb_track}):
+            return
+        release.cover = UrlCover(url=cover_art_url("release", mb_release.id))
+        proposal.loose_tracks.remove(track)
+        proposal.releases.append(release)
+        ctx.log(f"album from MusicBrainz: {found.detail}")
 
     # A video with chapters: a single-file album
 

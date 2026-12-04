@@ -38,6 +38,7 @@ import re
 import uuid
 from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass, replace
+from typing import Self
 
 from sqlmodel import Session, select
 
@@ -50,6 +51,7 @@ from ep.importers.mb_releases import (
     group_type,
     has_recording,
     is_compilation,
+    library_releases,
     mb_recording_label,
     mb_release_label,
     minutes,
@@ -142,6 +144,33 @@ class AlbumFinder:
         self.switched: dict[uuid.UUID, uuid.UUID] = {}
         # The library's release groups as the job started (``restart``).
         self._library_releases = dict(library_releases)
+
+    @classmethod
+    def for_job(cls, ctx: JobContext, fingerprints: Fingerprints | None = None) -> Self:
+        """The finder of an import job: the library's albums as they are, releases
+        fetched through the job (``JobContext.mb_release``), and whether a library album
+        can follow another edition (``library_edition_problem``)."""
+
+        def library_edition(ours: MBRelease) -> str | None:
+            query = select(ReleaseGroup).where(ReleaseGroup.release_mbid == ours.id)
+            if (release_group := ctx.session.exec(query).first()) is None:
+                return "the library has no album from it"
+            return library_edition_problem(ctx.session, release_group, ours)
+
+        return cls(
+            ctx.musicbrainz,
+            ctx.mb_release,
+            library_releases(ctx.session),
+            fingerprints,
+            library_edition,
+        )
+
+    def album_of(self, mb_recording: MBRecording, how: str) -> Lookup | None:
+        """The album of a recording known already (found ``how``), as ``lookup`` places
+        the recordings it finds: the release to add, the library album's track that is
+        the same song (from another pressing), or why there is none; None if the
+        recording is on no release ``pick_release`` takes."""
+        return self._place(mb_recording, how, Tally())
 
     def lookup(
         self,
