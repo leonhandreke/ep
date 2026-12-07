@@ -113,15 +113,10 @@ transaction. The proposal is the API contract of the review UI: typed models onl
 free-form JSON.
 """
 
-from ep.importers.framework._common import credit_name, mb_credit, release_label, track_label
+from ep.importers.framework._common import mb_credit, release_label, track_label
 from ep.importers.framework.apply import apply_proposal
 from ep.importers.framework.context import (
-    ATTENTION,
-    CANCELLABLE,
-    DISMISSABLE,
     PICK_ANY,
-    RETRYABLE,
-    REVIEWABLE,
     Applied,
     DownloadError,
     Importer,
@@ -143,7 +138,8 @@ from ep.importers.framework.issues import existing
 from ep.importers.framework.job import run_job
 from ep.importers.framework.match import match_proposal
 from ep.importers.framework.paths import discard_stale_work, discard_work, job_work_dir, safe_name
-from ep.importers.proposal import IncomingArtist
+from ep.importers.proposal import IncomingArtist, credit_name
+from ep.models.operations import ATTENTION, CANCELLABLE, DISMISSABLE, RETRYABLE, REVIEWABLE
 
 __all__ = [
     "ATTENTION",

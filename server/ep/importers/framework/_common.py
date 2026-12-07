@@ -12,12 +12,9 @@ from ep.importers.proposal import (
     IncomingRelease,
     IncomingTrack,
     Proposal,
+    credit_name,
 )
 from ep.metadata.musicbrainz import MBArtist, MBArtistCreditPart, MBRelease
-
-
-def credit_name(parts: Sequence[IncomingCreditPart]) -> str:
-    return "".join(part.credited_name + part.join_phrase for part in parts)
 
 
 def _artist_names(proposal: Proposal, parts: Sequence[IncomingCreditPart]) -> list[str]:

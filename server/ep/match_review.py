@@ -40,8 +40,7 @@ import uuid
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
-from sqlalchemy import ColumnElement, exists
-from sqlmodel import Session, col, func, select
+from sqlmodel import Session, select
 
 from ep.importers.albums import AlbumFinder
 from ep.importers.mb_releases import library_releases, release_track_id
@@ -71,6 +70,7 @@ from ep.models import (
     Track,
 )
 from ep.radio import change_episode_track
+from ep.review_queue import in_review, open_candidates, review_count  # re-exported
 
 # Hits of a person's search.
 SEARCH_LIMIT = 10
@@ -177,28 +177,6 @@ def _replace(
             rest.append(candidate)
     for rank, candidate in enumerate([*first, *rest]):
         candidate.rank = rank
-
-
-def open_candidates(track: RadioEpisodeTrack) -> list[MatchCandidate]:
-    return [c for c in track.candidates if c.state is MatchCandidateState.open]
-
-
-# The queue
-
-
-def in_review() -> ColumnElement[bool]:
-    """SQL: the episode track (``RadioEpisodeTrack``) has open candidates."""
-    return exists().where(
-        col(MatchCandidate.episode_track_id) == col(RadioEpisodeTrack.id),
-        col(MatchCandidate.state) == MatchCandidateState.open,
-    )
-
-
-def review_count(session: Session) -> int:
-    """How many radio entries have open candidates."""
-    entries = func.count(func.distinct(col(MatchCandidate.episode_track_id)))
-    query = select(entries).where(col(MatchCandidate.state) == MatchCandidateState.open)
-    return session.exec(query).one()
 
 
 # A person's decisions

@@ -23,7 +23,6 @@ from ep.api.schemas import (
     RadioShowRead,
     RecordingRead,
 )
-from ep.match_review import in_review, open_candidates
 from ep.models import (
     ArtistCredit,
     ArtistCreditName,
@@ -35,6 +34,7 @@ from ep.models import (
     rel,
 )
 from ep.playback import Playback, Resolved, resolve_where_flagged
+from ep.review_queue import in_review, open_candidates
 
 
 class EpisodeTrackPlaybacks:

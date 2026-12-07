@@ -45,6 +45,15 @@ class JobState(StrEnum):
     dismissed = "dismissed"
 
 
+# Transitions the user can make (the worker makes the others).
+REVIEWABLE = frozenset({JobState.needs_review, JobState.failed})
+RETRYABLE = frozenset({JobState.needs_review, JobState.failed, JobState.done})
+DISMISSABLE = frozenset({JobState.needs_review, JobState.failed})
+CANCELLABLE = frozenset({JobState.queued, JobState.running, JobState.waiting_for_proxy})
+# Jobs that wait for the user (a decision, or a retry or dismiss): the inbox.
+ATTENTION = frozenset({JobState.needs_review, JobState.failed})
+
+
 class JobStage(StrEnum):
     """The pipeline stage a job is in (or stopped in), for progress."""
 

@@ -19,15 +19,16 @@ from ep.api.schemas import (
     ProgressRead,
 )
 from ep.entities import load_entities
-from ep.importers.framework import (
-    CANCELLABLE,
-    DISMISSABLE,
-    RETRYABLE,
-    REVIEWABLE,
+from ep.importers.proposal import (
+    IssueKind,
+    LogEntry,
+    Proposal,
+    TargetKind,
+    UrlCover,
     credit_name,
 )
-from ep.importers.proposal import IssueKind, LogEntry, Proposal, TargetKind, UrlCover
 from ep.models import EntityType, ImportJob, ImportKind, JobStage, JobState
+from ep.models.operations import CANCELLABLE, DISMISSABLE, RETRYABLE, REVIEWABLE
 from ep.settings import Settings
 from ep.urls import classify
 

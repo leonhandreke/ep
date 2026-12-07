@@ -14,7 +14,7 @@ user-facing ``step`` (metadata, matching, downloading, applying) and ``fraction`
 running download counted partly: ``import_job.progress_item``).
 
 ``GET /imports?attention=true`` lists the jobs that wait for the user (``needs_review``,
-``failed``: ``ep.importers.framework.ATTENTION``), ``attention=false`` the others.
+``failed``: ``ep.models.operations.ATTENTION``), ``attention=false`` the others.
 ``GET /imports/summary`` is the cheap poll (counts per state, running fraction, watched
 repositories, radio entries with MusicBrainz candidates to review, ``changed_at``).
 ``POST /imports/{id}/cancel`` stops a queued, running or waiting-for-proxy job (the
@@ -62,12 +62,12 @@ from ep.importers.proposal import (
     Proposal,
 )
 from ep.jobs.queue import create_import, enqueue_import
-from ep.match_review import review_count
 from ep.metadata import bandcamp, nts
 from ep.metadata.ytdlp import youtube_url
 from ep.models import ImportJob, ImportKind, JobState
 from ep.probe import media_type_of_path
 from ep.repositories import InvalidUri, NotInRepository, confined_path
+from ep.review_queue import review_count
 
 router = APIRouter(prefix="/imports", tags=["imports"])
 

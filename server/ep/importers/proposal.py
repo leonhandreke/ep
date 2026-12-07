@@ -32,6 +32,7 @@ catalogue rows (the radio episode and its tracklist, ``radio``) are further fiel
 """
 
 import uuid
+from collections.abc import Sequence
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
@@ -581,3 +582,8 @@ class LogEntry(Model):
     at: Timestamp
     level: LogLevel
     message: str
+
+
+def credit_name(parts: Sequence[IncomingCreditPart]) -> str:
+    """A credit as one name: "A, B & C"."""
+    return "".join(part.credited_name + part.join_phrase for part in parts)

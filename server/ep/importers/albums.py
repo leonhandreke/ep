@@ -38,12 +38,11 @@ import re
 import uuid
 from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass, replace
-from typing import Self
+from typing import Protocol, Self
 
 from sqlmodel import Session, select
 
 from ep.importers.fingerprints import Fingerprints
-from ep.importers.framework.context import JobContext
 from ep.importers.mb_releases import (
     NOT_THE_PLAY,
     artist_ids,
@@ -80,12 +79,24 @@ SAME_SONG_LENGTH_MS = 15_000
 _MEDLEY = re.compile(r"\s+/\s+")
 
 
+class ReleaseLookups(Protocol):
+    """What album placement needs of an import job (``JobContext`` is one): the
+    database, MusicBrainz, and full releases fetched once per job. A protocol, not
+    ``JobContext`` itself: the import framework uses this module, not the other way
+    round."""
+
+    session: Session
+    musicbrainz: MusicBrainz
+
+    def mb_release(self, mbid: uuid.UUID) -> MBRelease: ...
+
+
 class EditionConflict(Exception):
     """A library album cannot follow another edition of its release (why: ``str()``)."""
 
 
 def follow_edition(
-    ctx: JobContext, edition_of: uuid.UUID, edition: MBRelease
+    ctx: ReleaseLookups, edition_of: uuid.UUID, edition: MBRelease
 ) -> tuple[ReleaseGroup, int]:
     """The library album from release ``edition_of`` follows ``edition`` (another
     edition with all its tracks): its ``release_mbid``, for ``import_release`` to add
@@ -146,7 +157,7 @@ class AlbumFinder:
         self._library_releases = dict(library_releases)
 
     @classmethod
-    def for_job(cls, ctx: JobContext, fingerprints: Fingerprints | None = None) -> Self:
+    def for_job(cls, ctx: ReleaseLookups, fingerprints: Fingerprints | None = None) -> Self:
         """The finder of an import job: the library's albums as they are, releases
         fetched through the job (``JobContext.mb_release``), and whether a library album
         can follow another edition (``library_edition_problem``)."""
