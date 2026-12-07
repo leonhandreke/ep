@@ -107,6 +107,9 @@ the dev database for experiments.
 ## Server address and isolation
 
 `AppSettings.serverURL` (UserDefaults key `serverURL`, default `http://localhost:8000`).
+A server with HTTP Basic auth (`EP_AUTH_USERNAME`) takes the credentials in the address,
+`http://user:password@host:port`: URLSession and AVFoundation answer the 401 with them,
+the relay's WebSockets send them as a header (`RelayClient.webSocketRequest`).
 For one run, `EP_SERVER_URL=<url>` or the launch argument `-serverURL <url>` overrides
 it; an overridden address is never saved. `-ApplePersistenceIgnoreState YES` keeps
 window restoration out of the way. Two more launch arguments exist for deterministic

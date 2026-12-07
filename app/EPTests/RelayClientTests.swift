@@ -16,6 +16,18 @@ struct RelayClientTests {
         #expect(RelayClient.webSocketURL(URL(string: "ftp://x")!, path: "/relay/control") == nil)
     }
 
+    @Test func credentialsInTheServerAddressAreSentToWebSockets() throws {
+        let base = try #require(AppSettings.parseServerURL("leon:p%40ss@localhost:8000"))
+        #expect(base.hostAndPort == "localhost:8000")
+        let url = try #require(RelayClient.webSocketURL(base, path: "/relay/control"))
+        #expect(url.absoluteString == "ws://leon:p%40ss@localhost:8000/relay/control")
+        #expect(
+            RelayClient.webSocketRequest(url).value(forHTTPHeaderField: "Authorization")
+                == "Basic " + Data("leon:p@ss".utf8).base64EncodedString())
+        let open = try #require(RelayClient.webSocketURL(URL(string: "http://localhost:8000")!, path: "/relay/control"))
+        #expect(RelayClient.webSocketRequest(open).value(forHTTPHeaderField: "Authorization") == nil)
+    }
+
     @Test func onlyWebPortsOfPublicHostsAreDialled() {
         #expect(RelayStream.isAllowed(host: "www.youtube.com", port: 443))
         #expect(RelayStream.isAllowed(host: "fourtet.bandcamp.com", port: 80))

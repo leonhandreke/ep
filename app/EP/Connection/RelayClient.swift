@@ -89,9 +89,9 @@ final class RelayClient {
     /// One control session, until it ends: why it ended.
     private func serve(base: URL) async -> String {
         guard let url = Self.webSocketURL(base, path: "/relay/control", name: Self.clientName) else {
-            return String(localized: "Not a server address: \(base.absoluteString)")
+            return String(localized: "Not a server address: \(base.hostAndPort)")
         }
-        let control = session.webSocketTask(with: url)
+        let control = session.webSocketTask(with: Self.webSocketRequest(url))
         control.resume()
         let lastPong = Mutex(Date.now)
         let pinger = Task { [weak self] in
@@ -159,6 +159,19 @@ final class RelayClient {
         return components.url
     }
 
+    /// A request for a WebSocket URL. URLSession answers an HTTP request's 401 with the
+    /// credentials in its URL (`http://user:password@host`, a server with
+    /// `EP_AUTH_USERNAME`), but not a WebSocket handshake's, which the server refuses: it
+    /// gets them as an `Authorization: Basic` header.
+    nonisolated static func webSocketRequest(_ url: URL) -> URLRequest {
+        var request = URLRequest(url: url)
+        if let user = url.user(percentEncoded: false), let password = url.password(percentEncoded: false) {
+            let credentials = Data("\(user):\(password)".utf8).base64EncodedString()
+            request.setValue("Basic \(credentials)", forHTTPHeaderField: "Authorization")
+        }
+        return request
+    }
+
     private static func describe(_ error: any Error) -> String {
         (error as? URLError)?.localizedDescription ?? error.localizedDescription
     }
@@ -206,7 +219,7 @@ nonisolated enum RelayStream {
             }
             return
         }
-        let stream = session.webSocketTask(with: streamURL)
+        let stream = session.webSocketTask(with: RelayClient.webSocketRequest(streamURL))
         stream.resume()
         await withTaskCancellationHandler {
             await withTaskGroup(of: Void.self) { group in
