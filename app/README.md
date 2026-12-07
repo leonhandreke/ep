@@ -58,7 +58,10 @@ EP/                   the app target
                       PlaylistBrowser (per window: the playlist shown), the two columns, the
                       "Add to Playlist" menu, the name prompt, the track panel's Playlists section,
                       and the items column's "Add…": PlaylistTrackSearch and PlaylistAddSheet
-                      (tracks from MusicBrainz, each with its album as metadata only)
+                      (tracks from MusicBrainz, each with its album as metadata only);
+                      TrackDrag: a track dragged onto a playlist row (from a playlist's items,
+                      the tracks column, a radio tracklist or the player bar's cover; from any
+                      window), carried as JSON on the drag pasteboard
   Search/             SearchStore (debounced, grouped, tag filter) and the ⌘K palette
   Editing/            edit forms (PATCH bodies) and their stores, the edit sheets, credits
                       as tokens, create by hand (Creator), MusicBrainz search

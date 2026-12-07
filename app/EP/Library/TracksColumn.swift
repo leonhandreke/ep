@@ -171,6 +171,7 @@ struct TracksColumn: View {
             )
             .columnRow()
             .softSelection(focus.wrappedValue != .tracks && row.id == browser.location.trackID)
+            .itemProvider { TrackDrag(.init(row: row)).itemProvider }
         }
     }
 

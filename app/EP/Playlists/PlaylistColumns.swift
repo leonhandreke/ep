@@ -1,10 +1,13 @@
 import EPAPI
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The Playlists view: the playlists on the left, the chosen playlist's items on the
 /// right. Items are dragged to reorder; Delete removes the selected item; double-click or
 /// Return plays from it, the rest of the playlist queued ("Play Playlist" in an item's
 /// context menu, a playlist's double-click or "Play" play it from the start). The items' "Add…" adds tracks from MusicBrainz.
+/// A track dragged onto a playlist on the left (an item of another playlist, a Library or
+/// radio track, what the player bar shows; from any window) is added to it at the end.
 struct PlaylistColumns: View {
     var body: some View {
         ColumnGrid(spec: .playlists) {
@@ -24,6 +27,8 @@ private struct PlaylistsColumn: View {
     @Environment(PlaylistBrowser.self) private var browser
     @Environment(WindowModel.self) private var window: WindowModel?
     @State private var deleting: Components.Schemas.PlaylistRead?
+    /// The playlist an item is dragged over.
+    @State private var dropTarget: String?
     @FocusState private var focused: Bool
 
     private var store: PlaylistStore { browser.store }
@@ -78,6 +83,25 @@ private struct PlaylistsColumn: View {
                 PlaylistRow(playlist: playlist, emphasized: focused && selected)
                     .tag(playlist.id)
                     .softSelection(!focused && selected)
+                    .overlay {
+                        if dropTarget == playlist.id {
+                            RoundedRectangle(cornerRadius: Radius.row).strokeBorder(Palette.accent, lineWidth: 2)
+                        }
+                    }
+                    .onDrop(
+                        of: [.epTrack],
+                        isTargeted: Binding(
+                            get: { dropTarget == playlist.id },
+                            set: { targeted in
+                                if targeted {
+                                    dropTarget = playlist.id
+                                } else if dropTarget == playlist.id {
+                                    dropTarget = nil
+                                }
+                            })
+                    ) { _ in
+                        add(TrackDrag.dropped(), to: playlist.id)
+                    }
                     .columnRow()
             }
         }
@@ -99,6 +123,16 @@ private struct PlaylistsColumn: View {
             deleting = browser.location.playlistID.flatMap { id in store.playlists.first { $0.id == id } }
         }
         .accessibilityIdentifier("playlists.list")
+    }
+
+    /// Adds dropped tracks, in turn, at the end; a playlist takes no drop of its own items.
+    private func add(_ drags: [TrackDrag], to id: String) -> Bool {
+        let items = drags.filter { $0.playlistID != id }.map(\.item)
+        guard !items.isEmpty else { return false }
+        Task {
+            for item in items { await store.add(item, to: id) }
+        }
+        return true
     }
 
     private func play(_ id: String) {
@@ -223,6 +257,7 @@ private struct PlaylistItemsColumn: View {
                 let selected = item.id == browser.location.itemID
                 PlaylistItemRow(item: item, number: index + 1, emphasized: focused && selected)
                     .tag(item.id)
+                    .itemProvider { TrackDrag(item, in: playlist.id)?.itemProvider }
                     .softSelection(!focused && selected)
                     .columnRow()
             }

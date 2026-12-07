@@ -437,3 +437,57 @@ struct EpisodePlaybackTests {
         #expect(item.entry(before: 4000)?.id == "a")
     }
 }
+
+/// What a drag onto a playlist carries: what plays, or a playlist item.
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct TrackDragTests {
+    typealias Create = Components.Schemas.PlaylistItemCreate
+
+    @Test func aPlaylistItemIsAddedAgainAsTheSameTrackRecordingOrEpisodeTrack() async throws {
+        let client = Client.ep(
+            serverURL: URL(string: "http://ep.test")!, transport: StubTransport(json: PlaylistFixtures.playlist))
+        let playlist = try await client.getPlaylist(path: .init(id: "p1")).ok.body.json
+        #expect(
+            playlist.items.map(Create.init(copying:)) == [
+                Create(recordingId: "r1", trackId: "t1"), Create(episodeTrackId: "e1"), Create(recordingId: "r3"),
+            ])
+
+        // Through the drag pasteboard as JSON, with the playlist it comes from.
+        let drag = try #require(TrackDrag(playlist.items[0], in: "p1"))
+        let read = try JSONDecoder().decode(TrackDrag.self, from: JSONEncoder().encode(drag))
+        #expect(read.item == Create(recordingId: "r1", trackId: "t1"))
+        #expect(read.playlistID == "p1")
+    }
+
+    @Test func whatPlaysIsTheTrackTheEntryOrNothingBetweenEntries() async throws {
+        let (player, engine) = makePlayer(routes: ["/radio/episodes/ep1": P.episode])
+        #expect(player.playlistItem == nil)
+
+        // An album track; a radio excerpt of a Library track is that track.
+        let album = try await rows(P.album)
+        player.play(.track(album[0], in: album, album: nil))
+        await settle()
+        #expect(player.playlistItem == Create(trackId: "t1"))
+        player.play(.track(album[4], in: album, album: nil))
+        await settle()
+        for _ in 0..<50 where player.context == nil { await Task.yield() }
+        #expect(player.playlistItem == Create(trackId: album[4].id))
+
+        // A single-file album: the track playing now.
+        let single = try await rows(P.singleFile)
+        player.play(.track(single[1], in: single, album: nil))
+        await settle()
+        engine.currentTime = 8.2
+        player.tick()
+        #expect(player.playlistItem == Create(trackId: "m3"))
+
+        // An episode: the entry playing now; none between entries.
+        player.playEpisode(try await episode(), from: "e2")
+        await settle()
+        #expect(player.playlistItem == Create(episodeTrackId: "e2"))
+        engine.currentTime = 27
+        player.tick()
+        #expect(player.playlistItem == nil)
+    }
+}

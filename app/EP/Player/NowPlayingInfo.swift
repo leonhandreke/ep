@@ -38,6 +38,9 @@ struct NowPlayingInfo: View {
                 subtitle
             }
         }
+        // Dragged onto a playlist (by the cover: the title and the links are buttons,
+        // which keep the mouse), what plays is added to it.
+        .onDrag { player.playlistItem.map { TrackDrag($0).itemProvider } ?? NSItemProvider() }
     }
 
     /// Artist and album (an episode's show), each a link like the title.

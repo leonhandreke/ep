@@ -316,6 +316,7 @@ private struct TracklistColumn: View {
                     )
                     .tag(track.id)
                     .softSelection(focus.wrappedValue != .tracklist && track.id == radio.location.trackID)
+                    .itemProvider { TrackDrag(.init(episodeTrack: track.id)).itemProvider }
                     .columnRow()
                 }
             }
