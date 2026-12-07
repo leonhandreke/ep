@@ -20,8 +20,9 @@ final class MusicBrainzSearch {
 
     @ObservationIgnored private let connection: ServerConnection
 
-    init(query: String, connection: ServerConnection) {
+    init(query: String, type: Components.Schemas.MusicBrainzSearchType = .artist, connection: ServerConnection) {
         self.query = query
+        self.type = type
         self.connection = connection
     }
 
@@ -43,20 +44,31 @@ final class MusicBrainzSearch {
         }
     }
 
-    /// Adds the hit to the library; nil when that failed (`error` says so).
+    /// Adds the hit to the library; nil when that failed (`error` says so). A release the
+    /// library has already is completed (what is missing is added) and returned.
     func add(_ hit: Components.Schemas.MusicBrainzHitRead) async -> CreatedEntity? {
         isImporting = true
         error = nil
         defer { isImporting = false }
         do {
-            let entity = try await connection.client.importFromMusicbrainz(
-                body: .json(.init(mbid: hit.mbid, _type: hit._type))
-            ).ok.body.json
-            return CreatedEntity(entity)
+            switch try await connection.client.importFromMusicbrainz(
+                body: .json(.init(mbid: hit.mbid, _type: hit._type)))
+            {
+            case .ok(let ok):
+                return CreatedEntity(try ok.body.json)
+            case .conflict:
+                error = String(localized: "The library has this album from another release already.")
+            case .notFound:
+                error = String(localized: "MusicBrainz doesn’t have this any more.")
+            case .badGateway:
+                error = String(localized: "MusicBrainz isn’t answering. Try again in a moment.")
+            default:
+                error = String(localized: "Couldn’t add it from MusicBrainz.")
+            }
         } catch {
             self.error = String(localized: "Couldn’t add it from MusicBrainz.")
             connection.reportFailure(error)
-            return nil
         }
+        return nil
     }
 }

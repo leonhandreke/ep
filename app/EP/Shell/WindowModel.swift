@@ -242,6 +242,12 @@ final class WindowModel {
         sheet = WindowSheet(kind: .importer(link: nil, focusLink: false))
     }
 
+    /// File ▸ Add Album from MusicBrainz…, the import sheet's button: an album added as
+    /// metadata only.
+    func openMusicBrainzAlbum() {
+        sheet = WindowSheet(kind: .musicBrainzAlbum)
+    }
+
     /// The match review sheet (File ▸ Review Matches…, the import sheet's button).
     func openMatchReview() {
         sheet = WindowSheet(kind: .matchReview)

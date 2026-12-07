@@ -11,6 +11,8 @@ struct WindowSheet: Identifiable {
         /// "New album or recording…"), a name to start with, a credit to start with.
         case create(kinds: [Creator.Kind], name: String, credit: [CreditPart])
         case musicBrainz(query: String)
+        /// Add an album from MusicBrainz, as metadata only (File ▸ Add Album from MusicBrainz…).
+        case musicBrainzAlbum
         /// The import sheet (start and jobs), with a link to start from; the link field
         /// takes the keyboard unless the sheet was opened for its jobs (⇧⌘I).
         case importer(link: String?, focusLink: Bool = true)

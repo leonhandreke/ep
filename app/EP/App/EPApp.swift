@@ -134,6 +134,8 @@ struct AppCommands: Commands {
             Button("Import…") { window?.openImports() }
                 .keyboardShortcut("i", modifiers: [.command, .shift])
                 .disabled(window == nil)
+            Button("Add Album from MusicBrainz…") { window?.openMusicBrainzAlbum() }
+                .disabled(window == nil)
             Button("Review Matches…") { window?.openMatchReview() }
                 .keyboardShortcut("i", modifiers: [.command, .shift, .option])
                 .disabled(window == nil)

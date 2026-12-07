@@ -64,7 +64,8 @@ EP/                   the app target
                       logs, actions, toast, library reloads), ImportDraft (link kind via
                       /links/classify), ReviewModel (issues as
                       questions, defaults, keys, answers); the import and review sheets,
-                      toolbar button, toast, PasteLinkMonitor (⌘V); MatchReviewModel and
+                      toolbar button, toast, PasteLinkMonitor (⌘V); MusicBrainzAlbumSheet
+                      (an album from MusicBrainz as metadata only); MatchReviewModel and
                       MatchReviewSheet (radio entries' MusicBrainz candidates: accept,
                       none of these, search; GET/POST /match-review)
   Player/             Player (one for the app: item, queue, transport), PlayItem (spans,
@@ -215,8 +216,9 @@ names).
   `.option.<source>`, `.open.<source>`, `.add` with `.link`, `.confirm`, `.useDefault`,
   `.error`), the sheets
   `edit.album` / `edit.artist` / `edit.track` (`.title`, `.name`, `.credit`, `.date`,
-  `.save`, `.cancel`, `.detach`), `create`, `musicBrainz` and `repoint`; the import sheet
-`import` (`.sheet`, `.link`, `.kind`, `.start`, `.error`, `.jobs`,
+  `.save`, `.cancel`, `.detach`), `create`, `musicBrainz`, `musicBrainzAlbum` (`.sheet`,
+  `.field`, `.results`, `.row.<release mbid>`, `.error`, `.cancel`, `.add`) and `repoint`; the import sheet
+`import` (`.sheet`, `.musicBrainzAlbum`, `.link`, `.kind`, `.start`, `.error`, `.jobs`,
 `.stages`, `.done`, `.actionError`, `.job.<job>` with `.review`, `.retry`, `.dismiss`,
 `.cancel`, `.showExisting`, `.toggleLog`, `.log`, `.detail`; the toast `import.toast`
 with `.open`, `.close`), the toolbar's `toolbar.import` (its label says the badge), and
@@ -310,7 +312,7 @@ sheet's `import.matchReview`. Containers a test needs to find (columns,
   `--selsoft` itself (`softSelection`). An artist shown by navigation that the filter hides
   clears the filter, then shows radio-only artists.
 - **Menus**: Go (Back ⌘[, Forward ⌘]), File (New Artist/Album/Recording…, Import… ⇧⌘I,
-  Review Matches… ⌥⇧⌘I, Import Link from Clipboard — ⌘V outside text fields), Edit (Edit… ⌘E, Search… ⌘K,
+  Add Album from MusicBrainz… (metadata only; also the import sheet's button), Review Matches… ⌥⇧⌘I, Import Link from Clipboard — ⌘V outside text fields), Edit (Edit… ⌘E, Search… ⌘K,
   Find… ⌘F), View (Library ⌘1, Radio ⌘2, Playlists ⌘3, Hide/Show Detail Panels ⌥⌘D), Controls
   (Play/Pause — Space outside text fields and sheets, Next, Previous, Show Playing ⌘L),
   Settings… ⌘,. Space in the review sheet previews the incoming track.

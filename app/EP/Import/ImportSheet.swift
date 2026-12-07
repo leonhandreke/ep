@@ -15,6 +15,8 @@ struct ImportSheet: View {
     let review: (String) -> Void
     /// Opens the match review sheet (replaces this sheet).
     var reviewMatches: () -> Void = {}
+    /// Opens the sheet that adds an album from MusicBrainz as metadata (replaces this sheet).
+    var addAlbumFromMusicBrainz: () -> Void = {}
     /// Shows an album already in the library (a release conflict's "Show existing").
     let showExisting: (EntityRef) -> Void
 
@@ -57,7 +59,14 @@ struct ImportSheet: View {
 
     private func start(_ draft: ImportDraft) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Import").font(Typography.sheetHeading)
+            HStack {
+                Text("Import").font(Typography.sheetHeading)
+                Spacer()
+                Button("Add Album from MusicBrainz…", action: addAlbumFromMusicBrainz)
+                    .buttonStyle(SmallBorderedButtonStyle())
+                    .help("Add an album’s tracks and cover from MusicBrainz, without audio")
+                    .accessibilityIdentifier("import.musicBrainzAlbum")
+            }
             HStack(spacing: 8) {
                 LinkField(draft: draft, focused: $fieldFocused, submit: { startDraft(draft) })
                 Button {

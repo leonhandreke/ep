@@ -192,11 +192,19 @@ struct MainWindow: View {
                 model.reload()
                 done(created)
             }
+        case .musicBrainzAlbum:
+            MusicBrainzAlbumSheet { created in
+                imports.libraryDidChange()
+                done(created)
+            } show: { ref in
+                model.open(OpenTarget(entity: ref))
+            }
         case .importer(let link, let focusLink):
             ImportSheet(
                 link: link, focusLink: focusLink,
                 review: { id in model.present(WindowSheet(kind: .review(jobID: id))) },
                 reviewMatches: { model.openMatchReview() },
+                addAlbumFromMusicBrainz: { model.openMusicBrainzAlbum() },
                 showExisting: { ref in
                     model.sheet = nil
                     model.open(OpenTarget(entity: ref))
