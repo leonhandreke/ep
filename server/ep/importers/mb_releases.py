@@ -170,11 +170,15 @@ def has_recording(release: MBRelease, recording_mbid: uuid.UUID) -> bool:
     )
 
 
-def library_releases(session: Session) -> dict[uuid.UUID, uuid.UUID | None]:
-    """The library's release groups with a MusicBrainz ID: the release each is from."""
-    rows = session.exec(
-        select(ReleaseGroup.mbid, ReleaseGroup.release_mbid).where(
-            col(ReleaseGroup.mbid).is_not(None)
-        )
-    ).all()
+def library_releases(
+    session: Session, group_mbids: Collection[uuid.UUID] | None = None
+) -> dict[uuid.UUID, uuid.UUID | None]:
+    """The library's release groups with a MusicBrainz ID (one of ``group_mbids``, if
+    given): the release each is from."""
+    query = select(ReleaseGroup.mbid, ReleaseGroup.release_mbid).where(
+        col(ReleaseGroup.mbid).is_not(None)
+    )
+    if group_mbids is not None:
+        query = query.where(col(ReleaseGroup.mbid).in_(group_mbids))
+    rows = session.exec(query).all()
     return {mbid: release_mbid for mbid, release_mbid in rows if mbid is not None}

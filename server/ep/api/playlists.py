@@ -12,26 +12,36 @@ Item writes answer with the whole playlist (``PlaylistDetail``), renumber the po
 an episode track without a slice (no time in its episode) is added all the same, and
 does not play. ``DELETE
 /playlists/{id}/items?item_id=...`` (repeated, at least one) removes them all or, if any
-is not an item of the playlist, none (404). ``PUT /playlists/{id}/items/order`` takes
-every item id once, else 422. A radio item plays the episode track's slice only
-(``playback``), a recording item the way the recording plays
-(``recording.playability``); ``length_ms`` is the recording's, for a radio item the
-slice's (else the matched recording's). ``GET /playlists/{id}`` is six statements,
+is not an item of the playlist, none (404). ``POST /playlists/{id}/items/musicbrainz``
+adds a track from MusicBrainz (``recording_mbid`` on ``release_mbid``, e.g. a hit of
+``GET /musicbrainz/tracks``): the whole release is added to the library as metadata
+first (``ep.importers.musicbrainz.add_release``), unless the library has it already. ``PUT
+/playlists/{id}/items/order`` takes every item id once, else 422. A radio item plays
+the episode track's slice only (``playback``), a recording item the way the recording
+plays (``recording.playability``); ``length_ms`` is the recording's, for a radio item
+the slice's (else the matched recording's). ``GET /playlists/{id}`` is six statements,
 ``GET /playlists`` one. A playlist's name is non-empty, not unique.
 """
 
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import ColumnElement, case, null, or_
 from sqlalchemy.dialects.postgresql import aggregate_order_by
 from sqlalchemy.orm import aliased, selectinload
 from sqlmodel import Session, col, func, select
 
-from ep.api.deps import SessionDep, SettingsDep, found_or_404, get_or_404, get_or_422
+from ep.api.deps import (
+    MusicBrainzDep,
+    SessionDep,
+    SettingsDep,
+    found_or_404,
+    get_or_404,
+    get_or_422,
+)
 from ep.api.entities import recording_albums
-from ep.api.errors import CONFLICT, NOT_FOUND, not_found, unprocessable
+from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND, not_found, unprocessable
 from ep.api.reads.playback import playability_read, playback_read
 from ep.api.reads.radio import (
     EpisodeTrackPlaybacks,
@@ -45,6 +55,7 @@ from ep.api.schemas import (
     PlaylistItemCreate,
     PlaylistItemKind,
     PlaylistItemRead,
+    PlaylistMusicBrainzItemCreate,
     PlaylistOrderWrite,
     PlaylistRadioEpisodeTrackRead,
     PlaylistRead,
@@ -53,6 +64,9 @@ from ep.api.schemas import (
     RadioShowRead,
     ReleaseGroupRead,
 )
+from ep.importers.mb_releases import has_recording
+from ep.importers.musicbrainz import ReleaseConflict, add_release
+from ep.metadata.musicbrainz import MusicBrainzError, MusicBrainzNotFound
 from ep.models import (
     ArtistCredit,
     Playlist,
@@ -356,6 +370,116 @@ def add_playlist_item(
         get_or_422(session, RadioEpisodeTrack, body.episode_track_id, ("episode_track_id",))
     insert_item(
         session, playlist, body.position, recording_id, body.track_id, body.episode_track_id
+    )
+    session.commit()
+    return _detail(session, settings, id)
+
+
+def _release_track(
+    session: Session, release_mbid: uuid.UUID, recording_mbid: uuid.UUID
+) -> Track | None:
+    """The first track of the recording on the release group added from the release."""
+    return session.exec(
+        select(Track)
+        .join(ReleaseGroup, col(ReleaseGroup.id) == col(Track.release_group_id))
+        .join(Recording, col(Recording.id) == col(Track.recording_id))
+        .where(ReleaseGroup.release_mbid == release_mbid, Recording.mbid == recording_mbid)
+        .order_by(col(Track.disc), col(Track.position))
+        .limit(1)
+    ).first()
+
+
+def _library_recording(
+    session: Session, recording_mbid: uuid.UUID
+) -> tuple[Recording, Track | None] | None:
+    """The library recording with the MBID and its first track (by album date), if any."""
+    recording = session.exec(select(Recording).where(Recording.mbid == recording_mbid)).first()
+    if recording is None:
+        return None
+    track = session.exec(
+        select(Track)
+        .join(ReleaseGroup, col(ReleaseGroup.id) == col(Track.release_group_id))
+        .where(Track.recording_id == recording.id)
+        .order_by(
+            col(ReleaseGroup.date).is_(None),
+            col(ReleaseGroup.date),
+            col(Track.disc),
+            col(Track.position),
+        )
+        .limit(1)
+    ).first()
+    return recording, track
+
+
+@router.post(
+    "/{id}/items/musicbrainz",
+    status_code=status.HTTP_201_CREATED,
+    responses=NOT_FOUND | CONFLICT | BAD_GATEWAY,
+)
+def add_playlist_item_from_musicbrainz(
+    id: uuid.UUID,
+    body: PlaylistMusicBrainzItemCreate,
+    session: SessionDep,
+    settings: SettingsDep,
+    musicbrainz: MusicBrainzDep,
+) -> PlaylistDetail:
+    """Add a track from MusicBrainz: the recording ``recording_mbid`` on the release
+    ``release_mbid``, before the item at ``position`` (default: at the end).
+
+    The whole release is added to the library as metadata (no files), as ``POST
+    /musicbrainz/import`` adds it (with its cover), unless the library has a release
+    group from it with a track of the recording already; the item is that track.
+    Should the library have the release group from another release, the item is the
+    library recording with the MBID (on an album of it, if any), else 409. 422 if
+    MusicBrainz has no such release or the recording is not on it; 502 if MusicBrainz
+    fails."""
+    playlist = get_or_404(session, Playlist, id)
+    track = _release_track(session, body.release_mbid, body.recording_mbid)
+    recording_id = track.recording_id if track is not None else None
+    if track is None:
+        try:
+            release = musicbrainz.get_release(body.release_mbid)
+        except MusicBrainzNotFound as e:
+            raise unprocessable(
+                ("release_mbid",), "not a MusicBrainz release", str(body.release_mbid)
+            ) from e
+        except MusicBrainzError as e:
+            raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(e)) from e
+        if not has_recording(release, body.recording_mbid):
+            raise unprocessable(
+                ("recording_mbid",),
+                "not a recording of the release",
+                str(body.recording_mbid),
+                "value_error",
+            )
+        try:
+            add_release(session, release, musicbrainz, settings)
+        except ReleaseConflict as e:
+            session.rollback()
+            found = _library_recording(session, body.recording_mbid)
+            if found is None:
+                raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
+            recording, track = found
+            recording_id = recording.id
+        except MusicBrainzError as e:
+            raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(e)) from e
+        else:
+            track = _release_track(session, body.release_mbid, body.recording_mbid)
+            if track is None:
+                # The library's release group has the track with another recording.
+                raise HTTPException(
+                    status.HTTP_409_CONFLICT,
+                    f"release group of release {body.release_mbid} has no track of "
+                    f"recording {body.recording_mbid}",
+                )
+            recording_id = track.recording_id
+    insert_item(
+        session,
+        playlist,
+        body.position,
+        recording_id,
+        track.id if track is not None else None,
+        None,
     )
     session.commit()
     return _detail(session, settings, id)

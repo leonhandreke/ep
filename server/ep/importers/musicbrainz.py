@@ -27,9 +27,10 @@ for the artist's aliases (one request per such artist; a failure keeps the Music
 name). A library artist found by MBID keeps its names: imports never rename it.
 
 ``recordings`` raises ``RecordingConflict`` if an attached recording has another MBID.
-``POST /musicbrainz/import`` wraps the import (no files; it adds the release's Cover Art
-Archive cover, or its release group's, to a release group without one),
-``GET /musicbrainz/search`` searches MusicBrainz.
+``add_release`` is the import as ``POST /musicbrainz/import`` and ``POST
+/playlists/{id}/items/musicbrainz`` make it: committed, with the release's Cover Art
+Archive cover, or its release group's, for a release group without one.
+``GET /musicbrainz/search`` and ``GET /musicbrainz/tracks`` search MusicBrainz.
 """
 
 import logging
@@ -40,6 +41,7 @@ from dataclasses import dataclass
 from pydantic import ValidationError
 from sqlmodel import Session, col, select
 
+from ep import covers
 from ep.credits import CreditPart, get_or_create_artist_credit
 from ep.matching import Decision, MatchResult, match_artist, match_recording, match_release_group
 from ep.matching.match import AUTO_MATCH_SCORE, text_score
@@ -71,6 +73,7 @@ from ep.models import (
     Track,
 )
 from ep.notes.tags import add_imported_tags
+from ep.settings import Settings
 
 logger = logging.getLogger(__name__)
 
@@ -365,6 +368,21 @@ def _same_title(title: str, mb_track: MBTrack) -> bool:
         text_score(ours, normalize_title(theirs)) >= AUTO_MATCH_SCORE
         for theirs in (mb_track.title, mb_track.recording.title)
     )
+
+
+def add_release(
+    session: Session, release: MBRelease, musicbrainz: MusicBrainz, settings: Settings
+) -> ReleaseGroup:
+    """Add a release (``MusicBrainz.get_release``) as metadata (``import_release``) and
+    commit; a release group without a cover then gets the Cover Art Archive's
+    (``covers.add_release_front_cover``). Raises ``ReleaseConflict`` with nothing
+    committed if the release group is in the library from another release."""
+    release_group = import_release(session, release, musicbrainz=musicbrainz)
+    session.commit()
+    if release_group.cover_uri is None:
+        covers.add_release_front_cover(release_group, release, musicbrainz, settings)
+        session.commit()
+    return release_group
 
 
 def import_recording(

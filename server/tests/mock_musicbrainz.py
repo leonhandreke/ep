@@ -25,6 +25,11 @@ The fixtures are real responses, recorded once (minified):
 - ``search_recording_empty``: a recording search without hits (``recording:"salt
   echoes" AND artist:"aedis"``), answering recording searches that do not mention
   "movement"
+- ``search_recording_words_movement_1``: the free-text track search ("movement 1
+  pharoah sanders", ``words_query``, limit 10, recorded 2026-12-07): a Kassa Overall
+  cover on a mixtape, "Movement 1" on a DJ mix only, and two recordings "Promises:
+  Movement 1", the second ``MOVEMENT_1`` (on 11 releases, ``PROMISES_RELEASE`` among
+  them, and two compilations)
 - ``browse_releases_movement_1``: the releases of the recording "Movement 1"
   (``release?recording=``): "Promises" (``release_promises`` without tracks) and a
   made-up, older compilation; browsing another recording's releases is a 404
@@ -288,6 +293,13 @@ SEARCHES = {
         ),
     }.items()
 } | {
+    (
+        "/ws/2/recording",
+        " AND ".join(
+            f'(recording:"{word}" OR artist:"{word}" OR release:"{word}")'
+            for word in ("movement", "1", "pharoah", "sanders")
+        ),
+    ): "search_recording_words_movement_1",
     ("/ws/2/artist", '"Hiroshi Yoshimura"'): "search_artist_hiroshi_yoshimura",
     ("/ws/2/artist", '"Two Lone Swordsmen"'): "search_artist_two_lone_swordsmen",
 }

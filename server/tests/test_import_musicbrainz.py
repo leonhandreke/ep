@@ -32,7 +32,7 @@ from ep.models import (
     Track,
 )
 from tests.fakes import png_bytes
-from tests.helpers import make_artist, make_release_group
+from tests.helpers import make_artist, make_recording, make_release_group, post
 from tests.imports import count
 from tests.mock_musicbrainz import (
     BIG_FUN_RELEASE,
@@ -347,16 +347,149 @@ def test_musicbrainz_search_endpoint(client: TestClient, mb: MockMusicBrainz) ->
         "disambiguation": "",
         "date": None,
         "score": 100,
+        "cover_url": None,
+        "release_type": None,
+        "country": None,
+        "track_count": None,
+        "library_id": None,
     }
     releases = client.get("/musicbrainz/search", params={"type": "release", "q": "promises"})
     hit = releases.json()[0]
     assert hit["artist_credit"].startswith("Floating Points, Pharoah Sanders")
     assert hit["date"] == "2020-11-24"
+    group = uuid.UUID(PROMISES_RELEASE_GROUP)
+    assert hit["cover_url"] == cover_art_url("release-group", group, 250)
+    assert (hit["release_type"], hit["track_count"], hit["library_id"]) == ("Album", 2, None)
+    # The library has a release group from the release: the hit says so.
+    album = make_release_group(client, make_artist(client), release_mbid=hit["mbid"])
+    releases = client.get("/musicbrainz/search", params={"type": "release", "q": "promises"})
+    assert releases.json()[0]["library_id"] == album["id"]
     recordings = client.get("/musicbrainz/search", params={"type": "recording", "q": "movement"})
     assert recordings.json()[0]["title"] == "Movement 1"
     # Plain text: query syntax is escaped.
     client.get("/musicbrainz/search", params={"type": "artist", "q": "AC/DC"})
     assert mb.requests[-1].url.params["query"] == r"AC\/DC"
+
+
+# Hits of the track search "movement 1 pharoah sanders" (``search_recording_words_movement_1``).
+KASSA_OVERALL_PROMISES = "39ca8044-6f8e-43f1-b38a-32b28822945b"
+PROMISES_JP = "548322af-25a9-4ead-80ad-c4f0752293ec"
+
+
+def test_track_search(client: TestClient, mb: MockMusicBrainz) -> None:
+    """Every word in the title, artist or a release title; each hit with the release
+    to add it from (a studio album, else the oldest official release), its cover, and
+    what the library has."""
+    # A dash between artist and title is no word.
+    response = client.get("/musicbrainz/tracks", params={"q": "movement 1 - pharoah sanders"})
+    assert response.status_code == 200, response.text
+    assert mb.requests[-1].url.params["query"] == (
+        '(recording:"movement" OR artist:"movement" OR release:"movement") AND '
+        '(recording:"1" OR artist:"1" OR release:"1") AND '
+        '(recording:"pharoah" OR artist:"pharoah" OR release:"pharoah") AND '
+        '(recording:"sanders" OR artist:"sanders" OR release:"sanders")'
+    )
+    hits = {hit["mbid"]: hit for hit in response.json()}
+    assert len(hits) == 4
+    hit = hits[MOVEMENT_1]
+    assert (hit["title"], hit["artist_credit"]) == (
+        "Promises: Movement 1",
+        "Floating Points, Pharoah Sanders & The London Symphony Orchestra",
+    )
+    assert (hit["release_count"], hit["library_recording_id"]) == (11, None)
+    # Of 9 releases of "Promises" (and two compilations), the oldest (by ID on a tie).
+    assert hit["release"] == {
+        "mbid": PROMISES_JP,
+        "title": "Promises",
+        "artist_credit": "Floating Points, Pharoah Sanders & The London Symphony Orchestra",
+        "date": "2021-03-26",
+        "country": "JP",
+        "release_group_mbid": PROMISES_RELEASE_GROUP,
+        "release_type": "Album",
+        "track_count": 9,
+        "cover_url": cover_art_url("release-group", uuid.UUID(PROMISES_RELEASE_GROUP), 250),
+        "library_release_group_id": None,
+    }
+    # Only on a mixtape (no studio release): that one all the same.
+    assert hits[KASSA_OVERALL_PROMISES]["release"]["release_type"] == "Album + Mixtape/Street"
+
+    # The library has "Promises" from another release: that one is the release to add.
+    imported = client.post(
+        "/musicbrainz/import", json={"type": "release", "mbid": PROMISES_RELEASE}
+    ).json()
+    response = client.get("/musicbrainz/tracks", params={"q": "movement 1 pharoah sanders"})
+    hit = next(hit for hit in response.json() if hit["mbid"] == MOVEMENT_1)
+    assert hit["release"]["mbid"] == PROMISES_RELEASE
+    assert hit["release"]["library_release_group_id"] == imported["id"]
+    assert hit["library_recording_id"] is not None
+
+    # Nothing to search for: no hits, no request.
+    sent = len(mb.requests)
+    assert client.get("/musicbrainz/tracks", params={"q": " \u2013 "}).json() == []
+    assert len(mb.requests) == sent
+
+
+def release_lookups(mb: MockMusicBrainz) -> int:
+    return sum(1 for request in mb.requests if request.url.path.startswith("/ws/2/release/"))
+
+
+def test_add_playlist_item_from_musicbrainz(client: TestClient, mb: MockMusicBrainz) -> None:
+    """The whole release is added (with its cover), the item is its track; added again,
+    MusicBrainz is not asked."""
+    playlist = post(client, "/playlists", {"name": "Night"})
+    group_cover = cover_art_url("release-group", uuid.UUID(PROMISES_RELEASE_GROUP))
+    mb.covers[group_cover] = png_bytes()
+    body = {"recording_mbid": MOVEMENT_1, "release_mbid": PROMISES_RELEASE}
+    response = client.post(f"/playlists/{playlist['id']}/items/musicbrainz", json=body)
+    assert response.status_code == 201, response.text
+    [item] = response.json()["items"]
+    assert item["kind"] == "recording"
+    assert item["title"] == "Promises: Movement 1"
+    assert item["recording"]["mbid"] == MOVEMENT_1
+    assert item["playback"] is None  # metadata only
+    album = item["release_group"]
+    assert album["mbid"] == PROMISES_RELEASE_GROUP and album["cover_url"]
+    tracks = client.get(f"/release-groups/{album['id']}/tracks").json()
+    assert len(tracks) == 9
+    assert item["track_id"] == tracks[0]["id"]
+
+    lookups = release_lookups(mb)
+    response = client.post(
+        f"/playlists/{playlist['id']}/items/musicbrainz", json={**body, "position": 0}
+    )
+    assert response.status_code == 201, response.text
+    assert [i["track_id"] for i in response.json()["items"]] == [item["track_id"]] * 2
+    assert release_lookups(mb) == lookups
+
+
+def test_add_playlist_item_from_musicbrainz_errors(
+    client: TestClient, session: Session, mb: MockMusicBrainz
+) -> None:
+    playlist = post(client, "/playlists", {"name": "Night"})
+    url = f"/playlists/{playlist['id']}/items/musicbrainz"
+    body = {"recording_mbid": MOVEMENT_1, "release_mbid": PROMISES_RELEASE}
+    assert client.post(f"/playlists/{uuid.uuid4()}/items/musicbrainz", json=body).status_code == 404
+    response = client.post(url, json={**body, "release_mbid": str(uuid.uuid4())})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "release_mbid"]
+    response = client.post(url, json={**body, "recording_mbid": str(uuid.uuid4())})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "recording_mbid"]
+
+    # "Promises" is in the library from another release, without the recording: 409.
+    artist = make_artist(client)
+    other = str(uuid.uuid4())
+    make_release_group(client, artist, mbid=PROMISES_RELEASE_GROUP, release_mbid=other)
+    response = client.post(url, json=body)
+    assert response.status_code == 409
+    assert "already imported" in response.json()["detail"]
+    # With the recording (standalone): that one, nothing else added.
+    recording = make_recording(client, artist, "Movement 1", mbid=MOVEMENT_1)
+    response = client.post(url, json=body)
+    assert response.status_code == 201, response.text
+    [item] = response.json()["items"]
+    assert (item["recording"]["id"], item["track_id"]) == (recording["id"], None)
+    assert count(session, Track) == 0
 
 
 def test_import_release_attaches_confident_artist_matches(session: Session) -> None:

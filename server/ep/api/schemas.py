@@ -822,6 +822,16 @@ class PlaylistItemCreate(BaseModel):
         return self
 
 
+class PlaylistMusicBrainzItemCreate(BaseModel):
+    """A track from MusicBrainz: its recording on a release, which is added to the
+    library as metadata (the whole release, as ``POST /musicbrainz/import``)."""
+
+    recording_mbid: uuid.UUID
+    release_mbid: uuid.UUID
+    # Insert before the item at this index; omitted (or past the end): append.
+    position: NonNegativeInt | None = None
+
+
 class PlaylistOrderWrite(BaseModel):
     """Every item of the playlist once, in the new order."""
 
@@ -1225,6 +1235,57 @@ class MusicBrainzHitRead(BaseModel):
     date: str | None
     # MusicBrainz relevance, 0-100.
     score: int | None
+    # Releases: the Cover Art Archive's front cover of the release group (250 px wide;
+    # a 404 if it has none), its type ("Album", "Album + Compilation", ...), country
+    # and number of tracks.
+    cover_url: str | None = None
+    release_type: str | None = None
+    country: str | None = None
+    track_count: int | None = None
+    # What the library has with this MBID: the artist, the release group imported from
+    # this release, the recording; null if none.
+    library_id: uuid.UUID | None = None
+
+
+class MusicBrainzTrackReleaseRead(BaseModel):
+    """The release a track search hit is on, to add it from (``pick_release``)."""
+
+    mbid: uuid.UUID
+    title: str
+    artist_credit: str
+    date: str | None
+    country: str | None
+    release_group_mbid: uuid.UUID | None
+    # "Album", "Album + Compilation", ...
+    release_type: str | None
+    track_count: int | None
+    # The Cover Art Archive's front cover of the release group, 250 px wide (a 404 if it
+    # has none).
+    cover_url: str | None
+    # The library's release group imported from this release, if any.
+    library_release_group_id: uuid.UUID | None
+
+
+class MusicBrainzTrackHitRead(BaseModel):
+    """A recording found by ``GET /musicbrainz/tracks``, with the release to add it
+    from."""
+
+    mbid: uuid.UUID
+    title: str
+    artist_credit: str
+    disambiguation: str
+    length_ms: int | None
+    # MusicBrainz relevance, 0-100.
+    score: int | None
+    # The release to add (``POST /playlists/{id}/items/musicbrainz``): a studio album,
+    # EP or single (albums first, then the oldest), else the artist's own compilation,
+    # else the oldest official release; one the library has the release group from
+    # wins. Null if the recording is on no release.
+    release: MusicBrainzTrackReleaseRead | None
+    # The number of releases the search lists the recording on.
+    release_count: int
+    # The library recording with this MBID, if any.
+    library_recording_id: uuid.UUID | None
 
 
 class MusicBrainzImport(BaseModel):

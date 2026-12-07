@@ -29,12 +29,11 @@ Usage::
 
 ``MusicBrainz``: lookups by MBID, URL (a Bandcamp page resolves to its release), barcode
 and ISRC, the releases of a recording, searches (Lucene syntax, ``lucene_query`` builds
-one) and Cover Art Archive front covers, as typed results; ``cover_art_url`` is the URL
-of a release's or release group's front cover. The limiter (``LIMITER``) is
-per process: the ``api`` and
-``worker`` processes each have one. The User-Agent is ``EP/<version> ( <contact email> )``
-(MusicBrainz asks for contact details). ``get_release`` fails rather than return a
-partial track list.
+one, ``words_query`` one for free text) and Cover Art Archive front covers, as typed
+results; ``cover_art_url`` is the URL of a release's or release group's front cover.
+The limiter (``LIMITER``) is per process: the ``api`` and ``worker`` processes each
+have one. The User-Agent is ``EP/<version> ( <contact email> )`` (MusicBrainz asks for
+contact details). ``get_release`` fails rather than return a partial track list.
 """
 
 import email.utils
@@ -44,6 +43,7 @@ import threading
 import time
 import unicodedata
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -336,6 +336,8 @@ class MBRelease(MBModel):
     release_group: MBReleaseGroup | None = None
     media: list[MBMedium] = Field(default_factory=list)
     label_info: list[MBLabelInfo] = Field(default_factory=list)
+    # Searches only: the number of tracks on all media.
+    track_count: int | None = None
     # Lookups only (``inc=genres``).
     genres: list[MBGenre] = Field(default_factory=list)
     score: int | None = None
@@ -415,6 +417,25 @@ def lucene_query(text: str | None = None, **fields: str | None) -> str:
             terms.append(f'{field.replace("_", "")}:"{quoted}"')
     if not terms:
         raise ValueError("empty search query")
+    return " AND ".join(terms)
+
+
+def words_query(text: str, fields: Sequence[str]) -> str:
+    """A search query for free text: every word in one of ``fields``, in any order.
+
+    ``words_query("sinnerman nina", ["recording", "artist"])`` ->
+    ``(recording:"sinnerman" OR artist:"sinnerman") AND (recording:"nina" OR
+    artist:"nina")``. Words without a letter or digit (a dash between artist and title)
+    are left out; ValueError if none is left.
+    """
+    terms = []
+    for word in text.split():
+        if not any(char.isalnum() for char in word):
+            continue
+        quoted = word.replace("\\", "\\\\").replace('"', '\\"')
+        terms.append("(" + " OR ".join(f'{field}:"{quoted}"' for field in fields) + ")")
+    if not terms:
+        raise ValueError("no words to search for")
     return " AND ".join(terms)
 
 

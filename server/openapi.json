@@ -4092,6 +4092,90 @@
         }
       }
     },
+    "/playlists/{id}/items/musicbrainz": {
+      "post": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "Add Playlist Item From Musicbrainz",
+        "description": "Add a track from MusicBrainz: the recording ``recording_mbid`` on the release\n``release_mbid``, before the item at ``position`` (default: at the end).\n\nThe whole release is added to the library as metadata (no files), as ``POST\n/musicbrainz/import`` adds it (with its cover), unless the library has a release\ngroup from it with a track of the recording already; the item is that track.\nShould the library have the release group from another release, the item is the\nlibrary recording with the MBID (on an album of it, if any), else 409. 422 if\nMusicBrainz has no such release or the recording is not on it; 502 if MusicBrainz\nfails.",
+        "operationId": "add_playlist_item_from_musicbrainz",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaylistMusicBrainzItemCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaylistDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/playlists/{id}/items/order": {
       "put": {
         "tags": [
@@ -5681,7 +5765,7 @@
           "musicbrainz"
         ],
         "summary": "Search Musicbrainz",
-        "description": "Search MusicBrainz for artists, releases or recordings (``q`` is plain text).",
+        "description": "Search MusicBrainz for artists, releases or recordings (``q`` is plain text).\nReleases come with their release group's cover, type, country and track count;\nevery hit with what the library has with its MBID (``library_id``).",
         "operationId": "search_musicbrainz",
         "parameters": [
           {
@@ -5726,6 +5810,76 @@
                     "$ref": "#/components/schemas/MusicBrainzHitRead"
                   },
                   "title": "Response Search Musicbrainz"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/musicbrainz/tracks": {
+      "get": {
+        "tags": [
+          "musicbrainz"
+        ],
+        "summary": "Search Musicbrainz Tracks",
+        "description": "Search MusicBrainz for recordings by free text: every word of ``q`` in the\nrecording's title, its artist or the title of a release it is on, in any order.\nEach hit comes with the release to add it from (a studio album first), its cover,\nand what the library has: the recording, and the release group imported from that\nrelease. Text without words (only punctuation) finds nothing.",
+        "operationId": "search_musicbrainz_tracks",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MusicBrainzTrackHitRead"
+                  },
+                  "title": "Response Search Musicbrainz Tracks"
                 }
               }
             }
@@ -10222,6 +10376,62 @@
               }
             ],
             "title": "Score"
+          },
+          "cover_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Url"
+          },
+          "release_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Type"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "track_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Count"
+          },
+          "library_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library Id"
           }
         },
         "type": "object",
@@ -10315,6 +10525,200 @@
         ],
         "title": "MusicBrainzTarget",
         "description": "From MusicBrainz: the library row with this MBID if there is one by then, else a\nnew row with MusicBrainz's metadata."
+      },
+      "MusicBrainzTrackHitRead": {
+        "properties": {
+          "mbid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Mbid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "artist_credit": {
+            "type": "string",
+            "title": "Artist Credit"
+          },
+          "disambiguation": {
+            "type": "string",
+            "title": "Disambiguation"
+          },
+          "length_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Ms"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          },
+          "release": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MusicBrainzTrackReleaseRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "release_count": {
+            "type": "integer",
+            "title": "Release Count"
+          },
+          "library_recording_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library Recording Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mbid",
+          "title",
+          "artist_credit",
+          "disambiguation",
+          "length_ms",
+          "score",
+          "release",
+          "release_count",
+          "library_recording_id"
+        ],
+        "title": "MusicBrainzTrackHitRead",
+        "description": "A recording found by ``GET /musicbrainz/tracks``, with the release to add it\nfrom."
+      },
+      "MusicBrainzTrackReleaseRead": {
+        "properties": {
+          "mbid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Mbid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "artist_credit": {
+            "type": "string",
+            "title": "Artist Credit"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "release_group_mbid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Group Mbid"
+          },
+          "release_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Type"
+          },
+          "track_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Count"
+          },
+          "cover_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Url"
+          },
+          "library_release_group_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Library Release Group Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mbid",
+          "title",
+          "artist_credit",
+          "date",
+          "country",
+          "release_group_mbid",
+          "release_type",
+          "track_count",
+          "cover_url",
+          "library_release_group_id"
+        ],
+        "title": "MusicBrainzTrackReleaseRead",
+        "description": "The release a track search hit is on, to add it from (``pick_release``)."
       },
       "NewArtistIn": {
         "properties": {
@@ -11135,6 +11539,39 @@
           "playback"
         ],
         "title": "PlaylistItemRead"
+      },
+      "PlaylistMusicBrainzItemCreate": {
+        "properties": {
+          "recording_mbid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recording Mbid"
+          },
+          "release_mbid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Release Mbid"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recording_mbid",
+          "release_mbid"
+        ],
+        "title": "PlaylistMusicBrainzItemCreate",
+        "description": "A track from MusicBrainz: its recording on a release, which is added to the\nlibrary as metadata (the whole release, as ``POST /musicbrainz/import``)."
       },
       "PlaylistOrderWrite": {
         "properties": {
