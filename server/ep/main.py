@@ -11,6 +11,7 @@ from sqlmodel import Session
 
 from ep.api import router
 from ep.api.errors import data_error_handler, integrity_error_handler
+from ep.auth import BasicAuth
 from ep.relay import RELAY
 from ep.settings import get_settings
 from ep.subsonic import router as subsonic_router
@@ -106,6 +107,7 @@ async def _worker() -> AsyncGenerator[None]:
 
 
 app = FastAPI(title="EP", generate_unique_id_function=operation_id, lifespan=lifespan)
+app.add_middleware(BasicAuth)
 app.add_exception_handler(IntegrityError, integrity_error_handler)
 app.add_exception_handler(DataError, data_error_handler)
 app.include_router(router)

@@ -30,6 +30,7 @@ TEXT_ELEMENTS = frozenset({"artistInfo", "artistInfo2", "albumInfo"})
 class ErrorCode:
     generic = 0
     missing_parameter = 10
+    wrong_credentials = 40
     not_found = 70
 
 

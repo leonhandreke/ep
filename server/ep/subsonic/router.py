@@ -4,8 +4,9 @@ URL-encoded or multipart).
 One route takes every method and dispatches by name (``METHODS``); each method is a
 plain function of the session, the settings and the parameters that returns the payload
 (or a ``Response``: streams and images), run in the thread pool as plain ``def``
-endpoints are. Any username and password are accepted (the server is only reachable on
-the tailnet). Not in the OpenAPI document: the app does not use it.
+endpoints are. Credentials are checked when the server has them (``ep.auth``):
+``u`` with ``p`` or ``t`` and ``s``, or a Basic header; otherwise any are accepted.
+Not in the OpenAPI document: the app does not use it.
 """
 
 from collections.abc import Callable
@@ -18,6 +19,7 @@ from sqlalchemy import func
 from sqlmodel import Session, col, select
 
 from ep.api.deps import SessionDep, SettingsDep
+from ep.auth import subsonic_credentials_valid
 from ep.matching.normalize import normalize
 from ep.matching.search import search
 from ep.models import EntityType, Track
@@ -36,6 +38,7 @@ from ep.subsonic.library import (
     song_rows,
 )
 from ep.subsonic.protocol import (
+    ErrorCode,
     Kind,
     Params,
     SubsonicError,
@@ -437,6 +440,15 @@ async def subsonic(
     params = await Params.of(request)
     name = method.removesuffix(".view")
     try:
+        if not subsonic_credentials_valid(
+            settings,
+            request.headers.get("authorization"),
+            params.get("u"),
+            params.get("p"),
+            params.get("t"),
+            params.get("s"),
+        ):
+            raise SubsonicError(ErrorCode.wrong_credentials, "Wrong username or password")
         if (handler := METHODS.get(name)) is None:
             raise invalid(f"unknown method {name}")
         result = await run_in_threadpool(handler, session, settings, params)

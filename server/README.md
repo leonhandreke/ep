@@ -66,6 +66,7 @@ Environment variables, over the TOML file named by `EP_CONFIG` (same names witho
 | `EP_RELAY` | `false` | send Bandcamp and YouTube requests (pages, yt-dlp, covers) through a connected EP client's internet connection (`ep/relay.py`): their jobs are `waiting_for_proxy` until a client connects to `/relay/control`. Needs `EP_RUN_WORKER` (the relay lives in the API process) |
 | `EP_ACOUSTID_API_KEY` | none | AcoustID application API key: radio entries are also identified by a Chromaprint fingerprint of their slice, and YouTube videos and folder albums that text and tags leave open by theirs (`ep.importers.fingerprints`, `ep.importers.recordings`; needs `ffmpeg` and `fpcalc` on the `PATH`). Unset: off |
 | `EP_ACOUSTID_USER_KEY` | none | AcoustID user API key, sent with lookups when set (AcoustID announces it as required from 2027) |
+| `EP_AUTH_USERNAME`, `EP_AUTH_PASSWORD` | none | HTTP Basic credentials, required for every request when both are set (see Authentication). Unset: no authentication |
 
 ## Start, migrate
 
@@ -159,12 +160,22 @@ uv run alembic revision --autogenerate -m "add catalogue"
   `/entity-details`, `/resolve/{type}/{id}`) go through `ep.entities.resolve_ref`; mixed-type lists render entities
   with `ep.api.entities.entity_reads` (`EntityRead`: title, subtitle, cover, link).
 
+## Authentication
+
+Off by default (the server is meant for the tailnet). With `EP_AUTH_USERNAME` and
+`EP_AUTH_PASSWORD` set, every request needs HTTP Basic auth with them (`ep.auth`): the
+API (401 with `WWW-Authenticate` otherwise), the relay's WebSockets (refused), and the
+Subsonic API (its own `u`/`p` or `u`/`t`/`s` parameters, or the header; error 40
+otherwise). `/health` stays open. Clients put the credentials in the server URL,
+`https://user:password@host`.
+
 ## Subsonic API
 
 `/subsonic` serves the Subsonic API (1.16.1, OpenSubsonic extensions `formPost` and
 `transcodeOffset`) for players such as Symfonium: give them
-`https://ep.tail7fdb23.ts.net/subsonic` as the server and any username and password
-(none is checked: the server is only on the tailnet). It is outside the OpenAPI
+`https://ep.tail7fdb23.ts.net/subsonic` as the server, and as username and password
+those of `EP_AUTH_USERNAME` and `EP_AUTH_PASSWORD` (any when they are not set; see
+Authentication). It is outside the OpenAPI
 document and changes nothing for the app.
 
 - Music folders **Library** and **Radio**. Library: a release group with a playable
@@ -226,7 +237,7 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 
 | Where | What |
 |---|---|
-| `ep/main.py`, `settings.py`, `db.py` | app, settings, sessions (the database layer is synchronous) |
+| `ep/main.py`, `settings.py`, `db.py`, `auth.py` | app, settings, sessions (the database layer is synchronous), optional HTTP Basic auth |
 | `ep/models/` | SQLModel tables: `catalogue` (simplified MusicBrainz), `source`, `radio`, `notes`, `playlist`, `operations` (import jobs, repository state) |
 | `ep/api/` | one router per resource; shared pieces in `deps`, `errors`, `inputs`, `entities`, `schemas` and `reads/` (response builders) |
 | `ep/urls.py`, `playback.py`, `probe.py`, `repositories.py`, `covers.py` | what a URL is (sites, kinds of page, the import for them), how sources play, reading audio files, repositories and `ep://` URIs (which files may be read), cover images |

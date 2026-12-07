@@ -69,11 +69,28 @@ class Settings(BaseSettings):
     # it as required from 2027).
     acoustid_api_key: str | None = None
     acoustid_user_key: str | None = None
+    # HTTP Basic authentication (``ep.auth``): on when both are set, for the API, the
+    # relay and the Subsonic API (``/health`` stays open). Clients put them in the
+    # server URL (``https://user:password@host``).
+    auth_username: str | None = None
+    auth_password: str | None = None
 
     @model_validator(mode="after")
     def _check_repositories(self) -> Settings:
         check_repositories(self.repositories)
         return self
+
+    @model_validator(mode="after")
+    def _check_auth(self) -> Settings:
+        if (self.auth_username is None) != (self.auth_password is None):
+            raise ValueError("set both EP_AUTH_USERNAME and EP_AUTH_PASSWORD, or neither")
+        if self.auth_username is not None and (":" in self.auth_username or not self.auth_password):
+            raise ValueError("EP_AUTH_USERNAME must not contain ':', EP_AUTH_PASSWORD not be empty")
+        return self
+
+    @property
+    def auth_enabled(self) -> bool:
+        return self.auth_username is not None
 
     @property
     def library_dir(self) -> Path:
