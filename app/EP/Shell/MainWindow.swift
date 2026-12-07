@@ -199,6 +199,9 @@ struct MainWindow: View {
             } show: { ref in
                 model.open(OpenTarget(entity: ref))
             }
+        case .playlistAdd(let playlistID):
+            // A track's album may be new to the library: the windows show it.
+            PlaylistAddSheet(playlistID: playlistID) { imports.libraryDidChange() }
         case .importer(let link, let focusLink):
             ImportSheet(
                 link: link, focusLink: focusLink,

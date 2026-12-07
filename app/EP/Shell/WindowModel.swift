@@ -199,6 +199,11 @@ final class WindowModel {
         playlistBrowser.navigate(to: id)
     }
 
+    /// The playlist header's "Add…": tracks from MusicBrainz into the playlist.
+    func addToPlaylist(_ id: String) {
+        sheet = WindowSheet(kind: .playlistAdd(playlistID: id))
+    }
+
     /// The name prompt answered (nil: cancelled): a playlist created (shown when made in
     /// the Playlists view, else what was to be added goes in) or renamed.
     func answer(_ prompt: PlaylistNamePrompt, name: String?) {

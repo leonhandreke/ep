@@ -3,7 +3,8 @@ import SwiftUI
 
 /// The Playlists view: the playlists on the left, the chosen playlist's items on the
 /// right. Items are dragged to reorder; Delete removes the selected item; double-click or
-/// Return plays from it, the rest of the playlist queued.
+/// Return plays from it, the rest of the playlist queued ("Play Playlist" in an item's
+/// context menu, a playlist's double-click or "Play" play it from the start). The items' "Add…" adds tracks from MusicBrainz.
 struct PlaylistColumns: View {
     var body: some View {
         ColumnGrid(spec: .playlists) {
@@ -174,11 +175,12 @@ private struct PlaylistItemsColumn: View {
             id: "playlistItems", title: playlist?.name, meta: playlist.map(Self.meta), horizontalPadding: 14,
             metaPlacement: .afterTitle
         ) {
-            if browser.location.playlistID != nil {
-                Button("Play") { browser.play() }
+            if let id = browser.location.playlistID {
+                Button("Add…") { window?.addToPlaylist(id) }
                     .buttonStyle(SmallBorderedButtonStyle())
-                    .disabled(playlist?.items.isEmpty ?? true)
-                    .accessibilityIdentifier("playlistItems.play")
+                    .disabled(window == nil)
+                    .help("Search MusicBrainz for tracks to add")
+                    .accessibilityIdentifier("playlistItems.add")
             }
         }
     }
@@ -233,6 +235,7 @@ private struct PlaylistItemsColumn: View {
             if let item = ids.first.flatMap({ id in playlist.items.first { $0.id == id } }) {
                 Button("Play from Here") { browser.play(from: item.id) }
                     .disabled(item.playback == nil)
+                Button("Play Playlist") { browser.play() }
                 if let target = Self.target(of: item) {
                     Button(item.episodeTrack == nil ? "Show in Library" : "Show in Radio") {
                         window?.open(target, newWindow: false)

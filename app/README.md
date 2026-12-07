@@ -56,7 +56,9 @@ EP/                   the app target
                       detail panels, the re-point sheet
   Playlists/          PlaylistStore (one for the app: the playlists, their items, every change),
                       PlaylistBrowser (per window: the playlist shown), the two columns, the
-                      "Add to Playlist" menu, the name prompt and the track panel's Playlists section
+                      "Add to Playlist" menu, the name prompt, the track panel's Playlists section,
+                      and the items column's "Add…": PlaylistTrackSearch and PlaylistAddSheet
+                      (tracks from MusicBrainz, each with its album as metadata only)
   Search/             SearchStore (debounced, grouped, tag filter) and the ⌘K palette
   Editing/            edit forms (PATCH bodies) and their stores, the edit sheets, credits
                       as tokens, create by hand (Creator), MusicBrainz search
@@ -204,8 +206,10 @@ names).
   `.useTheirs`), `.tags`, `.tag.<tag>` (`.remove`), `.addTag` (`.suggestions.row.<n>`),
   `.linkedFrom`, `.backlink.<entity>`, `.radio.<entry>` (`.play`), `.playlists` (`.add`,
   `.playlists.playlist.<playlist>` with `.remove`)), the Playlists view's columns
-  `playlists` (`.new`, `.list`, `.row.<playlist>`) and `playlistItems` (`.play`, `.list`,
-  `.row.<item>`, `.error`), the name prompt `playlistName` (`.field`, `.save`, `.cancel`), `linkSuggestions`
+  `playlists` (`.new`, `.list`, `.row.<playlist>`) and `playlistItems` (`.add`, `.list`,
+  `.row.<item>`, `.error`), the name prompt `playlistName` (`.field`, `.save`, `.cancel`), the "Add…" sheet
+  `playlistAdd` (`.sheet`, `.field`, `.results`, `.row.<recording mbid>` with `.add`, `.added`,
+  `.error`; `.error`, `.done`), `linkSuggestions`
   (`.row.<n>`, `.newArtist`, `.newOther`, `.searchMusicBrainz`), one per
   list column (`artists`, `releaseGroups`, `tracks`, `shows`, `episodes`, `tracklist`;
   the column itself is `<area>.column`, its header `<area>.header`), the Radio panels

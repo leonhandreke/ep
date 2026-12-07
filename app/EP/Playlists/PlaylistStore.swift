@@ -121,6 +121,37 @@ final class PlaylistStore {
         }
     }
 
+    /// Adds a track found on MusicBrainz (the "Add…" search): the server adds its whole
+    /// release to the library as metadata, unless it has it, and appends the track. Nil
+    /// when it was added, else what went wrong (shown by the track's row, not as `error`).
+    func addFromMusicBrainz(recording recordingMBID: String, release releaseMBID: String, to id: String) async
+        -> String?
+    {
+        defer { revision += 1 }
+        do {
+            switch try await connection.client.addPlaylistItemFromMusicbrainz(
+                path: .init(id: id), body: .json(.init(recordingMbid: recordingMBID, releaseMbid: releaseMBID)))
+            {
+            case .created(let created):
+                show(try created.body.json)
+                return nil
+            case .conflict:
+                return String(localized: "The library has this album from another release, without this track.")
+            case .unprocessableContent:
+                return String(localized: "MusicBrainz doesn’t have this track on that release.")
+            case .notFound:
+                return String(localized: "This playlist is gone.")
+            case .badGateway:
+                return String(localized: "MusicBrainz isn’t answering. Try again in a moment.")
+            case .undocumented(let status, _):
+                return String(localized: "The server answered \(status).")
+            }
+        } catch {
+            connection.reportFailure(error)
+            return String(localized: "Couldn’t add to the playlist.")
+        }
+    }
+
     /// Makes a playlist and adds to it (the menus' "New Playlist…").
     func create(name: String, adding item: Components.Schemas.PlaylistItemCreate?) async {
         guard let playlist = await create(name: name), let item else { return }
