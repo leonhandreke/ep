@@ -3234,52 +3234,82 @@ extension Components {
         public struct MusicBrainzHitRead: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/artist_credit`.
             public var artistCredit: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/country`.
+            public var country: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/cover_url`.
+            public var coverUrl: Swift.String?
             /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/date`.
             public var date: Swift.String?
             /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/disambiguation`.
             public var disambiguation: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/library_id`.
+            public var libraryId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/mbid`.
             public var mbid: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/release_type`.
+            public var releaseType: Swift.String?
             /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/score`.
             public var score: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/title`.
             public var title: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/track_count`.
+            public var trackCount: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/type`.
             public var _type: Components.Schemas.MusicBrainzSearchType
             /// Creates a new `MusicBrainzHitRead`.
             ///
             /// - Parameters:
             ///   - artistCredit:
+            ///   - country:
+            ///   - coverUrl:
             ///   - date:
             ///   - disambiguation:
+            ///   - libraryId:
             ///   - mbid:
+            ///   - releaseType:
             ///   - score:
             ///   - title:
+            ///   - trackCount:
             ///   - _type:
             public init(
                 artistCredit: Swift.String? = nil,
+                country: Swift.String? = nil,
+                coverUrl: Swift.String? = nil,
                 date: Swift.String? = nil,
                 disambiguation: Swift.String,
+                libraryId: Swift.String? = nil,
                 mbid: Swift.String,
+                releaseType: Swift.String? = nil,
                 score: Swift.Int? = nil,
                 title: Swift.String,
+                trackCount: Swift.Int? = nil,
                 _type: Components.Schemas.MusicBrainzSearchType
             ) {
                 self.artistCredit = artistCredit
+                self.country = country
+                self.coverUrl = coverUrl
                 self.date = date
                 self.disambiguation = disambiguation
+                self.libraryId = libraryId
                 self.mbid = mbid
+                self.releaseType = releaseType
                 self.score = score
                 self.title = title
+                self.trackCount = trackCount
                 self._type = _type
             }
             public enum CodingKeys: String, CodingKey {
                 case artistCredit = "artist_credit"
+                case country
+                case coverUrl = "cover_url"
                 case date
                 case disambiguation
+                case libraryId = "library_id"
                 case mbid
+                case releaseType = "release_type"
                 case score
                 case title
+                case trackCount = "track_count"
                 case _type = "type"
             }
         }
@@ -3399,6 +3429,147 @@ extension Components {
                 case kind
                 case label
                 case mbid
+            }
+        }
+        /// A recording found by ``GET /musicbrainz/tracks``, with the release to add it
+        /// from.
+        ///
+        /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead`.
+        public struct MusicBrainzTrackHitRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/artist_credit`.
+            public var artistCredit: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/disambiguation`.
+            public var disambiguation: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/length_ms`.
+            public var lengthMs: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/library_recording_id`.
+            public var libraryRecordingId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/mbid`.
+            public var mbid: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/release`.
+            public var release: Components.Schemas.MusicBrainzTrackReleaseRead?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/release_count`.
+            public var releaseCount: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/score`.
+            public var score: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/title`.
+            public var title: Swift.String
+            /// Creates a new `MusicBrainzTrackHitRead`.
+            ///
+            /// - Parameters:
+            ///   - artistCredit:
+            ///   - disambiguation:
+            ///   - lengthMs:
+            ///   - libraryRecordingId:
+            ///   - mbid:
+            ///   - release:
+            ///   - releaseCount:
+            ///   - score:
+            ///   - title:
+            public init(
+                artistCredit: Swift.String,
+                disambiguation: Swift.String,
+                lengthMs: Swift.Int? = nil,
+                libraryRecordingId: Swift.String? = nil,
+                mbid: Swift.String,
+                release: Components.Schemas.MusicBrainzTrackReleaseRead? = nil,
+                releaseCount: Swift.Int,
+                score: Swift.Int? = nil,
+                title: Swift.String
+            ) {
+                self.artistCredit = artistCredit
+                self.disambiguation = disambiguation
+                self.lengthMs = lengthMs
+                self.libraryRecordingId = libraryRecordingId
+                self.mbid = mbid
+                self.release = release
+                self.releaseCount = releaseCount
+                self.score = score
+                self.title = title
+            }
+            public enum CodingKeys: String, CodingKey {
+                case artistCredit = "artist_credit"
+                case disambiguation
+                case lengthMs = "length_ms"
+                case libraryRecordingId = "library_recording_id"
+                case mbid
+                case release
+                case releaseCount = "release_count"
+                case score
+                case title
+            }
+        }
+        /// The release a track search hit is on, to add it from (``pick_release``).
+        ///
+        /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackReleaseRead`.
+        public struct MusicBrainzTrackReleaseRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackReleaseRead/artist_credit`.
+            public var artistCredit: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackReleaseRead/country`.
+            public var country: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackReleaseRead/cover_url`.
+            public var coverUrl: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackReleaseRead/date`.
+            public var date: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackReleaseRead/library_release_group_id`.
+            public var libraryReleaseGroupId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackReleaseRead/mbid`.
+            public var mbid: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackReleaseRead/release_group_mbid`.
+            public var releaseGroupMbid: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackReleaseRead/release_type`.
+            public var releaseType: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackReleaseRead/title`.
+            public var title: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackReleaseRead/track_count`.
+            public var trackCount: Swift.Int?
+            /// Creates a new `MusicBrainzTrackReleaseRead`.
+            ///
+            /// - Parameters:
+            ///   - artistCredit:
+            ///   - country:
+            ///   - coverUrl:
+            ///   - date:
+            ///   - libraryReleaseGroupId:
+            ///   - mbid:
+            ///   - releaseGroupMbid:
+            ///   - releaseType:
+            ///   - title:
+            ///   - trackCount:
+            public init(
+                artistCredit: Swift.String,
+                country: Swift.String? = nil,
+                coverUrl: Swift.String? = nil,
+                date: Swift.String? = nil,
+                libraryReleaseGroupId: Swift.String? = nil,
+                mbid: Swift.String,
+                releaseGroupMbid: Swift.String? = nil,
+                releaseType: Swift.String? = nil,
+                title: Swift.String,
+                trackCount: Swift.Int? = nil
+            ) {
+                self.artistCredit = artistCredit
+                self.country = country
+                self.coverUrl = coverUrl
+                self.date = date
+                self.libraryReleaseGroupId = libraryReleaseGroupId
+                self.mbid = mbid
+                self.releaseGroupMbid = releaseGroupMbid
+                self.releaseType = releaseType
+                self.title = title
+                self.trackCount = trackCount
+            }
+            public enum CodingKeys: String, CodingKey {
+                case artistCredit = "artist_credit"
+                case country
+                case coverUrl = "cover_url"
+                case date
+                case libraryReleaseGroupId = "library_release_group_id"
+                case mbid
+                case releaseGroupMbid = "release_group_mbid"
+                case releaseType = "release_type"
+                case title
+                case trackCount = "track_count"
             }
         }
         /// An artist created with the credit (e.g. while writing a note).
@@ -4102,6 +4273,38 @@ extension Components {
                 case title
                 case trackId = "track_id"
                 case updatedAt = "updated_at"
+            }
+        }
+        /// A track from MusicBrainz: its recording on a release, which is added to the
+        /// library as metadata (the whole release, as ``POST /musicbrainz/import``).
+        ///
+        /// - Remark: Generated from `#/components/schemas/PlaylistMusicBrainzItemCreate`.
+        public struct PlaylistMusicBrainzItemCreate: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlaylistMusicBrainzItemCreate/position`.
+            public var position: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/PlaylistMusicBrainzItemCreate/recording_mbid`.
+            public var recordingMbid: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PlaylistMusicBrainzItemCreate/release_mbid`.
+            public var releaseMbid: Swift.String
+            /// Creates a new `PlaylistMusicBrainzItemCreate`.
+            ///
+            /// - Parameters:
+            ///   - position:
+            ///   - recordingMbid:
+            ///   - releaseMbid:
+            public init(
+                position: Swift.Int? = nil,
+                recordingMbid: Swift.String,
+                releaseMbid: Swift.String
+            ) {
+                self.position = position
+                self.recordingMbid = recordingMbid
+                self.releaseMbid = releaseMbid
+            }
+            public enum CodingKeys: String, CodingKey {
+                case position
+                case recordingMbid = "recording_mbid"
+                case releaseMbid = "release_mbid"
             }
         }
         /// Every item of the playlist once, in the new order.

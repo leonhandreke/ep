@@ -342,10 +342,23 @@ public protocol APIProtocol: Sendable {
     /// Search Musicbrainz
     ///
     /// Search MusicBrainz for artists, releases or recordings (``q`` is plain text).
+    /// Releases come with their release group's cover, type, country and track count;
+    /// every hit with what the library has with its MBID (``library_id``).
     ///
     /// - Remark: HTTP `GET /musicbrainz/search`.
     /// - Remark: Generated from `#/paths//musicbrainz/search/get(search_musicbrainz)`.
     func searchMusicbrainz(_ input: Operations.SearchMusicbrainz.Input) async throws -> Operations.SearchMusicbrainz.Output
+    /// Search Musicbrainz Tracks
+    ///
+    /// Search MusicBrainz for recordings by free text: every word of ``q`` in the
+    /// recording's title, its artist or the title of a release it is on, in any order.
+    /// Each hit comes with the release to add it from (a studio album first), its cover,
+    /// and what the library has: the recording, and the release group imported from that
+    /// release. Text without words (only punctuation) finds nothing.
+    ///
+    /// - Remark: HTTP `GET /musicbrainz/tracks`.
+    /// - Remark: Generated from `#/paths//musicbrainz/tracks/get(search_musicbrainz_tracks)`.
+    func searchMusicbrainzTracks(_ input: Operations.SearchMusicbrainzTracks.Input) async throws -> Operations.SearchMusicbrainzTracks.Output
     /// Get Note
     ///
     /// The note of an entity (``id``: its MBID or internal ID; a track's note is its
@@ -429,6 +442,22 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /playlists/{id}/items`.
     /// - Remark: Generated from `#/paths//playlists/{id}/items/delete(remove_playlist_items)`.
     func removePlaylistItems(_ input: Operations.RemovePlaylistItems.Input) async throws -> Operations.RemovePlaylistItems.Output
+    /// Add Playlist Item From Musicbrainz
+    ///
+    /// Add a track from MusicBrainz: the recording ``recording_mbid`` on the release
+    /// ``release_mbid``, before the item at ``position`` (default: at the end).
+    ///
+    /// The whole release is added to the library as metadata (no files), as ``POST
+    /// /musicbrainz/import`` adds it (with its cover), unless the library has a release
+    /// group from it with a track of the recording already; the item is that track.
+    /// Should the library have the release group from another release, the item is the
+    /// library recording with the MBID (on an album of it, if any), else 409. 422 if
+    /// MusicBrainz has no such release or the recording is not on it; 502 if MusicBrainz
+    /// fails.
+    ///
+    /// - Remark: HTTP `POST /playlists/{id}/items/musicbrainz`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)`.
+    func addPlaylistItemFromMusicbrainz(_ input: Operations.AddPlaylistItemFromMusicbrainz.Input) async throws -> Operations.AddPlaylistItemFromMusicbrainz.Output
     /// Set Playlist Item Order
     ///
     /// Put the items in a new order (e.g. after dragging rows): ``item_ids`` lists every
@@ -1525,6 +1554,8 @@ extension APIProtocol {
     /// Search Musicbrainz
     ///
     /// Search MusicBrainz for artists, releases or recordings (``q`` is plain text).
+    /// Releases come with their release group's cover, type, country and track count;
+    /// every hit with what the library has with its MBID (``library_id``).
     ///
     /// - Remark: HTTP `GET /musicbrainz/search`.
     /// - Remark: Generated from `#/paths//musicbrainz/search/get(search_musicbrainz)`.
@@ -1533,6 +1564,25 @@ extension APIProtocol {
         headers: Operations.SearchMusicbrainz.Input.Headers = .init()
     ) async throws -> Operations.SearchMusicbrainz.Output {
         try await searchMusicbrainz(Operations.SearchMusicbrainz.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Search Musicbrainz Tracks
+    ///
+    /// Search MusicBrainz for recordings by free text: every word of ``q`` in the
+    /// recording's title, its artist or the title of a release it is on, in any order.
+    /// Each hit comes with the release to add it from (a studio album first), its cover,
+    /// and what the library has: the recording, and the release group imported from that
+    /// release. Text without words (only punctuation) finds nothing.
+    ///
+    /// - Remark: HTTP `GET /musicbrainz/tracks`.
+    /// - Remark: Generated from `#/paths//musicbrainz/tracks/get(search_musicbrainz_tracks)`.
+    public func searchMusicbrainzTracks(
+        query: Operations.SearchMusicbrainzTracks.Input.Query,
+        headers: Operations.SearchMusicbrainzTracks.Input.Headers = .init()
+    ) async throws -> Operations.SearchMusicbrainzTracks.Output {
+        try await searchMusicbrainzTracks(Operations.SearchMusicbrainzTracks.Input(
             query: query,
             headers: headers
         ))
@@ -1706,6 +1756,32 @@ extension APIProtocol {
             path: path,
             query: query,
             headers: headers
+        ))
+    }
+    /// Add Playlist Item From Musicbrainz
+    ///
+    /// Add a track from MusicBrainz: the recording ``recording_mbid`` on the release
+    /// ``release_mbid``, before the item at ``position`` (default: at the end).
+    ///
+    /// The whole release is added to the library as metadata (no files), as ``POST
+    /// /musicbrainz/import`` adds it (with its cover), unless the library has a release
+    /// group from it with a track of the recording already; the item is that track.
+    /// Should the library have the release group from another release, the item is the
+    /// library recording with the MBID (on an album of it, if any), else 409. 422 if
+    /// MusicBrainz has no such release or the recording is not on it; 502 if MusicBrainz
+    /// fails.
+    ///
+    /// - Remark: HTTP `POST /playlists/{id}/items/musicbrainz`.
+    /// - Remark: Generated from `#/paths//playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)`.
+    public func addPlaylistItemFromMusicbrainz(
+        path: Operations.AddPlaylistItemFromMusicbrainz.Input.Path,
+        headers: Operations.AddPlaylistItemFromMusicbrainz.Input.Headers = .init(),
+        body: Operations.AddPlaylistItemFromMusicbrainz.Input.Body
+    ) async throws -> Operations.AddPlaylistItemFromMusicbrainz.Output {
+        try await addPlaylistItemFromMusicbrainz(Operations.AddPlaylistItemFromMusicbrainz.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
     /// Set Playlist Item Order
