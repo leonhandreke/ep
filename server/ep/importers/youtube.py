@@ -10,7 +10,10 @@ Input: a canonical YouTube video or playlist URL (``ep.metadata.ytdlp.youtube_ur
 Metadata: yt-dlp's artist/track/album fields where YouTube has them (YouTube Music
 "Topic" videos); otherwise "Artist - Title" is parsed from the video title after
 removing video noise ("(Official Video)", "[HD]", "lyrics", catalogue numbers, ...),
-and the artist falls back to the channel. Then MusicBrainz:
+and the artist falls back to the channel. A single video's "A - B" is read as "Title -
+Artist" if MusicBrainz has the song A (without a bracketed note such as "(Idjut Boys
+Edit)") by an artist named B, and not the song B by an artist named A (``has_song``).
+Then MusicBrainz:
 
 - a loose track: looked up as radio entries are (``ep.importers.recordings``: searches
   by title and artist, by each of several artists, by an artist's alias, by title only;
@@ -93,14 +96,16 @@ from ep.importers.resolve import (
     search_release,
     use_musicbrainz,
 )
-from ep.matching.normalize import normalize_artist
+from ep.matching.normalize import normalize_artist, normalize_title
 from ep.metadata.acoustid import AcoustId
 from ep.metadata.musicbrainz import (
     MBRecording,
     MBRelease,
+    MusicBrainz,
     MusicBrainzError,
     MusicBrainzNotFound,
     cover_art_url,
+    lucene_query,
     render_artist_credit,
 )
 from ep.metadata.ytdlp import (
@@ -218,6 +223,40 @@ def video_artists_title(info: VideoInfo, artist: str | None = None) -> tuple[lis
     return [artist or channel_artist(info.channel or info.uploader)], title
 
 
+# A version's note in a title, "(Idjut Boys Edit)", "[Remix]": left out when asking
+# whether MusicBrainz has the song.
+_BRACKETED = re.compile(r"\s*[(\[][^)\]]*[)\]]")
+# MusicBrainz search hits below this relevance (0-100) do not confirm a song.
+MIN_SONG_SCORE = 90
+
+
+def parsed_artist_title(info: VideoInfo) -> tuple[str, str] | None:
+    """("Artist", "Title") if ``video_artists_title`` reads them from the video title
+    (yt-dlp has no artists for it and the title has an artist in it), else None."""
+    if info.artists:
+        return None
+    artist, title = split_artist_title(clean_title(info.title))
+    return (artist, title) if artist else None
+
+
+def has_song(musicbrainz: MusicBrainz, title: str, artist: str) -> bool:
+    """Whether MusicBrainz has a recording of the song ``title`` (without a version's
+    bracketed note) credited to an artist of the name ``artist``."""
+    song = _BRACKETED.sub("", title).strip() or title
+    query = lucene_query(recording=song, artist=artist)
+    want_title, want_artist = normalize_title(song), normalize_artist(artist)
+    return any(
+        (hit.score or 0) >= MIN_SONG_SCORE
+        and normalize_title(hit.title) == want_title
+        and any(
+            normalize_artist(name) == want_artist
+            for part in hit.artist_credit
+            for name in (part.name, part.artist.name, part.artist.sort_name)
+        )
+        for hit in musicbrainz.search_recordings(query, limit=10)
+    )
+
+
 def credit_parts(proposal: Proposal, names: Sequence[str]) -> list[IncomingCreditPart]:
     """One incoming artist per name, joined like MusicBrainz credits ("A, B & C")."""
     parts = []
@@ -327,6 +366,8 @@ class YouTubeImporter(YtDlpImporter):
 
     def _single(self, ctx: JobContext, proposal: Proposal, info: VideoInfo, url: str) -> None:
         artists, title = video_artists_title(info)
+        if (parsed := parsed_artist_title(info)) and self._title_first(ctx, *parsed):
+            artists, title = [parsed[1]], parsed[0]
         track = IncomingTrack(
             key=url,
             medium_key=url,
@@ -341,6 +382,24 @@ class YouTubeImporter(YtDlpImporter):
         ctx.stage(JobStage.resolve, 1)
         self._identify_recording(ctx, proposal, track)
         ctx.advance()
+
+    def _title_first(self, ctx: JobContext, artist: str, title: str) -> bool:
+        """Whether a video title "A - B" is "Title - Artist": MusicBrainz has the song A
+        by an artist named B (``has_song``), and not the song B by an artist named A."""
+        try:
+            if not has_song(ctx.musicbrainz, artist, title):
+                return False
+            if has_song(ctx.musicbrainz, title, artist):
+                return False
+        except MusicBrainzError as e:
+            ctx.log(
+                f"'{artist} - {title}' read as artist - title, MusicBrainz search failed: {e}",
+                LogLevel.warning,
+            )
+            ctx.unavailable(f"is '{artist} - {title}' title - artist", e)
+            return False
+        ctx.log(f"'{artist} - {title}' is title - artist: MusicBrainz has the song by {title}")
+        return True
 
     def _identify_recording(
         self, ctx: JobContext, proposal: Proposal, track: IncomingTrack

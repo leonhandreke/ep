@@ -494,3 +494,69 @@ def test_network_metadata(session: Session, settings: Settings, url: str) -> Non
         assert release.release_mbid is not None
         assert len(release.tracks) == 8
         assert [t.key for t in proposal.loose_tracks] == [UNRELEASED]
+
+
+NOT_MOVING_FACE_VALUE = "99dce3cd-d1bd-4be1-ac50-bfdb27f3d394"
+
+
+class _NotMovingSearch(MockMusicBrainz):
+    """MusicBrainz whose recording search for the song "I'm Not Moving" by Phil Collins
+    finds Face Value's recording (2:35); nothing for "Phil Collins" by "I'm Not Moving"."""
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        query = request.url.params.get("query", "")
+        if (
+            request.url.path == "/ws/2/recording"
+            and 'recording:"I\'m Not Moving"' in query
+            and 'artist:"Phil Collins"' in query
+        ):
+            self.requests.append(request)
+            artist = {
+                "id": "401c3991-b76b-499d-8082-9f2df958ef78",
+                "name": "Phil Collins",
+                "sort-name": "Collins, Phil",
+            }
+            hit = {
+                "id": NOT_MOVING_FACE_VALUE,
+                "title": "I\u2019m Not Moving",
+                "length": 155373,
+                "score": 100,
+                "artist-credit": [{"name": "Phil Collins", "joinphrase": "", "artist": artist}],
+            }
+            return httpx2.Response(200, content=json.dumps({"recordings": [hit]}))
+        return super()._handle(request)
+
+
+def test_single_video_titled_title_then_artist(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+) -> None:
+    """ "I'm Not Moving (Idjut Boys Edit) - Phil Collins" is title - artist: MusicBrainz
+    has the song "I'm Not Moving" by Phil Collins, and no song "Phil Collins". The edit
+    (4:42) is no recording MusicBrainz has (the original is 2:35): imported as entered,
+    the right way round."""
+    job = post_video(client, video(ytdlp, "I'm Not Moving (Idjut Boys Edit) - Phil Collins", 282))
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.youtube: YouTubeImporter(ytdlp, web_transport())
+    }
+    states = run_queued(session, job_queue, settings, _NotMovingSearch(), importers)
+    assert states == {uuid.UUID(job["id"]): JobState.done}, issues(client, job)
+    recording = session.exec(select(Recording)).one()
+    assert (recording.title, recording.artist_credit.name, recording.mbid) == (
+        "I'm Not Moving (Idjut Boys Edit)",
+        "Phil Collins",
+        None,
+    )
+    assert [a.name for a in session.exec(select(Artist))] == ["Phil Collins"]
+    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    assert (
+        "'I'm Not Moving (Idjut Boys Edit) - Phil Collins' is title - artist: MusicBrainz "
+        "has the song by Phil Collins"
+    ) in log, log
+    assert (
+        "'I'm Not Moving (Idjut Boys Edit) — Phil Collins' not found in MusicBrainz; "
+        "importing it as entered" in log
+    ), log
