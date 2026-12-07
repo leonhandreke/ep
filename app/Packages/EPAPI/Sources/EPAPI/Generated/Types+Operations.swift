@@ -9924,6 +9924,14 @@ public enum Operations {
     ///
     /// Search MusicBrainz for recordings by free text: every word of ``q`` in the
     /// recording's title, its artist or the title of a release it is on, in any order.
+    ///
+    /// The best ``TRACK_CANDIDATES`` matches by MusicBrainz's relevance are ranked by
+    /// popularity, and the first ``limit`` returned: by how many people listened to them
+    /// (ListenBrainz, ``listener_count``), else (ListenBrainz not answering, logged) by
+    /// how many releases they are on; then by relevance. A song's original is often far
+    /// down MusicBrainz's own order, behind covers and remixes titled with the artist's
+    /// name.
+    ///
     /// Each hit comes with the release to add it from (a studio album first), its cover,
     /// and what the library has: the recording, and the release group imported from that
     /// release. Text without words (only punctuation) finds nothing.

@@ -9,6 +9,13 @@ enum MusicBrainzFormat {
         return count == 1 ? String(localized: "1 track") : String(localized: "\(Format.count(count)) tracks")
     }
 
+    /// "107K listeners" (ListenBrainz); nil without a count or for nobody.
+    static func listeners(_ count: Int?) -> String? {
+        guard let count, count > 0 else { return nil }
+        if count == 1 { return String(localized: "1 listener") }
+        return String(localized: "\(count.formatted(.number.notation(.compactName))) listeners")
+    }
+
     /// The parts that are there, joined by " · ".
     static func joined(_ parts: [String?]) -> String {
         parts.compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: " · ")
@@ -37,5 +44,12 @@ extension Components.Schemas.MusicBrainzTrackHitRead {
         if libraryRecordingId != nil { return String(localized: "In library") }
         if release?.libraryReleaseGroupId != nil { return String(localized: "Album in library") }
         return nil
+    }
+}
+
+extension Components.Schemas.MusicBrainzTrackHitRead {
+    /// The artist and how many people listened: "Phil Collins · 107K listeners".
+    var artistDetails: String {
+        MusicBrainzFormat.joined([artistCredit, MusicBrainzFormat.listeners(listenerCount)])
     }
 }

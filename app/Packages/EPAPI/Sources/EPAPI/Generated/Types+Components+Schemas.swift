@@ -3444,6 +3444,8 @@ extension Components {
             public var lengthMs: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/library_recording_id`.
             public var libraryRecordingId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/listener_count`.
+            public var listenerCount: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/mbid`.
             public var mbid: Swift.String
             /// - Remark: Generated from `#/components/schemas/MusicBrainzTrackHitRead/release`.
@@ -3461,6 +3463,7 @@ extension Components {
             ///   - disambiguation:
             ///   - lengthMs:
             ///   - libraryRecordingId:
+            ///   - listenerCount:
             ///   - mbid:
             ///   - release:
             ///   - releaseCount:
@@ -3471,6 +3474,7 @@ extension Components {
                 disambiguation: Swift.String,
                 lengthMs: Swift.Int? = nil,
                 libraryRecordingId: Swift.String? = nil,
+                listenerCount: Swift.Int? = nil,
                 mbid: Swift.String,
                 release: Components.Schemas.MusicBrainzTrackReleaseRead? = nil,
                 releaseCount: Swift.Int,
@@ -3481,6 +3485,7 @@ extension Components {
                 self.disambiguation = disambiguation
                 self.lengthMs = lengthMs
                 self.libraryRecordingId = libraryRecordingId
+                self.listenerCount = listenerCount
                 self.mbid = mbid
                 self.release = release
                 self.releaseCount = releaseCount
@@ -3492,6 +3497,7 @@ extension Components {
                 case disambiguation
                 case lengthMs = "length_ms"
                 case libraryRecordingId = "library_recording_id"
+                case listenerCount = "listener_count"
                 case mbid
                 case release
                 case releaseCount = "release_count"

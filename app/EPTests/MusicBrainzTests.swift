@@ -30,15 +30,15 @@ nonisolated enum MusicBrainzFixtures {
 
     static let trackHits = """
         [{"mbid": "\(recordingMBID)", "title": "Movement 1", "artist_credit": "Floating Points, Pharoah Sanders & The London Symphony Orchestra",
-          "disambiguation": "", "length_ms": 386000, "score": 100, "release_count": 4, "library_recording_id": null,
+          "disambiguation": "", "length_ms": 386000, "score": 100, "release_count": 4, "listener_count": 107000, "library_recording_id": null,
           "release": {"mbid": "\(releaseMBID)", "title": "Promises", "artist_credit": "Floating Points", "date": "2021-03-26",
                       "country": "XW", "release_group_mbid": null, "release_type": "Album", "track_count": 9,
                       "cover_url": "https://coverartarchive.org/release-group/g/front-250", "library_release_group_id": "g1"}},
          {"mbid": "\(looseMBID)", "title": "Movement 1 (live)", "artist_credit": "Pharoah Sanders",
-          "disambiguation": "", "length_ms": null, "score": 80, "release_count": 0, "library_recording_id": null,
+          "disambiguation": "", "length_ms": null, "score": 80, "release_count": 0, "listener_count": null, "library_recording_id": null,
           "release": null},
          {"mbid": "\(secondMBID)", "title": "Movement 2", "artist_credit": "Floating Points, Pharoah Sanders & The London Symphony Orchestra",
-          "disambiguation": "", "length_ms": 154000, "score": 90, "release_count": 4, "library_recording_id": null,
+          "disambiguation": "", "length_ms": 154000, "score": 90, "release_count": 4, "listener_count": 0, "library_recording_id": null,
           "release": {"mbid": "\(releaseMBID)", "title": "Promises", "artist_credit": "Floating Points", "date": "2021-03-26",
                       "country": "XW", "release_group_mbid": null, "release_type": "Album", "track_count": 9,
                       "cover_url": null, "library_release_group_id": null}}]
@@ -89,6 +89,20 @@ struct MusicBrainzAlbumTests {
 }
 
 @MainActor
+@Test func trackHitsSayHowManyListened() throws {
+    let hits = try JSONDecoder().decode(
+        [Components.Schemas.MusicBrainzTrackHitRead].self, from: Data(M.trackHits.utf8))
+    // Nobody, or ListenBrainz not answering: the artist alone.
+    #expect(
+        hits.map(\.artistDetails) == [
+            "Floating Points, Pharoah Sanders & The London Symphony Orchestra · 107K listeners",
+            "Pharoah Sanders",
+            "Floating Points, Pharoah Sanders & The London Symphony Orchestra",
+        ])
+    #expect(MusicBrainzFormat.listeners(1) == "1 listener")
+    #expect(MusicBrainzFormat.listeners(595) == "595 listeners")
+}
+
 @Suite(.timeLimit(.minutes(1)))
 struct PlaylistTrackSearchTests {
     /// "Night drive" (p1, one item) on a server that also searches MusicBrainz tracks and

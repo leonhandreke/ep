@@ -102,7 +102,8 @@ struct PlaylistAddSheet: View {
     }
 }
 
-/// A track found on MusicBrainz: the album's cover, title, artist, the album it is added
+/// A track found on MusicBrainz: the album's cover, title, artist (and how many people
+/// listened, ListenBrainz), the album it is added
 /// from (title, year, type), length, what the library has, and its Add button or state.
 private struct PlaylistAddRow: View {
     let hit: Components.Schemas.MusicBrainzTrackHitRead
@@ -120,7 +121,7 @@ private struct PlaylistAddRow: View {
                         Text(hit.disambiguation).font(Typography.secondary).foregroundStyle(Palette.text3)
                     }
                 }
-                Text(hit.artistCredit).font(Typography.secondary).foregroundStyle(Palette.text2)
+                Text(hit.artistDetails).font(Typography.secondary).foregroundStyle(Palette.text2)
                 if let release = hit.release {
                     Text(release.details).font(Typography.meta).foregroundStyle(Palette.text3)
                 } else {
