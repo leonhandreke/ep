@@ -5843,7 +5843,7 @@
           "musicbrainz"
         ],
         "summary": "Search Musicbrainz Tracks",
-        "description": "Search MusicBrainz for recordings by free text: every word of ``q`` in the\nrecording's title, its artist or the title of a release it is on, in any order.\nEach hit comes with the release to add it from (a studio album first), its cover,\nand what the library has: the recording, and the release group imported from that\nrelease. Text without words (only punctuation) finds nothing.",
+        "description": "Search MusicBrainz for recordings by free text: every word of ``q`` in the\nrecording's title, its artist or the title of a release it is on, in any order.\n\nThe best ``TRACK_CANDIDATES`` matches by MusicBrainz's relevance are ranked by\npopularity, and the first ``limit`` returned: by how many people listened to them\n(ListenBrainz, ``listener_count``), else (ListenBrainz not answering, logged) by\nhow many releases they are on; then by relevance. A song's original is often far\ndown MusicBrainz's own order, behind covers and remixes titled with the artist's\nname.\n\nEach hit comes with the release to add it from (a studio album first), its cover,\nand what the library has: the recording, and the release group imported from that\nrelease. Text without words (only punctuation) finds nothing.",
         "operationId": "search_musicbrainz_tracks",
         "parameters": [
           {
@@ -10581,6 +10581,17 @@
             "type": "integer",
             "title": "Release Count"
           },
+          "listener_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listener Count"
+          },
           "library_recording_id": {
             "anyOf": [
               {
@@ -10604,6 +10615,7 @@
           "score",
           "release",
           "release_count",
+          "listener_count",
           "library_recording_id"
         ],
         "title": "MusicBrainzTrackHitRead",

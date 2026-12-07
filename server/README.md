@@ -242,7 +242,7 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 | `ep/api/` | one router per resource; shared pieces in `deps`, `errors`, `inputs`, `entities`, `schemas` and `reads/` (response builders) |
 | `ep/urls.py`, `playback.py`, `probe.py`, `repositories.py`, `covers.py` | what a URL is (sites, kinds of page, the import for them), how sources play, reading audio files, repositories and `ep://` URIs (which files may be read), cover images |
 | `ep/matching/` | normalisation (`normalize`, with its SQL twin), matching against the library (`match`), autocomplete search (`search`), trigram SQL (`sql`) |
-| `ep/metadata/` | clients: `musicbrainz`, `acoustid`, `wikidata`, `bandcamp`, `nts`, `ytdlp`, `web` |
+| `ep/metadata/` | clients: `musicbrainz`, `listenbrainz` (popularity), `acoustid`, `wikidata`, `bandcamp`, `nts`, `ytdlp`, `web` |
 | `ep/fingerprint.py` | Chromaprint fingerprints of a window of an audio file (`ffmpeg` and `fpcalc`), for AcoustID lookups of radio slices |
 | `ep/importers/` | import kinds (`folder`, `bandcamp`, `youtube`, `nts` with `radio_albums`, `musicbrainz`), `resolve` (release lookup), `recordings` (recording lookup by text, ISRC, MBID and fingerprint), `fingerprints` (AcoustID), `albums` and `mb_releases` (a recording's album, other pressings and editions), `proposal` (the review UI's contract) and `framework/` (the pipeline shared by all, its state machine) |
 | `ep/jobs/` | Procrastinate queue (`queue`, `tasks`), `worker` (queue worker and watcher), `watcher` |

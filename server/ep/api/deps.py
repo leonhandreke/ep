@@ -13,6 +13,7 @@ from ep.api.errors import not_found, unprocessable
 from ep.api.schemas import ArtistCreditNameIn, Page
 from ep.credits import CreditPart, get_or_create_artist_credit
 from ep.db import get_session
+from ep.metadata.listenbrainz import ListenBrainz
 from ep.metadata.musicbrainz import MusicBrainz
 from ep.metadata.wikidata import Wikidata
 from ep.models import Artist, ArtistCredit
@@ -28,6 +29,12 @@ def get_musicbrainz() -> Iterator[MusicBrainz]:
         yield client
 
 
+def get_listenbrainz() -> Iterator[ListenBrainz]:
+    """FastAPI dependency: a ListenBrainz client for the request."""
+    with ListenBrainz() as client:
+        yield client
+
+
 def get_wikidata() -> Iterator[Wikidata]:
     """FastAPI dependency: a Wikidata client for the request."""
     with Wikidata() as client:
@@ -36,6 +43,7 @@ def get_wikidata() -> Iterator[Wikidata]:
 
 MusicBrainzDep = Annotated[MusicBrainz, Depends(get_musicbrainz)]
 WikidataDep = Annotated[Wikidata, Depends(get_wikidata)]
+ListenBrainzDep = Annotated[ListenBrainz, Depends(get_listenbrainz)]
 
 TOTAL_COUNT = "X-Total-Count"
 PAGED: dict[int | str, dict[str, Any]] = {

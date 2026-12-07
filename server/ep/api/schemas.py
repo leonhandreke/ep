@@ -1284,6 +1284,9 @@ class MusicBrainzTrackHitRead(BaseModel):
     release: MusicBrainzTrackReleaseRead | None
     # The number of releases the search lists the recording on.
     release_count: int
+    # ListenBrainz: the users who listened to the recording (0: nobody), null if
+    # ListenBrainz did not answer.
+    listener_count: int | None
     # The library recording with this MBID, if any.
     library_recording_id: uuid.UUID | None
 

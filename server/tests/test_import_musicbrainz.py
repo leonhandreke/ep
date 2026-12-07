@@ -1,3 +1,4 @@
+import json
 import uuid
 from collections.abc import Iterator
 
@@ -5,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, col, delete, select
 
-from ep.api.deps import get_musicbrainz
+from ep.api.deps import get_listenbrainz, get_musicbrainz
 from ep.credits import CreditPart, get_or_create_artist_credit
 from ep.importers.musicbrainz import (
     RecordingConflict,
@@ -42,6 +43,7 @@ from tests.mock_musicbrainz import (
     PROMISES_RELEASE,
     PROMISES_RELEASE_GROUP,
     SHINICHI_ATOBE,
+    MockListenBrainz,
     MockMusicBrainz,
     atobe_promises,
     fixture,
@@ -258,7 +260,15 @@ def test_propose_demotes_one_recording_matched_by_two_tracks(session: Session) -
 
 
 @pytest.fixture
-def mb(client: TestClient) -> Iterator[MockMusicBrainz]:
+def lb(client: TestClient) -> Iterator[MockListenBrainz]:
+    mock = MockListenBrainz()
+    app.dependency_overrides[get_listenbrainz] = lambda: mock
+    yield mock
+    del app.dependency_overrides[get_listenbrainz]
+
+
+@pytest.fixture
+def mb(client: TestClient, lb: MockListenBrainz) -> Iterator[MockMusicBrainz]:
     mock = MockMusicBrainz()
     app.dependency_overrides[get_musicbrainz] = lambda: mock
     yield mock
@@ -371,8 +381,12 @@ def test_musicbrainz_search_endpoint(client: TestClient, mb: MockMusicBrainz) ->
     assert mb.requests[-1].url.params["query"] == r"AC\/DC"
 
 
-# Hits of the track search "movement 1 pharoah sanders" (``search_recording_words_movement_1``).
+# Hits of the track search "movement 1 pharoah sanders" (``search_recording_words_movement_1``),
+# by MusicBrainz's relevance: a cover (100), "Movement 1" on a DJ mix (98), two
+# recordings "Promises: Movement 1" (88 each), the second ``MOVEMENT_1``.
 KASSA_OVERALL_PROMISES = "39ca8044-6f8e-43f1-b38a-32b28822945b"
+MOVEMENT_1_DJ_MIX_HIT = "4ecdd69e-a8bb-4b01-b510-809a1c3abc71"
+PROMISES_MOVEMENT_1_OTHER = "37cc6da3-808a-460b-b09e-6f8e49311252"
 PROMISES_JP = "548322af-25a9-4ead-80ad-c4f0752293ec"
 
 
@@ -427,6 +441,37 @@ def test_track_search(client: TestClient, mb: MockMusicBrainz) -> None:
     sent = len(mb.requests)
     assert client.get("/musicbrainz/tracks", params={"q": " \u2013 "}).json() == []
     assert len(mb.requests) == sent
+
+
+def test_track_search_ranks_by_listeners(
+    client: TestClient, mb: MockMusicBrainz, lb: MockListenBrainz
+) -> None:
+    """Most listeners first (ListenBrainz), then MusicBrainz's relevance; ListenBrainz
+    down: most releases first. The 100 best matches are ranked, ``limit`` returned."""
+    params = {"q": "movement 1 pharoah sanders"}
+    hits = client.get("/musicbrainz/tracks", params=params).json()
+    assert mb.requests[-1].url.params["limit"] == "100"
+    asked = json.loads(lb.requests[-1].content)["recording_mbids"]
+    assert len(asked) == 4
+    # 595 listeners, 3, then nobody's by relevance (100, 88).
+    assert [(hit["mbid"], hit["listener_count"]) for hit in hits] == [
+        (MOVEMENT_1, 595),
+        (MOVEMENT_1_DJ_MIX_HIT, 3),
+        (KASSA_OVERALL_PROMISES, 0),
+        (PROMISES_MOVEMENT_1_OTHER, 0),
+    ]
+    hits = client.get("/musicbrainz/tracks", params={**params, "limit": 2}).json()
+    assert [hit["mbid"] for hit in hits] == [MOVEMENT_1, MOVEMENT_1_DJ_MIX_HIT]
+
+    lb.down = True
+    hits = client.get("/musicbrainz/tracks", params=params).json()
+    # On 11 releases, then each on one by relevance; no listener counts.
+    assert [(hit["mbid"], hit["listener_count"]) for hit in hits] == [
+        (MOVEMENT_1, None),
+        (KASSA_OVERALL_PROMISES, None),
+        (MOVEMENT_1_DJ_MIX_HIT, None),
+        (PROMISES_MOVEMENT_1_OTHER, None),
+    ]
 
 
 def release_lookups(mb: MockMusicBrainz) -> int:

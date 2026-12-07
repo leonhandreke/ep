@@ -29,7 +29,8 @@ The fixtures are real responses, recorded once (minified):
   pharoah sanders", ``words_query``, limit 10, recorded 2026-12-07): a Kassa Overall
   cover on a mixtape, "Movement 1" on a DJ mix only, and two recordings "Promises:
   Movement 1", the second ``MOVEMENT_1`` (on 11 releases, ``PROMISES_RELEASE`` among
-  them, and two compilations)
+  them, and two compilations); ``listenbrainz_popularity_movement_1``: ListenBrainz's
+  counts for them (``MockListenBrainz``)
 - ``browse_releases_movement_1``: the releases of the recording "Movement 1"
   (``release?recording=``): "Promises" (``release_promises`` without tracks) and a
   made-up, older compilation; browsing another recording's releases is a 404
@@ -107,6 +108,7 @@ from pathlib import Path
 
 import httpx2
 
+from ep.metadata.listenbrainz import ListenBrainz
 from ep.metadata.musicbrainz import PATIENT, MusicBrainz, RateLimiter
 
 FIXTURES = Path(__file__).parent / "fixtures" / "musicbrainz"
@@ -397,3 +399,29 @@ class MockMusicBrainz(MusicBrainz):
         if (name := fixture_name(request)) is None:
             return httpx2.Response(404, content=json.dumps(NOT_FOUND))
         return httpx2.Response(200, content=fixture(name))
+
+
+class MockListenBrainz(ListenBrainz):
+    """Answers ``POST /1/popularity/recording`` from ``listenbrainz_popularity_movement_1``
+    (real counts, recorded 2026-12-07, for the recordings of
+    ``search_recording_words_movement_1``): each recording asked for that it has, the
+    others as nobody's. With ``down``, a 503. ``requests`` records what was asked."""
+
+    def __init__(self) -> None:
+        self.requests: list[httpx2.Request] = []
+        self.down = False
+        super().__init__(transport=httpx2.MockTransport(self._handle))
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        self.requests.append(request)
+        if self.down:
+            return httpx2.Response(503, text="Service Temporarily Unavailable")
+        known = {
+            entry["recording_mbid"]: entry
+            for entry in json.loads(fixture("listenbrainz_popularity_movement_1"))
+        }
+        asked = json.loads(request.content)["recording_mbids"]
+        empty = {"total_listen_count": None, "total_user_count": None}
+        return httpx2.Response(
+            200, json=[known.get(mbid, {"recording_mbid": mbid, **empty}) for mbid in asked]
+        )
