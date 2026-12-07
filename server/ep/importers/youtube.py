@@ -20,7 +20,10 @@ Then MusicBrainz:
   hits ranked, studio releases first), as a whole file: a hit must be as long as the
   video (``DURATION_TOLERANCE_MS``), and the only one of a known length identifies it;
   several, or hits without a length, or a video without one, are an
-  ``uncertain_metadata`` issue (pick one, keep as entered, skip). With
+  ``uncertain_metadata`` issue (pick one, keep as entered, skip; most listened to
+  first), unless one was listened to by at least ``MIN_LISTENERS`` people and
+  ``LISTENER_LEAD`` times as many as any other (ListenBrainz, ``most_listened``): the
+  song's recording people know, as a radio entry's hits are ranked. With
   ``Settings.acoustid_api_key``, a video the text leaves open is first downloaded and
   fingerprinted (``download_early``): a recording AcoustID matches that fits the text
   and length is the video's, the only one or the one that ranks above the others (a
@@ -52,6 +55,7 @@ the channel.
 """
 
 import re
+import uuid
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import replace
@@ -120,6 +124,10 @@ from ep.models import ImportKind, JobStage, MusicBrainzLookup, SourceKind
 UNKNOWN_ARTIST = "Unknown Artist"
 # Candidates shown in an uncertain_metadata issue for a recording.
 MAX_RECORDING_CANDIDATES = 5
+# Of several recordings that fit a video, one is taken without asking if this many
+# people listened to it (ListenBrainz) and this many times as many as to any other.
+MIN_LISTENERS = 100
+LISTENER_LEAD = 3
 
 # Video noise
 
@@ -290,8 +298,27 @@ def _length(ms: int | None) -> str | None:
     return f"{seconds // 60}:{seconds % 60:02d}"
 
 
-def _recording_candidate(hit: MBRecording) -> IssueCandidate:
-    facts = [_length(hit.length), hit.first_release_date, hit.disambiguation or None]
+def most_listened(
+    hits: Sequence[MBRecording], listeners: dict[uuid.UUID, int]
+) -> tuple[str, MBRecording] | None:
+    """The recording of these that people know (``MIN_LISTENERS``, ``LISTENER_LEAD``;
+    ``listeners``: ListenBrainz' counts), with how it was chosen, else None."""
+    counts = sorted(((listeners.get(hit.id, 0), hit) for hit in hits), key=lambda c: -c[0])
+    if not counts:
+        return None
+    (top, hit), next_count = counts[0], counts[1][0] if len(counts) > 1 else 0
+    if top < MIN_LISTENERS or top < LISTENER_LEAD * next_count:
+        return None
+    return f"most listened to: {top:,} listeners, the next {next_count:,}", hit
+
+
+def _recording_candidate(hit: MBRecording, listeners: int | None = None) -> IssueCandidate:
+    facts = [
+        _length(hit.length),
+        hit.first_release_date,
+        hit.disambiguation or None,
+        f"{listeners:,} listeners" if listeners else None,
+    ]
     return IssueCandidate(
         type=CandidateType.musicbrainz_recording,
         id=hit.id,
@@ -413,7 +440,7 @@ class YouTubeImporter(YtDlpImporter):
             file=True,
             length_ms=track.length_ms,
         )
-        finder = RecordingFinder(ctx.musicbrainz)
+        finder = RecordingFinder(ctx.musicbrainz, popularity=ctx.popularity)
         try:
             found = list(finder.candidates(query, None, Tally(), max_hits=MAX_RECORDING_CANDIDATES))
             if not any(sure for _, _, sure in found) and ctx.settings.acoustid_api_key:
@@ -421,6 +448,8 @@ class YouTubeImporter(YtDlpImporter):
         except MusicBrainzError as e:
             raise ImportFailed(f"MusicBrainz search failed: {e}") from e
         hits = list({hit.id: hit for _, group, _ in found for hit in group}.values())
+        listeners = finder.listeners(hits)
+        hits.sort(key=lambda hit: -listeners.get(hit.id, 0))  # as found, among equals
         sure = next(((how, hit) for how, _, hit in found if hit is not None), None)
         issue = Issue(
             id=issue_id(IssueKind.uncertain_metadata, track.key),
@@ -430,13 +459,18 @@ class YouTubeImporter(YtDlpImporter):
                 "or import the video as entered."
             ),
             subject=Subject(type=SubjectType.track, key=track.key, label=track_label(track)),
-            candidates=[_recording_candidate(hit) for hit in hits[:MAX_RECORDING_CANDIDATES]],
+            candidates=[
+                _recording_candidate(hit, listeners.get(hit.id))
+                for hit in hits[:MAX_RECORDING_CANDIDATES]
+            ],
             choices=[Choice.pick_candidate, Choice.keep_as_entered, Choice.skip],
         )
         chosen: MBRecording | None = None
         how = "picked"
         if sure is not None:
             how, chosen = sure
+        elif (popular := most_listened(hits, listeners)) is not None:
+            how, chosen = popular
         elif hits:
             answer = ctx.raise_issue(issue)  # open: matching waits for the answer
             if answer is None or answer.choice is Choice.keep_as_entered:

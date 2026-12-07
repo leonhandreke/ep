@@ -42,6 +42,7 @@ from tests.mock_musicbrainz import (
     MOVEMENT_1_ISRC,
     PROMISES_RELEASE,
     PROMISES_RELEASE_GROUP,
+    PROMISES_US_CD,
     SHINICHI_ATOBE,
     MockListenBrainz,
     MockMusicBrainz,
@@ -361,10 +362,19 @@ def test_musicbrainz_search_endpoint(client: TestClient, mb: MockMusicBrainz) ->
         "release_type": None,
         "country": None,
         "track_count": None,
+        "listener_count": None,
         "library_id": None,
     }
     releases = client.get("/musicbrainz/search", params={"type": "release", "q": "promises"})
-    hit = releases.json()[0]
+    assert mb.requests[-1].url.params["limit"] == "100"
+    # Most listened to first (ListenBrainz), not by MusicBrainz's relevance (the single
+    # 100, the others 96).
+    assert [(hit["mbid"], hit["listener_count"]) for hit in releases.json()] == [
+        (PROMISES_US_CD, 759),
+        ("dc0aeb04-1abe-4d81-9d04-91430fde9b5b", 1),
+        ("0a81992c-b8d6-43c5-8509-d74fd2846590", 0),
+    ]
+    hit = releases.json()[2]
     assert hit["artist_credit"].startswith("Floating Points, Pharoah Sanders")
     assert hit["date"] == "2020-11-24"
     group = uuid.UUID(PROMISES_RELEASE_GROUP)
@@ -373,7 +383,7 @@ def test_musicbrainz_search_endpoint(client: TestClient, mb: MockMusicBrainz) ->
     # The library has a release group from the release: the hit says so.
     album = make_release_group(client, make_artist(client), release_mbid=hit["mbid"])
     releases = client.get("/musicbrainz/search", params={"type": "release", "q": "promises"})
-    assert releases.json()[0]["library_id"] == album["id"]
+    assert releases.json()[2]["library_id"] == album["id"]
     recordings = client.get("/musicbrainz/search", params={"type": "recording", "q": "movement"})
     assert recordings.json()[0]["title"] == "Movement 1"
     # Plain text: query syntax is escaped.
@@ -387,7 +397,6 @@ def test_musicbrainz_search_endpoint(client: TestClient, mb: MockMusicBrainz) ->
 KASSA_OVERALL_PROMISES = "39ca8044-6f8e-43f1-b38a-32b28822945b"
 MOVEMENT_1_DJ_MIX_HIT = "4ecdd69e-a8bb-4b01-b510-809a1c3abc71"
 PROMISES_MOVEMENT_1_OTHER = "37cc6da3-808a-460b-b09e-6f8e49311252"
-PROMISES_JP = "548322af-25a9-4ead-80ad-c4f0752293ec"
 
 
 def test_track_search(client: TestClient, mb: MockMusicBrainz) -> None:
@@ -411,13 +420,14 @@ def test_track_search(client: TestClient, mb: MockMusicBrainz) -> None:
         "Floating Points, Pharoah Sanders & The London Symphony Orchestra",
     )
     assert (hit["release_count"], hit["library_recording_id"]) == (11, None)
-    # Of 9 releases of "Promises" (and two compilations), the oldest (by ID on a tie).
+    # Of 9 releases of "Promises" (and two compilations), the most listened to
+    # (ListenBrainz: the US CD, 759 listeners; the others 12 at most).
     assert hit["release"] == {
-        "mbid": PROMISES_JP,
+        "mbid": PROMISES_US_CD,
         "title": "Promises",
         "artist_credit": "Floating Points, Pharoah Sanders & The London Symphony Orchestra",
         "date": "2021-03-26",
-        "country": "JP",
+        "country": "US",
         "release_group_mbid": PROMISES_RELEASE_GROUP,
         "release_type": "Album",
         "track_count": 9,
@@ -451,7 +461,11 @@ def test_track_search_ranks_by_listeners(
     params = {"q": "movement 1 pharoah sanders"}
     hits = client.get("/musicbrainz/tracks", params=params).json()
     assert mb.requests[-1].url.params["limit"] == "100"
-    asked = json.loads(lb.requests[-1].content)["recording_mbids"]
+    [asked] = [
+        json.loads(request.content)["recording_mbids"]
+        for request in lb.requests
+        if request.url.path.endswith("/recording")
+    ]
     assert len(asked) == 4
     # 595 listeners, 3, then nobody's by relevance (100, 88).
     assert [(hit["mbid"], hit["listener_count"]) for hit in hits] == [

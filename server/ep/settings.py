@@ -69,6 +69,10 @@ class Settings(BaseSettings):
     # it as required from 2027).
     acoustid_api_key: str | None = None
     acoustid_user_key: str | None = None
+    # Discogs (``ep.metadata.discogs``): a personal access token, to ask how many users
+    # have each release of a release group in their collection (``ep.metadata.popularity``);
+    # None turns it off (Discogs answers nothing without one).
+    discogs_token: str | None = None
     # HTTP Basic authentication (``ep.auth``): on when both are set, for the API, the
     # relay and the Subsonic API (``/health`` stays open). Clients put them in the
     # server URL (``https://user:password@host``).

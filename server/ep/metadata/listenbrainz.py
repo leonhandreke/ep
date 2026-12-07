@@ -1,10 +1,11 @@
-"""ListenBrainz client: how popular recordings are (``POST /1/popularity/recording``).
+"""ListenBrainz client: how popular recordings and releases are
+(``POST /1/popularity/recording``, ``POST /1/popularity/release``).
 
 ListenBrainz (MetaBrainz's listening history, keyed by MusicBrainz IDs) counts the
-listens of a recording and the users who listened to it; MusicBrainz has no such
-measure. Used to rank track search hits (``GET /musicbrainz/tracks``). No account is
-needed. A request is sent once, with a short timeout: the search waits for it and does
-without (``ListenBrainzError``) rather than wait long.
+listens of a recording or release and the users who listened to it; MusicBrainz has no
+such measure. Used through ``ep.metadata.popularity``. No account is needed. A request
+is sent once, with a short timeout: the caller does without (``ListenBrainzError``)
+rather than wait long.
 """
 
 import uuid
@@ -19,7 +20,7 @@ from ep.metadata import web
 
 API_URL = "https://api.listenbrainz.org/1"
 TIMEOUT = 5.0
-# The most recording MBIDs one request takes.
+# The most MBIDs one request takes.
 MAX_RECORDINGS = 1000
 
 
@@ -34,7 +35,15 @@ class RecordingPopularity(BaseModel):
     total_user_count: int | None = None
 
 
+class ReleasePopularity(BaseModel):
+    release_mbid: uuid.UUID
+    # Null for a release nobody listened to (or that ListenBrainz does not know).
+    total_listen_count: int | None = None
+    total_user_count: int | None = None
+
+
 _Popularities = TypeAdapter(list[RecordingPopularity])
+_ReleasePopularities = TypeAdapter(list[ReleasePopularity])
 
 
 class ListenBrainz:
@@ -59,18 +68,14 @@ class ListenBrainz:
     def close(self) -> None:
         self._http.close()
 
-    def recording_popularity(
-        self, mbids: Sequence[uuid.UUID]
-    ) -> dict[uuid.UUID, RecordingPopularity]:
-        """The popularity of each recording, by MBID (those ListenBrainz answers for)."""
-        if not mbids:
-            return {}
+    def _post[T](
+        self, entity: str, key: str, mbids: Sequence[uuid.UUID], adapter: TypeAdapter[T]
+    ) -> T:
         if len(mbids) > MAX_RECORDINGS:
-            raise ValueError(f"at most {MAX_RECORDINGS} recordings at a time")
+            raise ValueError(f"at most {MAX_RECORDINGS} MBIDs at a time")
         try:
             response = self._http.post(
-                f"{API_URL}/popularity/recording",
-                json={"recording_mbids": [str(mbid) for mbid in mbids]},
+                f"{API_URL}/popularity/{entity}", json={key: [str(mbid) for mbid in mbids]}
             )
         except httpx2.HTTPError as e:
             raise ListenBrainzError(f"ListenBrainz request failed: {e}") from e
@@ -79,7 +84,22 @@ class ListenBrainz:
                 f"ListenBrainz returned {response.status_code}: {response.text[:200]}"
             )
         try:
-            popularities = _Popularities.validate_json(response.content)
+            return adapter.validate_json(response.content)
         except ValidationError as e:
             raise ListenBrainzError(f"unexpected ListenBrainz answer: {e}") from e
-        return {popularity.recording_mbid: popularity for popularity in popularities}
+
+    def recording_popularity(
+        self, mbids: Sequence[uuid.UUID]
+    ) -> dict[uuid.UUID, RecordingPopularity]:
+        """The popularity of each recording, by MBID (those ListenBrainz answers for)."""
+        if not mbids:
+            return {}
+        found = self._post("recording", "recording_mbids", mbids, _Popularities)
+        return {popularity.recording_mbid: popularity for popularity in found}
+
+    def release_popularity(self, mbids: Sequence[uuid.UUID]) -> dict[uuid.UUID, ReleasePopularity]:
+        """The popularity of each release, by MBID (those ListenBrainz answers for)."""
+        if not mbids:
+            return {}
+        found = self._post("release", "release_mbids", mbids, _ReleasePopularities)
+        return {popularity.release_mbid: popularity for popularity in found}

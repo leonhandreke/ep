@@ -15,6 +15,7 @@ from ep.importers.folder import FolderImporter
 from ep.importers.framework import Importer, run_job
 from ep.jobs.queue import RUN_IMPORT
 from ep.jobs.tasks import IMPORTERS
+from ep.metadata.popularity import NO_POPULARITY, Popularity
 from ep.models import ImportKind, JobState, RadioEpisodeTrack
 from ep.settings import Settings
 from tests.fakes import NTS, NTS_EPISODE, NTS_EPISODE_API, ffmpeg_output, web_transport
@@ -76,6 +77,7 @@ def run_queued(
     settings: Settings,
     musicbrainz: MockMusicBrainz | None = None,
     importers: dict[ImportKind, Importer] = TEST_IMPORTERS,
+    popularity: Popularity = NO_POPULARITY,
 ) -> dict[uuid.UUID, JobState | None]:
     """Run every queued "run import" job, as the worker would, until none is left."""
     musicbrainz = musicbrainz or MockMusicBrainz()
@@ -85,7 +87,9 @@ def run_queued(
             assert row["task_name"] == RUN_IMPORT
             del job_queue.jobs[row["id"]]
             job_id = uuid.UUID(row["args"]["job_id"])
-            states[job_id] = run_job(session, job_id, importers, musicbrainz, settings)
+            states[job_id] = run_job(
+                session, job_id, importers, musicbrainz, settings, popularity=popularity
+            )
     return states
 
 

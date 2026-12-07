@@ -13,8 +13,10 @@ from ep.api.errors import not_found, unprocessable
 from ep.api.schemas import ArtistCreditNameIn, Page
 from ep.credits import CreditPart, get_or_create_artist_credit
 from ep.db import get_session
+from ep.metadata.discogs import Discogs
 from ep.metadata.listenbrainz import ListenBrainz
 from ep.metadata.musicbrainz import MusicBrainz
+from ep.metadata.popularity import WORKER_CACHE, Popularity
 from ep.metadata.wikidata import Wikidata
 from ep.models import Artist, ArtistCredit
 from ep.settings import Settings, get_settings
@@ -35,6 +37,24 @@ def get_listenbrainz() -> Iterator[ListenBrainz]:
         yield client
 
 
+def get_discogs(settings: SettingsDep) -> Iterator[Discogs | None]:
+    """FastAPI dependency: a Discogs client for the request (None without a token)."""
+    if settings.discogs_token is None:
+        yield None
+        return
+    with Discogs(settings.discogs_token) as client:
+        yield client
+
+
+def get_popularity(
+    listenbrainz: Annotated[ListenBrainz | None, Depends(get_listenbrainz)],
+    discogs: Annotated[Discogs | None, Depends(get_discogs)],
+) -> Popularity:
+    """FastAPI dependency: how popular recordings and releases are
+    (``ep.metadata.popularity``; Discogs' answers shared with the worker's jobs)."""
+    return Popularity(listenbrainz, discogs, WORKER_CACHE)
+
+
 def get_wikidata() -> Iterator[Wikidata]:
     """FastAPI dependency: a Wikidata client for the request."""
     with Wikidata() as client:
@@ -43,7 +63,7 @@ def get_wikidata() -> Iterator[Wikidata]:
 
 MusicBrainzDep = Annotated[MusicBrainz, Depends(get_musicbrainz)]
 WikidataDep = Annotated[Wikidata, Depends(get_wikidata)]
-ListenBrainzDep = Annotated[ListenBrainz, Depends(get_listenbrainz)]
+PopularityDep = Annotated[Popularity, Depends(get_popularity)]
 
 TOTAL_COUNT = "X-Total-Count"
 PAGED: dict[int | str, dict[str, Any]] = {

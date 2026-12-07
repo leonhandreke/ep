@@ -3,15 +3,26 @@
 An importer describes what it found as an ``IncomingRelease`` (tracks with positions
 and lengths) and asks MusicBrainz which release that is:
 
-- ``search_release``: a release search (title, artist, track count); up to
-  ``MAX_RELEASE_LOOKUPS`` candidates are fetched in full and the first whose tracks fit
-  (``align`` and ``durations_fit``) is used. Candidates that are otherwise exact but do
-  not fit raise an ``uncertain_metadata`` issue. A title with an edition or pressing in
-  it ("Midnights (3am Edition)", "X [Toshiba-EMI CP35-3017]") is searched again as a
-  fallback (``search_titles``): without editions, then without trailing brackets, since
-  MusicBrainz keeps both out of titles; their candidates come after those of the full
-  title. Hits with a catalog number the title mentions are tried first. Nothing found is
-  a normal outcome: the release is imported as entered;
+- ``search_release``: a release search (title, artist, track count), its hits narrowed
+  down in stages:
+
+  1. hits MusicBrainz scores at least ``MIN_SEARCH_SCORE``, with as many tracks (unless
+     the caller does not count them); a title with an edition or pressing in it
+     ("Midnights (3am Edition)", "X [Toshiba-EMI CP35-3017]") is searched again as a
+     fallback (``search_titles``): without editions, then without trailing brackets,
+     since MusicBrainz keeps both out of titles; their hits come after those of the
+     full title;
+  2. ordered, for each title, by what the source says (``prefer``: Bandcamp's digital,
+     worldwide release, ``prefer_digital``; the year in a folder's name,
+     ``prefer_year``), then the one the library has, the one whose catalog number the
+     title mentions, MusicBrainz's score, the most listened to (ListenBrainz,
+     ``ep.metadata.popularity``), a dated one;
+  3. fetched in that order (up to ``MAX_RELEASE_LOOKUPS`` a title), the first whose
+     tracks fit (``align`` and ``durations_fit``) is used: the track list decides, the
+     order only between releases it fits alike.
+
+  Candidates that are otherwise exact but do not fit raise an ``uncertain_metadata``
+  issue. Nothing found is a normal outcome: the release is imported as entered;
 - ``first_fitting``: the first of some releases (from a URL or barcode lookup) whose
   tracks fit;
 - ``use_musicbrainz``: takes a fitting release's metadata (titles, credits, MBIDs) into
@@ -69,8 +80,8 @@ from ep.models import ReleaseGroup
 
 # MusicBrainz search hits below this relevance (0-100) are not considered.
 MIN_SEARCH_SCORE = 90
-# Search candidates fetched in full to compare durations (one request each).
-MAX_RELEASE_LOOKUPS = 3
+# Search candidates fetched in full to compare durations (one request each), a title.
+MAX_RELEASE_LOOKUPS = 6
 # Candidates shown in an uncertain_metadata issue.
 MAX_METADATA_CANDIDATES = 5
 # Bracketed parts at the end of a title: " [Toshiba-EMI CP35-3017] (1983)".
@@ -115,6 +126,7 @@ def search_release(
     fits: Callable[[IncomingRelease, MBRelease], bool] | None = None,
     entered: str = "tags",
     ask: bool = True,
+    prefer: ReleasePreference = lambda _: (),
 ) -> MBRelease | None:
     """The MusicBrainz release this one is, by search (see the module docstring), or
     None (also when the user answered "keep as entered", or skipped the release).
@@ -124,11 +136,12 @@ def search_release(
     same number of tracks. ``fits``: decides whether a fetched candidate fits (default:
     ``align`` and ``durations_fit``). ``entered``: what "as entered" is, for messages.
     ``ask``: False raises no issue (candidates that do not fit: None, logged), for a
-    release already in the library.
+    release already in the library. ``prefer``: what the source says of the release,
+    the first order of candidates (``prefer_digital``, ``prefer_year``).
     """
     fits = fits or _fits_by_position
     titles = search_titles(release.title)
-    # One candidate list per searched title, the full title first.
+    # Stage 1: one candidate list per searched title, the full title first.
     groups: list[list[MBRelease]] = []
     seen: set[uuid.UUID] = set()
     for title in titles:
@@ -139,6 +152,10 @@ def search_release(
         ]
         seen.update(hit.id for hit in group)
         groups.append(group)
+    # Stage 2: each list in order of preference.
+    candidates = [hit for group in groups for hit in group]
+    order = _preference(ctx, release, candidates, prefer)
+    groups = [sorted(group, key=order, reverse=True) for group in groups]
     candidates = [hit for group in groups for hit in group]
     issue = Issue(
         id=issue_id(IssueKind.uncertain_metadata, release.key),
@@ -161,7 +178,9 @@ def search_release(
             case Choice.skip:
                 skip_release(release)
         return None
+    # Stage 3: the first whose tracks fit.
     for title, group in zip(titles, groups, strict=True):
+        misfits = 0
         for hit in group[:MAX_RELEASE_LOOKUPS]:
             try:
                 mb_release = _lookup(ctx, hit.id)
@@ -169,9 +188,14 @@ def search_release(
                 continue
             if fits(release, mb_release):
                 by = "" if title == release.title else f" (searched as {title!r})"
-                ctx.log(f"found in MusicBrainz{by}: {mb_label(mb_release)} ({mb_release.id})")
+                passed = f"; {misfits} preferred before it do not fit" if misfits else ""
+                ctx.log(
+                    f"found in MusicBrainz{by}: {mb_label(mb_release)} ({mb_release.id}), "
+                    f"the first of {len(group)} candidates whose tracks fit{passed}"
+                )
                 return mb_release
-    if ask and any(group and group[0].score == 100 for group in groups):
+            misfits += 1
+    if ask and any(group and max(hit.score or 0 for hit in group) == 100 for group in groups):
         ctx.raise_issue(issue)  # open: matching waits for the answer
         return None
     outcome = f"importing the {entered} as entered" if ask else "left as it is"
@@ -186,13 +210,43 @@ def _search_candidates(
     artist: str | None,
     track_count: bool,
 ) -> list[MBRelease]:
-    """Search hits for this title worth a look, best first."""
+    """Search hits for this title worth a look (stage 1 of ``search_release``)."""
     count = len(release.tracks)
     query = lucene_query(release=title, artist=artist, tracks=str(count) if track_count else None)
     try:
         hits = ctx.musicbrainz.search_releases(query, limit=25)
     except MusicBrainzError as e:
         raise ImportFailed(f"MusicBrainz search failed: {e}") from e
+    return [
+        hit
+        for hit in hits
+        if (hit.score or 0) >= MIN_SEARCH_SCORE
+        and (not track_count or sum(m.track_count for m in hit.media) == count)
+    ]
+
+
+# What a source says of the release it has (``search_release``'s ``prefer``): a key,
+# larger first.
+ReleasePreference = Callable[[MBRelease], tuple]
+
+
+def prefer_digital(hit: MBRelease) -> tuple:
+    """Bandcamp sells a digital release, worldwide: those first."""
+    return (any(m.format == "Digital Media" for m in hit.media), hit.country == "XW")
+
+
+def prefer_year(year: int | None) -> ReleasePreference:
+    """A release of this year first (a folder's name says when its pressing came out)."""
+    return lambda hit: (year is not None and (hit.date or "")[:4] == str(year),)
+
+
+def _preference(
+    ctx: JobContext,
+    release: IncomingRelease,
+    hits: list[MBRelease],
+    prefer: ReleasePreference,
+) -> Callable[[MBRelease], tuple]:
+    """``search_release``'s order of candidates (stage 2): a key, larger first."""
     known = set(
         ctx.session.exec(
             select(ReleaseGroup.release_mbid).where(
@@ -200,22 +254,14 @@ def _search_candidates(
             )
         )
     )
-    return sorted(
-        (
-            hit
-            for hit in hits
-            if (hit.score or 0) >= MIN_SEARCH_SCORE
-            and (not track_count or sum(m.track_count for m in hit.media) == count)
-        ),
-        key=lambda hit: (
-            hit.id in known,
-            catalog_number_in(hit, release.title),
-            hit.score or 0,
-            any(m.format == "Digital Media" for m in hit.media),
-            hit.country == "XW",
-            hit.date is not None,
-        ),
-        reverse=True,
+    listeners = ctx.popularity.release_listeners(hit.id for hit in hits) or {}
+    return lambda hit: (
+        *prefer(hit),
+        hit.id in known,
+        catalog_number_in(hit, release.title),
+        hit.score or 0,
+        listeners.get(hit.id, 0),
+        hit.date is not None,
     )
 
 
@@ -462,8 +508,9 @@ def fingerprinted_release(
     (``slices``, by track key), for an album the tags and searches did not resolve:
     AcoustID's recordings for each track (scores of at least ``MIN_FINGERPRINT_SCORE``),
     the release group most tracks are on (a studio one first on a tie), and of the
-    releases of it that its recordings are on (official first, oldest first; at most
-    ``MAX_RELEASE_LOOKUPS`` fetched) the one most tracks are by their recording,
+    releases of it that its recordings are on (official first, then the most popular,
+    ``Popularity.release_scores``, then the oldest; at most ``MAX_RELEASE_LOOKUPS``
+    fetched) the one most tracks are by their recording (ties: the first),
     the others by disc and position, with every track as long as its own
     (``durations_fit``). Each track and its MusicBrainz track; None if none fits
     (logged)."""
@@ -500,9 +547,16 @@ def fingerprinted_release(
         releases = ctx.musicbrainz.releases_of_recording(on_group[group])
     except MusicBrainzNotFound:
         releases = []
+    in_group = [r for r in releases if r.release_group is not None and r.release_group.id == group]
+    scores = ctx.popularity.release_scores(in_group)
     candidates = sorted(
-        (r for r in releases if r.release_group is not None and r.release_group.id == group),
-        key=lambda r: (r.status != "Official", r.date is None, r.date or ""),
+        in_group,
+        key=lambda r: (
+            r.status != "Official",
+            -scores.get(r.id, 0.0),
+            r.date is None,
+            r.date or "",
+        ),
     )
     best: tuple[int, MBRelease, dict[str, MBTrack]] | None = None
     for hit in candidates[:MAX_RELEASE_LOOKUPS]:

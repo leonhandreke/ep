@@ -46,8 +46,9 @@ if the ones before led nowhere (the caller says: an album found):
    (of ``SEARCH_LIMIT``) are ranked (``_rank``): recordings on a studio release first,
    by the releases the search gives with each hit (no extra requests: the live and
    bootleg recordings of a song often come first), then those not longer than it
-   played, then the best fit, then the oldest studio release; at most
-   ``MAX_SEARCH_HITS`` are given.
+   played, then the best fit, then the most listened to (ListenBrainz,
+   ``ep.metadata.popularity``: of a song's recordings that fit alike, the one people
+   know), then the oldest studio release; at most ``MAX_SEARCH_HITS`` are given.
 
 A group also names the recording it identifies even without an album, when that is
 sure: given by MBID, the only one of an ISRC that fits, the only one a fingerprint
@@ -78,7 +79,7 @@ import re
 import unicodedata
 import uuid
 from collections import Counter
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 
 from ep.importers.fingerprints import (
@@ -111,6 +112,7 @@ from ep.metadata.musicbrainz import (
     lucene_query,
     render_artist_credit,
 )
+from ep.metadata.popularity import NO_POPULARITY, Popularity
 
 # Recording search hits below this MusicBrainz score (0-100) are not considered.
 MIN_SEARCH_SCORE = 90
@@ -180,9 +182,15 @@ class RecordingFinder:
     the module docstring). ``fingerprints``: AcoustID lookups of the queries' audio
     (None: off)."""
 
-    def __init__(self, musicbrainz: MusicBrainz, fingerprints: Fingerprints | None = None) -> None:
+    def __init__(
+        self,
+        musicbrainz: MusicBrainz,
+        fingerprints: Fingerprints | None = None,
+        popularity: Popularity = NO_POPULARITY,
+    ) -> None:
         self.musicbrainz = musicbrainz
         self.fingerprints = fingerprints
+        self.popularity = popularity
         self.releases: dict[uuid.UUID, list[MBRelease]] = {}
         self.searches: dict[str, list[MBRecording]] = {}
         self.artist_searches: dict[str, list[MBArtist]] = {}
@@ -255,7 +263,8 @@ class RecordingFinder:
                 tally.misfits.pop(exact.id, None)
                 scored = [(exact, 100.0)]
             if scored:
-                scored.sort(key=lambda pair: _rank(*pair, played_ms))
+                listeners = self.listeners(hit for hit, _ in scored)
+                scored.sort(key=lambda pair: _rank(*pair, played_ms, listeners.get(pair[0].id, 0)))
                 hits = [hit for hit, _ in scored]
                 yield how, hits[:max_hits], _sure_hit(query, hits)
                 return
@@ -278,7 +287,9 @@ class RecordingFinder:
             tally.fingerprint_notes.append(found.problem)
             return
         tally.requests += 1
-        ranked: list[tuple[tuple, MBRecording, float]] = []
+        matched: list[
+            tuple[MBRecording, Sequence[AcoustIdReleaseGroup], float, AcoustIdResult]
+        ] = []
         below = 0.0
         for result in found.results:
             if result.score < MIN_FINGERPRINT_SCORE:
@@ -299,8 +310,16 @@ class RecordingFinder:
                     )
                     continue
                 score = measured.score
-                rank = _fingerprint_rank(hit, recording.releasegroups, score, result, played_ms)
-                ranked.append((rank, hit, result.score))
+                matched.append((hit, recording.releasegroups, score, result))
+        listeners = self.listeners(hit for hit, *_ in matched)
+        ranked = [
+            (
+                _fingerprint_rank(hit, groups, score, result, played_ms, listeners.get(hit.id, 0)),
+                hit,
+                result.score,
+            )
+            for hit, groups, score, result in matched
+        ]
         if not ranked:
             if not tally.fingerprint_misfits:
                 tally.fingerprint_notes.append(
@@ -340,6 +359,10 @@ class RecordingFinder:
             terms = " OR ".join(f"arid:{id}" for id in ids)
             yield "title and artist alias", f"{recording} AND ({terms})", 0.0
         yield "title only", recording, STRONG_ARTIST_SCORE
+
+    def listeners(self, hits: Iterable[MBRecording]) -> dict[uuid.UUID, int]:
+        """How many people listened to each recording (ListenBrainz; none: 0)."""
+        return self.popularity.recording_listeners(hit.id for hit in hits) or {}
 
     def _search(self, query: str) -> list[MBRecording]:
         if query not in self.searches:
@@ -525,13 +548,14 @@ def _only(hits: Sequence[MBRecording]) -> MBRecording | None:
     return hits[0] if len({hit.id for hit in hits}) == 1 else None
 
 
-def _rank(hit: MBRecording, score: float, played_ms: int | None) -> tuple:
+def _rank(hit: MBRecording, score: float, played_ms: int | None, listeners: int = 0) -> tuple:
     """The order in which fitting search hits are tried (smallest first): those on a
     studio release (by the releases the search gives with each hit), then those on a
     compilation of their artists, before the others (live, bootleg, DJ-mix recordings
     of the same title, those only on other artists' compilations); then those
-    not longer than the entry played; then the better fit; then the one on the oldest
-    studio release (the original album rather than a later re-recording); then
+    not longer than the entry played; then the better fit; then the most listened to
+    (ListenBrainz, ``listeners``: a song's best-known recording); then the one on the
+    oldest studio release (the original album rather than a later re-recording); then
     MusicBrainz's score."""
     studio = [release for release in hit.releases if is_studio(release)]
     artists = artist_ids(hit.artist_credit)
@@ -548,7 +572,7 @@ def _rank(hit: MBRecording, score: float, played_ms: int | None) -> tuple:
     )
     dates = [release.date for release in studio if release.date]
     tier = 0 if studio else 1 if own else 2
-    return (tier, longer, -score, min(dates, default="~"), -(hit.score or 0))
+    return (tier, longer, -score, -listeners, min(dates, default="~"), -(hit.score or 0))
 
 
 def _fingerprint_rank(
@@ -557,13 +581,15 @@ def _fingerprint_rank(
     score: float,
     result: AcoustIdResult,
     played_ms: int | None,
+    listeners: int = 0,
 ) -> tuple:
     """The order in which recordings a fingerprint matches are tried, as ``_rank``
     orders search hits, by the release groups AcoustID gives with each (no release
     status): those on a studio release group, then on a compilation of their artists,
     before the others (live, DJ mixes, other artists' compilations: often a remaster's
     or a compilation's own recording of the same audio); then those not longer than the
-    entry played; then the better fit; then the better AcoustID score."""
+    entry played; then the better fit; then the most listened to (ListenBrainz); then the
+    better AcoustID score."""
     mb_groups = [as_mb_release_group(group) for group in groups]
     artists = artist_ids(hit.artist_credit)
     own = any(
@@ -576,7 +602,7 @@ def _fingerprint_rank(
         and played_ms is not None
         and hit.length > played_ms + DURATION_TOLERANCE_MS
     )
-    return (tier, longer, -score, -result.score)
+    return (tier, longer, -score, -listeners, -result.score)
 
 
 def fits(query: RecordingQuery, hit: MBRecording, played_ms: int | None) -> bool:

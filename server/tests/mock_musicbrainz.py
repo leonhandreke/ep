@@ -7,6 +7,8 @@ The fixtures are real responses, recorded once (minified):
   with ``inc=genres``, 2026-11-15)
 - ``release_big_fun``: Miles Davis, "Big Fun" (2 CDs, a track title that differs from
   its recording title)
+- ``release_promises_us_cd``: its US CD (``PROMISES_US_CD``, recorded 2026-12-07), the
+  first edition of ``search_release_promises_tracks`` by date and by listeners
 - ``url_promises``: the Bandcamp page of "Promises" with its release relations
 - lookups of an artist, release group, recording and ISRC, a barcode search, and
   searches for artists ("bjork"), releases and recordings
@@ -84,8 +86,11 @@ also with ``inc=recording-level-rels+work-rels``, recording lookups with
 A recording MusicBrainz merged into another (recorded 2026-12-03): Third Ear Band,
 "Stone Circle", as NTS gives it (``STONE_CIRCLE_MERGED``): its lookup
 (``recording_stone_circle_merged``) is the recording it was merged into
-(``STONE_CIRCLE``), whose releases (``browse_releases_stone_circle``) have the album
-"Alchemy" (1969, ``release_alchemy``); browsing the old MBID's releases is a 404 here.
+(``STONE_CIRCLE``), whose releases (``browse_releases_stone_circle``, recorded again
+2026-12-07 with ``url-rels``: their Discogs links) have the album "Alchemy" (the 1969
+LP ``release_alchemy``, and five reissues: the 1988 CD ``ALCHEMY_1988`` the most
+listened to and collected together, ``MockListenBrainz``, ``MockDiscogs``); browsing the
+old MBID's releases is a 404 here.
 
 A release numbered otherwise than files tagged 1-21 on one disc (recorded 2026-12-03):
 Heron, "Twice as Nice & Half the Price" (``TWICE_AS_NICE``, ``release_twice_as_nice``),
@@ -108,6 +113,7 @@ from pathlib import Path
 
 import httpx2
 
+from ep.metadata.discogs import Discogs
 from ep.metadata.listenbrainz import ListenBrainz
 from ep.metadata.musicbrainz import PATIENT, MusicBrainz, RateLimiter
 
@@ -115,6 +121,8 @@ FIXTURES = Path(__file__).parent / "fixtures" / "musicbrainz"
 
 PROMISES_RELEASE = "f27dba9d-a46e-4f41-80ac-8e43d27e1152"
 PROMISES_RELEASE_GROUP = "970f689d-1778-4953-b3ed-48d057625724"
+# The US CD of "Promises" (the same recordings), the edition most listened to.
+PROMISES_US_CD = "7469bd0f-e697-4234-88b8-61efc77c8062"
 PROMISES_BANDCAMP = "https://floatingpoints.bandcamp.com/album/promises"
 BIG_FUN_RELEASE = "a6549c4e-6b9a-4bfa-8786-15705082a136"
 NEIGHBORHOODS_RELEASE = "811e5e0f-2d45-4917-b637-ee9108d7d561"
@@ -169,6 +177,7 @@ IM_GARTEN_DER_RUHE = "9f9e0d77-5fc5-4479-8be8-491439672378"
 STONE_CIRCLE_MERGED = "53d52b63-deb3-4d55-8f3c-ca90c912d109"
 STONE_CIRCLE = "acc37334-62ab-44b3-9212-9e72aae8b986"
 ALCHEMY = "1fa7d3f4-d5c6-41ca-8e92-77717ad3524e"
+ALCHEMY_1988 = "987465d6-4537-4844-b93a-c7f36c1ed2c3"
 # A release of two media for files numbered on one disc.
 TWICE_AS_NICE = "c76143b5-e429-4fb4-99cb-2ba41e47909c"
 # An MBID NTS gives that is not the entry's, and the entry's recording.
@@ -178,6 +187,7 @@ HABLE_CON_ELLA = "13cd4b71-8868-4c3f-946c-6f70c79674fc"
 
 LOOKUPS = {
     f"/ws/2/release/{PROMISES_RELEASE}": "release_promises",
+    f"/ws/2/release/{PROMISES_US_CD}": "release_promises_us_cd",
     f"/ws/2/release/{BIG_FUN_RELEASE}": "release_big_fun",
     f"/ws/2/release/{NEIGHBORHOODS_RELEASE}": "release_neighborhoods",
     f"/ws/2/release/{FRAGMENTS_OF_THE_MORNING}": "release_fragments_of_the_morning",
@@ -404,8 +414,12 @@ class MockMusicBrainz(MusicBrainz):
 class MockListenBrainz(ListenBrainz):
     """Answers ``POST /1/popularity/recording`` from ``listenbrainz_popularity_movement_1``
     (real counts, recorded 2026-12-07, for the recordings of
-    ``search_recording_words_movement_1``): each recording asked for that it has, the
-    others as nobody's. With ``down``, a 503. ``requests`` records what was asked."""
+    ``search_recording_words_movement_1``) and ``POST /1/popularity/release`` from
+    ``listenbrainz_release_popularity`` (recorded 2026-12-07: the releases of
+    ``search_release_promises_tracks``, the US CD most listened to, and of
+    ``browse_releases_stone_circle``, the 1988 CD of "Alchemy"): each one asked for
+    that it has, the others as nobody's. With ``down``, a 503. ``requests`` records
+    what was asked."""
 
     def __init__(self) -> None:
         self.requests: list[httpx2.Request] = []
@@ -416,12 +430,42 @@ class MockListenBrainz(ListenBrainz):
         self.requests.append(request)
         if self.down:
             return httpx2.Response(503, text="Service Temporarily Unavailable")
-        known = {
-            entry["recording_mbid"]: entry
-            for entry in json.loads(fixture("listenbrainz_popularity_movement_1"))
-        }
-        asked = json.loads(request.content)["recording_mbids"]
-        empty = {"total_listen_count": None, "total_user_count": None}
-        return httpx2.Response(
-            200, json=[known.get(mbid, {"recording_mbid": mbid, **empty}) for mbid in asked]
+        entity = request.url.path.rsplit("/", 1)[-1]
+        name = (
+            "listenbrainz_popularity_movement_1"
+            if entity == "recording"
+            else "listenbrainz_release_popularity"
         )
+        key = f"{entity}_mbid"
+        known = {entry[key]: entry for entry in json.loads(fixture(name))}
+        asked = json.loads(request.content)[f"{entity}_mbids"]
+        empty = {"total_listen_count": None, "total_user_count": None}
+        return httpx2.Response(200, json=[known.get(mbid, {key: mbid, **empty}) for mbid in asked])
+
+
+DISCOGS_FIXTURES = Path(__file__).parent / "fixtures" / "discogs"
+
+
+class MockDiscogs(Discogs):
+    """Answers from ``fixtures/discogs`` (recorded 2026-12-07): the release
+    ``release_1064217`` (Third Ear Band's "Alchemy", the 1969 UK LP, of master 86155)
+    and ``master_86155_versions`` (its 30 versions with their collection counts); others
+    are a 404. With ``down``, a 503. ``requests`` records what was asked. Never waits."""
+
+    def __init__(self) -> None:
+        self.requests: list[httpx2.Request] = []
+        self.down = False
+        super().__init__(
+            "test-token", transport=httpx2.MockTransport(self._handle), limiter=NoWaitLimiter()
+        )
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        self.requests.append(request)
+        if self.down:
+            return httpx2.Response(503, text="Service Unavailable")
+        _, kind, id, *rest = request.url.path.split("/")
+        name = f"{kind.rstrip('s')}_{id}" + ("_versions" if rest == ["versions"] else "")
+        path = DISCOGS_FIXTURES / f"{name}.json"
+        if not path.exists():
+            return httpx2.Response(404, json={"message": "Release not found."})
+        return httpx2.Response(200, content=path.read_bytes())

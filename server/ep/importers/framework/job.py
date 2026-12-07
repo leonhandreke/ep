@@ -22,6 +22,7 @@ from ep.importers.framework.match import match_proposal
 from ep.importers.framework.paths import discard_work
 from ep.importers.proposal import IssueKind, LogEntry, LogLevel, Proposal
 from ep.metadata.musicbrainz import MusicBrainz, MusicBrainzUnavailable
+from ep.metadata.popularity import NO_POPULARITY, Popularity
 from ep.models import ImportJob, ImportKind, JobStage, JobState
 from ep.models.base import utcnow
 from ep.settings import Settings
@@ -58,17 +59,19 @@ def run_job(
     musicbrainz: MusicBrainz,
     settings: Settings,
     retry_later: Callable[[str], None] | None = None,
+    popularity: Popularity = NO_POPULARITY,
 ) -> JobState | None:
     """Run a queued job to ``needs_review``, ``done`` or ``failed``; returns the new state
     (None if the job was not queued).
 
     ``retry_later`` is called, after the job's last commit, with the reason when a
     service that could not be asked for now held the run up (``unavailable_reason``):
-    the caller may run the job again later (``ep.jobs.tasks``)."""
+    the caller may run the job again later (``ep.jobs.tasks``). ``popularity``: what
+    decides between candidates nothing else tells apart (``ep.metadata.popularity``)."""
     job = claim(session, job_id)
     if job is None:
         return None
-    ctx = JobContext(session, job, musicbrainz, settings)
+    ctx = JobContext(session, job, musicbrainz, settings, popularity)
     error: Exception | None = None
     try:
         ctx.load_answers()

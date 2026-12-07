@@ -25,6 +25,7 @@ from procrastinate.testing import InMemoryConnector
 from sqlalchemy import Engine, create_engine, make_url, text
 from sqlmodel import Session
 
+from ep.api.deps import get_listenbrainz
 from ep.db import get_session
 from ep.importers.framework import Importer
 from ep.importers.nts import NtsImporter
@@ -144,6 +145,9 @@ def client(session: Session, settings: Settings) -> Iterator[TestClient]:
 
     app.dependency_overrides[get_session] = request_session
     app.dependency_overrides[get_settings] = lambda: settings
+    # No ListenBrainz: orders as without popularity (``MockListenBrainz`` where a test
+    # asks for it).
+    app.dependency_overrides[get_listenbrainz] = lambda: None
     with TestClient(app) as client:
         yield client
     app.dependency_overrides.clear()

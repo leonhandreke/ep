@@ -28,7 +28,15 @@ from fastapi import APIRouter, HTTPException, status
 from sqlmodel import col
 
 from ep import covers
-from ep.api.deps import PAGED, MusicBrainzDep, PageDep, SessionDep, SettingsDep, get_or_404
+from ep.api.deps import (
+    PAGED,
+    MusicBrainzDep,
+    PageDep,
+    PopularityDep,
+    SessionDep,
+    SettingsDep,
+    get_or_404,
+)
 from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND, unprocessable
 from ep.api.reads.radio import match_review_query, match_review_reads
 from ep.api.schemas import MatchReviewAction, MatchReviewEntryRead, MatchReviewRequest
@@ -52,6 +60,7 @@ def review_match(
     body: MatchReviewRequest,
     session: SessionDep,
     musicbrainz: MusicBrainzDep,
+    popularity: PopularityDep,
     settings: SettingsDep,
 ) -> MatchReviewEntryRead:
     """Accept a candidate, reject them all, or search MusicBrainz for more (see the
@@ -62,12 +71,14 @@ def review_match(
         match body.action:
             case MatchReviewAction.accept:
                 assert body.candidate_id is not None
-                accepted = accept(session, musicbrainz, track, body.candidate_id, body.album)
+                accepted = accept(
+                    session, musicbrainz, track, body.candidate_id, body.album, popularity
+                )
             case MatchReviewAction.reject:
                 reject(track)
             case MatchReviewAction.search:
                 assert body.query is not None
-                search(session, musicbrainz, track, body.query.strip())
+                search(session, musicbrainz, track, body.query.strip(), popularity)
     except NotOpen as e:
         session.rollback()
         raise unprocessable(("candidate_id",), str(e), str(body.candidate_id)) from None

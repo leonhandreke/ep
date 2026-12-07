@@ -17,11 +17,12 @@ from sqlmodel import Session, col, select
 
 from ep import fingerprint
 from ep.importers import resolve
-from ep.importers.folder import FolderImporter
+from ep.importers.folder import FolderImporter, folder_year
 from ep.importers.musicbrainz import import_release
 from ep.importers.proposal import IncomingRelease, IncomingTrack
 from ep.importers.resolve import align_picked, catalog_number_in, search_titles
 from ep.metadata.musicbrainz import MBRelease, cover_art_url
+from ep.metadata.popularity import Popularity
 from ep.models import (
     Artist,
     ExternalId,
@@ -56,11 +57,13 @@ from tests.mock_musicbrainz import (
     HOSIANNA_MANTRA_US,
     PROMISES_RELEASE,
     PROMISES_RELEASE_GROUP,
+    PROMISES_US_CD,
     STONE_CIRCLE,
     STONE_CIRCLE_MERGED,
     TANTRIC_SONGS_1979,
     TANTRIC_SONGS_2012,
     TWICE_AS_NICE,
+    MockListenBrainz,
     MockMusicBrainz,
     fixture,
 )
@@ -208,11 +211,92 @@ def test_folder_found_by_musicbrainz_search(
     job = post_import(client, music / "Promises")
     assert run() == {uuid.UUID(job["id"]): JobState.done}
     rg = release_group(session)
-    # Among nine fitting editions the worldwide digital one.
-    assert rg.release_mbid == uuid.UUID(PROMISES_RELEASE)
+    # Among ten fitting editions (no popularity) the first dated, the US CD: a folder's
+    # files are no more the digital release than any other.
+    assert rg.release_mbid == uuid.UUID(PROMISES_US_CD)
     assert count(session, Track) == 9
     log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
-    assert f"found in MusicBrainz: Promises — {PROMISES_ARTIST} ({PROMISES_RELEASE})" in log
+    assert (
+        f"found in MusicBrainz: Promises — {PROMISES_ARTIST} ({PROMISES_US_CD}), "
+        "the first of 10 candidates whose tracks fit"
+    ) in log
+
+
+class _PromisesVariant(MockMusicBrainz):
+    """``MockMusicBrainz`` with "Promises" changed: ``dates`` (release MBID -> date) in
+    the release search, and ``longer``: releases whose last track is a minute longer
+    (their track list does not fit the files)."""
+
+    def __init__(self, dates: dict[str, str] | None = None, longer: set[str] | None = None) -> None:
+        self.dates, self.longer = dates or {}, longer or set()
+        super().__init__()
+
+    def _handle(self, request: httpx2.Request) -> httpx2.Response:
+        response = super()._handle(request)
+        if response.status_code != 200 or not request.url.path.startswith("/ws/2/release"):
+            return response
+        data = json.loads(response.content)
+        for release in data.get("releases", []):
+            release["date"] = self.dates.get(release["id"], release.get("date"))
+        if data.get("id") in self.longer:
+            data["media"][-1]["tracks"][-1]["length"] += 60_000
+        return httpx2.Response(200, json=data)
+
+
+def _popularity() -> Popularity:
+    return Popularity(MockListenBrainz())
+
+
+def test_folder_search_prefers_the_folders_year(
+    session: Session, job_queue: InMemoryConnector, settings: Settings, client: TestClient,
+    music: Path, promises_untagged: Path,
+) -> None:  # fmt: skip
+    """The year in the folder's name comes first: the worldwide digital release, here
+    dated 2020, over the US CD, which is the first by date and the most listened to."""
+    shutil.copytree(promises_untagged, music / "Promises (2020)")
+    job = post_import(client, music / "Promises (2020)")
+    mb = _PromisesVariant(dates={PROMISES_RELEASE: "2020-11-24"})
+    assert run_queued(session, job_queue, settings, mb, popularity=_popularity()) == {
+        uuid.UUID(job["id"]): JobState.done
+    }
+    assert release_group(session).release_mbid == uuid.UUID(PROMISES_RELEASE)
+
+
+def test_folder_search_track_list_decides(
+    session: Session, job_queue: InMemoryConnector, settings: Settings, client: TestClient,
+    music: Path, promises_untagged: Path,
+) -> None:  # fmt: skip
+    """The track list decides before popularity: the US CD, the most listened to
+    (ListenBrainz, 759 listeners), does not fit (here its last track is a minute
+    longer than the file), so the next most listened to that fits is taken: the
+    worldwide digital release (12; the vinyl's 11 come after)."""
+    shutil.copytree(promises_untagged, music / "Promises")
+    job = post_import(client, music / "Promises")
+    mb = _PromisesVariant(longer={PROMISES_US_CD})
+    assert run_queued(session, job_queue, settings, mb, popularity=_popularity()) == {
+        uuid.UUID(job["id"]): JobState.done
+    }
+    assert release_group(session).release_mbid == uuid.UUID(PROMISES_RELEASE)
+    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    assert (
+        f"found in MusicBrainz: Promises — {PROMISES_ARTIST} ({PROMISES_RELEASE}), "
+        "the first of 10 candidates whose tracks fit; 1 preferred before it do not fit"
+    ) in log
+
+
+@pytest.mark.parametrize(
+    ("name", "year"),
+    [
+        ("Promises (2021)", 2021),
+        ("[1969] Alchemy", 1969),
+        ("1988 - Alchemy", 1988),
+        ("Alchemy", None),
+        ("Live 1969-1972", None),  # several years
+        ("Track 12345", None),
+    ],
+)
+def test_folder_year(name: str, year: int | None) -> None:
+    assert folder_year(name) == year
 
 
 def test_folder_found_by_search_without_edition(
@@ -221,11 +305,11 @@ def test_folder_found_by_search_without_edition(
     album = deluxe_promises(music / "Promises (Deluxe Edition)")
     job = post_import(client, album)
     assert run() == {uuid.UUID(job["id"]): JobState.done}
-    assert release_group(session).release_mbid == uuid.UUID(PROMISES_RELEASE)
+    assert release_group(session).release_mbid == uuid.UUID(PROMISES_US_CD)
     log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
     assert (
         f"found in MusicBrainz (searched as 'Promises'): Promises — {PROMISES_ARTIST} "
-        f"({PROMISES_RELEASE})"
+        f"({PROMISES_US_CD}), the first of 10 candidates whose tracks fit"
     ) in log
 
 
@@ -269,7 +353,7 @@ def test_reimport_links_album_to_musicbrainz(
     assert (rg.title, rg.mbid, rg.release_mbid) == (
         "Promises (Deluxe Edition)",
         uuid.UUID(PROMISES_RELEASE_GROUP),
-        uuid.UUID(PROMISES_RELEASE),
+        uuid.UUID(PROMISES_US_CD),
     )
     assert rg.cover_uri  # from the Cover Art Archive
     by_title = {r.title: r for r in session.exec(select(Recording)).all()}
@@ -286,7 +370,7 @@ def test_reimport_links_album_to_musicbrainz(
     assert "1 album(s) imported before have no MusicBrainz release; looking them up again" in log
     assert (
         f"found in MusicBrainz (searched as 'Promises'): Promises — {PROMISES_ARTIST} "
-        f"({PROMISES_RELEASE})"
+        f"({PROMISES_US_CD}), the first of 10 candidates whose tracks fit"
     ) in log
 
 
@@ -384,10 +468,10 @@ def test_musicbrainz_candidates_that_do_not_fit(
     assert len(issue["candidates"]) == 5
     assert issue["candidates"][0] == {
         "type": "musicbrainz_release",
-        "id": PROMISES_RELEASE,
+        "id": PROMISES_US_CD,
         "title": "Promises",
         "subtitle": PROMISES_ARTIST,
-        "detail": "2021-03-26 · XW · Digital Media · 9 tracks",
+        "detail": "2021-03-26 · US · CD · 9 tracks",
         "score": 100.0,
     }
     # Undecided until answered: nothing below the release is matched yet.

@@ -4622,8 +4622,11 @@ public struct Client: APIProtocol {
     /// Search Musicbrainz
     ///
     /// Search MusicBrainz for artists, releases or recordings (``q`` is plain text).
-    /// Releases come with their release group's cover, type, country and track count;
-    /// every hit with what the library has with its MBID (``library_id``).
+    /// Releases and recordings: MusicBrainz's ``CANDIDATES`` best matches, the first
+    /// ``limit`` of them most listened to (ListenBrainz, ``listener_count``; it not
+    /// answering: by relevance); artists by relevance. Releases come with their release
+    /// group's cover, type, country and track count; every hit with what the library has
+    /// with its MBID (``library_id``).
     ///
     /// - Remark: HTTP `GET /musicbrainz/search`.
     /// - Remark: Generated from `#/paths//musicbrainz/search/get(search_musicbrainz)`.
@@ -4753,14 +4756,15 @@ public struct Client: APIProtocol {
     /// Search MusicBrainz for recordings by free text: every word of ``q`` in the
     /// recording's title, its artist or the title of a release it is on, in any order.
     ///
-    /// The best ``TRACK_CANDIDATES`` matches by MusicBrainz's relevance are ranked by
+    /// The best ``CANDIDATES`` matches by MusicBrainz's relevance are ranked by
     /// popularity, and the first ``limit`` returned: by how many people listened to them
     /// (ListenBrainz, ``listener_count``), else (ListenBrainz not answering, logged) by
     /// how many releases they are on; then by relevance. A song's original is often far
     /// down MusicBrainz's own order, behind covers and remixes titled with the artist's
     /// name.
     ///
-    /// Each hit comes with the release to add it from (a studio album first), its cover,
+    /// Each hit comes with the release to add it from (a studio album first; of its
+    /// release group the most listened to, ListenBrainz), its cover,
     /// and what the library has: the recording, and the release group imported from that
     /// release. Text without words (only punctuation) finds nothing.
     ///

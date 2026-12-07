@@ -46,6 +46,7 @@ from ep.importers.fingerprints import Fingerprints
 from ep.importers.mb_releases import (
     NOT_THE_PLAY,
     artist_ids,
+    best_in_group,
     credit_label,
     group_type,
     has_recording,
@@ -55,7 +56,6 @@ from ep.importers.mb_releases import (
     mb_release_label,
     minutes,
     pick_release,
-    release_order,
     telling_release,
 )
 from ep.importers.proposal import IncomingMatchCandidate
@@ -69,6 +69,7 @@ from ep.metadata.musicbrainz import (
     MusicBrainz,
     render_artist_credit,
 )
+from ep.metadata.popularity import NO_POPULARITY, Popularity
 from ep.models import MatchCandidateReason, MusicBrainzLookup, ReleaseGroup, Track
 from ep.recordings import has_library_source
 
@@ -87,6 +88,7 @@ class ReleaseLookups(Protocol):
 
     session: Session
     musicbrainz: MusicBrainz
+    popularity: Popularity
 
     def mb_release(self, mbid: uuid.UUID) -> MBRelease: ...
 
@@ -142,8 +144,10 @@ class AlbumFinder:
         library_releases: dict[uuid.UUID, uuid.UUID | None],
         fingerprints: Fingerprints | None = None,
         library_edition: Callable[[MBRelease], str | None] = lambda _: None,
+        popularity: Popularity = NO_POPULARITY,
     ) -> None:
-        self.recording_finder = RecordingFinder(musicbrainz, fingerprints)
+        self.popularity = popularity
+        self.recording_finder = RecordingFinder(musicbrainz, fingerprints, popularity)
         self.library_edition = library_edition
         self.mb_release = mb_release
         # The library's release groups and those chosen in this job so far.
@@ -174,6 +178,7 @@ class AlbumFinder:
             library_releases(ctx.session),
             fingerprints,
             library_edition,
+            ctx.popularity,
         )
 
     def album_of(self, mb_recording: MBRecording, how: str) -> Lookup | None:
@@ -393,8 +398,8 @@ class AlbumFinder:
         job's recordings, from a first pass of lookups (``found``), whose albums were
         chosen entry by entry: the first entry's pressing would win. Among the
         releases of the group that ``pick_release`` could add, the one most of the
-        recordings found on the group are on; ties: the first pass's, then
-        ``pick_release``'s order. Then ``restart`` with these as the job's choices.
+        recordings found on the group are on; ties: the first pass's, then the most
+        popular (``best_in_group``). Then ``restart`` with these as the job's choices.
         Returns them (release group -> release)."""
         on_group: dict[uuid.UUID, dict[uuid.UUID, MBRecording]] = {}
         first: dict[uuid.UUID, uuid.UUID] = {}
@@ -427,7 +432,7 @@ class AlbumFinder:
             if first[group] in (release.id for release in best):
                 preferred[group] = first[group]
             else:
-                preferred[group] = min(best, key=release_order).id
+                preferred[group] = best_in_group(best, self.popularity).id
         self.restart(preferred)
         return preferred
 
@@ -474,7 +479,9 @@ class AlbumFinder:
             candidate.release_title, candidate.release_type, candidate.release_addable = release
             return candidate
         releases = self.recording_finder.releases.get(hit.id) or hit.releases
-        chosen = pick_release(releases, self.library_releases, artist_ids(hit.artist_credit))
+        chosen = pick_release(
+            releases, self.library_releases, artist_ids(hit.artist_credit), self.popularity
+        )
         shown = chosen or telling_release(releases)
         if shown is not None:
             candidate.release_mbid, candidate.release_title = shown.id, shown.title
@@ -500,11 +507,11 @@ class AlbumFinder:
         mbid = mb_recording.id
         releases = self.recording_finder.releases_of(mbid)
         artists = artist_ids(mb_recording.artist_credit)
-        chosen = pick_release(releases, library_releases, artists)
+        chosen = pick_release(releases, library_releases, artists, self.popularity)
         if chosen is None and not artists and any(map(is_compilation, releases)):
             # Given by MBID: whose compilations are its artists' own needs its credit.
             artists = artist_ids(self.recording_finder.full(mbid).artist_credit)
-            chosen = pick_release(releases, library_releases, artists)
+            chosen = pick_release(releases, library_releases, artists, self.popularity)
         return chosen
 
     def current_mbid(self, mbid: uuid.UUID) -> uuid.UUID:

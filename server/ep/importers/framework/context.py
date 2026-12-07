@@ -24,6 +24,7 @@ from ep.importers.proposal import (
 )
 from ep.metadata import web
 from ep.metadata.musicbrainz import MBArtist, MBRelease, MusicBrainz, MusicBrainzUnavailable
+from ep.metadata.popularity import NO_POPULARITY, Popularity
 from ep.models import (
     Artist,
     Base,
@@ -68,12 +69,22 @@ class JobContext:
     """
 
     def __init__(
-        self, session: Session, job: ImportJob, musicbrainz: MusicBrainz, settings: Settings
+        self,
+        session: Session,
+        job: ImportJob,
+        musicbrainz: MusicBrainz,
+        settings: Settings,
+        popularity: Popularity = NO_POPULARITY,
     ) -> None:
         self.session = session
         self.job = job
         self.musicbrainz = musicbrainz
         self.settings = settings
+        # How popular recordings and releases are (``ep.metadata.popularity``); a
+        # source that fails says so in the job's log.
+        self.popularity = popularity
+        if popularity.enabled:
+            popularity.report = lambda message: self.log(message, LogLevel.warning)
         self.answers: dict[str, Answer] = {}
         self.issues: list[Issue] = []
         # MusicBrainz releases fetched in this run, by release MBID.

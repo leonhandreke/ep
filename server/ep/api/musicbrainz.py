@@ -6,16 +6,16 @@ imports tried by hand, and tracks added to a playlist from MusicBrainz
 
 ``GET /musicbrainz/search`` finds artists, releases or recordings by their name (the
 text as plain words); ``GET /musicbrainz/tracks`` finds recordings by free text, every
-word in the title, the artist or a release's title ("phil collins air tonight"), most
-listened to first (ListenBrainz, ``ep.metadata.listenbrainz``), each
-with the release to add it from (``ep.importers.mb_releases.pick_release``) and its
-cover. Covers are the Cover Art Archive's URLs of the release group's front cover, for
-the client to load from there (a 404 for a release group without one). Both say what
-the library has already (``library_id``, ``library_recording_id``,
-``library_release_group_id``).
+word in the title, the artist or a release's title ("phil collins air tonight"), each
+with the release to add it from (``ep.importers.mb_releases.pick_release``: of its
+release group the most listened to) and its cover. Releases and recordings come most
+listened to first (ListenBrainz, ``ep.metadata.popularity``) of MusicBrainz's
+``CANDIDATES`` best matches. Covers are the Cover Art Archive's URLs of the release
+group's front cover, for the client to load from there (a 404 for a release group
+without one). Both say what the library has already (``library_id``,
+``library_recording_id``, ``library_release_group_id``).
 """
 
-import logging
 import uuid
 from collections.abc import Collection
 from typing import Annotated
@@ -23,7 +23,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlmodel import Session, col, select
 
-from ep.api.deps import ListenBrainzDep, MusicBrainzDep, SessionDep, SettingsDep
+from ep.api.deps import MusicBrainzDep, PopularityDep, SessionDep, SettingsDep
 from ep.api.entities import entity_reads
 from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND, not_found
 from ep.api.schemas import (
@@ -47,7 +47,6 @@ from ep.importers.musicbrainz import (
     import_artist,
     import_recording,
 )
-from ep.metadata.listenbrainz import ListenBrainzError
 from ep.metadata.musicbrainz import (
     MBRecording,
     MBRelease,
@@ -58,16 +57,15 @@ from ep.metadata.musicbrainz import (
     render_artist_credit,
     words_query,
 )
+from ep.metadata.popularity import Popularity, by_listeners
 from ep.models import Artist, Recording, ReleaseGroup
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/musicbrainz", tags=["musicbrainz"])
 
 # The fields every word of a track search is looked for in.
 TRACK_FIELDS = ("recording", "artist", "release")
-# How many recordings a track search ranks by popularity (one MusicBrainz search).
-TRACK_CANDIDATES = 100
+# How many releases or recordings a search ranks by popularity (one MusicBrainz search).
+CANDIDATES = 100
 # The width of the covers search hits link to.
 HIT_COVER_SIZE = 250
 
@@ -96,13 +94,17 @@ def _by_mbid(
 def search_musicbrainz(
     session: SessionDep,
     musicbrainz: MusicBrainzDep,
+    popularity: PopularityDep,
     type: MusicBrainzSearchType,
     q: Annotated[str, Query(min_length=1)],
     limit: Annotated[int, Query(ge=1, le=100)] = 10,
 ) -> list[MusicBrainzHitRead]:
     """Search MusicBrainz for artists, releases or recordings (``q`` is plain text).
-    Releases come with their release group's cover, type, country and track count;
-    every hit with what the library has with its MBID (``library_id``)."""
+    Releases and recordings: MusicBrainz's ``CANDIDATES`` best matches, the first
+    ``limit`` of them most listened to (ListenBrainz, ``listener_count``; it not
+    answering: by relevance); artists by relevance. Releases come with their release
+    group's cover, type, country and track count; every hit with what the library has
+    with its MBID (``library_id``)."""
     query = escape_lucene(q)
     try:
         match type:
@@ -123,7 +125,9 @@ def search_musicbrainz(
                     for artist in artists
                 ]
             case MusicBrainzSearchType.release:
-                releases = musicbrainz.search_releases(query, limit)
+                found = musicbrainz.search_releases(query, CANDIDATES)
+                listeners = popularity.release_listeners(release.id for release in found)
+                releases = by_listeners(found, listeners)[:limit]
                 library = _by_mbid(
                     session, ReleaseGroup, [release.id for release in releases], release=True
                 )
@@ -142,12 +146,15 @@ def search_musicbrainz(
                         ),
                         country=release.country,
                         track_count=release.track_count,
+                        listener_count=_count(listeners, release.id),
                         library_id=library.get(release.id),
                     )
                     for release in releases
                 ]
             case MusicBrainzSearchType.recording:
-                recordings = musicbrainz.search_recordings(query, limit)
+                found = musicbrainz.search_recordings(query, CANDIDATES)
+                listeners = popularity.recording_listeners(hit.id for hit in found)
+                recordings = by_listeners(found, listeners)[:limit]
                 library = _by_mbid(session, Recording, [recording.id for recording in recordings])
                 return [
                     MusicBrainzHitRead(
@@ -158,6 +165,7 @@ def search_musicbrainz(
                         disambiguation=recording.disambiguation,
                         date=recording.first_release_date,
                         score=recording.score,
+                        listener_count=_count(listeners, recording.id),
                         library_id=library.get(recording.id),
                     )
                     for recording in recordings
@@ -166,52 +174,42 @@ def search_musicbrainz(
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(e)) from e
 
 
+def _count(listeners: dict[uuid.UUID, int] | None, mbid: uuid.UUID) -> int | None:
+    return listeners.get(mbid, 0) if listeners is not None else None
+
+
 def _track_release(
-    recording: MBRecording, library: dict[uuid.UUID, uuid.UUID | None]
+    recording: MBRecording,
+    library: dict[uuid.UUID, uuid.UUID | None],
+    popularity: Popularity,
 ) -> MBRelease | None:
     """The release to add the recording from: ``pick_release``, else (only on DJ mixes,
     live albums, others' compilations, ...) the oldest official one."""
     releases = [release for release in recording.releases if release.release_group is not None]
-    return pick_release(releases, library, artist_ids(recording.artist_credit)) or telling_release(
-        releases
-    )
-
-
-def _by_popularity(
-    recordings: list[MBRecording], listeners: dict[uuid.UUID, int] | None
-) -> list[MBRecording]:
-    """Most listeners first (ListenBrainz), else (``listeners`` None: it did not answer)
-    on most releases first; then by MusicBrainz's relevance, then as found."""
-
-    def key(item: tuple[int, MBRecording]) -> tuple[int, int, int]:
-        index, recording = item
-        popularity = (
-            listeners.get(recording.id, 0) if listeners is not None else len(recording.releases)
-        )
-        return (-popularity, -(recording.score or 0), index)
-
-    return [recording for _, recording in sorted(enumerate(recordings), key=key)]
+    artists = artist_ids(recording.artist_credit)
+    return pick_release(releases, library, artists, popularity) or telling_release(releases)
 
 
 @router.get("/tracks", responses=BAD_GATEWAY)
 def search_musicbrainz_tracks(
     session: SessionDep,
     musicbrainz: MusicBrainzDep,
-    listenbrainz: ListenBrainzDep,
+    popularity: PopularityDep,
     q: Annotated[str, Query(min_length=1)],
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> list[MusicBrainzTrackHitRead]:
     """Search MusicBrainz for recordings by free text: every word of ``q`` in the
     recording's title, its artist or the title of a release it is on, in any order.
 
-    The best ``TRACK_CANDIDATES`` matches by MusicBrainz's relevance are ranked by
+    The best ``CANDIDATES`` matches by MusicBrainz's relevance are ranked by
     popularity, and the first ``limit`` returned: by how many people listened to them
     (ListenBrainz, ``listener_count``), else (ListenBrainz not answering, logged) by
     how many releases they are on; then by relevance. A song's original is often far
     down MusicBrainz's own order, behind covers and remixes titled with the artist's
     name.
 
-    Each hit comes with the release to add it from (a studio album first), its cover,
+    Each hit comes with the release to add it from (a studio album first; of its
+    release group the most listened to, ListenBrainz), its cover,
     and what the library has: the recording, and the release group imported from that
     release. Text without words (only punctuation) finds nothing."""
     try:
@@ -219,16 +217,16 @@ def search_musicbrainz_tracks(
     except ValueError:
         return []
     try:
-        candidates = musicbrainz.search_recordings(query, TRACK_CANDIDATES)
+        candidates = musicbrainz.search_recordings(query, CANDIDATES)
     except MusicBrainzError as e:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(e)) from e
-    listeners: dict[uuid.UUID, int] | None = None
-    try:
-        popularity = listenbrainz.recording_popularity([hit.id for hit in candidates])
-        listeners = {mbid: found.total_user_count or 0 for mbid, found in popularity.items()}
-    except ListenBrainzError as e:
-        logger.warning("track search %r ranked by releases, not listeners: %s", q, e)
-    recordings = _by_popularity(candidates, listeners)[:limit]
+    listeners = popularity.recording_listeners(hit.id for hit in candidates)
+    # ListenBrainz not answering (logged): on most releases first.
+    recordings = by_listeners(candidates, listeners, lambda hit: len(hit.releases))[:limit]
+    # The releases' listeners in one request, for ``pick_release``.
+    popularity.release_listeners(
+        release.id for recording in recordings for release in recording.releases
+    )
     groups = {
         release.release_group.id
         for recording in recordings
@@ -236,7 +234,9 @@ def search_musicbrainz_tracks(
         if release.release_group is not None
     }
     library = library_releases(session, groups)
-    picked = {recording.id: _track_release(recording, library) for recording in recordings}
+    picked = {
+        recording.id: _track_release(recording, library, popularity) for recording in recordings
+    }
     library_groups = _by_mbid(
         session,
         ReleaseGroup,
@@ -272,7 +272,7 @@ def search_musicbrainz_tracks(
             score=recording.score,
             release=release_read(release) if (release := picked[recording.id]) else None,
             release_count=len(recording.releases),
-            listener_count=listeners.get(recording.id, 0) if listeners is not None else None,
+            listener_count=_count(listeners, recording.id),
             library_recording_id=library_recordings.get(recording.id),
         )
         for recording in recordings

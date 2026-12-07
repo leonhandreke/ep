@@ -66,6 +66,7 @@ Environment variables, over the TOML file named by `EP_CONFIG` (same names witho
 | `EP_RELAY` | `false` | send Bandcamp and YouTube requests (pages, yt-dlp, covers) through a connected EP client's internet connection (`ep/relay.py`): their jobs are `waiting_for_proxy` until a client connects to `/relay/control`. Needs `EP_RUN_WORKER` (the relay lives in the API process) |
 | `EP_ACOUSTID_API_KEY` | none | AcoustID application API key: radio entries are also identified by a Chromaprint fingerprint of their slice, and YouTube videos and folder albums that text and tags leave open by theirs (`ep.importers.fingerprints`, `ep.importers.recordings`; needs `ffmpeg` and `fpcalc` on the `PATH`). Unset: off |
 | `EP_ACOUSTID_USER_KEY` | none | AcoustID user API key, sent with lookups when set (AcoustID announces it as required from 2027) |
+| `EP_DISCOGS_TOKEN` | none | Discogs personal access token: which release of a release group to take also by how many Discogs users have each in their collection, with ListenBrainz listeners (`ep.metadata.popularity`; only releases MusicBrainz links to Discogs). Unset: ListenBrainz alone |
 | `EP_AUTH_USERNAME`, `EP_AUTH_PASSWORD` | none | HTTP Basic credentials, required for every request when both are set (see Authentication). Unset: no authentication |
 
 ## Start, migrate
@@ -242,7 +243,7 @@ serves; `uv run python -m ep.openapi` documents the API itself (`openapi.json`).
 | `ep/api/` | one router per resource; shared pieces in `deps`, `errors`, `inputs`, `entities`, `schemas` and `reads/` (response builders) |
 | `ep/urls.py`, `playback.py`, `probe.py`, `repositories.py`, `covers.py` | what a URL is (sites, kinds of page, the import for them), how sources play, reading audio files, repositories and `ep://` URIs (which files may be read), cover images |
 | `ep/matching/` | normalisation (`normalize`, with its SQL twin), matching against the library (`match`), autocomplete search (`search`), trigram SQL (`sql`) |
-| `ep/metadata/` | clients: `musicbrainz`, `listenbrainz` (popularity), `acoustid`, `wikidata`, `bandcamp`, `nts`, `ytdlp`, `web` |
+| `ep/metadata/` | clients: `musicbrainz`, `listenbrainz`, `discogs`, `acoustid`, `wikidata`, `bandcamp`, `nts`, `ytdlp`, `web`; `popularity`: what decides between candidates nothing else tells apart (a song's recordings by listeners; a release group's release by listeners and Discogs collections), for searches and every importer |
 | `ep/fingerprint.py` | Chromaprint fingerprints of a window of an audio file (`ffmpeg` and `fpcalc`), for AcoustID lookups of radio slices |
 | `ep/importers/` | import kinds (`folder`, `bandcamp`, `youtube`, `nts` with `radio_albums`, `musicbrainz`), `resolve` (release lookup), `recordings` (recording lookup by text, ISRC, MBID and fingerprint), `fingerprints` (AcoustID), `albums` and `mb_releases` (a recording's album, other pressings and editions), `proposal` (the review UI's contract) and `framework/` (the pipeline shared by all, its state machine) |
 | `ep/jobs/` | Procrastinate queue (`queue`, `tasks`), `worker` (queue worker and watcher), `watcher` |
@@ -284,7 +285,11 @@ Fixtures: MusicBrainz responses are real ones in `tests/fixtures/musicbrainz/`, 
 (`tests/fixtures/ytdlp/`) are served by the fakes in `tests/fakes.py` (fake downloads are
 generated silent files); NTS responses (`tests/fixtures/nts/`) by `tests.fakes.nts_transport`;
 AcoustID lookups (`tests/fixtures/acoustid/`) by `tests/mock_acoustid.py`, which also fakes
-`fpcalc` (`tests/test_fingerprint.py` runs the real one, marked `network`).
+`fpcalc` (`tests/test_fingerprint.py` runs the real one, marked `network`); ListenBrainz
+counts (`tests/fixtures/musicbrainz/listenbrainz_*`) and Discogs answers
+(`tests/fixtures/discogs/`) by `MockListenBrainz` and `MockDiscogs` in
+`tests/mock_musicbrainz.py`. Tests run without popularity (the `client` fixture has no
+ListenBrainz, jobs `NO_POPULARITY`) unless they ask for it.
 
 ## Lint, types, hooks
 

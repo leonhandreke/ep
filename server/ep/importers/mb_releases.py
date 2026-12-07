@@ -7,9 +7,11 @@ remixes); only if there is none, an official compilation credited to one of the
 recording's artists (not live, not a DJ mix: Popol Vuh's "Tantric Songs" for a track
 only on compilations; never a Various Artists compilation, which would bring every
 other artist's recordings and credits as rows of their own). Albums before EPs before
-singles, then the oldest release group, then its oldest release (undated last). A
-release group in the library already from a MusicBrainz release keeps that release:
-only it is used, if the recording is on it.
+singles, then the oldest release group; of its releases the most popular
+(``best_in_group``: ListenBrainz listeners and Discogs collections,
+``ep.metadata.popularity``), else the oldest (undated last). A release group in the
+library already from a MusicBrainz release keeps that release: only it is used, if the
+recording is on it.
 
 The kinds (``is_studio``, ``is_own_compilation``, ...) also rank recording search hits
 (``ep.importers.recordings``); the labels name releases and recordings in logs and
@@ -28,6 +30,7 @@ from ep.metadata.musicbrainz import (
     MBReleaseGroup,
     render_artist_credit,
 )
+from ep.metadata.popularity import NO_POPULARITY, Popularity
 from ep.models import ReleaseGroup
 
 # Release group types, preferred first.
@@ -44,11 +47,13 @@ def pick_release(
     releases: Sequence[MBRelease],
     library_releases: dict[uuid.UUID, uuid.UUID | None],
     artists: Collection[uuid.UUID] = (),
+    popularity: Popularity = NO_POPULARITY,
 ) -> MBRelease | None:
     """The release to add for a recording on these releases (see the module docstring).
     ``library_releases``: MusicBrainz release group ID -> the release the library's
     release group is from; ``artists``: the MBIDs of the recording's artists, whose
-    own compilations are taken when the recording is on no studio release."""
+    own compilations are taken when the recording is on no studio release;
+    ``popularity``: which release of the chosen group (``best_in_group``)."""
 
     def usable(release: MBRelease) -> bool:
         assert release.release_group is not None
@@ -58,8 +63,19 @@ def pick_release(
     for kind in (is_studio, lambda release: is_own_compilation(release, artists)):
         candidates = [release for release in releases if kind(release) and usable(release)]
         if candidates:
-            return min(candidates, key=release_order)
+            group = min(candidates, key=release_order).release_group
+            assert group is not None
+            in_group = [r for r in candidates if r.release_group and r.release_group.id == group.id]
+            return best_in_group(in_group, popularity)
     return None
+
+
+def best_in_group(releases: Sequence[MBRelease], popularity: Popularity) -> MBRelease:
+    """The release of a release group to take, of these: the most popular
+    (``Popularity.release_scores``: ListenBrainz listeners and Discogs collections),
+    else (ties, or no source knows any) the oldest (``release_order``)."""
+    scores = popularity.release_scores(releases)
+    return min(releases, key=lambda release: (-scores.get(release.id, 0.0), release_order(release)))
 
 
 def release_order(release: MBRelease) -> tuple:

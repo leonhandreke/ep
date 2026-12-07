@@ -56,7 +56,13 @@ from ep.importers.proposal import (
     UrlCover,
     issue_id,
 )
-from ep.importers.resolve import first_fitting, prune_artists, search_release, use_musicbrainz
+from ep.importers.resolve import (
+    first_fitting,
+    prefer_digital,
+    prune_artists,
+    search_release,
+    use_musicbrainz,
+)
 from ep.metadata.bandcamp import (
     Bandcamp,
     BandcampError,
@@ -223,6 +229,7 @@ class BandcampImporter(YtDlpImporter):
                 subject,
                 artist=credit_name(release.credit),
                 entered="Bandcamp metadata",
+                prefer=prefer_digital,
             )
         if mb_release is not None:
             use_musicbrainz(ctx, proposal, release, mb_release)

@@ -324,6 +324,18 @@ class MBLabelInfo(MBModel):
     catalog_number: EmptyIsNone = None
 
 
+class MBUrlTarget(MBModel):
+    resource: str
+
+
+class MBReleaseRelation(MBModel):
+    """A relationship of a release; ``url`` for one to a URL (``inc=url-rels``)."""
+
+    type: str
+    ended: bool = False
+    url: MBUrlTarget | None = None
+
+
 class MBRelease(MBModel):
     id: uuid.UUID
     title: str
@@ -341,6 +353,9 @@ class MBRelease(MBModel):
     # Lookups only (``inc=genres``).
     genres: list[MBGenre] = Field(default_factory=list)
     score: int | None = None
+    # The release's relationships (``inc=url-rels``: to URLs, e.g. its Discogs page);
+    # None when not asked for (searches, most lookups).
+    relations: list[MBReleaseRelation] | None = None
 
 
 class MBRelation(MBModel):
@@ -353,10 +368,6 @@ class MBUrl(MBModel):
     id: uuid.UUID
     resource: str
     relations: list[MBRelation] = Field(default_factory=list)
-
-
-class MBUrlTarget(MBModel):
-    resource: str
 
 
 class MBUrlRelation(MBModel):
@@ -666,12 +677,16 @@ class MusicBrainz:
         return _IsrcLookup.model_validate_json(content).recordings
 
     def releases_of_recording(self, mbid: uuid.UUID) -> list[MBRelease]:
-        """The releases a recording is on (up to 100), each with its release group and
-        artist credit, without tracks: use ``get_release`` for those. Empty if
-        MusicBrainz does not know the recording."""
+        """The releases a recording is on (up to 100), each with its release group,
+        artist credit and links to URLs (``MBRelease.relations``: Discogs, for
+        ``ep.metadata.popularity``), without tracks: use ``get_release`` for those.
+        Empty if MusicBrainz does not know the recording."""
         try:
             content = self._get(
-                "release", recording=str(mbid), inc="release-groups+artist-credits", limit=100
+                "release",
+                recording=str(mbid),
+                inc="release-groups+artist-credits+url-rels",
+                limit=100,
             )
         except MusicBrainzNotFound:
             return []

@@ -17,7 +17,9 @@ importer
 3. resolves metadata per album: a tagged release MBID is looked up (unknown to
    MusicBrainz: a ``metadata_not_found`` issue); otherwise MusicBrainz is searched by
    album, album artist and track count, and a few candidates are fetched to compare
-   track durations (``ep.importers.resolve``). Nothing fitting: the tags are kept as
+   track durations (``ep.importers.resolve``): the first whose tracks fit, the
+   pressing of the year in the folder's name first (``folder_year``: "Alchemy (1988)"),
+   then the most listened to. Nothing fitting: the tags are kept as
    entered, which is a normal outcome. Candidates that do not fit but are otherwise
    exact: an ``uncertain_metadata`` issue. With ``Settings.acoustid_api_key``, an album
    the search does not find (and no issue is about) is looked up by its files'
@@ -94,6 +96,7 @@ from ep.importers.proposal import (
 )
 from ep.importers.resolve import (
     fingerprinted_release,
+    prefer_year,
     prune_artists,
     search_release,
     skip_release,
@@ -139,6 +142,8 @@ _DISC_IN_TITLE = re.compile(
 _NUMBERED_NAME = re.compile(r"^(?:(\d{1,2})-)?(\d{1,3})(?:\s*[-._]\s*|\s+)(\S.*)$")
 _PARTIAL_DATE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
 _YEAR = re.compile(r"^(\d{4})\b")
+# A year in a folder's name: 1900-2099, not part of a longer number.
+_FOLDER_YEAR = re.compile(r"(?<!\d)((?:19|20)\d{2})(?!\d)")
 
 
 @dataclass
@@ -649,7 +654,12 @@ class FolderImporter(Importer):
             return
         artist = credit_name(release.credit)
         mb_release = search_release(
-            ctx, release, subject, artist=artist if artist != UNKNOWN_ARTIST else None, ask=ask
+            ctx,
+            release,
+            subject,
+            artist=artist if artist != UNKNOWN_ARTIST else None,
+            ask=ask,
+            prefer=prefer_year(folder_year(album.directory.name)),
         )
         if mb_release is not None:
             use_musicbrainz(ctx, proposal, release, mb_release)
@@ -673,6 +683,14 @@ class FolderImporter(Importer):
 
 
 # Tags
+
+
+def folder_year(name: str) -> int | None:
+    """The year a folder's name gives ("Alchemy (1988)", "[1969] Alchemy", "1988 -
+    Alchemy"), for the release search to prefer that pressing; None if it names none,
+    or several."""
+    years = {int(year) for year in _FOLDER_YEAR.findall(name)}
+    return years.pop() if len(years) == 1 else None
 
 
 def _group_key(result: ProbeResult, root: Path, settings: Settings) -> str:

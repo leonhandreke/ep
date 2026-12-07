@@ -33,6 +33,7 @@ from ep.importers.proposal import LogEntry, LogLevel
 from ep.importers.youtube import YouTubeImporter
 from ep.jobs.queue import IMPORT_QUEUE, RUN_IMPORT, app, enqueue_import, schedule_retry
 from ep.metadata.musicbrainz import PATIENT, MusicBrainz
+from ep.metadata.popularity import NO_POPULARITY, WORKER_CACHE, Popularity, open_popularity
 from ep.models import ImportJob, ImportKind, JobState
 from ep.models.base import utcnow
 from ep.relay import RELAY
@@ -52,9 +53,21 @@ AUTO_RETRY_DELAYS = (15 * 60, 60 * 60, 4 * 60 * 60)
 
 @app.task(name=RUN_IMPORT, queue=IMPORT_QUEUE)
 def run_import(job_id: str, auto_retry: int = 0, stamp: str | None = None) -> None:
-    with Session(get_engine()) as session, MusicBrainz(retry=PATIENT) as musicbrainz:
+    settings = get_settings()
+    with (
+        Session(get_engine()) as session,
+        MusicBrainz(retry=PATIENT) as musicbrainz,
+        open_popularity(settings, WORKER_CACHE) as popularity,
+    ):
         run_import_job(
-            session, uuid.UUID(job_id), IMPORTERS, musicbrainz, get_settings(), auto_retry, stamp
+            session,
+            uuid.UUID(job_id),
+            IMPORTERS,
+            musicbrainz,
+            settings,
+            auto_retry,
+            stamp,
+            popularity,
         )
 
 
@@ -66,6 +79,7 @@ def run_import_job(
     settings: Settings,
     auto_retry: int = 0,
     stamp: str | None = None,
+    popularity: Popularity = NO_POPULARITY,
 ) -> JobState | None:
     """Run a queued job (``run_job``) and schedule its next automatic retry if a
     service held it up. Automatic retry number ``auto_retry`` (``stamp``: the job's
@@ -96,7 +110,7 @@ def run_import_job(
         schedule_retry(session, job_id, delay, auto_retry + 1, job.updated_at.isoformat())
         session.commit()
 
-    state = run_job(session, job_id, importers, musicbrainz, settings, retry_later)
+    state = run_job(session, job_id, importers, musicbrainz, settings, retry_later, popularity)
     if state is JobState.waiting_for_proxy and RELAY.connected:
         # A client connected while the job stopped: the relay's release missed it.
         release_waiting_jobs(session, "an EP client is connected")

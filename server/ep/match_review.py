@@ -59,6 +59,7 @@ from ep.metadata.musicbrainz import (
     escape_lucene,
     render_artist_credit,
 )
+from ep.metadata.popularity import NO_POPULARITY, Popularity
 from ep.models import (
     MatchCandidate,
     MatchCandidateReason,
@@ -188,10 +189,12 @@ def accept(
     track: RadioEpisodeTrack,
     candidate_id: uuid.UUID,
     album: bool = True,
+    popularity: Popularity = NO_POPULARITY,
 ) -> Accepted:
     """The entry is the candidate's recording (see the module docstring); ``album``:
     also add the album the recording is on (as an automatic match does), else only its
-    MBID. Raises ``NotOpen``, ``AcceptConflict`` and the MusicBrainz client's errors.
+    MBID (of its release group the most popular release, ``popularity``). Raises
+    ``NotOpen``, ``AcceptConflict`` and the MusicBrainz client's errors.
     Flushes; the caller commits (and adds the cover)."""
     candidate = _open_candidate(track, candidate_id)
     accepted = Accepted()
@@ -204,7 +207,9 @@ def accept(
         change_episode_track(session, track, recording_id)
         what = "in the library"
     else:
-        accepted, what = _accept_musicbrainz(session, musicbrainz, track, candidate, album)
+        accepted, what = _accept_musicbrainz(
+            session, musicbrainz, track, candidate, album, popularity
+        )
     candidate.state = MatchCandidateState.accepted
     for other in open_candidates(track):
         track.candidates.remove(other)
@@ -223,6 +228,7 @@ def _accept_musicbrainz(
     track: RadioEpisodeTrack,
     candidate: MatchCandidate,
     album: bool,
+    popularity: Popularity,
 ) -> tuple[Accepted, str]:
     mbid = candidate.recording_mbid
     assert mbid is not None
@@ -235,7 +241,9 @@ def _accept_musicbrainz(
         target = current  # gains the MBID, as a library recording matched by text does
     release: MBRelease | None = None
     if album and (target is None or not _on_release_group(session, target.id)):
-        finder = AlbumFinder(musicbrainz, musicbrainz.get_release, library_releases(session))
+        finder = AlbumFinder(
+            musicbrainz, musicbrainz.get_release, library_releases(session), popularity=popularity
+        )
         release = finder.release(mb_recording)
     accepted = Accepted()
     if release is not None:
@@ -281,15 +289,25 @@ def reject(track: RadioEpisodeTrack) -> None:
 
 
 def search(
-    session: Session, musicbrainz: MusicBrainz, track: RadioEpisodeTrack, query: str
+    session: Session,
+    musicbrainz: MusicBrainz,
+    track: RadioEpisodeTrack,
+    query: str,
+    popularity: Popularity = NO_POPULARITY,
 ) -> None:
     """A MusicBrainz recording search for ``query`` (plain text): its hits, best fit to
-    the station's text first, become the entry's first open candidates (reason
-    ``searched``, replacing an earlier search's; a rejected one is offered again).
+    the station's text first (then the most listened to, ListenBrainz), become the
+    entry's first open candidates (reason ``searched``, replacing an earlier search's;
+    a rejected one is offered again).
     Raises the MusicBrainz client's errors."""
     hits = musicbrainz.search_recordings(escape_lucene(query), limit=SEARCH_LIMIT)
     played = _played_ms(track)
-    finder = AlbumFinder(musicbrainz, musicbrainz.get_release, library_releases(session))
+    finder = AlbumFinder(
+        musicbrainz, musicbrainz.get_release, library_releases(session), popularity=popularity
+    )
+    listeners = popularity.recording_listeners(hit.id for hit in hits) or {}
+    # The releases' listeners in one request, for the candidates' albums.
+    popularity.release_listeners(release.id for hit in hits for release in hit.releases)
     scored = []
     for hit in hits:
         measured = measure(track.artist_text, track.title_text, hit, played)
@@ -300,7 +318,7 @@ def search(
         )
         scored.append(
             (
-                -measured.score,
+                (-measured.score, -listeners.get(hit.id, 0)),
                 finder.candidate(
                     hit, MatchCandidateReason.searched, detail, f"search: {query}", measured.score
                 ),

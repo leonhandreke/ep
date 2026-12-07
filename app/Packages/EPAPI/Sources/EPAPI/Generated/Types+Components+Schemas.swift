@@ -3244,6 +3244,8 @@ extension Components {
             public var disambiguation: Swift.String
             /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/library_id`.
             public var libraryId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/listener_count`.
+            public var listenerCount: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/mbid`.
             public var mbid: Swift.String
             /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/release_type`.
@@ -3265,6 +3267,7 @@ extension Components {
             ///   - date:
             ///   - disambiguation:
             ///   - libraryId:
+            ///   - listenerCount:
             ///   - mbid:
             ///   - releaseType:
             ///   - score:
@@ -3278,6 +3281,7 @@ extension Components {
                 date: Swift.String? = nil,
                 disambiguation: Swift.String,
                 libraryId: Swift.String? = nil,
+                listenerCount: Swift.Int? = nil,
                 mbid: Swift.String,
                 releaseType: Swift.String? = nil,
                 score: Swift.Int? = nil,
@@ -3291,6 +3295,7 @@ extension Components {
                 self.date = date
                 self.disambiguation = disambiguation
                 self.libraryId = libraryId
+                self.listenerCount = listenerCount
                 self.mbid = mbid
                 self.releaseType = releaseType
                 self.score = score
@@ -3305,6 +3310,7 @@ extension Components {
                 case date
                 case disambiguation
                 case libraryId = "library_id"
+                case listenerCount = "listener_count"
                 case mbid
                 case releaseType = "release_type"
                 case score

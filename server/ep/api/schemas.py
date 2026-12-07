@@ -1242,6 +1242,9 @@ class MusicBrainzHitRead(BaseModel):
     release_type: str | None = None
     country: str | None = None
     track_count: int | None = None
+    # Releases and recordings: the users who listened to it (ListenBrainz; 0: nobody),
+    # null for artists or if ListenBrainz did not answer.
+    listener_count: int | None = None
     # What the library has with this MBID: the artist, the release group imported from
     # this release, the recording; null if none.
     library_id: uuid.UUID | None = None
