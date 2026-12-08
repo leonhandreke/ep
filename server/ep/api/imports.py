@@ -8,7 +8,9 @@ from the start (keeping the answers), ``dismiss`` takes it out of the inbox.
 Job summaries carry ``title`` and ``subtitle`` (what is imported and its credit or show),
 ``cover_url``, ``link_kind``, ``repository``, ``first_issue`` (id,
 kind, message; a blocking one first), ``counts`` (tracks; failures a retry tries again),
-``created`` (rows the last apply created), ``existing`` (a release conflict's release
+``created`` (rows the last apply created; ``loose_recordings``: recordings on no
+track), ``created_entities`` (the release groups, loose recordings and artists it
+created, to go to), ``existing`` (a release conflict's release
 group), ``waiting_for`` (the job ahead in the queue) and ``progress`` with the
 user-facing ``step`` (metadata, matching, downloading, applying) and ``fraction`` (a
 running download counted partly: ``import_job.progress_item``).

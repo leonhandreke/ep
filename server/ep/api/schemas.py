@@ -1380,6 +1380,8 @@ class CreatedCountsRead(BaseModel):
     recordings: int
     tracks: int
     sources: int
+    # Of the recordings, those on no track (a loose track: a single video).
+    loose_recordings: int
 
 
 class IssueBriefRead(BaseModel):
@@ -1414,6 +1416,9 @@ class ImportJobSummary(Read):
     open_issues: int
     counts: ImportCountsRead
     created: CreatedCountsRead
+    # What the last apply created, to go to: release groups, then loose recordings,
+    # then artists (none deleted since; none for jobs done before this was kept).
+    created_entities: list[EntityRead]
     # A release conflict: the release group in the library that conflicts.
     existing: EntityRead | None
     # A queued job: the job it waits for (the running one, or the one queued before

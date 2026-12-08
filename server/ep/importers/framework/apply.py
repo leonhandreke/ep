@@ -515,9 +515,11 @@ def apply_proposal(ctx: JobContext, importer: Importer, proposal: Proposal) -> s
     """Write a proposal without open issues; flushes, the caller commits. Returns a
     summary of the rows created."""
     created: Counter[str] = Counter()
+    new_rows: list[object] = []
 
     def count_new(session: Session, *_: object) -> None:
         created.update(type(row).__tablename__ for row in session.new)
+        new_rows.extend(session.new)
 
     event.listen(ctx.session, "before_flush", count_new)
     try:
@@ -535,5 +537,23 @@ def apply_proposal(ctx: JobContext, importer: Importer, proposal: Proposal) -> s
         event.remove(ctx.session, "before_flush", count_new)
     tables = ("artist", "release_group", "recording", "track", "source", "external_id")
     ctx.job.created = {table: created[table] for table in tables if created[table]}
+    ctx.job.created_entities = _created_entities(new_rows)
     summary = ", ".join(f"{table} {created[table]}" for table in tables if created[table])
     return f"done, created: {summary}" if summary else "done: nothing new to import"
+
+
+def _created_entities(rows: Sequence[object]) -> list[dict[str, str]]:
+    """The created artists, release groups and loose recordings (``ImportJob.
+    created_entities``); after the flush, so every track's recording is set."""
+    on_tracks = {row.recording_id for row in rows if isinstance(row, Track)}
+    kinds = [
+        (ReleaseGroup, EntityType.release_group),
+        (Recording, EntityType.recording),
+        (Artist, EntityType.artist),
+    ]
+    return [
+        {"type": kind.value, "id": str(row.id)}
+        for model, kind in kinds
+        for row in rows
+        if isinstance(row, model) and not (model is Recording and row.id in on_tracks)
+    ]

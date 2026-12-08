@@ -89,6 +89,12 @@ class ImportJob(Base, table=True):
     repository: str | None = Field(default=None, index=True)
     # Rows applying created, by table name (``artist``, ``recording``, ...).
     created: dict[str, int] = Field(default_factory=dict, sa_type=JSONB)
+    # The artists, release groups and loose recordings (on no track) applying created,
+    # as ``{"type": EntityType, "id": UUID}``: release groups, then recordings, then
+    # artists, each in the order created.
+    created_entities: list[dict[str, str]] = Field(
+        default_factory=list, sa_type=JSONB, sa_column_kwargs={"server_default": "[]"}
+    )
     # ``ep.importers.proposal.Proposal`` as JSON: what applying will do, and the issues.
     proposal: dict[str, Any] | None = Field(default=None, sa_type=JSONB)
     # The user's answers to issues: issue id -> ``ep.importers.proposal.Answer`` as JSON.

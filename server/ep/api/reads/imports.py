@@ -125,14 +125,10 @@ def job_summaries(
     proposals = {job.id: job_proposal(job) for job in jobs}
     order = _queue_order(session) if any(j.state is JobState.queued for j in jobs) else []
     conflicts = {job.id: _conflict_id(proposals[job.id]) for job in jobs}
-    ids = {id for id in conflicts.values() if id is not None}
-    existing = (
-        entity_reads(
-            session, load_entities(session, {(EntityType.release_group, i) for i in ids}).values()
-        )
-        if ids
-        else {}
-    )
+    created = {job.id: _created_keys(job) for job in jobs}
+    keys = {(EntityType.release_group, i) for i in conflicts.values() if i is not None}
+    keys |= {key for job_keys in created.values() for key in job_keys}
+    reads = entity_reads(session, load_entities(session, keys).values()) if keys else {}
     summaries = []
     for job in jobs:
         conflict = conflicts[job.id]
@@ -143,11 +139,18 @@ def job_summaries(
         summaries.append(
             ImportJobSummary(
                 **_summary_fields(job, proposals[job.id], settings),
-                existing=existing.get(conflict) if conflict else None,
+                existing=reads.get(conflict) if conflict else None,
+                created_entities=[reads[id] for _, id in created[job.id] if id in reads],
                 waiting_for=waiting_for,
             )
         )
     return summaries
+
+
+def _created_keys(job: ImportJob) -> list[tuple[EntityType, uuid.UUID]]:
+    return [
+        (EntityType(entity["type"]), uuid.UUID(entity["id"])) for entity in job.created_entities
+    ]
 
 
 def _summary_fields(job: ImportJob, proposal: Proposal | None, settings: Settings) -> dict:
@@ -194,6 +197,9 @@ def _summary_fields(job: ImportJob, proposal: Proposal | None, settings: Setting
             recordings=created.get("recording", 0),
             tracks=created.get("track", 0),
             sources=created.get("source", 0),
+            loose_recordings=sum(
+                1 for entity in job.created_entities if entity["type"] == EntityType.recording
+            ),
         ),
         "actions": actions,
     }

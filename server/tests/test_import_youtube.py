@@ -152,6 +152,14 @@ def test_single_video_is_a_loose_recording(
     assert (recording.title, recording.artist_credit.name) == ("salt echoes", "aedis")
     assert (recording.mbid, recording.length_ms, recording.tracks) == (None, 409000, [])
     assert count(session, ReleaseGroup) == 0
+    # The summary: one loose track, and where to go to (the recording, its new artist).
+    summary = get_job(client, job["id"])
+    assert summary["created"]["loose_recordings"] == 1 and summary["created"]["tracks"] == 0
+    artist = session.exec(select(Artist)).one()
+    assert [(e["type"], e["id"], e["title"]) for e in summary["created_entities"]] == [
+        ("recording", str(recording.id), "salt echoes"),
+        ("artist", str(artist.id), "aedis"),
+    ]
     file = session.exec(select(Source).where(Source.kind == SourceKind.file)).one()
     assert file.recording_id == recording.id and file.managed and file.codec == "opus"
     assert (
@@ -298,8 +306,20 @@ def test_single_video_picked_is_a_track_of_its_album(
     file = session.exec(select(Source).where(Source.kind == SourceKind.file)).one()
     [track] = [t for t in album.tracks if t.recording_id == file.recording_id]
     assert track.recording.mbid == uuid.UUID(AREA_GREEN_LIGHT)
-    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    read = get_job(client, job["id"])
+    log = [entry["message"] for entry in read["log"]]
     assert any(m.startswith("album from MusicBrainz: picked: Green Light") for m in log), log
+    # The album to go to, then its artists; its recordings are all on its tracks.
+    assert read["created"]["loose_recordings"] == 0
+    entities = [(e["type"], e["title"]) for e in read["created_entities"]]
+    assert entities[0] == ("release_group", album.title)
+    assert {type for type, _ in entities[1:]} == {"artist"}
+
+    # A deleted entity is left out.
+    session.delete(album)
+    session.commit()
+    entities = [e["type"] for e in get_job(client, job["id"])["created_entities"]]
+    assert "release_group" not in entities
 
 
 def test_single_video_found_by_fingerprint(

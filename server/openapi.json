@@ -7626,6 +7626,10 @@
           "sources": {
             "type": "integer",
             "title": "Sources"
+          },
+          "loose_recordings": {
+            "type": "integer",
+            "title": "Loose Recordings"
           }
         },
         "type": "object",
@@ -7634,7 +7638,8 @@
           "release_groups",
           "recordings",
           "tracks",
-          "sources"
+          "sources",
+          "loose_recordings"
         ],
         "title": "CreatedCountsRead",
         "description": "Rows the last apply created."
@@ -8256,6 +8261,13 @@
           "created": {
             "$ref": "#/components/schemas/CreatedCountsRead"
           },
+          "created_entities": {
+            "items": {
+              "$ref": "#/components/schemas/EntityRead"
+            },
+            "type": "array",
+            "title": "Created Entities"
+          },
           "existing": {
             "anyOf": [
               {
@@ -8329,6 +8341,7 @@
           "open_issues",
           "counts",
           "created",
+          "created_entities",
           "existing",
           "waiting_for",
           "actions",
@@ -8453,6 +8466,13 @@
           "created": {
             "$ref": "#/components/schemas/CreatedCountsRead"
           },
+          "created_entities": {
+            "items": {
+              "$ref": "#/components/schemas/EntityRead"
+            },
+            "type": "array",
+            "title": "Created Entities"
+          },
           "existing": {
             "anyOf": [
               {
@@ -8502,6 +8522,7 @@
           "open_issues",
           "counts",
           "created",
+          "created_entities",
           "existing",
           "waiting_for",
           "actions"
