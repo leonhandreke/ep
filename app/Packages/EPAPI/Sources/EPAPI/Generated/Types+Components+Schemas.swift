@@ -673,6 +673,8 @@ extension Components {
         public struct CreatedCountsRead: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/CreatedCountsRead/artists`.
             public var artists: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/CreatedCountsRead/loose_recordings`.
+            public var looseRecordings: Swift.Int
             /// - Remark: Generated from `#/components/schemas/CreatedCountsRead/recordings`.
             public var recordings: Swift.Int
             /// - Remark: Generated from `#/components/schemas/CreatedCountsRead/release_groups`.
@@ -685,18 +687,21 @@ extension Components {
             ///
             /// - Parameters:
             ///   - artists:
+            ///   - looseRecordings:
             ///   - recordings:
             ///   - releaseGroups:
             ///   - sources:
             ///   - tracks:
             public init(
                 artists: Swift.Int,
+                looseRecordings: Swift.Int,
                 recordings: Swift.Int,
                 releaseGroups: Swift.Int,
                 sources: Swift.Int,
                 tracks: Swift.Int
             ) {
                 self.artists = artists
+                self.looseRecordings = looseRecordings
                 self.recordings = recordings
                 self.releaseGroups = releaseGroups
                 self.sources = sources
@@ -704,6 +709,7 @@ extension Components {
             }
             public enum CodingKeys: String, CodingKey {
                 case artists
+                case looseRecordings = "loose_recordings"
                 case recordings
                 case releaseGroups = "release_groups"
                 case sources
@@ -1212,6 +1218,8 @@ extension Components {
             public var created: Components.Schemas.CreatedCountsRead
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/created_at`.
             public var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/ImportJobRead/created_entities`.
+            public var createdEntities: [Components.Schemas.EntityRead]
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/error`.
             public var error: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ImportJobRead/existing`.
@@ -1274,6 +1282,7 @@ extension Components {
             ///   - coverUrl:
             ///   - created:
             ///   - createdAt:
+            ///   - createdEntities:
             ///   - error:
             ///   - existing:
             ///   - firstIssue:
@@ -1298,6 +1307,7 @@ extension Components {
                 coverUrl: Swift.String? = nil,
                 created: Components.Schemas.CreatedCountsRead,
                 createdAt: Foundation.Date,
+                createdEntities: [Components.Schemas.EntityRead],
                 error: Swift.String? = nil,
                 existing: Components.Schemas.EntityRead? = nil,
                 firstIssue: Components.Schemas.IssueBriefRead? = nil,
@@ -1322,6 +1332,7 @@ extension Components {
                 self.coverUrl = coverUrl
                 self.created = created
                 self.createdAt = createdAt
+                self.createdEntities = createdEntities
                 self.error = error
                 self.existing = existing
                 self.firstIssue = firstIssue
@@ -1347,6 +1358,7 @@ extension Components {
                 case coverUrl = "cover_url"
                 case created
                 case createdAt = "created_at"
+                case createdEntities = "created_entities"
                 case error
                 case existing
                 case firstIssue = "first_issue"
@@ -1379,6 +1391,8 @@ extension Components {
             public var created: Components.Schemas.CreatedCountsRead
             /// - Remark: Generated from `#/components/schemas/ImportJobSummary/created_at`.
             public var createdAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/ImportJobSummary/created_entities`.
+            public var createdEntities: [Components.Schemas.EntityRead]
             /// - Remark: Generated from `#/components/schemas/ImportJobSummary/error`.
             public var error: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ImportJobSummary/existing`.
@@ -1417,6 +1431,7 @@ extension Components {
             ///   - coverUrl:
             ///   - created:
             ///   - createdAt:
+            ///   - createdEntities:
             ///   - error:
             ///   - existing:
             ///   - firstIssue:
@@ -1438,6 +1453,7 @@ extension Components {
                 coverUrl: Swift.String? = nil,
                 created: Components.Schemas.CreatedCountsRead,
                 createdAt: Foundation.Date,
+                createdEntities: [Components.Schemas.EntityRead],
                 error: Swift.String? = nil,
                 existing: Components.Schemas.EntityRead? = nil,
                 firstIssue: Components.Schemas.IssueBriefRead? = nil,
@@ -1459,6 +1475,7 @@ extension Components {
                 self.coverUrl = coverUrl
                 self.created = created
                 self.createdAt = createdAt
+                self.createdEntities = createdEntities
                 self.error = error
                 self.existing = existing
                 self.firstIssue = firstIssue
@@ -1481,6 +1498,7 @@ extension Components {
                 case coverUrl = "cover_url"
                 case created
                 case createdAt = "created_at"
+                case createdEntities = "created_entities"
                 case error
                 case existing
                 case firstIssue = "first_issue"

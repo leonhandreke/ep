@@ -13,19 +13,22 @@ nonisolated enum ImportFixtures {
         #"{"queued": \#(queued), "waiting_for_proxy": \#(waiting), "running": \#(running), "needs_review": \#(review), "failed": \#(failed), "running_fraction": \#(fraction), "watching": 2, "match_review": 0, "changed_at": "2026-11-17T21:00:0\#(queued + running + review + failed).000Z"}"#
     }
 
-    static let created = #"{"artists": 1, "release_groups": 1, "recordings": 10, "tracks": 10, "sources": 10}"#
-    static let nothing = #"{"artists": 0, "release_groups": 0, "recordings": 0, "tracks": 0, "sources": 0}"#
+    static let created =
+        #"{"artists": 1, "release_groups": 1, "recordings": 10, "tracks": 10, "sources": 10, "loose_recordings": 0}"#
+    static let nothing =
+        #"{"artists": 0, "release_groups": 0, "recordings": 0, "tracks": 0, "sources": 0, "loose_recordings": 0}"#
 
     /// A job summary's fields (without `log` and `proposal`).
     static func fields(
         _ id: String, state: String, title: String = "Treasure", actions: [String] = [], created: String = nothing,
-        openIssues: Int = 0, error: String? = nil, input: String = "ep://incoming/Treasure", repository: String? = nil
+        openIssues: Int = 0, error: String? = nil, input: String = "ep://incoming/Treasure", repository: String? = nil,
+        createdEntities: String = "[]"
     ) -> String {
         let actions = actions.map { "\"\($0)\"" }.joined(separator: ",")
         let error = error.map { "\"\($0)\"" } ?? "null"
         let repository = repository.map { "\"\($0)\"" } ?? "null"
         return
-            #""id": "\#(id)", "created_at": "2026-11-17T20:00:00.000Z", "updated_at": "2026-11-17T20:00:00.000Z", "kind": "folder", "input": "\#(input)", "link_kind": null, "repository": \#(repository), "state": "\#(state)", "progress": {"stage": null, "step": null, "done": 0, "total": null, "fraction": null}, "error": \#(error), "title": "\#(title)", "subtitle": "Cocteau Twins", "cover_url": null, "first_issue": null, "open_issues": \#(openIssues), "counts": {"tracks": 10, "failed": 0}, "created": \#(created), "existing": null, "waiting_for": null, "actions": [\#(actions)]"#
+            #""id": "\#(id)", "created_at": "2026-11-17T20:00:00.000Z", "updated_at": "2026-11-17T20:00:00.000Z", "kind": "folder", "input": "\#(input)", "link_kind": null, "repository": \#(repository), "state": "\#(state)", "progress": {"stage": null, "step": null, "done": 0, "total": null, "fraction": null}, "error": \#(error), "title": "\#(title)", "subtitle": "Cocteau Twins", "cover_url": null, "first_issue": null, "open_issues": \#(openIssues), "counts": {"tracks": 10, "failed": 0}, "created": \#(created), "created_entities": \#(createdEntities), "existing": null, "waiting_for": null, "actions": [\#(actions)]"#
     }
 
     static func job(_ id: String, state: String, created: String = nothing, actions: [String] = []) -> String {
@@ -359,6 +362,23 @@ struct ImportDraftTests {
                 .replacingOccurrences(of: #""title": "Treasure""#, with: #""title": null"#))
         #expect(untitled.displayTitle == "Cocteau Twins - Trésor")
         #expect(untitled.sourceLabel == "Folder in rips")
+    }
+
+    @Test func aJobSaysWhatItCreatedCountingLooseRecordingsAsTracks() throws {
+        func job(_ created: String) throws -> Components.Schemas.ImportJobSummary {
+            try JSONDecoder.iso8601Fractional.decode(
+                Components.Schemas.ImportJobSummary.self,
+                from: Data("{\(F.fields("j1", state: "done", created: created))}".utf8))
+        }
+        #expect(try job(F.created).doneDetail == "10 tracks · 1 new artist")
+        // A single video: one recording on no track, and its new artist.
+        let video = try job(
+            #"{"artists": 1, "release_groups": 0, "recordings": 1, "tracks": 0, "sources": 1, "loose_recordings": 1}"#)
+        #expect(video.doneDetail == "1 track · 1 new artist")
+        #expect(video.createdAnything)
+        let nothing = try job(F.nothing)
+        #expect(nothing.doneDetail == "Nothing new")
+        #expect(!nothing.createdAnything)
     }
 }
 
