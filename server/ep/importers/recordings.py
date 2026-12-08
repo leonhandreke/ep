@@ -80,7 +80,7 @@ import unicodedata
 import uuid
 from collections import Counter
 from collections.abc import Iterable, Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from ep.importers.fingerprints import (
     AudioSlice,
@@ -414,11 +414,15 @@ class RecordingFinder:
 class Tally:
     """One lookup's requests (searches and lookups made or remembered) and the hits
     that did not fit, each with why (the first reason it was rejected). ``exclude``:
-    recordings a person said the entry is not."""
+    recordings a person said the entry is not. ``other_length``: for a whole file
+    (``RecordingQuery.file``), the hits that fit but for their length (another edit of
+    the song, or the same one MusicBrainz times differently), for the caller to ask
+    about."""
 
     exclude: set[uuid.UUID] = field(default_factory=set)
     requests: int = 0
     misfits: dict[uuid.UUID, str] = field(default_factory=dict)
+    other_length: dict[uuid.UUID, MBRecording] = field(default_factory=dict)
     # The fingerprint lookup: how it was made, the recordings it matched that do not fit
     # the station's text (each labelled, with its score and why), and
     # what else came of it (no match, a failure).
@@ -464,6 +468,13 @@ class Tally:
             return None
         if measured.reason is not None:
             self.misfits.setdefault(hit.id, measured.reason)
+            if (
+                measured.reason == "duration"
+                and query.file
+                and _measure(replace(query, file=False), hit, played_ms, min_artist_score).reason
+                is None
+            ):
+                self.other_length.setdefault(hit.id, hit)
             return None
         return measured.score
 

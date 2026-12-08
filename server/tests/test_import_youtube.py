@@ -50,6 +50,7 @@ from tests.mock_musicbrainz import (
     AH_US,
     AREA_GREEN_LIGHT,
     AREA_GREEN_LIGHT_COMPILATION,
+    FIND_ME,
     FRAGMENTS_OF_THE_MORNING,
     HOSIANNA_MANTRA_JP,
     NEIGHBORHOODS_RELEASE,
@@ -246,6 +247,32 @@ def video(ytdlp: FakeYtDlp, title: str, seconds: float) -> str:
         id="ccccccccccc", title=title, webpage_url=url, channel="Some Channel", duration=seconds
     )
     return url
+
+
+def test_single_video_of_another_length_is_asked_about(
+    client: TestClient, session: Session, run_youtube: Any, ytdlp: FakeYtDlp
+) -> None:
+    """MusicBrainz's only recording of Paul Haig's "Find Me" is 5:32 long, the video
+    4:00 (a video edit, say): not taken, not dropped either. The inbox asks; picked, the
+    video is that recording, a track of its album."""
+    job = post_video(client, video(ytdlp, "Paul Haig - Find Me", 240))
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.needs_review}
+    [issue] = issues(client, job)
+    assert issue["kind"] == "uncertain_metadata"
+    assert issue["message"] == (
+        "MusicBrainz's only recording like 'Find Me' by Paul Haig is 5:32 long, the video "
+        "4:00. Use it, "
+        "or import the video as entered."
+    )
+    assert [c["id"] for c in issue["candidates"]] == [FIND_ME]
+
+    choice = {"issue_id": issue["id"], "choice": "pick_candidate", "candidate_id": FIND_ME}
+    review(client, job["id"], choice)
+    assert run_youtube() == {uuid.UUID(job["id"]): JobState.done}
+    file = session.exec(select(Source).where(Source.kind == SourceKind.file)).one()
+    recording = session.get_one(Recording, file.recording_id)
+    assert recording.mbid == uuid.UUID(FIND_ME)
+    assert [t.release_group.title for t in recording.tracks] == ["Cinematique 3"]
 
 
 def test_single_video_picked_is_a_track_of_its_album(

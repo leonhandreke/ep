@@ -23,7 +23,9 @@ Then MusicBrainz:
   ``uncertain_metadata`` issue (pick one, keep as entered, skip; most listened to
   first), unless one was listened to by at least ``MIN_LISTENERS`` people and
   ``LISTENER_LEAD`` times as many as any other (ListenBrainz, ``most_listened``): the
-  song's recording people know, as a radio entry's hits are ranked. With
+  song's recording people know, as a radio entry's hits are ranked. If the only
+  recording that fits the text is of another length (a video edit), it is such an issue
+  too (``Tally.other_length``), never taken without asking. With
   ``Settings.acoustid_api_key``, a video the text leaves open is first downloaded and
   fingerprinted (``download_early``): a recording AcoustID matches that fits the text
   and length is the video's, the only one or the one that ranks above the others (a
@@ -441,8 +443,9 @@ class YouTubeImporter(YtDlpImporter):
             length_ms=track.length_ms,
         )
         finder = RecordingFinder(ctx.musicbrainz, popularity=ctx.popularity)
+        tally = Tally()
         try:
-            found = list(finder.candidates(query, None, Tally(), max_hits=MAX_RECORDING_CANDIDATES))
+            found = list(finder.candidates(query, None, tally, max_hits=MAX_RECORDING_CANDIDATES))
             if not any(sure for _, _, sure in found) and ctx.settings.acoustid_api_key:
                 found = self._fingerprinted(ctx, proposal, track, finder, query) + found
         except MusicBrainzError as e:
@@ -451,13 +454,26 @@ class YouTubeImporter(YtDlpImporter):
         listeners = finder.listeners(hits)
         hits.sort(key=lambda hit: -listeners.get(hit.id, 0))  # as found, among equals
         sure = next(((how, hit) for how, _, hit in found if hit is not None), None)
+        message = (
+            f"MusicBrainz has several recordings like {track_label(track)!r}. Use one, "
+            "or import the video as entered."
+        )
+        other_length = not hits and len(tally.other_length) == 1
+        if other_length:
+            # The only recording that fits is another length (an edit of the song for
+            # the video, or a mistimed one): a person decides.
+            [other] = tally.other_length.values()
+            hits = [other]
+            listeners = finder.listeners(hits)
+            message = (
+                f"MusicBrainz's only recording like '{track.title}' by {artist} is "
+                f"{_length(other.length)} long, the video {_length(track.length_ms)}. Use "
+                "it, or import the video as entered."
+            )
         issue = Issue(
             id=issue_id(IssueKind.uncertain_metadata, track.key),
             kind=IssueKind.uncertain_metadata,
-            message=(
-                f"MusicBrainz has several recordings like {track_label(track)!r}. Use one, "
-                "or import the video as entered."
-            ),
+            message=message,
             subject=Subject(type=SubjectType.track, key=track.key, label=track_label(track)),
             candidates=[
                 _recording_candidate(hit, listeners.get(hit.id))
@@ -469,7 +485,7 @@ class YouTubeImporter(YtDlpImporter):
         how = "picked"
         if sure is not None:
             how, chosen = sure
-        elif (popular := most_listened(hits, listeners)) is not None:
+        elif not other_length and (popular := most_listened(hits, listeners)) is not None:
             how, chosen = popular
         elif hits:
             answer = ctx.raise_issue(issue)  # open: matching waits for the answer

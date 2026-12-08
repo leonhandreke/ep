@@ -137,13 +137,17 @@ def loose_video(
     title: str,
     seconds: float,
 ) -> Recording:
-    """Import a YouTube video as a loose recording."""
+    """Import a YouTube video as a loose recording (as entered, if asked about it:
+    MusicBrainz's only recording of the text may be of another length)."""
     video = "https://www.youtube.com/watch?v=aaaaaaaaaaa"
     ytdlp.videos[video] = VideoInfo(
         id="aaaaaaaaaaa", title=title, webpage_url=video, channel="someone", duration=seconds
     )
-    post_url(client, "youtube", video)
-    run_bandcamp()
+    job = post_url(client, "youtube", video)
+    if run_bandcamp() == {uuid.UUID(job["id"]): JobState.needs_review}:
+        [issue] = get_job(client, job["id"])["proposal"]["issues"]
+        review(client, job["id"], {"issue_id": issue["id"], "choice": "keep_as_entered"})
+        run_bandcamp()
     recording = session.exec(select(Recording)).one()
     assert recording.tracks == []
     return recording
