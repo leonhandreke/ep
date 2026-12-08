@@ -378,6 +378,7 @@ struct ImportDraftTests {
         let video = try job(
             #"{"artists": 1, "release_groups": 0, "recordings": 1, "tracks": 0, "sources": 1, "loose_recordings": 1}"#)
         #expect(video.doneDetail == "1 track · 1 new artist")
+        #expect(video.importedTracks == 1)  // also the "N imported." of a job with failures
         #expect(video.createdAnything)
         // What it created, to show in the Library: the loose recording, then its new artist.
         let created = try job(

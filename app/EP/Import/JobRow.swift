@@ -159,7 +159,7 @@ struct JobRow: View {
         switch job.state.known {
         case .needsReview where job.onlyFailures:
             let message = job.firstIssue?.message ?? String(localized: "Some items failed")
-            let imported = job.created.tracks
+            let imported = job.importedTracks
             let parts = [
                 job.counts.tracks > 0 ? "\(message) (\(job.counts.failed) of \(job.counts.tracks))." : "\(message).",
                 imported > 0 ? String(localized: "\(imported) imported.") : nil,

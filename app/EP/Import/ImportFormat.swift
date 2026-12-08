@@ -25,10 +25,13 @@ extension Components.Schemas.ImportJobSummary {
             ? String(localized: "Found in \(parent)") : String(localized: "Folder in \(parent)")
     }
 
-    /// "10 tracks · 1 new artist" (what the last apply created). Loose recordings (a single
-    /// video: a recording on no track) count as tracks.
+    /// The tracks the last apply created: album tracks and loose recordings (a single
+    /// video: a recording on no track) alike.
+    var importedTracks: Int { created.tracks + created.looseRecordings }
+
+    /// "10 tracks · 1 new artist" (what the last apply created; ``importedTracks``).
     var doneDetail: String {
-        let tracks = created.tracks + created.looseRecordings
+        let tracks = importedTracks
         guard tracks + created.recordings + created.artists + created.releaseGroups > 0 else {
             return String(localized: "Nothing new")
         }
