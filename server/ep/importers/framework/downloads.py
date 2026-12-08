@@ -39,7 +39,9 @@ def _download(ctx: JobContext, importer: Importer, proposal: Proposal) -> None:
     for release in proposal.releases:
         if isinstance(release.cover, UrlCover) and release.target.kind is not TargetKind.skip:
             path = fetch_image(ctx, importer, release.cover.url)
-            release.cover = FileCover(path=ctx.uri_of(path)) if path else None
+            if path is None and release.cover.fallback is not None:
+                ctx.log("cover not fetched: trying the picture embedded in the downloaded file")
+            release.cover = FileCover(path=ctx.uri_of(path)) if path else release.cover.fallback
     if not pending:
         return
     ctx.stage(JobStage.download, len(pending))

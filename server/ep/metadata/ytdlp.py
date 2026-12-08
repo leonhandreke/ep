@@ -11,8 +11,12 @@ the ``ytdlp_args`` setting (``EP_YTDLP_ARGS``) adds arguments to every call inst
 - ``YtDlp.playlist``: a playlist's entries (``--flat-playlist``: one request, entries
   with title, duration and URL only; fetch each entry with ``video`` for the rest);
 - ``YtDlp.download``: the best audio stream with ``-x`` and no ``--audio-format``: the
-  original codec is kept (opus, m4a/aac, mp3), only the container changes. Partial
-  downloads (``.part``) in the directory are resumed. Progress goes to a callback.
+  original codec is kept (opus, m4a/aac, mp3), only the container changes. The
+  thumbnail (a video's, a Bandcamp track's artwork) is embedded in the file as its
+  cover (``--embed-thumbnail``, converted to JPEG; ``ep.probe`` reads it back): for
+  players of the file outside EP, and an import's fallback cover (``EmbeddedCover``).
+  Partial downloads (``.part``) in the directory are resumed. Progress goes to a
+  callback.
 
 ``youtube_url`` canonicalises YouTube URLs (youtu.be, shorts, music.youtube.com,
 tracking parameters) to ``https://www.youtube.com/watch?v=<id>`` or
@@ -309,8 +313,8 @@ class YtDlp:
         proxy: str | None = None,
     ) -> Path:
         """Download the audio of ``url`` into ``directory`` (``<id>.<ext>``, original
-        codec) and return the file's path. Resumes a partial download there. yt-dlp is
-        killed after ``timeout`` seconds."""
+        codec, the thumbnail embedded) and return the file's path. Resumes a partial
+        download there. yt-dlp is killed after ``timeout`` seconds."""
         template = (
             f"download:{_PROGRESS} %(progress.downloaded_bytes)s "
             "%(progress.total_bytes)s %(progress.total_bytes_estimate)s"
@@ -319,6 +323,7 @@ class YtDlp:
             *self.command,
             *_proxy_args(proxy),
             *("--extract-audio", "--format", "bestaudio/best", "--no-playlist"),
+            *("--embed-thumbnail", "--convert-thumbnails", "jpg"),
             *("--continue", "--no-mtime", "--newline", "--no-simulate", "--progress"),
             *("--progress-template", template),
             *("--print", f"after_move:{_FILE} %(filepath)s"),

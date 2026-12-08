@@ -201,10 +201,13 @@ class FileCover(Model):
 
 
 class UrlCover(Model):
-    """An image on the web (Bandcamp artwork, a video thumbnail)."""
+    """An image on the web (Bandcamp artwork, a video thumbnail, a Cover Art Archive
+    cover); ``fallback`` is the cover if it cannot be fetched (e.g. the picture embedded
+    in a downloaded video's file)."""
 
     kind: Literal[CoverKind.url] = CoverKind.url
     url: str
+    fallback: EmbeddedCover | None = None
 
 
 type IncomingCover = Annotated[EmbeddedCover | FileCover | UrlCover, Field(discriminator="kind")]

@@ -33,6 +33,7 @@ The fixtures:
 """
 
 import atexit
+import base64
 import hashlib
 import shutil
 import subprocess
@@ -42,6 +43,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx2
+from mutagen.flac import Picture
+from mutagen.oggopus import OggOpus
 
 from ep.metadata.ytdlp import PlaylistInfo, Progress, VideoInfo, YtDlp, YtDlpError, youtube_url
 
@@ -111,7 +114,8 @@ class FakeYtDlp(YtDlp):
     ``videos`` adds or replaces videos by URL; ``unavailable`` URLs fail like a removed
     video; ``failing_downloads`` fail to download (until removed from the set).
     ``proxies``: the proxy of each call, in order. ``on_call`` runs first in each call
-    (e.g. a client disconnecting).
+    (e.g. a client disconnecting). A downloaded Opus file has ``thumbnail`` embedded as
+    its picture, as yt-dlp's ``--embed-thumbnail`` does (None: no picture).
     """
 
     def __init__(self) -> None:
@@ -123,6 +127,7 @@ class FakeYtDlp(YtDlp):
         self.metadata_calls: list[str] = []
         self.proxies: list[str | None] = []
         self.on_call: Callable[[str], None] | None = None
+        self.thumbnail: bytes | None = png_bytes()
 
     def _call(self, url: str, proxy: str | None) -> None:
         self.proxies.append(proxy)
@@ -172,7 +177,19 @@ class FakeYtDlp(YtDlp):
         if progress is not None:
             progress(Progress(500, 1000))
             progress(Progress(1000, 1000))
-        return silent_audio(directory / f"{name}{extension}")
+        path = silent_audio(directory / f"{name}{extension}")
+        if extension == ".opus" and self.thumbnail is not None:
+            embed_picture(path, self.thumbnail)
+        return path
+
+
+def embed_picture(path: Path, data: bytes) -> None:
+    """Embed ``data`` as the front cover of an Ogg Opus file."""
+    picture = Picture()
+    picture.type, picture.mime, picture.data = 3, "image/png", data
+    opus = OggOpus(path)
+    opus["metadata_block_picture"] = [base64.b64encode(picture.write()).decode()]
+    opus.save()
 
 
 def png_bytes() -> bytes:

@@ -161,7 +161,7 @@ def test_import_schemas_describe_issues_and_choices(client: TestClient) -> None:
     assert schemas["MusicBrainzTarget"]["properties"]["mbid"]["format"] == "uuid"
     cover = schemas["IncomingCover"]
     assert set(cover["discriminator"]["mapping"]) == {"embedded", "file", "url"}
-    assert set(schemas["UrlCover"]["required"]) == {"kind", "url"}
+    assert set(schemas["UrlCover"]["required"]) == {"kind", "url", "fallback"}
     # The radio part of the proposal (NTS).
     radio = schemas["IncomingRadio"]
     assert set(radio["required"]) == {"show", "episode", "medium_key", "entries", "library_covers"}

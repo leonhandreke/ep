@@ -15005,15 +15005,26 @@
           "url": {
             "type": "string",
             "title": "Url"
+          },
+          "fallback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmbeddedCover"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "required": [
           "kind",
-          "url"
+          "url",
+          "fallback"
         ],
         "title": "UrlCover",
-        "description": "An image on the web (Bandcamp artwork, a video thumbnail)."
+        "description": "An image on the web (Bandcamp artwork, a video thumbnail, a Cover Art Archive\ncover); ``fallback`` is the cover if it cannot be fetched (e.g. the picture embedded\nin a downloaded video's file)."
       },
       "ValidationError": {
         "properties": {

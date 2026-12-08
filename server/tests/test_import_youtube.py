@@ -41,6 +41,7 @@ from tests.fakes import (
     SINGLE_VIDEO,
     UNRELEASED,
     FakeYtDlp,
+    png_bytes,
     web_transport,
 )
 from tests.imports import count, get_job, review, run_queued
@@ -320,6 +321,42 @@ def test_single_video_picked_is_a_track_of_its_album(
     session.commit()
     entities = [e["type"] for e in get_job(client, job["id"])["created_entities"]]
     assert "release_group" not in entities
+
+
+def test_album_without_a_cover_art_archive_cover_takes_the_video_thumbnail(
+    client: TestClient,
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+) -> None:
+    """Neither the release nor its release group has a Cover Art Archive cover: the
+    album's cover is the thumbnail yt-dlp embedded in the downloaded video."""
+    caa: list[str] = []
+
+    def no_caa(request: httpx2.Request) -> httpx2.Response:
+        if request.url.host.endswith("coverartarchive.org"):
+            caa.append(str(request.url))
+            return httpx2.Response(404, content=b"not found")
+        return web_transport().handle_request(request)
+
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.youtube: YouTubeImporter(ytdlp, httpx2.MockTransport(no_caa))
+    }
+    job = post_video(client, video(ytdlp, "Area - Green Light", 226))
+    run_queued(session, job_queue, settings, importers=importers)
+    [issue] = issues(client, job)
+    choice = {"issue_id": issue["id"], "choice": "pick_candidate", "candidate_id": AREA_GREEN_LIGHT}
+    review(client, job["id"], choice)
+    states = run_queued(session, job_queue, settings, importers=importers)
+    assert states == {uuid.UUID(job["id"]): JobState.done}
+
+    album = session.exec(select(ReleaseGroup)).one()
+    assert len(caa) == 2  # the release's cover, then its release group's
+    assert album.cover_uri is not None
+    assert local_path(album.cover_uri, settings).read_bytes() == png_bytes()
+    log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
+    assert "cover not fetched: trying the picture embedded in the downloaded file" in log, log
 
 
 def test_single_video_found_by_fingerprint(

@@ -34,7 +34,8 @@ Then MusicBrainz:
   (or picked) that is on an album MusicBrainz has to add (``ep.importers.albums``, as
   for radio entries: a studio album, EP or single, else a compilation of its artists)
   makes the video that album's track: the import adds the album with all its tracks
-  (the others without a file) and its Cover Art Archive cover; on another pressing of a
+  (the others without a file) and its Cover Art Archive cover (else the video's
+  thumbnail, embedded in the downloaded file); on another pressing of a
   library album, the video is the recording of its track that is the same song;
 - a chaptered video: a release search with the chapter count, tracks fitting by
   position and length (``ep.importers.resolve``);
@@ -49,7 +50,8 @@ private, blocked) is ``metadata_not_found`` (retry or skip that entry); a failed
 download is the framework's ``download_failed``. The rest of a playlist is kept.
 
 Sources: the video link (``youtube``) is the parent of the downloaded ``file``
-(``managed``). Covers: the largest thumbnail of the video (or the first entry).
+(``managed``). Covers: the largest thumbnail of the video (or the first entry); yt-dlp
+embeds the thumbnail in every downloaded file (``YtDlp.download``).
 
 The title is cleaned of video noise by ``clean_title`` (for YouTube only, not used in
 matching); the artist of a playlist's entries falls back to the playlist's artist before
@@ -78,6 +80,7 @@ from ep.importers.proposal import (
     SKIP,
     CandidateType,
     Choice,
+    EmbeddedCover,
     IncomingArtist,
     IncomingCreditPart,
     IncomingMedium,
@@ -281,6 +284,15 @@ def credit_parts(proposal: Proposal, names: Sequence[str]) -> list[IncomingCredi
 
 def _same_names(a: Sequence[str], b: Sequence[str]) -> bool:
     return [normalize_artist(n) for n in a] == [normalize_artist(n) for n in b]
+
+
+def _thumbnail_cover(thumbnail: str | None, medium_key: str | None) -> UrlCover | None:
+    """A video's thumbnail as the cover, else (not fetched) the same picture embedded in
+    the video's downloaded file."""
+    if thumbnail is None:
+        return None
+    fallback = EmbeddedCover(medium_key=medium_key) if medium_key else None
+    return UrlCover(url=thumbnail, fallback=fallback)
 
 
 def _medium(url: str) -> IncomingMedium:
@@ -542,7 +554,8 @@ class YouTubeImporter(YtDlpImporter):
         """The video is a track of its recording's album, if MusicBrainz has one to add
         (``ep.importers.albums.AlbumFinder.album_of``, as for radio entries): the loose
         track becomes the one track of that MusicBrainz release, which the import adds
-        with all its tracks, and its cover from the Cover Art Archive. The track of a
+        with all its tracks, and its cover from the Cover Art Archive (else the
+        thumbnail embedded in the video's file). The track of a
         library album from another pressing that is the same song: the video is its
         recording's. A lookup that fails leaves the track loose (logged)."""
         finder = AlbumFinder.for_job(ctx)
@@ -574,7 +587,10 @@ class YouTubeImporter(YtDlpImporter):
         )
         if not use_musicbrainz(ctx, proposal, release, mb_release, {track.key: mb_track}):
             return
-        release.cover = UrlCover(url=cover_art_url("release", mb_release.id))
+        release.cover = UrlCover(
+            url=cover_art_url("release", mb_release.id),
+            fallback=EmbeddedCover(medium_key=track.medium_key) if track.medium_key else None,
+        )
         proposal.loose_tracks.remove(track)
         proposal.releases.append(release)
         ctx.log(f"album from MusicBrainz: {found.detail}")
@@ -613,7 +629,7 @@ class YouTubeImporter(YtDlpImporter):
             key=url,
             title=title,
             credit=credit,
-            cover=UrlCover(url=thumbnail) if thumbnail else None,
+            cover=_thumbnail_cover(thumbnail, url),
             tracks=tracks,
         )
         ctx.log(
@@ -668,12 +684,14 @@ class YouTubeImporter(YtDlpImporter):
                 )
             )
             proposal.media.append(_medium(entry_url))
-        thumbnail = next((i.best_thumbnail for i in infos if i.best_thumbnail), None)
+        thumbnail, medium_key = next(
+            ((i.best_thumbnail, key) for _, key, i in entries if i.best_thumbnail), (None, None)
+        )
         release = IncomingRelease(
             key=url,
             title=title,
             credit=credit,
-            cover=UrlCover(url=thumbnail) if thumbnail else None,
+            cover=_thumbnail_cover(thumbnail, medium_key),
             tracks=tracks,
         )
         proposal.releases.append(release)
