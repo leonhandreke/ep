@@ -208,7 +208,7 @@ struct MainWindow: View {
                 review: { id in model.present(WindowSheet(kind: .review(jobID: id))) },
                 reviewMatches: { model.openMatchReview() },
                 addAlbumFromMusicBrainz: { model.openMusicBrainzAlbum() },
-                showExisting: { ref in
+                show: { ref in
                     model.sheet = nil
                     model.open(OpenTarget(entity: ref))
                 })

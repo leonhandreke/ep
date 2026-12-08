@@ -365,10 +365,13 @@ struct ImportDraftTests {
     }
 
     @Test func aJobSaysWhatItCreatedCountingLooseRecordingsAsTracks() throws {
-        func job(_ created: String) throws -> Components.Schemas.ImportJobSummary {
+        func entity(_ id: String, type: String, title: String) -> String {
+            #"{"type": "\#(type)", "id": "\#(id)", "mbid": null, "title": "\#(title)", "subtitle": null, "cover_url": null, "release_group_type": null, "date": null, "length_ms": null, "release_group_title": null, "link_ref": "\#(id)", "link": "[[\#(type):\#(id)|\#(title)]]"}"#
+        }
+        func job(_ created: String, entities: String = "[]") throws -> Components.Schemas.ImportJobSummary {
             try JSONDecoder.iso8601Fractional.decode(
                 Components.Schemas.ImportJobSummary.self,
-                from: Data("{\(F.fields("j1", state: "done", created: created))}".utf8))
+                from: Data("{\(F.fields("j1", state: "done", created: created, createdEntities: entities))}".utf8))
         }
         #expect(try job(F.created).doneDetail == "10 tracks · 1 new artist")
         // A single video: one recording on no track, and its new artist.
@@ -376,6 +379,18 @@ struct ImportDraftTests {
             #"{"artists": 1, "release_groups": 0, "recordings": 1, "tracks": 0, "sources": 1, "loose_recordings": 1}"#)
         #expect(video.doneDetail == "1 track · 1 new artist")
         #expect(video.createdAnything)
+        // What it created, to show in the Library: the loose recording, then its new artist.
+        let created = try job(
+            #"{"artists": 1, "release_groups": 0, "recordings": 1, "tracks": 0, "sources": 1, "loose_recordings": 1}"#,
+            entities:
+                "[\(entity("r1", type: "recording", title: "Kata")), \(entity("a1", type: "artist", title: "KATE NV"))]"
+        )
+        #expect(
+            created.createdEntities.map { EntityRef(type: $0._type, id: $0.id) } == [
+                EntityRef(type: .recording, id: "r1"), EntityRef(type: .artist, id: "a1"),
+            ])
+        #expect(created.createdEntities.map { EntitySummary($0).pill } == ["Track", "Artist"])
+        #expect(try job(F.created).createdEntities.isEmpty)  // an older job: nothing to show
         let nothing = try job(F.nothing)
         #expect(nothing.doneDetail == "Nothing new")
         #expect(!nothing.createdAnything)

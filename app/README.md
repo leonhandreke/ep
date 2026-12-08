@@ -227,7 +227,8 @@ names).
   `.field`, `.results`, `.row.<release mbid>`, `.error`, `.cancel`, `.add`) and `repoint`; the import sheet
 `import` (`.sheet`, `.musicBrainzAlbum`, `.link`, `.kind`, `.start`, `.error`, `.jobs`,
 `.stages`, `.done`, `.actionError`, `.job.<job>` with `.review`, `.retry`, `.dismiss`,
-`.cancel`, `.showExisting`, `.toggleLog`, `.log`, `.detail`; the toast `import.toast`
+`.cancel`, `.showExisting`, `.toggleLog`, `.log`, `.detail`, `.created` with
+`.created.<entity>`; the toast `import.toast`
 with `.open`, `.close`), the toolbar's `toolbar.import` (its label says the badge), and
 the review sheet `review` (`.sheet`, `.title`, `.headline`, `.filter`, `.questions`,
 `.row.<issue id>`, `.detail`, `.eyebrow`, `.question`, `.comparison`, `.options`,
@@ -284,7 +285,11 @@ sheet's `import.matchReview`. Containers a test needs to find (columns,
   running (and once on connect, window activation and after a start, review or action),
   reloads `GET /imports` when the summary changes, toasts a job that reached done, failed
   or needs review, and bumps `libraryChanges` (windows reload) when one put rows into the
-  library. The app imports links only: files live in the server's repositories (set in
+  library. A job row's line says what its last apply created ("10 tracks · 1 new artist";
+  loose recordings, a single video's, count as tracks), and below it chips for what it
+  created (`created_entities`: the album, loose recordings, new artists; none for older
+  jobs) show each in the Library, as "Show existing" does (the sheet closes,
+  `WindowModel.open(_:)`). The app imports links only: files live in the server's repositories (set in
   its settings) and are never named by a path, here or on the server, but by an
   `ep://<repository>/<path>` URI, shown as "music › Artist/Album/01.flac"
   (`RepositoryURI`); what is in a repository is imported by its watcher, or by Scan in

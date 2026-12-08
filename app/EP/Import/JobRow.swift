@@ -3,13 +3,15 @@ import EPAPI
 import SwiftUI
 
 /// A job row (min height 48, grid `22px 1fr 180px 130px auto`): state icon, title over
-/// detail, source, time, actions; a click on the title shows the log.
+/// detail, source, time, actions; a click on the title shows the log. Below, what the job's
+/// last apply created (album, loose recordings, new artists) as chips that show it in the Library.
 struct JobRow: View {
     let job: ImportStore.Job
     /// Return reviews this job (the newest waiting, while the link field has no focus).
     let reviewIsDefault: Bool
     let review: () -> Void
-    let showExisting: (EntityRef) -> Void
+    /// Shows an entity in the Library: the album a release conflict found, or one the job created.
+    let show: (EntityRef) -> Void
 
     @Environment(ImportStore.self) private var imports
 
@@ -56,6 +58,18 @@ struct JobRow: View {
                     .frame(width: 90, alignment: .leading)
                 actions.centeredOnText()
             }
+            if !job.createdEntities.isEmpty {
+                FlowLayout(spacing: 6) {
+                    ForEach(job.createdEntities, id: \.id) { entity in
+                        CreatedChip(entity: entity, id: "import.job.\(job.id).created.\(entity.id)") {
+                            show(EntityRef(type: entity._type, id: entity.id))
+                        }
+                    }
+                }
+                .padding(.leading, 34)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("import.job.\(job.id).created")
+            }
             if isExpanded {
                 VStack(alignment: .leading, spacing: 6) {
                     if ImportStore.isActive(job.state), let answered = imports.answered[job.id], !answered.isEmpty {
@@ -84,7 +98,7 @@ struct JobRow: View {
                     .accessibilityIdentifier("import.job.\(job.id).review")
             }
             if let existing = job.existing {
-                Button("Show existing") { showExisting(EntityRef(type: existing._type, id: existing.id)) }
+                Button("Show existing") { show(EntityRef(type: existing._type, id: existing.id)) }
                     .accessibilityIdentifier("import.job.\(job.id).showExisting")
             }
             // Retry and Dismiss on a job that failed or waits; a done job
@@ -179,5 +193,38 @@ struct JobRow: View {
         default:
             return (String(localized: "Running"), Palette.text2)
         }
+    }
+}
+
+/// Something the job created, as a chip: its kind ("Album", "Track", "Artist") and title; a
+/// click shows it in the Library.
+private struct CreatedChip: View {
+    let entity: Components.Schemas.EntityRead
+    let id: String
+    let open: () -> Void
+
+    var body: some View {
+        let kind = EntitySummary(entity).pill
+        Button(action: open) {
+            TextRow(spacing: 4) {
+                Text(kind)
+                    .font(Typography.meta)
+                    .foregroundStyle(Palette.text3)
+                Text(entity.title)
+                    .font(Typography.secondary)
+                    .foregroundStyle(Palette.accent)
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
+            .background(Palette.chip, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .pointerStyle(.link)
+        .help("Show \(entity.title) in the Library")
+        .accessibilityLabel("\(kind) \(entity.title)")
+        .accessibilityHint("Shows it in the Library")
+        .accessibilityIdentifier(id)
     }
 }

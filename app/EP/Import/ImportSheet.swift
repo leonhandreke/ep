@@ -17,8 +17,9 @@ struct ImportSheet: View {
     var reviewMatches: () -> Void = {}
     /// Opens the sheet that adds an album from MusicBrainz as metadata (replaces this sheet).
     var addAlbumFromMusicBrainz: () -> Void = {}
-    /// Shows an album already in the library (a release conflict's "Show existing").
-    let showExisting: (EntityRef) -> Void
+    /// Shows an entity in the Library: a release conflict's "Show existing", or what a job
+    /// created.
+    let show: (EntityRef) -> Void
 
     @Environment(ServerConnection.self) private var connection
     @Environment(ImportStore.self) private var imports
@@ -204,7 +205,7 @@ struct ImportSheet: View {
     private func row(_ job: ImportStore.Job) -> some View {
         JobRow(
             job: job, reviewIsDefault: !fieldFocused && job.id == imports.firstToReview?.id,
-            review: { review(job.id) }, showExisting: showExisting)
+            review: { review(job.id) }, show: show)
     }
 
     private var footer: some View {
