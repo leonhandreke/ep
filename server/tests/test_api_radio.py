@@ -1,11 +1,15 @@
 import uuid
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import httpx2
+import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from ep.api.deps import get_musicbrainz
+from ep.main import app
 from ep.models import (
     Artist,
     Note,
@@ -13,6 +17,7 @@ from ep.models import (
     RadioEpisodeTrack,
     RadioShow,
     Recording,
+    ReleaseGroup,
     Source,
     SourceKind,
 )
@@ -20,7 +25,7 @@ from ep.playback import playabilities
 from ep.radio import _deletable_audio, radio_only_ids
 from ep.repositories import Repository, local_path
 from ep.settings import Settings
-from tests.fakes import NTS_EPISODE
+from tests.fakes import MIXCLOUD_NO_TRACKLIST, NTS_EPISODE
 from tests.helpers import (
     make_artist,
     make_recording,
@@ -37,6 +42,14 @@ from tests.imports import (
     count,
     episode_tracks,
     start,
+)
+from tests.mock_musicbrainz import (
+    FLOATING_POINTS,
+    HOSIANNA_MANTRA,
+    MOVEMENT_1,
+    PROMISES_RELEASE,
+    SHINICHI_ATOBE,
+    MockMusicBrainz,
 )
 from tests.test_query_counts import count_selects
 
@@ -394,3 +407,256 @@ def test_episode_track_cover_is_of_the_oldest_album_with_one(
     assert item["episode_track"]["track"]["cover_url"] == covers[older["id"]]
     detail = client.get(f"/playlists/{playlist['id']}").json()
     assert detail["items"][0]["episode_track"]["track"]["cover_url"] == covers[older["id"]]
+
+
+# Tracklist entries written by hand (``ep.radio_entries``)
+
+
+@pytest.fixture
+def mb(client: TestClient) -> Iterator[MockMusicBrainz]:
+    """The API's MusicBrainz client."""
+    mock = MockMusicBrainz()
+    app.dependency_overrides[get_musicbrainz] = lambda: mock
+    yield mock
+    del app.dependency_overrides[get_musicbrainz]
+
+
+def _add(client: TestClient, episode_id: object, **body: Any) -> dict[str, Any]:
+    response = client.post(f"/radio/episodes/{episode_id}/tracks", json=body)
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def _tracklist(client: TestClient, episode_id: object) -> list[tuple[int, str, bool]]:
+    tracks = client.get(f"/radio/episodes/{episode_id}").json()["tracks"]
+    return [(t["position"], t["title_text"], t["added_by_hand"]) for t in tracks]
+
+
+def test_tracklist_written_by_hand(
+    client: TestClient, session: Session, mb: MockMusicBrainz, library: dict[str, Any]
+) -> None:
+    station, _ = radio_episode(
+        session,
+        "ep://audio/episode.mp3",
+        [
+            ("Nina Simone", "Sinnerman", None, 0, 60_000),
+            ("Somebody", "Untitled", None, 60_000, None),
+        ],
+    )
+    episode = station.episode
+    assert episode.source is not None
+    episode.source.duration_ms = 600_000
+    session.commit()
+    eid = episode.id
+
+    # Unmatched, last, with a slice of the episode file.
+    talk = _add(client, eid, artist_text="DJ", title_text="Talk", start_ms=120_000, end_ms=180_000)
+    assert (talk["position"], talk["recording"], talk["added_by_hand"]) == (3, None, True)
+    assert (talk["start_ms"], talk["end_ms"], talk["musicbrainz_lookup"]) == (
+        120_000,
+        180_000,
+        None,
+    )
+    piece = session.get_one(Source, uuid.UUID(talk["source_id"]))
+    assert piece.kind is SourceKind.slice and piece.parent_id == episode.source_id
+    # A library recording, inserted first: the others move down.
+    ruth = _add(
+        client,
+        eid,
+        artist_text="Mark Kozelek",
+        title_text="Ruth Marie",
+        position=1,
+        recording_id=library["ruth"]["id"],
+        start_ms=0,
+        offset_is_estimate=True,
+    )
+    assert ruth["recording"]["id"] == library["ruth"]["id"] and ruth["end_ms"] is None
+    assert ruth["offset_is_estimate"] and ruth["musicbrainz_lookup"] == "accepted"
+    assert _tracklist(client, eid) == [
+        (1, "Ruth Marie", True),
+        (2, "Sinnerman", False),
+        (3, "Untitled", False),
+        (4, "Talk", True),
+    ]
+
+    # A MusicBrainz recording on a given release: the release is added (radio-only),
+    # nothing is searched.
+    movement = _add(
+        client,
+        eid,
+        artist_text="Floating Points",
+        title_text="Movement 1",
+        recording_mbid=MOVEMENT_1,
+        release_mbid=PROMISES_RELEASE,
+        start_ms=200_000,
+    )
+    assert movement["recording"]["mbid"] == MOVEMENT_1 and movement["position"] == 5
+    assert movement["musicbrainz_lookup"] == "accepted"
+    assert "Promises" in movement["musicbrainz_lookup_detail"]
+    group = session.exec(
+        select(ReleaseGroup).where(ReleaseGroup.release_mbid == uuid.UUID(PROMISES_RELEASE))
+    ).one()
+    assert len(group.tracks) == 9
+    # Only a recording MBID: a standalone recording.
+    mantra = _add(
+        client, eid, artist_text="Popol Vuh", title_text="Hosianna", recording_mbid=HOSIANNA_MANTRA
+    )
+    assert mantra["recording"]["mbid"] == HOSIANNA_MANTRA and mantra["start_ms"] is None
+    recording = session.get_one(Recording, uuid.UUID(mantra["recording"]["id"]))
+    assert recording.tracks == []
+    # Only the artists: a radio-only recording without MBID (Shinichi Atobe imported by
+    # MBID, Floating Points the library's), reused for the same title and credit.
+    artists = [{"mbid": FLOATING_POINTS, "join_phrase": " & "}, {"mbid": SHINICHI_ATOBE}]
+    dub = _add(
+        client, eid, artist_text="FP & Atobe", title_text="Unreleased Dub", artist_mbids=artists
+    )
+    again = _add(client, eid, artist_text="?", title_text="unreleased dub!", artist_mbids=artists)
+    assert dub["recording"]["id"] == again["recording"]["id"]
+    assert dub["recording"]["mbid"] is None and dub["recording"]["title"] == "Unreleased Dub"
+    assert dub["recording"]["artist_credit"]["name"] == "Floating Points & Shinichi Atobe"
+    assert dub["state"] == "excerpt_only" and dub["musicbrainz_lookup"] == "accepted"
+    dub_id = uuid.UUID(dub["recording"]["id"])
+    assert radio_only_ids(session, [dub_id]) == {dub_id}
+    assert not [r for r in mb.requests if "query" in r.url.params]  # never searched
+
+    # Errors change nothing.
+    count_before = count(session, RadioEpisodeTrack)
+    url = f"/radio/episodes/{eid}/tracks"
+    text = {"artist_text": "A", "title_text": "B"}
+    for body, field in [
+        ({**text, "start_ms": 600_000}, "start_ms"),
+        ({**text, "start_ms": 0, "end_ms": 600_001}, "end_ms"),
+        ({**text, "start_ms": 10, "end_ms": 10}, "end_ms"),
+        ({**text, "end_ms": 10}, "start_ms"),
+        (
+            {**text, "recording_mbid": HOSIANNA_MANTRA, "release_mbid": PROMISES_RELEASE},
+            "recording_mbid",
+        ),
+        ({**text, "recording_mbid": MOVEMENT_1, "release_mbid": str(uuid.uuid4())}, "release_mbid"),
+        ({**text, "artist_mbids": [{"mbid": str(uuid.uuid4())}]}, "artist_mbids"),
+        ({**text, "recording_id": str(uuid.uuid4())}, "recording_id"),
+    ]:
+        response = client.post(url, json=body)
+        assert response.status_code == 422, (body, response.text)
+        assert response.json()["detail"][0]["loc"] == ["body", field], response.text
+    both = {**text, "recording_id": library["ruth"]["id"], "recording_mbid": MOVEMENT_1}
+    assert client.post(url, json=both).status_code == 422
+    assert client.post(url, json={**text, "release_mbid": PROMISES_RELEASE}).status_code == 422
+    assert client.post(f"/radio/episodes/{uuid.uuid4()}/tracks", json=text).status_code == 404
+    session.expire_all()
+    assert count(session, RadioEpisodeTrack) == count_before
+
+    # Edits: text, position, match (a station entry too), range.
+    sinnerman = _tracklist(client, eid)[1]
+    assert sinnerman == (2, "Sinnerman", False)
+    response = client.patch(
+        f"/radio/episode-tracks/{station.id}",
+        json={"title_text": "Sinner Man", "position": 4, "recording_mbid": HOSIANNA_MANTRA},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert (body["title_text"], body["position"]) == ("Sinner Man", 4)
+    assert body["recording"]["id"] == mantra["recording"]["id"]
+    assert body["musicbrainz_lookup"] == "accepted" and not body["added_by_hand"]
+    assert [p for p, *_ in _tracklist(client, eid)] == list(range(1, 9))
+    assert [t for _, t, _ in _tracklist(client, eid)][:5] == [
+        "Ruth Marie",
+        "Untitled",
+        "Talk",
+        "Sinner Man",
+        "Movement 1",
+    ]
+    response = client.patch(
+        f"/radio/episode-tracks/{talk['id']}",
+        json={
+            "title_text": "Unreleased  Dub",
+            "artist_mbids": artists,
+            "start_ms": 130_000,
+            "position": 99,
+        },
+    )
+    body = response.json()
+    assert body["recording"]["id"] == dub["recording"]["id"] and body["position"] == 8
+    assert (body["start_ms"], body["end_ms"]) == (130_000, 180_000)
+    response = client.patch(f"/radio/episode-tracks/{talk['id']}", json={"end_ms": 700_000})
+    assert response.status_code == 422
+    # Un-matched by hand: imports match it again.
+    response = client.patch(f"/radio/episode-tracks/{station.id}", json={"recording_id": None})
+    assert response.json()["musicbrainz_lookup"] is None
+
+    # Deleting: the slice goes, the radio-only recording once no entry plays it; the
+    # later entries move up.
+    titles = [t for _, t, _ in _tracklist(client, eid)]
+    for entry in again, talk, dub:
+        piece_id = session.get_one(RadioEpisodeTrack, uuid.UUID(entry["id"])).source_id
+        assert client.delete(f"/radio/episode-tracks/{entry['id']}").status_code == 204
+        session.expire_all()
+        assert piece_id is None or session.get(Source, piece_id) is None
+        remaining = session.get(Recording, dub_id) is not None
+        assert remaining == (entry is not dub)
+    titles.remove("unreleased dub!")
+    titles.remove("Unreleased  Dub")
+    titles.remove("Unreleased Dub")
+    assert _tracklist(client, eid) == [
+        (i, t, h) for i, (_, t, h) in enumerate(_tracklist(client, eid), 1)
+    ]
+    assert [t for _, t, _ in _tracklist(client, eid)] == titles
+    assert client.delete(f"/radio/episode-tracks/{talk['id']}").status_code == 404
+
+
+def test_reimport_keeps_entries_written_by_hand(
+    client: TestClient,
+    session: Session,
+    run_nts: Any,
+    run_mixcloud: Any,
+    library: dict[str, Any],
+    mb: MockMusicBrainz,
+) -> None:
+    # NTS: an entry added after the first station entry stays there, untouched.
+    start(client)
+    run_nts()
+    episode = session.exec(select(RadioEpisode)).one()
+    before = {p: (t.recording_id, t.source_id) for p, t in episode_tracks(session).items()}
+    hand = _add(
+        client,
+        episode.id,
+        artist_text="Me",
+        title_text="Intro",
+        position=2,
+        recording_id=library["ruth"]["id"],
+    )
+    start(client, NTS_EPISODE)
+    run_nts()
+    session.expire_all()
+    tracks = episode_tracks(session)
+    assert len(tracks) == ENTRIES + 1
+    assert str(tracks[2].id) == hand["id"] and tracks[2].added_by_hand
+    assert str(tracks[2].recording_id) == library["ruth"]["id"]
+    station = {p - (p > 2): (t.recording_id, t.source_id) for p, t in tracks.items() if p != 2}
+    assert station == before
+
+    # Mixcloud without a tracklist: the hand-written one stays as it is.
+    job = client.post("/imports", json={"kind": "mixcloud", "input": MIXCLOUD_NO_TRACKLIST})
+    run_mixcloud()
+    cloudcast = session.exec(
+        select(RadioEpisode).where(RadioEpisode.url == MIXCLOUD_NO_TRACKLIST)
+    ).one()
+    first = _add(client, cloudcast.id, artist_text="Jameszoo", title_text="Flowers", start_ms=0)
+    second = _add(
+        client,
+        cloudcast.id,
+        artist_text="Skee Mask",
+        title_text="Dub",
+        artist_mbids=[{"mbid": SHINICHI_ATOBE}],
+        start_ms=500,
+    )
+    expected = _tracklist(client, cloudcast.id)
+    assert expected == [(1, "Flowers", True), (2, "Dub", True)]
+    client.post(f"/imports/{job.json()['id']}/retry")
+    run_mixcloud()
+    session.expire_all()
+    assert _tracklist(client, cloudcast.id) == expected
+    detail = client.get(f"/radio/episodes/{cloudcast.id}").json()["tracks"]
+    assert [t["id"] for t in detail] == [first["id"], second["id"]]
+    assert detail[1]["recording"]["id"] == second["recording"]["id"]
+    assert detail[0]["source_id"] == first["source_id"]

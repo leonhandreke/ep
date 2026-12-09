@@ -600,10 +600,14 @@ class RadioEpisodeTrackRead(Read):
     playback: PlaybackRead | None
     state: RadioEpisodeTrackState
     # How the last import's MusicBrainz lookup of the recording and its album went,
-    # and what it found or why nothing (for people, not a stable format); null for
-    # tracks imported before lookups were recorded.
+    # and what it found or why nothing (for people, not a stable format); ``accepted``
+    # ("by hand: ...") when a person matched it; null for tracks imported before
+    # lookups were recorded, and for unmatched tracks added by hand.
     musicbrainz_lookup: MusicBrainzLookup | None
     musicbrainz_lookup_detail: str
+    # Written by hand (``POST /radio/episodes/{id}/tracks``), not the station's: imports
+    # of the episode keep it.
+    added_by_hand: bool
 
 
 class RadioEpisodeDetail(RadioEpisodeRead):
@@ -616,15 +620,91 @@ class RadioEpisodeDetail(RadioEpisodeRead):
     tracks: list[RadioEpisodeTrackRead]
 
 
-class RadioEpisodeTrackUpdate(BaseModel):
-    """Changes (PATCH): omitted fields stay as they are; ``null`` clears a nullable field."""
+class MusicBrainzArtistCreditIn(BaseModel):
+    """One artist of a credit, by its MusicBrainz MBID."""
 
+    mbid: uuid.UUID
+    # Defaults to the library artist's name.
+    credited_name: NonEmptyStr | None = None
+    # The text after this artist, e.g. " feat. " or " & ".
+    join_phrase: str = ""
+
+
+def _one_match(
+    recording_id: object, recording_mbid: object, release_mbid: object, artist_mbids: object
+) -> None:
+    """At most one of ``recording_id``, ``recording_mbid`` and ``artist_mbids``;
+    ``release_mbid`` only with ``recording_mbid``."""
+    given = [
+        name
+        for name, value in (
+            ("recording_id", recording_id),
+            ("recording_mbid", recording_mbid),
+            ("artist_mbids", artist_mbids),
+        )
+        if value is not MISSING and value is not None
+    ]
+    if len(given) > 1:
+        raise ValueError(f"give at most one of recording_id, recording_mbid, artist_mbids: {given}")
+    if release_mbid is not MISSING and release_mbid is not None and "recording_mbid" not in given:
+        raise ValueError("release_mbid needs recording_mbid")
+
+
+class RadioEpisodeTrackCreate(BaseModel):
+    """A tracklist entry written by hand (``ep.radio_entries``). What it is, resolved on
+    MusicBrainz already (nothing is searched), at most one of: ``recording_mbid`` (with
+    ``release_mbid``: that release is added, the entry is its track; without: the
+    library recording with the MBID, else one imported from MusicBrainz),
+    ``recording_id`` (a library recording), ``artist_mbids`` (only the artists are on
+    MusicBrainz: a radio-only recording without MBID titled ``title_text``, credited
+    to them; reused if one with that title and credit exists). None: unmatched."""
+
+    artist_text: NonEmptyStr
+    title_text: NonEmptyStr
+    # Within the episode (ms). With a start the entry gets a slice of the episode file;
+    # without an end it lasts until the next one (open-ended). Inside the file's length.
+    start_ms: NonNegativeInt | None = None
+    end_ms: PositiveInt | None = None
+    offset_is_estimate: bool = False
+    # 1-based: inserted there, the later entries move down; null or past the end: last.
+    position: PositiveInt | None = None
+    recording_id: uuid.UUID | None = None
+    recording_mbid: uuid.UUID | None = None
+    release_mbid: uuid.UUID | None = None
+    # The artist credit in order (at least one).
+    artist_mbids: Annotated[list[MusicBrainzArtistCreditIn], Field(min_length=1)] | None = None
+
+    @model_validator(mode="after")
+    def _one_match(self) -> Self:
+        _one_match(self.recording_id, self.recording_mbid, self.release_mbid, self.artist_mbids)
+        return self
+
+
+class RadioEpisodeTrackUpdate(BaseModel):
+    """Changes (PATCH): omitted fields stay as they are; ``null`` clears a nullable field.
+    ``recording_mbid`` (with ``release_mbid``) and ``artist_mbids`` match the entry as
+    in ``RadioEpisodeTrackCreate``; at most one of them and ``recording_id``."""
+
+    artist_text: NonEmptyStr | MISSING = MISSING
+    title_text: NonEmptyStr | MISSING = MISSING
+    # 1-based: moved there, the entries in between move; past the end: last.
+    position: PositiveInt | MISSING = MISSING
     # Another recording, or null: not matched.
     recording_id: uuid.UUID | MISSING | None = MISSING
+    recording_mbid: uuid.UUID | MISSING = MISSING
+    release_mbid: uuid.UUID | MISSING = MISSING
+    artist_mbids: Annotated[list[MusicBrainzArtistCreditIn], Field(min_length=1)] | MISSING = (
+        MISSING
+    )
     # Within the episode. Changing the range clears ``offset_is_estimate`` unless given.
     start_ms: NonNegativeInt | MISSING = MISSING
     end_ms: PositiveInt | MISSING | None = MISSING
     offset_is_estimate: bool | MISSING = MISSING
+
+    @model_validator(mode="after")
+    def _one_match(self) -> Self:
+        _one_match(self.recording_id, self.recording_mbid, self.release_mbid, self.artist_mbids)
+        return self
 
 
 class RadioAppearanceRead(BaseModel):

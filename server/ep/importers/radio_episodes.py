@@ -48,7 +48,12 @@ download and its tracklist as ``StationEntry``s; this module does the rest:
    entry's recording whose MBID MusicBrainz merged into another (``merged_mbid``), or
    whose MBID's recording does not fit the station's text where the lookup found one
    that does (``replaced_mbid``), gets the track's MBID first, unless a library
-   recording has it.
+   recording has it. Entries added by hand (``added_by_hand``, ``ep.radio_entries``) are
+   not the station's: they are neither matched, looked up, changed nor removed, and each
+   stays after as many of the station's entries as it was after before (at most all of
+   them; an episode without a tracklist keeps them as they are). The station's entries
+   are found again by their place among the station's (and their text), not by their
+   position.
 
 An episode without a tracklist imports as the episode with its audio and no entries
 (nothing to match or look up); the app says "No tracklist." and plays the whole episode.
@@ -74,7 +79,7 @@ from dataclasses import dataclass, field
 from pathlib import PurePath
 
 from sqlalchemy.orm import selectinload
-from sqlmodel import select
+from sqlmodel import Session, select
 
 from ep import covers
 from ep.importers.download import YtDlpImporter
@@ -189,9 +194,11 @@ class RadioImporter(YtDlpImporter):
             # The same entry as imported before: same text, at this position if it is
             # still there (the station may have added or removed entries before it).
             same = known.get((artist, title), [])
-            row = next((r for r in same if r.position == position), same[0] if same else None)
-            if row is not None:
-                same.remove(row)
+            ranked = next((r for r in same if r[0] == position), same[0] if same else None)
+            row = None
+            if ranked is not None:
+                same.remove(ranked)
+                row = ranked[1]
                 # In the library from an earlier import: keep its recording and range.
                 if row.recording is not None:
                     track.target = existing(row.recording)
@@ -231,8 +238,9 @@ class RadioImporter(YtDlpImporter):
 
     def _known_entries(
         self, ctx: JobContext, url: str
-    ) -> dict[tuple[str, str], list[RadioEpisodeTrack]]:
-        """The tracklist of the episode as imported before, by artist and title text."""
+    ) -> dict[tuple[str, str], list[tuple[int, RadioEpisodeTrack]]]:
+        """The station's tracklist of the episode as imported before (no entries added by
+        hand), by artist and title text, each with its place among the station's."""
         episode = ctx.session.exec(
             select(RadioEpisode)
             .where(RadioEpisode.url == url)
@@ -246,9 +254,10 @@ class RadioImporter(YtDlpImporter):
                 ),
             )
         ).first()
-        known: dict[tuple[str, str], list[RadioEpisodeTrack]] = {}
-        for track in episode.tracks if episode else []:
-            known.setdefault((track.artist_text, track.title_text), []).append(track)
+        known: dict[tuple[str, str], list[tuple[int, RadioEpisodeTrack]]] = {}
+        station = [track for track in episode.tracks if not track.added_by_hand] if episode else []
+        for rank, track in enumerate(sorted(station, key=lambda t: t.position), start=1):
+            known.setdefault((track.artist_text, track.title_text), []).append((rank, track))
         return known
 
     def library_path(self, proposal: Proposal, medium: IncomingMedium) -> PurePath:
@@ -303,7 +312,12 @@ class RadioImporter(YtDlpImporter):
             self.link_page(ctx, file, incoming.url)
         session.flush()
 
-        rows = {track.position: track for track in episode.tracks}
+        tracks = sorted(episode.tracks, key=lambda track: track.position)
+        station = [track for track in tracks if not track.added_by_hand]
+        # Entries added by hand stay after as many of the station's entries as before;
+        # the station's rows are reused by their place among the station's.
+        places = self._places(session, tracks, len(radio.entries))
+        rows = dict(enumerate(station, start=1))
         # What the rows played before: slices and radio-only recordings no entry uses
         # any more are deleted below (``ep.radio``).
         old_recordings = radio_only_ids(
@@ -315,11 +329,12 @@ class RadioImporter(YtDlpImporter):
             if row is None:
                 row = RadioEpisodeTrack(
                     episode_id=episode.id,
-                    position=entry.position,
+                    position=places[entry.position],
                     artist_text=entry.artist_text,
                     title_text=entry.title_text,
                 )
                 session.add(row)
+            row.position = places[entry.position]
             recording = applied.recordings.get(entry.track_key)
             source = applied.sources.get(entry.track_key)
             if (row.artist_text, row.title_text) != (entry.artist_text, entry.title_text):
@@ -350,6 +365,35 @@ class RadioImporter(YtDlpImporter):
             f"radio: {show.name!r} / {episode.name!r}, {len(radio.entries)} entries, "
             f"{matched} with a recording, {albums} album(s) added from MusicBrainz"
         )
+
+    def _places(
+        self, session: Session, tracks: list[RadioEpisodeTrack], entries: int
+    ) -> dict[int, int]:
+        """Where the station's ``entries`` go (their position by their place among the
+        station's): each entry added by hand (of ``tracks``, the episode's rows in
+        order) stays after as many of the station's entries as it was after (at most
+        all), and gets its new position here. Every row is parked at a negative
+        position first (flushed), so that the new positions never collide."""
+        for parked, track in enumerate(tracks, start=1):
+            track.position = -parked
+        session.flush()
+        after: dict[int, list[RadioEpisodeTrack]] = {}
+        before = 0
+        for track in tracks:
+            if track.added_by_hand:
+                after.setdefault(min(before, entries), []).append(track)
+            else:
+                before += 1
+        places: dict[int, int] = {}
+        position = 0
+        for place in range(entries + 1):
+            if place:
+                position += 1
+                places[place] = position
+            for track in after.get(place, []):
+                position += 1
+                track.position = position
+        return places
 
     def _follow_merged_mbids(self, ctx: JobContext, proposal: Proposal, applied: Applied) -> None:
         """An entry's recording, made by an earlier import, with an MBID MusicBrainz has

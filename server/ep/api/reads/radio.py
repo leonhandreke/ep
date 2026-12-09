@@ -108,6 +108,7 @@ class EpisodeTrackPlaybacks:
             ),
             musicbrainz_lookup=track.musicbrainz_lookup,
             musicbrainz_lookup_detail=track.musicbrainz_lookup_detail,
+            added_by_hand=track.added_by_hand,
         )
 
 

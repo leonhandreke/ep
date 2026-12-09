@@ -3250,6 +3250,37 @@ extension Components {
                 case query
             }
         }
+        /// One artist of a credit, by its MusicBrainz MBID.
+        ///
+        /// - Remark: Generated from `#/components/schemas/MusicBrainzArtistCreditIn`.
+        public struct MusicBrainzArtistCreditIn: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzArtistCreditIn/credited_name`.
+            public var creditedName: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzArtistCreditIn/join_phrase`.
+            public var joinPhrase: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/MusicBrainzArtistCreditIn/mbid`.
+            public var mbid: Swift.String
+            /// Creates a new `MusicBrainzArtistCreditIn`.
+            ///
+            /// - Parameters:
+            ///   - creditedName:
+            ///   - joinPhrase:
+            ///   - mbid:
+            public init(
+                creditedName: Swift.String? = nil,
+                joinPhrase: Swift.String? = nil,
+                mbid: Swift.String
+            ) {
+                self.creditedName = creditedName
+                self.joinPhrase = joinPhrase
+                self.mbid = mbid
+            }
+            public enum CodingKeys: String, CodingKey {
+                case creditedName = "credited_name"
+                case joinPhrase = "join_phrase"
+                case mbid
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead`.
         public struct MusicBrainzHitRead: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/MusicBrainzHitRead/artist_credit`.
@@ -4902,11 +4933,92 @@ extension Components {
                 case url
             }
         }
+        /// A tracklist entry written by hand (``ep.radio_entries``). What it is, resolved on
+        /// MusicBrainz already (nothing is searched), at most one of: ``recording_mbid`` (with
+        /// ``release_mbid``: that release is added, the entry is its track; without: the
+        /// library recording with the MBID, else one imported from MusicBrainz),
+        /// ``recording_id`` (a library recording), ``artist_mbids`` (only the artists are on
+        /// MusicBrainz: a radio-only recording without MBID titled ``title_text``, credited
+        /// to them; reused if one with that title and credit exists). None: unmatched.
+        ///
+        /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackCreate`.
+        public struct RadioEpisodeTrackCreate: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackCreate/artist_mbids`.
+            public var artistMbids: [Components.Schemas.MusicBrainzArtistCreditIn]?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackCreate/artist_text`.
+            public var artistText: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackCreate/end_ms`.
+            public var endMs: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackCreate/offset_is_estimate`.
+            public var offsetIsEstimate: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackCreate/position`.
+            public var position: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackCreate/recording_id`.
+            public var recordingId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackCreate/recording_mbid`.
+            public var recordingMbid: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackCreate/release_mbid`.
+            public var releaseMbid: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackCreate/start_ms`.
+            public var startMs: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackCreate/title_text`.
+            public var titleText: Swift.String
+            /// Creates a new `RadioEpisodeTrackCreate`.
+            ///
+            /// - Parameters:
+            ///   - artistMbids:
+            ///   - artistText:
+            ///   - endMs:
+            ///   - offsetIsEstimate:
+            ///   - position:
+            ///   - recordingId:
+            ///   - recordingMbid:
+            ///   - releaseMbid:
+            ///   - startMs:
+            ///   - titleText:
+            public init(
+                artistMbids: [Components.Schemas.MusicBrainzArtistCreditIn]? = nil,
+                artistText: Swift.String,
+                endMs: Swift.Int? = nil,
+                offsetIsEstimate: Swift.Bool? = nil,
+                position: Swift.Int? = nil,
+                recordingId: Swift.String? = nil,
+                recordingMbid: Swift.String? = nil,
+                releaseMbid: Swift.String? = nil,
+                startMs: Swift.Int? = nil,
+                titleText: Swift.String
+            ) {
+                self.artistMbids = artistMbids
+                self.artistText = artistText
+                self.endMs = endMs
+                self.offsetIsEstimate = offsetIsEstimate
+                self.position = position
+                self.recordingId = recordingId
+                self.recordingMbid = recordingMbid
+                self.releaseMbid = releaseMbid
+                self.startMs = startMs
+                self.titleText = titleText
+            }
+            public enum CodingKeys: String, CodingKey {
+                case artistMbids = "artist_mbids"
+                case artistText = "artist_text"
+                case endMs = "end_ms"
+                case offsetIsEstimate = "offset_is_estimate"
+                case position
+                case recordingId = "recording_id"
+                case recordingMbid = "recording_mbid"
+                case releaseMbid = "release_mbid"
+                case startMs = "start_ms"
+                case titleText = "title_text"
+            }
+        }
         /// A radio episode track (a tracklist row): the station's text, the time range
         /// within the episode, and the recording it was matched to.
         ///
         /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead`.
         public struct RadioEpisodeTrackRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/added_by_hand`.
+            public var addedByHand: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/artist_text`.
             public var artistText: Swift.String
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackRead/cover_url`.
@@ -4948,6 +5060,7 @@ extension Components {
             /// Creates a new `RadioEpisodeTrackRead`.
             ///
             /// - Parameters:
+            ///   - addedByHand:
             ///   - artistText:
             ///   - coverUrl:
             ///   - createdAt:
@@ -4968,6 +5081,7 @@ extension Components {
             ///   - titleText:
             ///   - updatedAt:
             public init(
+                addedByHand: Swift.Bool,
                 artistText: Swift.String,
                 coverUrl: Swift.String? = nil,
                 createdAt: Foundation.Date,
@@ -4988,6 +5102,7 @@ extension Components {
                 titleText: Swift.String,
                 updatedAt: Foundation.Date
             ) {
+                self.addedByHand = addedByHand
                 self.artistText = artistText
                 self.coverUrl = coverUrl
                 self.createdAt = createdAt
@@ -5009,6 +5124,7 @@ extension Components {
                 self.updatedAt = updatedAt
             }
             public enum CodingKeys: String, CodingKey {
+                case addedByHand = "added_by_hand"
                 case artistText = "artist_text"
                 case coverUrl = "cover_url"
                 case createdAt = "created_at"
@@ -5062,40 +5178,78 @@ extension Components {
             case notMatched = "not_matched"
         }
         /// Changes (PATCH): omitted fields stay as they are; ``null`` clears a nullable field.
+        /// ``recording_mbid`` (with ``release_mbid``) and ``artist_mbids`` match the entry as
+        /// in ``RadioEpisodeTrackCreate``; at most one of them and ``recording_id``.
         ///
         /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackUpdate`.
         public struct RadioEpisodeTrackUpdate: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackUpdate/artist_mbids`.
+            public var artistMbids: [Components.Schemas.MusicBrainzArtistCreditIn]?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackUpdate/artist_text`.
+            public var artistText: Swift.String?
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackUpdate/end_ms`.
             public var endMs: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackUpdate/offset_is_estimate`.
             public var offsetIsEstimate: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackUpdate/position`.
+            public var position: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackUpdate/recording_id`.
             public var recordingId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackUpdate/recording_mbid`.
+            public var recordingMbid: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackUpdate/release_mbid`.
+            public var releaseMbid: Swift.String?
             /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackUpdate/start_ms`.
             public var startMs: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/RadioEpisodeTrackUpdate/title_text`.
+            public var titleText: Swift.String?
             /// Creates a new `RadioEpisodeTrackUpdate`.
             ///
             /// - Parameters:
+            ///   - artistMbids:
+            ///   - artistText:
             ///   - endMs:
             ///   - offsetIsEstimate:
+            ///   - position:
             ///   - recordingId:
+            ///   - recordingMbid:
+            ///   - releaseMbid:
             ///   - startMs:
+            ///   - titleText:
             public init(
+                artistMbids: [Components.Schemas.MusicBrainzArtistCreditIn]? = nil,
+                artistText: Swift.String? = nil,
                 endMs: Swift.Int? = nil,
                 offsetIsEstimate: Swift.Bool? = nil,
+                position: Swift.Int? = nil,
                 recordingId: Swift.String? = nil,
-                startMs: Swift.Int? = nil
+                recordingMbid: Swift.String? = nil,
+                releaseMbid: Swift.String? = nil,
+                startMs: Swift.Int? = nil,
+                titleText: Swift.String? = nil
             ) {
+                self.artistMbids = artistMbids
+                self.artistText = artistText
                 self.endMs = endMs
                 self.offsetIsEstimate = offsetIsEstimate
+                self.position = position
                 self.recordingId = recordingId
+                self.recordingMbid = recordingMbid
+                self.releaseMbid = releaseMbid
                 self.startMs = startMs
+                self.titleText = titleText
             }
             public enum CodingKeys: String, CodingKey {
+                case artistMbids = "artist_mbids"
+                case artistText = "artist_text"
                 case endMs = "end_ms"
                 case offsetIsEstimate = "offset_is_estimate"
+                case position
                 case recordingId = "recording_id"
+                case recordingMbid = "recording_mbid"
+                case releaseMbid = "release_mbid"
                 case startMs = "start_ms"
+                case titleText = "title_text"
             }
         }
         /// Changes (PATCH): omitted fields stay as they are; ``null`` clears a nullable field.

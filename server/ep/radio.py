@@ -31,7 +31,7 @@ adds up to ~1 s when a query hits tens of thousands of rows.
 """
 
 import uuid
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from pydantic import MISSING
@@ -233,7 +233,8 @@ def change_episode_track(
     change its time range within the episode (``MISSING``: as it is). The track's slice
     follows: it plays the new recording, and its range is the track's. A track without
     a slice gets one when a range is given (``RangeError`` if the episode has no file or
-    no ``start_ms`` is given). A new range is no estimate unless ``offset_is_estimate``
+    no ``start_ms`` is given, or the range does not end after it starts, within the
+    episode file when its length is known). A new range is no estimate unless ``offset_is_estimate``
     says so. The previous recording is deleted if it was radio-only and no episode track
     plays it any more (``delete_unused_recordings``)."""
     replaced: set[uuid.UUID] = set()
@@ -249,14 +250,48 @@ def change_episode_track(
             slice_.start_ms = start_ms
         if end_ms is not MISSING:
             slice_.end_ms = end_ms
-        if slice_.end_ms is not None and slice_.end_ms <= (slice_.start_ms or 0):
-            raise RangeError("end_ms", "must be after start_ms", slice_.end_ms, "value_error")
+        _check_range(track, slice_)
         slice_.duration_ms = slice_.end_ms - (slice_.start_ms or 0) if slice_.end_ms else None
         if offset_is_estimate is MISSING:
             track.offset_is_estimate = False
     if offset_is_estimate is not MISSING:
         track.offset_is_estimate = offset_is_estimate
     delete_unused_recordings(session, replaced)
+
+
+def _check_range(track: RadioEpisodeTrack, slice_: Source) -> None:
+    """``RangeError`` unless the slice ends after it starts, within the episode file
+    (if its length is known)."""
+    start = slice_.start_ms or 0
+    if slice_.end_ms is not None and slice_.end_ms <= start:
+        raise RangeError("end_ms", "must be after start_ms", slice_.end_ms, "value_error")
+    file = track.episode.source
+    duration = file.duration_ms if file is not None else None
+    if duration is None:
+        return
+    if start >= duration:
+        raise RangeError(
+            "start_ms", f"must be within the episode ({duration} ms)", start, "value_error"
+        )
+    if slice_.end_ms is not None and slice_.end_ms > duration:
+        raise RangeError(
+            "end_ms", f"must be within the episode ({duration} ms)", slice_.end_ms, "value_error"
+        )
+
+
+def renumber(session: Session, ordered: Sequence[RadioEpisodeTrack]) -> None:
+    """Give an episode's tracks the positions 1, 2, ... in this order (all of them, new
+    ones too), without breaking the unique (episode, position) on the way: the tracks
+    that move are parked at negative positions first. Flushes."""
+    moving = [track for i, track in enumerate(ordered, 1) if track.position != i]
+    if not moving:
+        return
+    for parked, track in enumerate(moving, 1):
+        track.position = -parked
+    session.flush()
+    for position, track in enumerate(ordered, 1):
+        track.position = position
+    session.flush()
 
 
 def _new_slice(session: Session, track: RadioEpisodeTrack, start_ms: int | MISSING) -> Source:

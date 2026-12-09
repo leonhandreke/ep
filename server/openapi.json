@@ -3617,13 +3617,97 @@
         }
       }
     },
+    "/radio/episodes/{id}/tracks": {
+      "post": {
+        "tags": [
+          "radio"
+        ],
+        "summary": "Create Radio Episode Track",
+        "description": "Add a tracklist entry by hand (see ``RadioEpisodeTrackCreate`` and\n``ep.radio_entries``): at ``position`` (the later ones move down) or last, with a\nslice of the episode file from ``start_ms`` (422 outside the file, or without a\nfile), matched to what the body names (MusicBrainz MBIDs are only fetched, never\nsearched: 422 if MusicBrainz does not know one or the recording is not on the\nrelease, 409 if the release conflicts with the library, 502 if MusicBrainz cannot\nbe asked; nothing is created then). Imports of the episode again keep it.",
+        "operationId": "create_radio_episode_track",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadioEpisodeTrackCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RadioEpisodeTrackRead"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/radio/episode-tracks/{id}": {
       "patch": {
         "tags": [
           "radio"
         ],
         "summary": "Update Radio Episode Track",
-        "description": "Re-point an episode track to another recording (or to none) and/or adjust its\ntime range within the episode. The track's slice follows: it plays the new\nrecording, and its range is the track's. A track without a slice gets one when a\nrange is given (if the episode has a file). The previous recording is deleted if it\nwas only known from radio and no episode track plays it any more.",
+        "description": "Change an episode track's text, position, match and/or time range. Matching: to\nanother library recording (or to none), or as in ``POST\n/radio/episodes/{id}/tracks`` by ``recording_mbid`` (and ``release_mbid``) or\n``artist_mbids``; a match by hand makes the lookup outcome ``accepted`` (imports\nkeep it and do not look it up), un-matching clears that. The track's slice follows:\nit plays the new recording, and its range is the track's. A track without a slice\ngets one when a range is given (if the episode has a file; 422 outside it). The\nprevious recording is deleted if it was only known from radio and no episode track\nplays it any more. Errors as for the POST; nothing is changed then.",
         "operationId": "update_radio_episode_track",
         "parameters": [
           {
@@ -3657,6 +3741,71 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with existing data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream service failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "radio"
+        ],
+        "summary": "Delete Radio Episode Track",
+        "description": "Delete an episode track with its slice, and its recording if that was only known\nfrom radio and no episode track plays it any more (the user's notes, tags, links and\nplaylists keep it); the later tracks move up. An entry of the station's tracklist\ncomes back with the next import of the episode.",
+        "operationId": "delete_radio_episode_track",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "404": {
             "description": "Not found",
@@ -10349,6 +10498,38 @@
         "title": "MatchReviewRequest",
         "description": "A decision on a radio entry's candidates, or a search for more."
       },
+      "MusicBrainzArtistCreditIn": {
+        "properties": {
+          "mbid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Mbid"
+          },
+          "credited_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credited Name"
+          },
+          "join_phrase": {
+            "type": "string",
+            "title": "Join Phrase",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "mbid"
+        ],
+        "title": "MusicBrainzArtistCreditIn",
+        "description": "One artist of a credit, by its MusicBrainz MBID."
+      },
       "MusicBrainzHitRead": {
         "properties": {
           "type": {
@@ -12187,6 +12368,119 @@
         ],
         "title": "RadioEpisodeRead"
       },
+      "RadioEpisodeTrackCreate": {
+        "properties": {
+          "artist_text": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Artist Text"
+          },
+          "title_text": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Title Text"
+          },
+          "start_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Ms"
+          },
+          "end_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Ms"
+          },
+          "offset_is_estimate": {
+            "type": "boolean",
+            "title": "Offset Is Estimate",
+            "default": false
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "recording_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recording Id"
+          },
+          "recording_mbid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recording Mbid"
+          },
+          "release_mbid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Mbid"
+          },
+          "artist_mbids": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MusicBrainzArtistCreditIn"
+                },
+                "type": "array",
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artist Mbids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "artist_text",
+          "title_text"
+        ],
+        "title": "RadioEpisodeTrackCreate",
+        "description": "A tracklist entry written by hand (``ep.radio_entries``). What it is, resolved on\nMusicBrainz already (nothing is searched), at most one of: ``recording_mbid`` (with\n``release_mbid``: that release is added, the entry is its track; without: the\nlibrary recording with the MBID, else one imported from MusicBrainz),\n``recording_id`` (a library recording), ``artist_mbids`` (only the artists are on\nMusicBrainz: a radio-only recording without MBID titled ``title_text``, credited\nto them; reused if one with that title and credit exists). None: unmatched."
+      },
       "RadioEpisodeTrackRead": {
         "properties": {
           "id": {
@@ -12320,6 +12614,10 @@
           "musicbrainz_lookup_detail": {
             "type": "string",
             "title": "Musicbrainz Lookup Detail"
+          },
+          "added_by_hand": {
+            "type": "boolean",
+            "title": "Added By Hand"
           }
         },
         "type": "object",
@@ -12342,7 +12640,8 @@
           "playback",
           "state",
           "musicbrainz_lookup",
-          "musicbrainz_lookup_detail"
+          "musicbrainz_lookup_detail",
+          "added_by_hand"
         ],
         "title": "RadioEpisodeTrackRead",
         "description": "A radio episode track (a tracklist row): the station's text, the time range\nwithin the episode, and the recording it was matched to."
@@ -12379,6 +12678,21 @@
       },
       "RadioEpisodeTrackUpdate": {
         "properties": {
+          "artist_text": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Artist Text"
+          },
+          "title_text": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Title Text"
+          },
+          "position": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Position"
+          },
           "recording_id": {
             "anyOf": [
               {
@@ -12390,6 +12704,24 @@
               }
             ],
             "title": "Recording Id"
+          },
+          "recording_mbid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Recording Mbid"
+          },
+          "release_mbid": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Release Mbid"
+          },
+          "artist_mbids": {
+            "items": {
+              "$ref": "#/components/schemas/MusicBrainzArtistCreditIn"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Artist Mbids"
           },
           "start_ms": {
             "type": "integer",
@@ -12415,7 +12747,7 @@
         },
         "type": "object",
         "title": "RadioEpisodeTrackUpdate",
-        "description": "Changes (PATCH): omitted fields stay as they are; ``null`` clears a nullable field."
+        "description": "Changes (PATCH): omitted fields stay as they are; ``null`` clears a nullable field.\n``recording_mbid`` (with ``release_mbid``) and ``artist_mbids`` match the entry as\nin ``RadioEpisodeTrackCreate``; at most one of them and ``recording_id``."
       },
       "RadioEpisodeUpdate": {
         "properties": {

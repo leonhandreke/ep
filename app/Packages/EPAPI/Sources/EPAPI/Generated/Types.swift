@@ -482,15 +482,29 @@ public protocol APIProtocol: Sendable {
     func setPlaylistItemOrder(_ input: Operations.SetPlaylistItemOrder.Input) async throws -> Operations.SetPlaylistItemOrder.Output
     /// Update Radio Episode Track
     ///
-    /// Re-point an episode track to another recording (or to none) and/or adjust its
-    /// time range within the episode. The track's slice follows: it plays the new
-    /// recording, and its range is the track's. A track without a slice gets one when a
-    /// range is given (if the episode has a file). The previous recording is deleted if it
-    /// was only known from radio and no episode track plays it any more.
+    /// Change an episode track's text, position, match and/or time range. Matching: to
+    /// another library recording (or to none), or as in ``POST
+    /// /radio/episodes/{id}/tracks`` by ``recording_mbid`` (and ``release_mbid``) or
+    /// ``artist_mbids``; a match by hand makes the lookup outcome ``accepted`` (imports
+    /// keep it and do not look it up), un-matching clears that. The track's slice follows:
+    /// it plays the new recording, and its range is the track's. A track without a slice
+    /// gets one when a range is given (if the episode has a file; 422 outside it). The
+    /// previous recording is deleted if it was only known from radio and no episode track
+    /// plays it any more. Errors as for the POST; nothing is changed then.
     ///
     /// - Remark: HTTP `PATCH /radio/episode-tracks/{id}`.
     /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)`.
     func updateRadioEpisodeTrack(_ input: Operations.UpdateRadioEpisodeTrack.Input) async throws -> Operations.UpdateRadioEpisodeTrack.Output
+    /// Delete Radio Episode Track
+    ///
+    /// Delete an episode track with its slice, and its recording if that was only known
+    /// from radio and no episode track plays it any more (the user's notes, tags, links and
+    /// playlists keep it); the later tracks move up. An entry of the station's tracklist
+    /// comes back with the next import of the episode.
+    ///
+    /// - Remark: HTTP `DELETE /radio/episode-tracks/{id}`.
+    /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/delete(delete_radio_episode_track)`.
+    func deleteRadioEpisodeTrack(_ input: Operations.DeleteRadioEpisodeTrack.Input) async throws -> Operations.DeleteRadioEpisodeTrack.Output
     /// Get Radio Episode
     ///
     /// An episode with its show and its tracklist, in order.
@@ -513,6 +527,19 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /radio/episodes/{id}`.
     /// - Remark: Generated from `#/paths//radio/episodes/{id}/delete(delete_radio_episode)`.
     func deleteRadioEpisode(_ input: Operations.DeleteRadioEpisode.Input) async throws -> Operations.DeleteRadioEpisode.Output
+    /// Create Radio Episode Track
+    ///
+    /// Add a tracklist entry by hand (see ``RadioEpisodeTrackCreate`` and
+    /// ``ep.radio_entries``): at ``position`` (the later ones move down) or last, with a
+    /// slice of the episode file from ``start_ms`` (422 outside the file, or without a
+    /// file), matched to what the body names (MusicBrainz MBIDs are only fetched, never
+    /// searched: 422 if MusicBrainz does not know one or the recording is not on the
+    /// release, 409 if the release conflicts with the library, 502 if MusicBrainz cannot
+    /// be asked; nothing is created then). Imports of the episode again keep it.
+    ///
+    /// - Remark: HTTP `POST /radio/episodes/{id}/tracks`.
+    /// - Remark: Generated from `#/paths//radio/episodes/{id}/tracks/post(create_radio_episode_track)`.
+    func createRadioEpisodeTrack(_ input: Operations.CreateRadioEpisodeTrack.Input) async throws -> Operations.CreateRadioEpisodeTrack.Output
     /// List Radio Shows
     ///
     /// Radio shows, by name.
@@ -1832,11 +1859,15 @@ extension APIProtocol {
     }
     /// Update Radio Episode Track
     ///
-    /// Re-point an episode track to another recording (or to none) and/or adjust its
-    /// time range within the episode. The track's slice follows: it plays the new
-    /// recording, and its range is the track's. A track without a slice gets one when a
-    /// range is given (if the episode has a file). The previous recording is deleted if it
-    /// was only known from radio and no episode track plays it any more.
+    /// Change an episode track's text, position, match and/or time range. Matching: to
+    /// another library recording (or to none), or as in ``POST
+    /// /radio/episodes/{id}/tracks`` by ``recording_mbid`` (and ``release_mbid``) or
+    /// ``artist_mbids``; a match by hand makes the lookup outcome ``accepted`` (imports
+    /// keep it and do not look it up), un-matching clears that. The track's slice follows:
+    /// it plays the new recording, and its range is the track's. A track without a slice
+    /// gets one when a range is given (if the episode has a file; 422 outside it). The
+    /// previous recording is deleted if it was only known from radio and no episode track
+    /// plays it any more. Errors as for the POST; nothing is changed then.
     ///
     /// - Remark: HTTP `PATCH /radio/episode-tracks/{id}`.
     /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)`.
@@ -1849,6 +1880,24 @@ extension APIProtocol {
             path: path,
             headers: headers,
             body: body
+        ))
+    }
+    /// Delete Radio Episode Track
+    ///
+    /// Delete an episode track with its slice, and its recording if that was only known
+    /// from radio and no episode track plays it any more (the user's notes, tags, links and
+    /// playlists keep it); the later tracks move up. An entry of the station's tracklist
+    /// comes back with the next import of the episode.
+    ///
+    /// - Remark: HTTP `DELETE /radio/episode-tracks/{id}`.
+    /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/delete(delete_radio_episode_track)`.
+    public func deleteRadioEpisodeTrack(
+        path: Operations.DeleteRadioEpisodeTrack.Input.Path,
+        headers: Operations.DeleteRadioEpisodeTrack.Input.Headers = .init()
+    ) async throws -> Operations.DeleteRadioEpisodeTrack.Output {
+        try await deleteRadioEpisodeTrack(Operations.DeleteRadioEpisodeTrack.Input(
+            path: path,
+            headers: headers
         ))
     }
     /// Get Radio Episode
@@ -1899,6 +1948,29 @@ extension APIProtocol {
             path: path,
             query: query,
             headers: headers
+        ))
+    }
+    /// Create Radio Episode Track
+    ///
+    /// Add a tracklist entry by hand (see ``RadioEpisodeTrackCreate`` and
+    /// ``ep.radio_entries``): at ``position`` (the later ones move down) or last, with a
+    /// slice of the episode file from ``start_ms`` (422 outside the file, or without a
+    /// file), matched to what the body names (MusicBrainz MBIDs are only fetched, never
+    /// searched: 422 if MusicBrainz does not know one or the recording is not on the
+    /// release, 409 if the release conflicts with the library, 502 if MusicBrainz cannot
+    /// be asked; nothing is created then). Imports of the episode again keep it.
+    ///
+    /// - Remark: HTTP `POST /radio/episodes/{id}/tracks`.
+    /// - Remark: Generated from `#/paths//radio/episodes/{id}/tracks/post(create_radio_episode_track)`.
+    public func createRadioEpisodeTrack(
+        path: Operations.CreateRadioEpisodeTrack.Input.Path,
+        headers: Operations.CreateRadioEpisodeTrack.Input.Headers = .init(),
+        body: Operations.CreateRadioEpisodeTrack.Input.Body
+    ) async throws -> Operations.CreateRadioEpisodeTrack.Output {
+        try await createRadioEpisodeTrack(Operations.CreateRadioEpisodeTrack.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
     /// List Radio Shows

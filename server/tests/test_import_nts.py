@@ -230,6 +230,10 @@ def test_entry_answer_and_manual_edits_survive_reimport(
     run_nts()
     episode = session.exec(select(RadioEpisode)).one()
     tracks = episode_tracks(session)
+    # The fake download is a second long: as long as the real episode, for the ranges.
+    assert episode.source is not None
+    episode.source.duration_ms = 3_600_000
+    session.commit()
     # Re-point an entry by hand and adjust its range.
     target = library["limbos"][0]
     entry = tracks[3]

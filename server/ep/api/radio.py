@@ -10,9 +10,15 @@ Endpoints: shows (``GET /radio/shows``, ``/radio/shows/{id}``, ``.../episodes``)
 (``GET /radio/episodes/{id}``: tracklist with raw text, range, estimate flag, recording,
 ``in_library``/``library_playback``, the slice's and the episode's ``playback``, and
 ``duration_ms`` of the file, the scrubber's scale; the last entry may be open-ended),
-``PATCH`` and ``DELETE`` on shows and episodes, ``PATCH /radio/episode-tracks/{id}``
-(re-point to a recording or ``null``, change the range; the slice follows; the previous
-recording is deleted if it was radio-only and no entry plays it any more),
+``PATCH`` and ``DELETE`` on shows and episodes, tracklist entries written by hand
+(``ep.radio_entries``): ``POST /radio/episodes/{id}/tracks`` (text, range, position, and
+what it is: a library recording, a MusicBrainz recording MBID with or without a release
+MBID, or only MusicBrainz artist MBIDs; resolved already, never searched),
+``PATCH /radio/episode-tracks/{id}`` (text, position, re-point to a recording, by MBID or
+``null``, change the range; the slice follows; the previous recording is deleted if it
+was radio-only and no entry plays it any more) and ``DELETE
+/radio/episode-tracks/{id}`` (the later entries move up); imports of the episode again
+keep entries added by hand,
 ``GET /recordings/{id}/radio-appearances`` and ``/artists/{id}/radio-appearances``.
 Entries have ``state`` (``in_library``, ``excerpt_only``, ``not_matched``); appearances
 have ``playback``; ``GET /entity-details`` of a release group lists the radio entries
@@ -28,16 +34,18 @@ hidden.
 """
 
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, HTTPException, status
 from pydantic import MISSING
 from sqlalchemy.orm import joinedload, selectinload
 from sqlmodel import Session, col, func, select
 
+from ep import covers
 from ep.api.deps import (
     PAGED,
+    MusicBrainzDep,
     PageDep,
     SessionDep,
     SettingsDep,
@@ -45,13 +53,14 @@ from ep.api.deps import (
     get_or_404,
     get_or_422,
 )
-from ep.api.errors import CONFLICT, NOT_FOUND, unprocessable
+from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND, unprocessable
 from ep.api.reads.orders import episode_order
 from ep.api.reads.playback import playback_read
 from ep.api.reads.radio import EpisodeTrackPlaybacks
 from ep.api.schemas import (
     RadioEpisodeDetail,
     RadioEpisodeRead,
+    RadioEpisodeTrackCreate,
     RadioEpisodeTrackRead,
     RadioEpisodeTrackUpdate,
     RadioEpisodeUpdate,
@@ -59,6 +68,8 @@ from ep.api.schemas import (
     RadioShowRead,
     RadioShowUpdate,
 )
+from ep.match_review import AcceptConflict, Accepted, NotOnMusicBrainz, match_by_mbid
+from ep.metadata.musicbrainz import MusicBrainz, MusicBrainzError
 from ep.models import (
     ArtistCredit,
     RadioEpisode,
@@ -68,6 +79,16 @@ from ep.models import (
     rel,
 )
 from ep.radio import RangeError, change_episode_track, delete_episode, delete_show
+from ep.radio_entries import (
+    MusicBrainzCreditPart,
+    add_entry,
+    change_text,
+    delete_entry,
+    match_artists,
+    match_recording,
+    move_entry,
+)
+from ep.settings import Settings
 
 router = APIRouter(prefix="/radio", tags=["radio"])
 
@@ -191,24 +212,142 @@ def delete_radio_episode(
     _remove_files(files)
 
 
-@router.patch("/episode-tracks/{id}", responses=NOT_FOUND)
-def update_radio_episode_track(
-    id: uuid.UUID, body: RadioEpisodeTrackUpdate, session: SessionDep
-) -> RadioEpisodeTrackRead:
-    """Re-point an episode track to another recording (or to none) and/or adjust its
-    time range within the episode. The track's slice follows: it plays the new
-    recording, and its range is the track's. A track without a slice gets one when a
-    range is given (if the episode has a file). The previous recording is deleted if it
-    was only known from radio and no episode track plays it any more."""
-    track = get_or_404(session, RadioEpisodeTrack, id)
-    if body.recording_id is not MISSING and body.recording_id is not None:
-        get_or_422(session, Recording, body.recording_id, ("recording_id",))
+def _match(
+    session: Session,
+    musicbrainz: MusicBrainz,
+    track: RadioEpisodeTrack,
+    body: RadioEpisodeTrackCreate | RadioEpisodeTrackUpdate,
+) -> Accepted | None:
+    """Match the entry as the body says (``ep.radio_entries``); unprocessable,
+    conflicting and MusicBrainz errors as HTTP errors (the caller rolls back)."""
     try:
-        change_episode_track(
-            session, track, body.recording_id, body.start_ms, body.end_ms, body.offset_is_estimate
-        )
+        if body.recording_mbid is not MISSING and body.recording_mbid is not None:
+            release = body.release_mbid if body.release_mbid is not MISSING else None
+            return match_by_mbid(session, musicbrainz, track, body.recording_mbid, release)
+        if body.artist_mbids is not MISSING and body.artist_mbids is not None:
+            parts = [
+                MusicBrainzCreditPart(part.mbid, part.credited_name, part.join_phrase)
+                for part in body.artist_mbids
+            ]
+            match_artists(session, musicbrainz, track, parts)
+        elif body.recording_id is not MISSING:
+            if body.recording_id is not None:
+                get_or_422(session, Recording, body.recording_id, ("recording_id",))
+            match_recording(session, track, body.recording_id)
+    except NotOnMusicBrainz as e:
+        raise unprocessable((e.field,), str(e), e.value) from None
+    except AcceptConflict as e:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(e)) from e
+    except MusicBrainzError as e:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(e)) from e
+    return None
+
+
+def _write(
+    session: Session,
+    musicbrainz: MusicBrainz,
+    settings: Settings,
+    change: Callable[[], tuple[RadioEpisodeTrack, Accepted | None]],
+) -> RadioEpisodeTrackRead:
+    """Run ``change`` and commit (everything rolled back on an error), add the cover of
+    an album it added, and read the entry."""
+    try:
+        track, accepted = change()
+        track_id = track.id
     except RangeError as e:
+        session.rollback()
         raise unprocessable((e.field,), str(e), e.value, e.type) from None
+    except Exception:
+        session.rollback()
+        raise
     session.commit()
+    if accepted is not None and accepted.release_group is not None:
+        assert accepted.release is not None
+        if accepted.release_group.cover_uri is None:
+            covers.add_release_front_cover(
+                accepted.release_group, accepted.release, musicbrainz, settings
+            )
+            session.commit()
+    track = session.get_one(RadioEpisodeTrack, track_id)
     session.refresh(track)
     return EpisodeTrackPlaybacks.load(session, [track], None).track(track)
+
+
+@router.post(
+    "/episodes/{id}/tracks",
+    status_code=status.HTTP_201_CREATED,
+    responses=NOT_FOUND | CONFLICT | BAD_GATEWAY,
+)
+def create_radio_episode_track(
+    id: uuid.UUID,
+    body: RadioEpisodeTrackCreate,
+    session: SessionDep,
+    musicbrainz: MusicBrainzDep,
+    settings: SettingsDep,
+) -> RadioEpisodeTrackRead:
+    """Add a tracklist entry by hand (see ``RadioEpisodeTrackCreate`` and
+    ``ep.radio_entries``): at ``position`` (the later ones move down) or last, with a
+    slice of the episode file from ``start_ms`` (422 outside the file, or without a
+    file), matched to what the body names (MusicBrainz MBIDs are only fetched, never
+    searched: 422 if MusicBrainz does not know one or the recording is not on the
+    release, 409 if the release conflicts with the library, 502 if MusicBrainz cannot
+    be asked; nothing is created then). Imports of the episode again keep it."""
+    episode = get_or_404(session, RadioEpisode, id)
+
+    def change() -> tuple[RadioEpisodeTrack, Accepted | None]:
+        track = add_entry(
+            session,
+            episode,
+            body.artist_text,
+            body.title_text,
+            body.position,
+            body.start_ms,
+            body.end_ms,
+            body.offset_is_estimate,
+        )
+        return track, _match(session, musicbrainz, track, body)
+
+    return _write(session, musicbrainz, settings, change)
+
+
+@router.patch("/episode-tracks/{id}", responses=NOT_FOUND | CONFLICT | BAD_GATEWAY)
+def update_radio_episode_track(
+    id: uuid.UUID,
+    body: RadioEpisodeTrackUpdate,
+    session: SessionDep,
+    musicbrainz: MusicBrainzDep,
+    settings: SettingsDep,
+) -> RadioEpisodeTrackRead:
+    """Change an episode track's text, position, match and/or time range. Matching: to
+    another library recording (or to none), or as in ``POST
+    /radio/episodes/{id}/tracks`` by ``recording_mbid`` (and ``release_mbid``) or
+    ``artist_mbids``; a match by hand makes the lookup outcome ``accepted`` (imports
+    keep it and do not look it up), un-matching clears that. The track's slice follows:
+    it plays the new recording, and its range is the track's. A track without a slice
+    gets one when a range is given (if the episode has a file; 422 outside it). The
+    previous recording is deleted if it was only known from radio and no episode track
+    plays it any more. Errors as for the POST; nothing is changed then."""
+    track = get_or_404(session, RadioEpisodeTrack, id)
+
+    def change() -> tuple[RadioEpisodeTrack, Accepted | None]:
+        change_text(track, body.artist_text, body.title_text)
+        if body.position is not MISSING:
+            move_entry(session, track, body.position)
+        accepted = _match(session, musicbrainz, track, body)
+        change_episode_track(
+            session, track, MISSING, body.start_ms, body.end_ms, body.offset_is_estimate
+        )
+        return track, accepted
+
+    return _write(session, musicbrainz, settings, change)
+
+
+@router.delete("/episode-tracks/{id}", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)
+def delete_radio_episode_track(id: uuid.UUID, session: SessionDep) -> None:
+    """Delete an episode track with its slice, and its recording if that was only known
+    from radio and no episode track plays it any more (the user's notes, tags, links and
+    playlists keep it); the later tracks move up. An entry of the station's tracklist
+    comes back with the next import of the episode."""
+    track = get_or_404(session, RadioEpisodeTrack, id)
+    delete_entry(session, track)
+    session.commit()

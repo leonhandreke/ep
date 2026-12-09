@@ -13,7 +13,8 @@ Tables: ``radio_show`` (station + slug unique), ``radio_episode`` (URL unique;
 ``source_id`` is the episode's audio file), ``radio_episode_track`` (position, the
 station's raw artist/title text, the matched ``recording_id`` or null, the ``slice``
 source that plays the entry or null, whether the time is an estimate, the outcome of
-the last import's MusicBrainz lookup), ``match_candidate`` (a recording an entry may be
+the last import's MusicBrainz lookup, whether it was added by hand),
+``match_candidate`` (a recording an entry may be
 that its lookup did not take without asking, open until a person accepts or rejects
 it: ``ep.match_review``). The entry's time range is its slice's ``start_ms``/``end_ms``.
 
@@ -185,6 +186,10 @@ class RadioEpisodeTrack(Base, table=True):
         default=None, sa_type=enum_column(MusicBrainzLookup)
     )
     musicbrainz_lookup_detail: str = ""
+    # Written by hand through the API (``POST /radio/episodes/{id}/tracks``), not the
+    # station's: imports of the episode keep it where it is among the station's entries
+    # and never look it up (``ep.radio_entries``).
+    added_by_hand: bool = False
 
     episode: RadioEpisode = Relationship(back_populates="tracks")
     recording: Recording | None = Relationship()

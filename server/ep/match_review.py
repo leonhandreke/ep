@@ -27,7 +27,10 @@ A person
   ``dismissed``;
 - searches (``search``): a MusicBrainz recording search for free text, its hits
   scored against the station's text (``ep.importers.recordings.measure``) and stored as open
-  candidates (reason ``searched``) before the others, to accept like any.
+  candidates (reason ``searched``) before the others, to accept like any;
+- or matches an entry by MBIDs resolved elsewhere, without candidates
+  (``match_by_mbid``, for ``ep.radio_entries``): a recording MBID, optionally on a given
+  release, which is added as accepting adds one; the outcome is ``accepted`` too.
 
 Imports again (``ep.importers.radio_episodes``) keep the decisions made before: an
 ``accepted`` entry is not looked up again (its outcome stays); rejected recordings are
@@ -57,6 +60,7 @@ from ep.metadata.musicbrainz import (
     MBRecording,
     MBRelease,
     MusicBrainz,
+    MusicBrainzNotFound,
     escape_lucene,
     render_artist_credit,
 )
@@ -71,7 +75,7 @@ from ep.models import (
     ReleaseGroup,
     Track,
 )
-from ep.radio import change_episode_track
+from ep.radio import change_episode_track, radio_only_ids
 from ep.review_queue import in_review, open_candidates, review_count  # re-exported
 
 # Hits of a person's search.
@@ -246,6 +250,28 @@ def _accept_musicbrainz(
             musicbrainz, musicbrainz.get_release, library_releases(session), popularity=popularity
         )
         release = finder.release(mb_recording)
+    accepted = _take(session, musicbrainz, track, mb_recording, target, release)
+    if accepted.release is not None:
+        what = _on_release(accepted.release)
+    else:
+        what = "only the MBID" if not album else "on no release to add"
+    return accepted, what
+
+
+def _take(
+    session: Session,
+    musicbrainz: MusicBrainz,
+    track: RadioEpisodeTrack,
+    mb_recording: MBRecording,
+    target: Recording | None,
+    release: MBRelease | None,
+) -> Accepted:
+    """Point the entry at the MusicBrainz recording: with ``release``, that release
+    added as a release group with all its tracks (``import_release``, ``target``
+    prematched as the recording's track); else ``target`` (gaining the MBID and length
+    if it has none), or a new standalone recording (``import_recording``). Raises
+    ``AcceptConflict``. Flushes."""
+    mbid = mb_recording.id
     accepted = Accepted()
     if release is not None:
         prematched = {release_track_id(release, mbid): target} if target is not None else {}
@@ -258,22 +284,105 @@ def _accept_musicbrainz(
             raise AcceptConflict(f"album {release.title!r} not added: {e}") from e
         target = session.exec(select(Recording).where(Recording.mbid == mbid)).one()
         accepted = Accepted(release, release_group)
-        credit = render_artist_credit(release.artist_credit)
-        what = f"on {release.title} — {credit}" if credit else f"on {release.title}"
     elif target is None:
         full = musicbrainz.get_recording(mbid)
         target = import_recording(session, full, musicbrainz=musicbrainz)
-        what = "only the MBID" if not album else "on no release to add"
-    else:
-        if target.mbid is None:
-            target.mbid = mbid
-            if target.length_ms is None:
-                target.length_ms = mb_recording.length
-        what = "only the MBID" if not album else "on no release to add"
+    elif target.mbid is None:
+        target.mbid = mbid
+        if target.length_ms is None:
+            target.length_ms = mb_recording.length
     session.flush()
     if track.recording_id != target.id:
         change_episode_track(session, track, target.id)
-    return accepted, what
+    return accepted
+
+
+def _on_release(release: MBRelease) -> str:
+    credit = render_artist_credit(release.artist_credit)
+    return f"on {release.title} — {credit}" if credit else f"on {release.title}"
+
+
+class NotOnMusicBrainz(ValueError):
+    """An MBID given by hand that MusicBrainz does not know, or a recording that is not
+    on the release given: the ``field`` at fault and the value (as in a 422)."""
+
+    def __init__(self, field: str, message: str, value: object) -> None:
+        super().__init__(message)
+        self.field, self.value = field, value
+
+
+def match_by_mbid(
+    session: Session,
+    musicbrainz: MusicBrainz,
+    track: RadioEpisodeTrack,
+    recording_mbid: uuid.UUID,
+    release_mbid: uuid.UUID | None = None,
+) -> Accepted:
+    """A person's match by MBID, resolved on MusicBrainz already (``POST
+    /radio/episodes/{id}/tracks``, ``PATCH /radio/episode-tracks/{id}``): nothing is
+    searched, only the given MBIDs are fetched. With ``release_mbid``, that release is
+    added as accepting a candidate adds one (``_take``: a release group with all its
+    tracks, radio-only until it has files) and the entry is its track's recording;
+    without, the library's recording with the MBID, else the entry's own recording if
+    it is radio-only and has no MBID (it gains it, as in ``accept``), else a new
+    standalone recording (``import_recording``). The lookup outcome becomes
+    ``accepted`` ("by hand: ..."): imports again keep it and do not look it up. Raises
+    ``NotOnMusicBrainz``, ``AcceptConflict`` and the MusicBrainz client's errors.
+    Flushes; the caller commits (and adds the cover of ``Accepted.release_group``)."""
+    release: MBRelease | None = None
+    mb_recording: MBRecording | None = None
+    if release_mbid is not None:
+        try:
+            release = musicbrainz.get_release(release_mbid)
+        except MusicBrainzNotFound as e:
+            raise NotOnMusicBrainz("release_mbid", str(e), str(release_mbid)) from e
+        mb_recording = next(
+            (
+                mb_track.recording
+                for medium in release.media
+                for mb_track in medium.tracks
+                if mb_track.recording.id == recording_mbid
+            ),
+            None,
+        )
+        if mb_recording is None:
+            raise NotOnMusicBrainz(
+                "recording_mbid",
+                f"recording {recording_mbid} is not on release {release_mbid}",
+                str(recording_mbid),
+            )
+    target = session.exec(select(Recording).where(Recording.mbid == recording_mbid)).first()
+    current = track.recording
+    if (
+        target is None
+        and current is not None
+        and current.mbid is None
+        and radio_only_ids(session, [current.id])
+    ):
+        target = current  # made of the entry's text: gains the MBID
+    if mb_recording is None and (target is None or target.mbid is None):
+        try:
+            mb_recording = musicbrainz.get_recording(recording_mbid)
+        except MusicBrainzNotFound as e:
+            raise NotOnMusicBrainz("recording_mbid", str(e), str(recording_mbid)) from e
+        if target is None:
+            target = import_recording(session, mb_recording, musicbrainz=musicbrainz)
+    accepted = _take(
+        session,
+        musicbrainz,
+        track,
+        mb_recording or MBRecording(id=recording_mbid, title=""),
+        target,
+        release,
+    )
+    recording = session.get_one(Recording, track.recording_id)
+    what = _on_release(release) if release is not None else "no album"
+    track.musicbrainz_lookup = MusicBrainzLookup.accepted
+    track.musicbrainz_lookup_detail = (
+        f"by hand: {recording.title} — {recording.artist_credit.name} ({recording_mbid}), {what}"
+    )
+    session.flush()
+    return accepted
 
 
 def reject(track: RadioEpisodeTrack) -> None:
@@ -363,11 +472,13 @@ def _candidate_label(candidate: MatchCandidate) -> str:
 __all__ = [
     "AcceptConflict",
     "Accepted",
+    "NotOnMusicBrainz",
     "NotOpen",
     "accept",
     "clear_candidates",
     "drop_open_candidates",
     "in_review",
+    "match_by_mbid",
     "open_candidates",
     "reject",
     "rejected_mbids",
