@@ -8,12 +8,15 @@ rate limit) and sent with a descriptive User-Agent. Transient failures are retri
 (seconds or an HTTP date), else ``backoff * 2**attempt`` with jitter (half to all of
 it); the wait, and any ``Retry-After``, pauses the whole process's limiter
 (``RateLimiter.pause``), so other requests back off too instead of running into the
-limit. ``INTERACTIVE`` (the default, for API endpoints the app waits on) gives up after
-about ten seconds; ``PATIENT`` (import jobs, scripts) rides out a busy spell of up to
-ten minutes. A request that would have to wait out a pause longer than its policy's
-``max_delay`` gives up at once, without being sent: an API request does not hang
-behind an import's long backoff. A failure that is worth trying again later (the
-retries ran out, a server error, the network, a pause) is ``MusicBrainzUnavailable``.
+limit. ``INTERACTIVE`` (the default, for API endpoints the app waits on: searches,
+lookups) retries up to six times within about ten seconds of waiting: MusicBrainz's
+search, when busy, sheds a share of requests (often half) with ``503`` and
+``Retry-After: 1``, which a few one-second retries ride out; ``PATIENT`` (import jobs,
+scripts) rides out a busy spell of up to ten minutes. A request that would have to
+wait out a pause longer than its policy's ``max_delay`` gives up at once, without being
+sent: an API request does not hang behind an import's long backoff. A failure that is
+worth trying again later (the retries ran out, a server error, the network, a pause) is
+``MusicBrainzUnavailable``.
 Once a ``PATIENT`` request ran out of retries, the process's next requests (of any
 client sharing the limiter: the next jobs' too, ``RateLimiter.unavailable``) are sent
 once each, without retries, until one gets an answer: while MusicBrainz is down, a job
@@ -140,8 +143,10 @@ class RetryPolicy:
     marks_down: bool = False
 
 
-# API endpoints, which the app waits on: about ten seconds at most.
-INTERACTIVE = RetryPolicy(max_retries=3, backoff=1.0, max_delay=5.0, max_wait=10.0)
+# API endpoints, which the app waits on: about ten seconds of waiting at most. Six
+# retries: a busy search sheds about half the requests (503, Retry-After: 1), so
+# three still failed one search in twenty.
+INTERACTIVE = RetryPolicy(max_retries=6, backoff=1.0, max_delay=5.0, max_wait=10.0)
 # Import jobs and scripts: ride out a busy spell of up to ten minutes (MusicBrainz
 # answers 503 "currently busy" for minutes at a time when it is overloaded).
 PATIENT = RetryPolicy(max_retries=20, backoff=2.0, max_delay=120.0, max_wait=600.0, marks_down=True)

@@ -14,6 +14,11 @@ listened to first (ListenBrainz, ``ep.metadata.popularity``) of MusicBrainz's
 group's front cover, for the client to load from there (a 404 for a release group
 without one). Both say what the library has already (``library_id``,
 ``library_recording_id``, ``library_release_group_id``).
+
+MusicBrainz's transient failures (busy or rate limited, a timeout, a dropped
+connection) are retried by the client (``ep.metadata.musicbrainz.INTERACTIVE``: up to
+six retries within about ten seconds of waiting); still failing, an endpoint answers
+502.
 """
 
 import uuid

@@ -221,10 +221,20 @@ def test_retries_network_errors() -> None:
 
 
 def test_gives_up_after_retries() -> None:
-    client, requests = _client(httpx2.Response(503, json={"error": "busy"}))
+    """One-second Retry-Afters (a busy search) are retried ``max_retries`` times; the
+    backoff without one runs into the waiting budget sooner (four or five tries)."""
+    shed = httpx2.Response(503, headers={"Retry-After": "1"}, json={"error": "busy"})
+    client, requests = _client(shed)
     with pytest.raises(MusicBrainzUnavailable, match="503"):
         client.get_artist(uuid.uuid4())
     assert len(requests) == INTERACTIVE.max_retries + 1
+
+    limiter = NoWaitLimiter()
+    client, requests = _client(httpx2.Response(503, json={"error": "busy"}), limiter=limiter)
+    with pytest.raises(MusicBrainzUnavailable, match="503"):
+        client.get_artist(uuid.uuid4())
+    assert len(requests) in (4, 5)
+    assert sum(limiter.pauses) <= INTERACTIVE.max_wait
 
 
 def test_retry_waits_pause_the_whole_limiter() -> None:

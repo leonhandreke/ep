@@ -2,6 +2,7 @@ import json
 import uuid
 from collections.abc import Iterator
 
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, col, delete, select
@@ -17,7 +18,15 @@ from ep.importers.musicbrainz import (
 )
 from ep.main import app
 from ep.matching import Decision, MatchMethod
-from ep.metadata.musicbrainz import MBArtist, MBGenre, MBRelease, MusicBrainzError, cover_art_url
+from ep.metadata.musicbrainz import (
+    INTERACTIVE,
+    MBArtist,
+    MBGenre,
+    MBRelease,
+    MusicBrainz,
+    MusicBrainzError,
+    cover_art_url,
+)
 from ep.models import (
     Artist,
     ArtistCredit,
@@ -46,6 +55,7 @@ from tests.mock_musicbrainz import (
     SHINICHI_ATOBE,
     MockListenBrainz,
     MockMusicBrainz,
+    NoWaitLimiter,
     atobe_promises,
     fixture,
 )
@@ -274,6 +284,55 @@ def mb(client: TestClient, lb: MockListenBrainz) -> Iterator[MockMusicBrainz]:
     app.dependency_overrides[get_musicbrainz] = lambda: mock
     yield mock
     del app.dependency_overrides[get_musicbrainz]
+
+
+def _shedding_musicbrainz(failures: int | None) -> tuple[MusicBrainz, NoWaitLimiter]:
+    """The API's client (``INTERACTIVE``) of a MusicBrainz whose search sheds load as
+    when busy (503, Retry-After: 1) for the first ``failures`` requests (None: for all),
+    then answers from the fixtures."""
+    fixtures = MockMusicBrainz()
+    shed = 0
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        nonlocal shed
+        if failures is None or shed < failures:
+            shed += 1
+            return httpx2.Response(503, headers={"Retry-After": "1"}, text="busy")
+        return fixtures._handle(request)
+
+    limiter = NoWaitLimiter()
+    return MusicBrainz(transport=httpx2.MockTransport(handle), limiter=limiter), limiter
+
+
+@pytest.mark.parametrize(
+    ("path", "params"),
+    [
+        ("/musicbrainz/search", {"type": "artist", "q": "bjork"}),
+        ("/musicbrainz/search", {"type": "recording", "q": "movement"}),
+        ("/musicbrainz/tracks", {"q": "movement 1 pharoah sanders"}),
+    ],
+)
+def test_searches_ride_out_a_busy_musicbrainz(
+    client: TestClient, lb: MockListenBrainz, path: str, params: dict[str, str]
+) -> None:
+    """A search MusicBrainz sheds a few times in a row (more than the three retries of
+    before) is retried until answered, within the client's waiting budget; one it keeps
+    shedding is a 502 once the retries ran out."""
+    musicbrainz, limiter = _shedding_musicbrainz(failures=5)
+    app.dependency_overrides[get_musicbrainz] = lambda: musicbrainz
+    try:
+        response = client.get(path, params=params)
+        assert response.status_code == 200, response.text
+        assert response.json()
+        assert sum(limiter.pauses) <= 2 * INTERACTIVE.max_wait  # each Retry-After twice
+
+        musicbrainz, limiter = _shedding_musicbrainz(failures=None)
+        response = client.get(path, params=params)
+        assert response.status_code == 502
+        assert "503" in response.json()["detail"]
+        assert len(limiter.pauses) == 2 * INTERACTIVE.max_retries + 1  # not more retries
+    finally:
+        del app.dependency_overrides[get_musicbrainz]
 
 
 def test_import_endpoint(client: TestClient, mb: MockMusicBrainz) -> None:
