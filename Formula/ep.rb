@@ -11,6 +11,11 @@ class Ep < Formula
   depends_on xcode: ["26.0", :build]
   depends_on macos: :sequoia
 
+  # The app embeds prebuilt frameworks (ogg, opus, vorbis) with @rpath install names and
+  # no header padding: Homebrew's relinking to absolute paths cannot rewrite them (and
+  # would break the bundle's signature). The bundle finds them through its own rpath.
+  preserve_rpath
+
   def install
     derived_data = buildpath/"DerivedData"
     xcodebuild "-project", "app/EP.xcodeproj",
