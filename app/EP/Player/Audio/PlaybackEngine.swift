@@ -138,8 +138,9 @@ final class AVPlayerEngine: PlaybackEngine {
 
 // MARK: - Decoding engine
 
-/// AVAudioEngine fed by a `PCMDecoder` (AudioToolbox for Ogg, `WebMOpusDecoder` for
-/// WebM), reading the file through an `HTTPRangeSource`. Decoding runs on a serial queue
+/// AVAudioEngine fed by a `PCMDecoder` (`OpusFileDecoder` or `VorbisFileDecoder` for Ogg,
+/// by the codec of its first page; `WebMOpusDecoder` for WebM), reading the file through
+/// an `HTTPRangeSource`. Decoding runs on a serial queue
 /// that keeps about two seconds scheduled on the player node.
 final class DecodingEngine: PlaybackEngine {
     private let core = DecodingCore()
@@ -233,7 +234,7 @@ private nonisolated final class DecodingCore: @unchecked Sendable {
                 do {
                     let decoder: any PCMDecoder =
                         container == .matroska
-                        ? try WebMOpusDecoder(source: source) : try AudioFileDecoder(source: source)
+                        ? try WebMOpusDecoder(source: source) : try OggCodec(source: source).decoder(source: source)
                     let start = seconds > 0 ? try decoder.seek(to: seconds) : 0
                     guard lock.withLock({ self.generation == generation }) else {
                         return continuation.resume(throwing: CancellationError())

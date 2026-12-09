@@ -106,8 +106,20 @@ nonisolated struct AudioDecodingTests {
             URL(string: "http://files.test/\(name)")!, session: RangeFileServer.session)
         let container = AudioContainer(mediaType: name.hasSuffix(".ogg") ? "audio/ogg" : "audio/webm")
         let decoder: any PCMDecoder =
-            container == .matroska ? try WebMOpusDecoder(source: source) : try AudioFileDecoder(source: source)
+            container == .matroska
+            ? try WebMOpusDecoder(source: source) : try OggCodec(source: source).decoder(source: source)
         return (decoder, source)
+    }
+
+    /// Channel 0 from the decoder's position to the end.
+    private func decodeToEnd(_ decoder: any PCMDecoder) throws -> [Float] {
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: decoder.format, frameCapacity: 4800))
+        var samples: [Float] = []
+        repeat {
+            try decoder.read(into: buffer)
+            samples += UnsafeBufferPointer(start: buffer.floatChannelData![0], count: Int(buffer.frameLength))
+        } while buffer.frameLength > 0
+        return samples
     }
 
     @Test(arguments: AudioFixtures.formats.map(\.name))
@@ -152,6 +164,93 @@ nonisolated struct AudioDecodingTests {
         try decoder.read(into: buffer)
         #expect(buffer.frameLength > 0)
         #expect(source.requestCount < 8)
+    }
+
+    @Test(arguments: [
+        ("opus.ogg", ["-c:a", "libopus"], OggCodec.opus, 48_000.0, 2),
+        ("mono-opus.ogg", ["-ac", "1", "-c:a", "libopus"], .opus, 48_000, 1),
+        ("vorbis.ogg", ["-c:a", "vorbis", "-strict", "-2"], .vorbis, 44_100, 2),
+        ("22k-vorbis.ogg", ["-ar", "22050", "-c:a", "vorbis", "-strict", "-2"], .vorbis, 22_050, 2),
+    ])
+    func oggDecodersOutputTheFilesRateAndChannels(
+        _ name: String, _ arguments: [String], _ codec: OggCodec, _ rate: Double, _ channels: Int
+    ) async throws {
+        let (decoder, source) = try await decoder(for: try await AudioFixtures.make(name, arguments), name: name)
+        #expect(try OggCodec(source: source) == codec)
+        #expect((codec == .opus ? decoder is OpusFileDecoder : decoder is VorbisFileDecoder))
+        #expect(decoder.format.sampleRate == rate)
+        #expect(decoder.format.channelCount == channels)
+        #expect(decoder.format.commonFormat == .pcmFormatFloat32 && !decoder.format.isInterleaved)
+        // 6 s from the first audible sample: Opus's pre-skip is not part of it.
+        #expect(abs(Double(try decodeToEnd(decoder).count) / rate - 6) < 0.03)
+    }
+
+    /// After `seek(to: x)` the samples are those of a full decode at the position the
+    /// seek returns, to within a few samples: pink noise, so any shift shows.
+    @Test(arguments: [
+        ("noise-opus.ogg", ["-c:a", "libopus", "-b:a", "96k"], 48_000),
+        ("noise-vorbis.ogg", ["-c:a", "vorbis", "-strict", "-2"], 44_100),
+    ])
+    func oggSeeksAreSampleExact(_ name: String, _ arguments: [String], _ rate: Int) async throws {
+        let data = try await AudioFixtures.make(
+            name, arguments, source: "anoisesrc=d=6:c=pink:r=\(rate):a=0.5:seed=7")
+        let (decoder, _) = try await decoder(for: data, name: name)
+        let full = try decodeToEnd(decoder)
+        for target in [0.7, 2.5, 4.123, 1.0] {
+            let landed = try decoder.seek(to: target)
+            #expect(abs(landed - target) < 2 / Double(rate))
+            let start = Int((landed * Double(rate)).rounded())
+            let seeked = Array(try decodeToEnd(decoder).prefix(4800))
+            #expect(seeked.count == 4800)
+            // The shift that best lines the seek's samples up with the full decode.
+            func error(_ shift: Int) -> Float {
+                zip(seeked, full[(start + shift)...]).reduce(0) { $0 + ($1.0 - $1.1) * ($1.0 - $1.1) }
+            }
+            let best = (-32...32).min { error($0) < error($1) }!
+            let energy = full[start..<start + 4800].reduce(0) { $0 + $1 * $1 }
+            #expect(abs(best) <= 2, "\(name) at \(target): shifted by \(best)")
+            #expect(error(best) < energy * 0.01, "\(name) at \(target): the samples differ")
+        }
+    }
+
+    /// Opening and seeking a long file reads a few blocks, not the file: the libraries
+    /// bisect, and scattered reads do not set off `HTTPRangeSource`'s read-ahead.
+    @Test(arguments: [
+        ("long.ogg", ["-c:a", "libopus", "-b:a", "24k", "-compression_level", "0"], "sine=duration=1800"),
+        ("long-vorbis.ogg", ["-c:a", "vorbis", "-strict", "-2"], "sine=duration=1800:sample_rate=22050"),
+    ])
+    func aLongOggFileOpensAndSeeksReadingLittle(_ name: String, _ arguments: [String], _ audio: String) async throws {
+        let data = try await AudioFixtures.make(name, arguments, source: audio)  // 30 minutes, 3–7 MB
+        let (decoder, source) = try await decoder(for: data, name: name)
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: decoder.format, frameCapacity: 4800))
+        for target in [1234.5, 300.0, 1799.0] {
+            #expect(abs(try decoder.seek(to: target) - target) < 0.001)
+            try decoder.read(into: buffer)
+            #expect(buffer.frameLength > 0)
+        }
+        #expect(source.bytesFetched < 1_500_000, "\(name): \(source.bytesFetched) of \(data.count) bytes")
+        #expect(source.bytesFetched * 4 < data.count)
+        #expect(abs(try decoder.seek(to: 2000) - 1800) < 0.01)  // past the end: nothing more to read
+        try decoder.read(into: buffer)
+        #expect(buffer.frameLength == 0)
+    }
+
+    /// Ogg files one after the other (a chained stream) play through, whatever each holds.
+    @Test func chainedOggStreamsPlayThrough() async throws {
+        let stereo = try await AudioFixtures.make("a.ogg", ["-c:a", "libopus"])
+        let mono = try await AudioFixtures.make("b.ogg", ["-ac", "1", "-c:a", "libopus"])
+        let (opus, _) = try await decoder(for: stereo + mono, name: "chained.ogg")
+        #expect(abs(Double(try decodeToEnd(opus).count) / 48_000 - 12) < 0.05)
+        #expect(try opus.seek(to: 7.5) == 7.5)
+        #expect(abs(Double(try decodeToEnd(opus).count) / 48_000 - 4.5) < 0.05)
+
+        let vorbis = try await AudioFixtures.make("a-vorbis.ogg", ["-c:a", "vorbis", "-strict", "-2"])
+        let other = try await AudioFixtures.make("b-vorbis.ogg", ["-ar", "22050", "-c:a", "vorbis", "-strict", "-2"])
+        let (same, _) = try await decoder(for: vorbis + vorbis, name: "chained-vorbis.ogg")
+        #expect(abs(Double(try decodeToEnd(same).count) / 44_100 - 12) < 0.05)
+        // Another rate in the second link: an error there, not a crash.
+        let (changing, _) = try await decoder(for: vorbis + other, name: "chained-rates.ogg")
+        #expect(throws: DecoderError.self) { _ = try decodeToEnd(changing) }
     }
 
     @Test func aMissingFileIsAnError() async throws {

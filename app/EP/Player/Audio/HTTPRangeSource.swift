@@ -1,13 +1,15 @@
 import Foundation
 
 /// Random access to a file on the server through HTTP Range requests
-/// (`GET /sources/{id}/stream`), for decoders that read like from a file: AudioToolbox's
-/// read callbacks and the WebM demuxer.
+/// (`GET /sources/{id}/stream`), for decoders that read like from a file: libopusfile's
+/// and libvorbisfile's callbacks (`RangeCursor`) and the WebM demuxer.
 ///
 /// Reads are synchronous and block the calling thread (the decoding queue, never the main
-/// thread). The file is fetched in blocks kept in a small in-memory cache; a read that
-/// continues where the last one ended fetches a larger chunk, so playing straight through
-/// takes few requests while seeking stays cheap.
+/// thread). The file is fetched in blocks kept in a small in-memory cache. Reading on
+/// block after block fetches more blocks at once, the longer it goes on (1, 2, 4, then 8
+/// blocks), so playing straight through takes few requests, while the bisection of a seek
+/// (libopusfile, libvorbisfile: a few kilobytes here and there, now and then running into
+/// the next block) fetches little more than the blocks it reads.
 nonisolated final class HTTPRangeSource: @unchecked Sendable {
     enum Failure: Error, Equatable {
         case status(Int)
@@ -19,7 +21,7 @@ nonisolated final class HTTPRangeSource: @unchecked Sendable {
     static let blockSize = 64 * 1024
     /// The longest a read waits for one Range request.
     static let readTimeout: DispatchTimeInterval = .seconds(120)
-    /// Blocks fetched at once when reading straight on.
+    /// The most blocks fetched at once when reading straight on.
     static let sequentialBlocks = 8
     static let cacheLimit = 96
 
@@ -32,10 +34,13 @@ nonisolated final class HTTPRangeSource: @unchecked Sendable {
     private var blocks: [Int64: Data] = [:]
     private var recent: [Int64] = []
     private var lastBlock: Int64 = -2
+    /// Blocks read one after the other up to `lastBlock`.
+    private var run: Int64 = 0
     private var cancelled = false
     private var task: URLSessionDataTask?
-    /// Requests made (tests).
+    /// Requests made and bytes they fetched (tests).
     private(set) var requestCount = 0
+    private(set) var bytesFetched: Int64 = 0
 
     private init(url: URL, size: Int64, head: Data, session: URLSession) {
         self.url = url
@@ -64,6 +69,7 @@ nonisolated final class HTTPRangeSource: @unchecked Sendable {
         }
         let source = HTTPRangeSource(url: url, size: size, head: data, session: session)
         source.requestCount = 1
+        source.bytesFetched = Int64(data.count)
         return source
     }
 
@@ -99,21 +105,28 @@ nonisolated final class HTTPRangeSource: @unchecked Sendable {
     }
 
     private func block(_ index: Int64) throws -> Data {
-        let (cached, sequential): (Data?, Bool) = lock.withLock {
-            if cancelled { return (nil, false) }
+        let (cached, streak): (Data?, Int64) = lock.withLock {
+            if cancelled { return (nil, 0) }
             let hit = blocks[index]
-            let sequential = index == lastBlock + 1
+            if index == lastBlock + 1 {
+                run += 1
+            } else if index != lastBlock {
+                run = 0
+            }
             lastBlock = index
             if hit != nil { touch(index) }
-            return (hit, sequential)
+            return (hit, run)
         }
         if let cached { return cached }
         try lock.withLock { if cancelled { throw Failure.cancelled } }
-        let blockCount = Int64(sequential ? Self.sequentialBlocks : 1)
+        let blockCount = min(max(streak, 1), Int64(Self.sequentialBlocks))
         let from = index * Int64(Self.blockSize)
         let to = min(from + blockCount * Int64(Self.blockSize), size) - 1
         let data = try fetch(from: from, to: to)
-        lock.withLock { store(data, from: from) }
+        lock.withLock {
+            bytesFetched += Int64(data.count)
+            store(data, from: from)
+        }
         return lock.withLock { blocks[index] } ?? Data()
     }
 

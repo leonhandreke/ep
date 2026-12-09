@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		EE0000000000000000000301 /* EPAPI in Frameworks */ = {isa = PBXBuildFile; productRef = EE0000000000000000000601 /* EPAPI */; };
+		EE0000000000000000000302 /* ogg in Frameworks */ = {isa = PBXBuildFile; productRef = EE0000000000000000000602 /* ogg */; };
+		EE0000000000000000000303 /* opus in Frameworks */ = {isa = PBXBuildFile; productRef = EE0000000000000000000603 /* opus */; };
+		EE0000000000000000000304 /* vorbis in Frameworks */ = {isa = PBXBuildFile; productRef = EE0000000000000000000604 /* vorbis */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,6 +73,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				EE0000000000000000000301 /* EPAPI in Frameworks */,
+				EE0000000000000000000302 /* ogg in Frameworks */,
+				EE0000000000000000000303 /* opus in Frameworks */,
+				EE0000000000000000000304 /* vorbis in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -131,6 +137,9 @@
 			name = EP;
 			packageProductDependencies = (
 				EE0000000000000000000601 /* EPAPI */,
+				EE0000000000000000000602 /* ogg */,
+				EE0000000000000000000603 /* opus */,
+				EE0000000000000000000604 /* vorbis */,
 			);
 			productName = EP;
 			productReference = EE0000000000000000000201 /* EP.app */;
@@ -212,6 +221,9 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				EE0000000000000000000611 /* XCLocalSwiftPackageReference "Packages/EPAPI" */,
+				EE0000000000000000000612 /* XCRemoteSwiftPackageReference "ogg-binary-xcframework" */,
+				EE0000000000000000000613 /* XCRemoteSwiftPackageReference "opus-binary-xcframework" */,
+				EE0000000000000000000614 /* XCRemoteSwiftPackageReference "vorbis-binary-xcframework" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = EE0000000000000000000012 /* Products */;
@@ -518,10 +530,52 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		EE0000000000000000000612 /* XCRemoteSwiftPackageReference "ogg-binary-xcframework" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sbooth/ogg-binary-xcframework";
+			requirement = {
+				kind = exactVersion;
+				version = 0.1.3;
+			};
+		};
+		EE0000000000000000000613 /* XCRemoteSwiftPackageReference "opus-binary-xcframework" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sbooth/opus-binary-xcframework";
+			requirement = {
+				kind = exactVersion;
+				version = 0.3.0;
+			};
+		};
+		EE0000000000000000000614 /* XCRemoteSwiftPackageReference "vorbis-binary-xcframework" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sbooth/vorbis-binary-xcframework";
+			requirement = {
+				kind = exactVersion;
+				version = 0.1.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		EE0000000000000000000601 /* EPAPI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = EPAPI;
+		};
+		EE0000000000000000000602 /* ogg */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EE0000000000000000000612 /* XCRemoteSwiftPackageReference "ogg-binary-xcframework" */;
+			productName = ogg;
+		};
+		EE0000000000000000000603 /* opus */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EE0000000000000000000613 /* XCRemoteSwiftPackageReference "opus-binary-xcframework" */;
+			productName = opus;
+		};
+		EE0000000000000000000604 /* vorbis */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EE0000000000000000000614 /* XCRemoteSwiftPackageReference "vorbis-binary-xcframework" */;
+			productName = vorbis;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

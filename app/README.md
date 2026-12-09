@@ -76,7 +76,8 @@ EP/                   the app target
   Player/             Player (one for the app: item, queue, transport), PlayItem (spans,
                       long-file entries), player bar, Now Playing, Space key
     Audio/            engines: AVPlayer, and AVAudioEngine fed by decoders for Ogg
-                      (AudioToolbox) and WebM/Opus (own Matroska demuxer), over HTTP Range
+                      (libopusfile, libvorbisfile) and WebM/Opus (own Matroska demuxer),
+                      over HTTP Range
   Info.plist          only what build settings cannot say (App Transport Security)
 EPTests/              unit tests (Swift Testing) against StubTransport
 EPUITests/            XCUITest: harness support (Support/), screenshot Scenarios, flow tests
@@ -311,8 +312,15 @@ sheet's `import.matchReview`. Containers a test needs to find (columns,
   the marks, the title and previous/next. `AudioOutput` picks the engine from the
   file's `PlaybackRead.mediaType` (the stream's `Content-Type`), before fetching
   anything: AVPlayer for what AVFoundation plays, `DecodingEngine` for Ogg
-  (Opus, Vorbis; AudioToolbox reads Ogg since macOS 15) and WebM/Opus. No third-party
-  audio code. Unit tests generate Ogg/WebM fixtures with `ffmpeg` (skipped without it).
+  (Opus, Vorbis) and WebM/Opus. Ogg goes through Xiph's libopusfile and libvorbisfile
+  (`OpusFileDecoder`, `VorbisFileDecoder`; the codec from the first page), prebuilt as
+  sbooth's Swift packages `ogg-binary-xcframework`, `opus-binary-xcframework` (libopus
+  with libopusfile) and `vorbis-binary-xcframework` (libvorbis with libvorbisfile), BSD
+  licensed, pinned to exact versions in the project. They open a file from its headers
+  and last page and seek by bisection, so a 2-hour episode starts after about 1.5 MB;
+  AudioToolbox, which reads Ogg too, walked every page of the file first (all of it over
+  HTTP before the first sound). WebM/Opus is demuxed by the app itself and decoded with
+  AudioToolbox. Unit tests generate Ogg/WebM fixtures with `ffmpeg` (skipped without it).
 - **States**: while the server does not answer, the window shows the banner with a
   countdown to the next attempt (`ServerConnection.retryAt`) and keeps what it loaded
   at 55 % opacity; notes are read-only. A cold start without a server has no data
