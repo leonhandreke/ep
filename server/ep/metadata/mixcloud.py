@@ -29,7 +29,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Annotated, Any, Literal, Self
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 import httpx2
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
@@ -40,7 +40,8 @@ API = "https://app.mixcloud.com/graphql"
 THUMBNAILER = "https://thumbnailer.mixcloud.com/unsafe"
 # Pixels (square) of the pictures fetched.
 PICTURE_SIZE = 1024
-_NAME = r"[A-Za-z0-9_-][A-Za-z0-9_.-]*"
+# Letters of any script (slugs keep "ü": ``roman-flügel``), digits, ``_``, ``-``, ``.``.
+_NAME = r"[\w-][\w.-]*"
 _CLOUDCAST_PATH = re.compile(rf"^/({_NAME})/({_NAME})/?$")
 # First path segments that are Mixcloud's own pages, not a user.
 _RESERVED_USERS = {
@@ -127,9 +128,9 @@ class CloudcastRef:
 def cloudcast_ref(url: str) -> CloudcastRef | None:
     """User and slug of a Mixcloud cloudcast page URL
     (``https://www.mixcloud.com/<user>/<slug>/``, with or without ``www.`` or ``m.``,
-    query, fragment or trailing slash), lowercase, else None (a user's own pages such
-    as ``/<user>/uploads/`` and Mixcloud's, such as ``/discover/<tag>/``, are not
-    cloudcasts)."""
+    query, fragment or trailing slash; percent-encoded letters decoded), lowercase,
+    else None (a user's own pages such as ``/<user>/uploads/`` and Mixcloud's, such as
+    ``/discover/<tag>/``, are not cloudcasts)."""
     try:
         parts = urlsplit(url.strip())
     except ValueError:
@@ -140,7 +141,8 @@ def cloudcast_ref(url: str) -> CloudcastRef | None:
         "m.mixcloud.com",
     ):
         return None
-    if (m := _CLOUDCAST_PATH.match(parts.path)) is None:
+    # Pasted URLs have non-ASCII letters percent-encoded; Mixcloud's API wants them as is.
+    if (m := _CLOUDCAST_PATH.match(unquote(parts.path))) is None:
         return None
     user, slug = m.group(1).lower(), m.group(2).lower()
     if user in _RESERVED_USERS or slug in _USER_PAGES:

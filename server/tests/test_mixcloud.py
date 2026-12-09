@@ -50,6 +50,15 @@ def test_cloudcast_urls() -> None:
     ):
         assert cloudcast_ref(url) == lefto, url
     assert lefto.url == MIXCLOUD_NO_TRACKLIST
+    # Slugs with letters beyond ASCII, pasted percent-encoded or not: decoded, as the
+    # API wants them.
+    flugel = CloudcastRef("leftooo", "1115-roman-flügel-al-wootton")
+    for url in (
+        "https://www.mixcloud.com/LeFtOoO/1115-roman-fl%C3%BCgel-al-wootton/",
+        "https://www.mixcloud.com/LeFtOoO/1115-roman-fl%c3%bcgel-al-wootton/",
+        "https://www.mixcloud.com/LeFtOoO/1115-roman-Flügel-al-wootton/",
+    ):
+        assert cloudcast_ref(url) == flugel, url
     for url in (
         "https://www.mixcloud.com/LeFtOoO/",
         "https://www.mixcloud.com/LeFtOoO/uploads/",
