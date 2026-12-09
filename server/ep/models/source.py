@@ -30,6 +30,7 @@ class SourceKind(StrEnum):
     bandcamp = "bandcamp"
     soundcloud = "soundcloud"
     nts = "nts"
+    mixcloud = "mixcloud"
     spotify = "spotify"
     torrent = "torrent"
 

@@ -1522,6 +1522,7 @@ extension Components {
             case bandcamp = "bandcamp"
             case youtube = "youtube"
             case nts = "nts"
+            case mixcloud = "mixcloud"
         }
         /// The import queue at a glance (cheap to poll).
         ///
@@ -2869,6 +2870,7 @@ extension Components {
             case youtubeVideo = "youtube_video"
             case youtubePlaylist = "youtube_playlist"
             case ntsEpisode = "nts_episode"
+            case mixcloudCloudcast = "mixcloud_cloudcast"
             case soundcloud = "soundcloud"
             case spotify = "spotify"
         }
@@ -5379,6 +5381,7 @@ extension Components {
         /// - Remark: Generated from `#/components/schemas/RadioStation`.
         @frozen public enum RadioStation: String, Codable, Hashable, Sendable, CaseIterable {
             case nts = "nts"
+            case mixcloud = "mixcloud"
         }
         /// - Remark: Generated from `#/components/schemas/RecordingCreate`.
         public struct RecordingCreate: Codable, Hashable, Sendable {
@@ -6668,6 +6671,7 @@ extension Components {
             case bandcamp = "bandcamp"
             case soundcloud = "soundcloud"
             case nts = "nts"
+            case mixcloud = "mixcloud"
             case spotify = "spotify"
             case torrent = "torrent"
         }
@@ -7352,10 +7356,14 @@ extension Components {
                 case kind
             }
         }
-        /// An image on the web (Bandcamp artwork, a video thumbnail).
+        /// An image on the web (Bandcamp artwork, a video thumbnail, a Cover Art Archive
+        /// cover); ``fallback`` is the cover if it cannot be fetched (e.g. the picture embedded
+        /// in a downloaded video's file).
         ///
         /// - Remark: Generated from `#/components/schemas/UrlCover`.
         public struct UrlCover: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/UrlCover/fallback`.
+            public var fallback: Components.Schemas.EmbeddedCover?
             /// - Remark: Generated from `#/components/schemas/UrlCover/kind`.
             @frozen public enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case url = "url"
@@ -7367,16 +7375,20 @@ extension Components {
             /// Creates a new `UrlCover`.
             ///
             /// - Parameters:
+            ///   - fallback:
             ///   - kind:
             ///   - url:
             public init(
+                fallback: Components.Schemas.EmbeddedCover? = nil,
                 kind: Components.Schemas.UrlCover.KindPayload,
                 url: Swift.String
             ) {
+                self.fallback = fallback
                 self.kind = kind
                 self.url = url
             }
             public enum CodingKeys: String, CodingKey {
+                case fallback
                 case kind
                 case url
             }

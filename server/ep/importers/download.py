@@ -1,4 +1,5 @@
-"""Downloads with yt-dlp for importers (Bandcamp, YouTube, NTS): progress into the job log."""
+"""Downloads with yt-dlp for importers (Bandcamp, YouTube, NTS, Mixcloud): progress into the
+job log."""
 
 from pathlib import Path
 
@@ -6,7 +7,7 @@ import httpx2
 
 from ep.importers.framework import DownloadError, Importer, JobContext
 from ep.importers.proposal import IncomingMedium
-from ep.metadata import bandcamp, nts
+from ep.metadata import bandcamp, mixcloud, nts
 from ep.metadata.ytdlp import (
     DOWNLOAD_TIMEOUT,
     Progress,
@@ -28,15 +29,17 @@ def _size(n: int) -> str:
 
 def is_downloadable(url: str) -> bool:
     """Whether ``url`` is a canonical URL of a host EP downloads from: a YouTube video, a
-    Bandcamp track, a SoundCloud track, an NTS episode page."""
+    Bandcamp track, a SoundCloud track, an NTS episode page, a Mixcloud cloudcast page."""
     parsed = youtube_url(url)
     video = parsed.url if parsed and parsed.kind is YouTubeKind.video else None
     ref = nts.episode_ref(url)
+    cloudcast = mixcloud.cloudcast_ref(url)
     return url in (
         video,
         bandcamp.canonical_url(url),
         nts.soundcloud_url(url),
         ref.url if ref else None,
+        cloudcast.url if cloudcast else None,
     )
 
 
@@ -54,7 +57,9 @@ def ytdlp_download(
     failure, or ``WaitingForProxy`` if it went through the relay and the client is
     gone (``JobContext.check_relay``)."""
     if not is_downloadable(url):
-        raise DownloadError(f"not a canonical YouTube, Bandcamp, SoundCloud or NTS URL: {url!r}")
+        raise DownloadError(
+            f"not a canonical YouTube, Bandcamp, SoundCloud, NTS or Mixcloud URL: {url!r}"
+        )
     steps = list(PROGRESS_STEPS)
     reported = [0.0]
 
@@ -84,7 +89,7 @@ def ytdlp_download(
 
 
 class YtDlpImporter(Importer):
-    """An import kind that downloads its media with yt-dlp (Bandcamp, YouTube, NTS): each
+    """An import kind that downloads its media with yt-dlp (Bandcamp, YouTube, NTS, Mixcloud): each
     pending medium's origin URL, killed after ``download_timeout`` seconds."""
 
     download_timeout: float = DOWNLOAD_TIMEOUT

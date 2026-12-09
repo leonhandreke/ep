@@ -61,6 +61,7 @@ extension Components.Schemas.LinkKind {
         case .youtubeVideo: String(localized: "YouTube video")
         case .youtubePlaylist: String(localized: "YouTube playlist")
         case .ntsEpisode: String(localized: "NTS episode")
+        case .mixcloudCloudcast: String(localized: "Mixcloud show")
         case .soundcloud: "SoundCloud"
         case .spotify: "Spotify"
         }
@@ -74,6 +75,7 @@ extension Components.Schemas.ImportKind {
         case .bandcamp: "Bandcamp"
         case .youtube: "YouTube"
         case .nts: "NTS"
+        case .mixcloud: "Mixcloud"
         }
     }
 }

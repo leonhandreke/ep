@@ -3121,7 +3121,9 @@ public struct Client: APIProtocol {
     /// imported in place.
     /// ``bandcamp``: an album or track page; ``youtube``: a video (with chapters: a
     /// single-file album) or a playlist (one release group); ``nts``: an NTS episode page
-    /// (the episode with its tracklist matched against the library); downloaded into the
+    /// (the episode with its tracklist matched against the library); ``mixcloud``: a
+    /// Mixcloud show or mix (a radio episode of its uploader's, with its tracklist if it
+    /// has one); downloaded into the
     /// managed repository. URLs are stored canonical (tracking parameters dropped).
     ///
     /// - Remark: HTTP `POST /imports`.

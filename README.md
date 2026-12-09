@@ -5,8 +5,9 @@
 <h1 align="center">EP</h1>
 
 A music library manager with Obsidian-style notes and links: a FastAPI/Postgres server
-(`server/`) and a native macOS app (`app/`). Imports from folders, Bandcamp, YouTube and
-NTS radio episodes, matched against MusicBrainz; audio files are never modified.
+(`server/`) and a native macOS app (`app/`). Imports from folders, Bandcamp, YouTube, and
+radio episodes from NTS and Mixcloud, matched against MusicBrainz; audio files are never
+modified.
 
 ![Library with notes, tags and backlinks](docs/screenshots/libraryAlbum.png)
 

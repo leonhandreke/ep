@@ -408,7 +408,7 @@ def _to_library_track(
 ) -> None:
     """The entry is the library recording with this MBID, a track of the library's
     album from another pressing than the one the entry was found on: a new entry maps
-    to it, one imported before is re-pointed to it (``ep.importers.nts``: its previous
+    to it, one imported before is re-pointed to it (``ep.importers.radio_episodes``: its previous
     recording goes if it was radio-only and nothing else plays it)."""
     assert proposal.radio is not None and entry.lookup is not None
     recording = ctx.session.exec(select(Recording).where(Recording.mbid == mbid)).first()

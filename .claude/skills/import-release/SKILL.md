@@ -50,7 +50,8 @@ curl -s localhost:8000/imports/$JOB                                     # state,
 
 Kinds: `folder` (a directory under the media roots, in place), `bandcamp` (album or
 track page), `youtube` (video: a loose recording, or a single-file album if it has
-chapters; playlist: one release group), `nts` (radio episode). Downloads land in the
+chapters; playlist: one release group), `nts` (radio episode), `mixcloud` (a Mixcloud
+upload as a radio episode, with its tracklist if it has one). Downloads land in the
 managed library. States: `queued`, `running`, `needs_review`, `applying`, `done`,
 `failed`, `dismissed`.
 

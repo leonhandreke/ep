@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from urllib.parse import urlsplit
 
-from ep.metadata import bandcamp, nts
+from ep.metadata import bandcamp, mixcloud, nts
 from ep.metadata.ytdlp import YouTubeKind, youtube_url
 from ep.models import ImportKind, SourceKind
 
@@ -16,6 +16,7 @@ class LinkKind(StrEnum):
     youtube_video = "youtube_video"
     youtube_playlist = "youtube_playlist"
     nts_episode = "nts_episode"
+    mixcloud_cloudcast = "mixcloud_cloudcast"
     soundcloud = "soundcloud"
     spotify = "spotify"
 
@@ -43,6 +44,10 @@ def classify(url: str) -> LinkInfo | None:
         return LinkInfo(kind, SourceKind.youtube, ImportKind.youtube, parsed.url)
     if ref := nts.episode_ref(url):
         return LinkInfo(LinkKind.nts_episode, SourceKind.nts, ImportKind.nts, ref.url)
+    if cloudcast := mixcloud.cloudcast_ref(url):
+        return LinkInfo(
+            LinkKind.mixcloud_cloudcast, SourceKind.mixcloud, ImportKind.mixcloud, cloudcast.url
+        )
     if canonical := nts.soundcloud_url(url):
         return LinkInfo(LinkKind.soundcloud, SourceKind.soundcloud, None, canonical)
     try:

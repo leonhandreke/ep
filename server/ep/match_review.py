@@ -29,11 +29,12 @@ A person
   scored against the station's text (``ep.importers.recordings.measure``) and stored as open
   candidates (reason ``searched``) before the others, to accept like any.
 
-Imports again (``ep.importers.nts``) keep the decisions made before: an ``accepted`` entry is not
-looked up again (its outcome stays); rejected recordings are never taken nor offered for
-the entry again (``rejected_mbids``), and a ``dismissed`` entry stays so unless a
-lookup finds something new. An entry whose text changed (the station's tracklist
-changed under its position) loses its candidates (``clear_candidates``).
+Imports again (``ep.importers.radio_episodes``) keep the decisions made before: an
+``accepted`` entry is not looked up again (its outcome stays); rejected recordings are
+never taken nor offered for the entry again (``rejected_mbids``), and a ``dismissed``
+entry stays so unless a lookup finds something new. An entry whose text changed (the
+station's tracklist changed under its position) loses its candidates
+(``clear_candidates``).
 """
 
 import uuid

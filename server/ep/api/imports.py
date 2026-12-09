@@ -64,7 +64,7 @@ from ep.importers.proposal import (
     Proposal,
 )
 from ep.jobs.queue import create_import, enqueue_import
-from ep.metadata import bandcamp, nts
+from ep.metadata import bandcamp, mixcloud, nts
 from ep.metadata.ytdlp import youtube_url
 from ep.models import ImportJob, ImportKind, JobState
 from ep.probe import media_type_of_path
@@ -75,7 +75,7 @@ router = APIRouter(prefix="/imports", tags=["imports"])
 
 
 def check_url_input(kind: ImportKind, url: str, loc: tuple[str, ...]) -> str:
-    """The canonical URL for a Bandcamp, YouTube or NTS import (the job's input)."""
+    """The canonical URL for a Bandcamp, YouTube, NTS or Mixcloud import (the job's input)."""
     match kind:
         case ImportKind.bandcamp:
             canonical = bandcamp.canonical_url(url)
@@ -88,6 +88,10 @@ def check_url_input(kind: ImportKind, url: str, loc: tuple[str, ...]) -> str:
             ref = nts.episode_ref(url)
             canonical = ref.url if ref else None
             expected = "an NTS episode URL (https://www.nts.live/shows/<show>/episodes/<episode>)"
+        case ImportKind.mixcloud:
+            cloudcast = mixcloud.cloudcast_ref(url)
+            canonical = cloudcast.url if cloudcast else None
+            expected = "a Mixcloud show or mix URL (https://www.mixcloud.com/<user>/<show>/)"
         case _:
             message = f"{kind} imports are not available yet"
             raise unprocessable(("kind",), message, kind, "value_error")
@@ -104,7 +108,9 @@ def create_import_job(
     imported in place.
     ``bandcamp``: an album or track page; ``youtube``: a video (with chapters: a
     single-file album) or a playlist (one release group); ``nts``: an NTS episode page
-    (the episode with its tracklist matched against the library); downloaded into the
+    (the episode with its tracklist matched against the library); ``mixcloud``: a
+    Mixcloud show or mix (a radio episode of its uploader's, with its tracklist if it
+    has one); downloaded into the
     managed repository. URLs are stored canonical (tracking parameters dropped)."""
     if body.kind is ImportKind.folder:
         check_folder_input(body.input, settings, ("input",))

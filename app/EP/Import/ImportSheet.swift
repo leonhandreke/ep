@@ -89,7 +89,7 @@ struct ImportSheet: View {
                     .accessibilityIdentifier("import.error")
             } else {
                 Text(
-                    "Paste a Bandcamp album, YouTube video or playlist, or NTS episode. Imports keep running after you close it."
+                    "Paste a Bandcamp album, YouTube video or playlist, NTS episode or Mixcloud show. Imports keep running after you close it."
                 )
                 .font(Typography.secondary)
                 .foregroundStyle(Palette.text2)

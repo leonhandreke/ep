@@ -386,7 +386,7 @@ def issue_id(kind: IssueKind, subject_key: str) -> str:
     return f"{kind}:{subject_key}"
 
 
-# Radio (``Proposal.radio``): written by the importer (``ep.importers.nts``)
+# Radio (``Proposal.radio``): written by the importer (``ep.importers.radio_episodes``)
 
 
 class IncomingImage(Model):

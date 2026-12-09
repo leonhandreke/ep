@@ -5985,7 +5985,7 @@
           "imports"
         ],
         "summary": "Create Import Job",
-        "description": "Queue an import. ``folder``: a directory in a repository (its ``ep://`` URI),\nimported in place.\n``bandcamp``: an album or track page; ``youtube``: a video (with chapters: a\nsingle-file album) or a playlist (one release group); ``nts``: an NTS episode page\n(the episode with its tracklist matched against the library); downloaded into the\nmanaged repository. URLs are stored canonical (tracking parameters dropped).",
+        "description": "Queue an import. ``folder``: a directory in a repository (its ``ep://`` URI),\nimported in place.\n``bandcamp``: an album or track page; ``youtube``: a video (with chapters: a\nsingle-file album) or a playlist (one release group); ``nts``: an NTS episode page\n(the episode with its tracklist matched against the library); ``mixcloud``: a\nMixcloud show or mix (a radio episode of its uploader's, with its tracklist if it\nhas one); downloaded into the\nmanaged repository. URLs are stored canonical (tracking parameters dropped).",
         "operationId": "create_import_job",
         "requestBody": {
           "required": true,
@@ -8535,7 +8535,8 @@
           "folder",
           "bandcamp",
           "youtube",
-          "nts"
+          "nts",
+          "mixcloud"
         ],
         "title": "ImportKind"
       },
@@ -9940,6 +9941,7 @@
           "youtube_video",
           "youtube_playlist",
           "nts_episode",
+          "mixcloud_cloudcast",
           "soundcloud",
           "spotify"
         ],
@@ -12675,7 +12677,8 @@
       "RadioStation": {
         "type": "string",
         "enum": [
-          "nts"
+          "nts",
+          "mixcloud"
         ],
         "title": "RadioStation"
       },
@@ -14224,6 +14227,7 @@
           "bandcamp",
           "soundcloud",
           "nts",
+          "mixcloud",
           "spotify",
           "torrent"
         ],

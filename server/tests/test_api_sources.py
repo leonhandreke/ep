@@ -81,7 +81,7 @@ def test_create_source_validation(client: TestClient, audio_dir: Path) -> None:
         422,
         ["body", "recording_id"],
     )
-    assert create(kind="mixcloud", uri="https://m")[0] == 422
+    assert create(kind="vimeo", uri="https://m")[0] == 422
     assert create(kind="youtube", uri="https://y", sha256="ABC")[0] == 422
 
 

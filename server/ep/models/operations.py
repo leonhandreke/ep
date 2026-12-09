@@ -24,6 +24,7 @@ class ImportKind(StrEnum):
     bandcamp = "bandcamp"
     youtube = "youtube"
     nts = "nts"
+    mixcloud = "mixcloud"
 
 
 class JobState(StrEnum):

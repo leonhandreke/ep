@@ -7,6 +7,7 @@ extension Components.Schemas.RadioStation {
     var displayName: String {
         switch self {
         case .nts: "NTS"
+        case .mixcloud: "Mixcloud"
         }
     }
 }

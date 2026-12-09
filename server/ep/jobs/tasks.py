@@ -28,6 +28,7 @@ from ep.db import get_engine
 from ep.importers.bandcamp import BandcampImporter
 from ep.importers.folder import FolderImporter
 from ep.importers.framework import RETRYABLE, Importer, requeue, run_job
+from ep.importers.mixcloud import MixcloudImporter
 from ep.importers.nts import NtsImporter
 from ep.importers.proposal import LogEntry, LogLevel
 from ep.importers.youtube import YouTubeImporter
@@ -44,6 +45,7 @@ IMPORTERS: dict[ImportKind, Importer] = {
     ImportKind.bandcamp: BandcampImporter(),
     ImportKind.youtube: YouTubeImporter(),
     ImportKind.nts: NtsImporter(),
+    ImportKind.mixcloud: MixcloudImporter(),
 }
 
 

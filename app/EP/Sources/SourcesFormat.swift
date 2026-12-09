@@ -12,6 +12,7 @@ extension Components.Schemas.SourceKind {
         case .bandcamp: "Bandcamp"
         case .soundcloud: "SoundCloud"
         case .nts: "NTS"
+        case .mixcloud: "Mixcloud"
         case .spotify: "Spotify"
         case .torrent: String(localized: "Torrent")
         }

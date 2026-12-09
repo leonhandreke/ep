@@ -28,6 +28,7 @@ from sqlmodel import Session
 from ep.api.deps import get_listenbrainz
 from ep.db import get_session
 from ep.importers.framework import Importer
+from ep.importers.mixcloud import MixcloudImporter
 from ep.importers.nts import NtsImporter
 from ep.jobs.queue import defer_app
 from ep.main import app
@@ -35,7 +36,7 @@ from ep.metadata import web
 from ep.models import ImportKind, JobState
 from ep.repositories import Repository, uri_of
 from ep.settings import Settings, get_settings
-from tests.fakes import FakeYtDlp, nts_transport
+from tests.fakes import FakeYtDlp, mixcloud_transport, nts_transport
 from tests.helpers import make_artist, make_recording, make_release_group, make_track, post
 from tests.imports import EVANGELINE_ISRC, run_queued
 
@@ -251,6 +252,27 @@ def run_nts(
         return run_queued(session, job_queue, settings, importers=importers)
 
     return run_nts
+
+
+@pytest.fixture
+def run_mixcloud(
+    session: Session,
+    job_queue: InMemoryConnector,
+    settings: Settings,
+    ytdlp: FakeYtDlp,
+    responses: dict[str, httpx2.Response],
+) -> Any:
+    """Runs the queued import jobs with the Mixcloud importer on the saved Mixcloud
+    responses (``responses`` replacing some, ``tests.fakes.mixcloud_transport``) and fake
+    downloads (``ytdlp``)."""
+    importers: dict[ImportKind, Importer] = {
+        ImportKind.mixcloud: MixcloudImporter(ytdlp, mixcloud_transport(responses=responses))
+    }
+
+    def run_mixcloud() -> dict[uuid.UUID, JobState | None]:
+        return run_queued(session, job_queue, settings, importers=importers)
+
+    return run_mixcloud
 
 
 @pytest.fixture

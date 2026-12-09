@@ -27,6 +27,11 @@ The fixtures:
   detected times, ISRCs, Deezer and ACRCloud ids, 12 of them with a MusicBrainz
   recording MBID; 5 typed in with estimated times; audio on SoundCloud), and
   ``nts/show_early-bird-show-w-pam.json``, its show; served by ``nts_transport``
+- ``mixcloud/cloudcast_*.json``: Mixcloud's GraphQL answers (``ep.metadata.mixcloud.QUERY``,
+  2026-12-09) for Lefto's "#1116 NEW NOVELIST / ..." (no tracklist; the owner's
+  biography cut to its first line) and jazzysport's "Radio Catalysts - Wonderful Noise
+  Special July 20 2012" (6 track sections with times, 5 chapter sections between
+  them); served by ``mixcloud_transport``
 - ``wikidata/<id>.json``: Wikidata's ``wbgetentities`` sitelinks of Floating Points
   (``Q22277802``) and "Promises" (``Q106318794``), 2026-11-18; served by
   ``wikidata_transport``
@@ -35,6 +40,7 @@ The fixtures:
 import atexit
 import base64
 import hashlib
+import json
 import shutil
 import subprocess
 import tempfile
@@ -52,6 +58,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 YTDLP = FIXTURES / "ytdlp"
 BANDCAMP = FIXTURES / "bandcamp"
 NTS = FIXTURES / "nts"
+MIXCLOUD = FIXTURES / "mixcloud"
 WIKIDATA = FIXTURES / "wikidata"
 
 SINGLE_VIDEO = "https://www.youtube.com/watch?v=GSWtPDAN3PE"
@@ -73,6 +80,24 @@ NTS_EPISODE_API = (
 NTS_API = {
     NTS_EPISODE_API: "episode_early-bird-show-w-pam-12th-november-2026.json",
     "https://www.nts.live/api/v2/shows/early-bird-show-w-pam": "show_early-bird-show-w-pam.json",
+}
+MIXCLOUD_NO_TRACKLIST = (
+    "https://www.mixcloud.com/leftooo/"
+    "1116-new-novelist-hidden-spheres-wonky-logic-jameszoo-dopplereffekt-skee-mask-ssslip/"
+)
+MIXCLOUD_TRACKLIST = (
+    "https://www.mixcloud.com/jazzysport/radio-catalysts-wonderful-noise-special-july-20-2012/"
+)
+# The fixture of each cloudcast, by (username, slug) as the API is asked.
+MIXCLOUD_API = {
+    (
+        "leftooo",
+        "1116-new-novelist-hidden-spheres-wonky-logic-jameszoo-dopplereffekt-skee-mask-ssslip",
+    ): "cloudcast_leftooo_1116.json",
+    (
+        "jazzysport",
+        "radio-catalysts-wonderful-noise-special-july-20-2012",
+    ): "cloudcast_jazzysport_radio-catalysts-wonderful-noise.json",
 }
 BANDCAMP_PAGES = {
     KNOTWILG: "knotwilg_leitmotiv-2.html",
@@ -172,7 +197,7 @@ class FakeYtDlp(YtDlp):
                 "available in your country"
             )
         parsed = youtube_url(url)
-        name = parsed.id if parsed else urlsplit(url).path.rsplit("/", 1)[-1]
+        name = parsed.id if parsed else urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
         extension = ".mp3" if "bandcamp.com" in url else ".opus"
         if progress is not None:
             progress(Progress(500, 1000))
@@ -229,6 +254,35 @@ def nts_transport(
         if url in NTS_API:
             return httpx2.Response(200, content=(NTS / NTS_API[url]).read_bytes())
         if request.url.host.endswith("ntslive.co.uk"):
+            return httpx2.Response(200, content=png_bytes())
+        return httpx2.Response(404, content=b"not found")
+
+    return httpx2.MockTransport(handle)
+
+
+def mixcloud_transport(
+    requests: list[str] | None = None, responses: dict[str, httpx2.Response] | None = None
+) -> httpx2.MockTransport:
+    """Mixcloud's GraphQL API from the fixtures, by the cloudcast asked for
+    (``cloudcastLookup: null`` for others; ``responses`` override by URL), and a PNG for
+    Mixcloud's pictures. ``requests``: the URLs, an API request as
+    ``<API>#<username>/<slug>``."""
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        url = str(request.url)
+        if request.method == "POST":
+            variables = json.loads(request.content)["variables"]
+            asked = (variables["username"], variables["slug"])
+            url = f"{url}#{asked[0]}/{asked[1]}"
+        if requests is not None:
+            requests.append(url)
+        if responses and url in responses:
+            return responses[url]
+        if request.method == "POST":
+            if asked in MIXCLOUD_API:
+                return httpx2.Response(200, content=(MIXCLOUD / MIXCLOUD_API[asked]).read_bytes())
+            return httpx2.Response(200, json={"data": {"cloudcastLookup": None}})
+        if request.url.host == "thumbnailer.mixcloud.com":
             return httpx2.Response(200, content=png_bytes())
         return httpx2.Response(404, content=b"not found")
 

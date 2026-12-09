@@ -37,6 +37,7 @@ from ep.models.source import Source
 
 class RadioStation(StrEnum):
     nts = "nts"
+    mixcloud = "mixcloud"
 
 
 class MusicBrainzLookup(StrEnum):

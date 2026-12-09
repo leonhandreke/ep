@@ -283,7 +283,8 @@ import worker against the real database).
 Fixtures: MusicBrainz responses are real ones in `tests/fixtures/musicbrainz/`, served by
 `tests/mock_musicbrainz.py`; Bandcamp pages (`tests/fixtures/bandcamp/`) and yt-dlp output
 (`tests/fixtures/ytdlp/`) are served by the fakes in `tests/fakes.py` (fake downloads are
-generated silent files); NTS responses (`tests/fixtures/nts/`) by `tests.fakes.nts_transport`;
+generated silent files); NTS responses (`tests/fixtures/nts/`) by `tests.fakes.nts_transport`,
+Mixcloud ones (`tests/fixtures/mixcloud/`) by `tests.fakes.mixcloud_transport`;
 AcoustID lookups (`tests/fixtures/acoustid/`) by `tests/mock_acoustid.py`, which also fakes
 `fpcalc` (`tests/test_fingerprint.py` runs the real one, marked `network`); ListenBrainz
 counts (`tests/fixtures/musicbrainz/listenbrainz_*`) and Discogs answers

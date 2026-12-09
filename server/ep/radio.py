@@ -7,7 +7,7 @@ the query, never stored:
 
 - a release group is radio-only when a radio tracklist plays one of its recordings and
   none of its recordings has a library source: an album an NTS import added from
-  MusicBrainz because the radio played a track of it (``ep.importers.nts``). A
+  MusicBrainz because the radio played a track of it (``ep.importers.radio_episodes``). A
   release group whose tracks have no sources at all and that no tracklist plays (added
   by hand) is not;
 - a recording is radio-only when it has no library source and is either in a tracklist

@@ -1,4 +1,5 @@
-"""Radio shows, episodes and their tracklists (imported from NTS, ``ep.importers.nts``).
+"""Radio shows, episodes and their tracklists (imported from NTS and Mixcloud,
+``ep.importers.nts``, ``ep.importers.mixcloud``; shared: ``ep.importers.radio_episodes``).
 
 Episodes list their tracklist (their episode tracks) with the station's text, the time
 range of each track within the episode, the recording it was matched to (if any), whether

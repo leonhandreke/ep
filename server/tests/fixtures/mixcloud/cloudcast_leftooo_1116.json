@@ -1,0 +1,51 @@
+{
+  "data": {
+    "cloudcastLookup": {
+      "name": "#1116 NEW NOVELIST / HIDDEN SPHERES / WONKY LOGIC / JAMESZOO / DOPPLEREFFEKT / SKEE MASK / SSSLIP",
+      "slug": "1116-new-novelist-hidden-spheres-wonky-logic-jameszoo-dopplereffekt-skee-mask-ssslip",
+      "description": "here's the latest show, hope you will enjoy this one.  Let me know, leave a note. :)",
+      "publishDate": "2026-12-07T08:04:52+00:00",
+      "audioLength": 7145,
+      "isExclusive": false,
+      "picture": {
+        "urlRoot": "extaudio/4/6/6/e/bda7-6be0-491a-9390-c753b9e22ec4"
+      },
+      "owner": {
+        "username": "LeFtOoO",
+        "displayName": "Lefto Early Bird",
+        "biog": "Follow me on Insta @lefto_early_bird",
+        "picture": {
+          "urlRoot": "profile/1/a/d/5/df16-3290-4df8-910c-696924ff529d"
+        }
+      },
+      "tags": [
+        {
+          "tag": {
+            "name": "jazz"
+          }
+        },
+        {
+          "tag": {
+            "name": "rap"
+          }
+        },
+        {
+          "tag": {
+            "name": "house"
+          }
+        },
+        {
+          "tag": {
+            "name": "electronica"
+          }
+        },
+        {
+          "tag": {
+            "name": "deep techno"
+          }
+        }
+      ],
+      "sections": []
+    }
+  }
+}

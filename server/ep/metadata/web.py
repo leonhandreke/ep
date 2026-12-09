@@ -1,4 +1,5 @@
-"""HTTP for web pages and images other than MusicBrainz (Bandcamp pages, cover images).
+"""HTTP for web pages and images other than MusicBrainz (Bandcamp pages, NTS's and
+Mixcloud's APIs, cover images; ``post_json`` for a GraphQL query).
 
 Requests carry an app-name User-Agent without contact details (those are for
 MusicBrainz only, ``ep.metadata.musicbrainz``). A transient failure (``429``, a ``5xx``,
@@ -9,7 +10,9 @@ it is ``WebUnavailable``.
 """
 
 import time
+from collections.abc import Callable
 from importlib.metadata import version
+from typing import Any
 
 import httpx2
 
@@ -60,10 +63,20 @@ def client(
 def get_bytes(http: httpx2.Client, url: str, retries: int = RETRIES) -> bytes:
     """The body of a 200 response; WebNotFound on 404/410, WebUnavailable for a
     transient failure (after ``retries`` retries), WebError otherwise."""
+    return _retried(lambda: _request_bytes(http, "GET", url), retries)
+
+
+def post_json(http: httpx2.Client, url: str, body: Any, retries: int = RETRIES) -> bytes:
+    """The body of a 200 response to a POST of ``body`` as JSON (a GraphQL query), with
+    ``get_bytes``'s errors and retries."""
+    return _retried(lambda: _request_bytes(http, "POST", url, body), retries)
+
+
+def _retried(request: Callable[[], bytes], retries: int) -> bytes:
     attempt = 0
     while True:
         try:
-            return _get_bytes(http, url)
+            return request()
         except WebUnavailable as e:
             delay = e.retry_after if e.retry_after is not None else RETRY_BACKOFF * 2**attempt
             if attempt >= retries or delay > MAX_RETRY_DELAY:
@@ -72,9 +85,9 @@ def get_bytes(http: httpx2.Client, url: str, retries: int = RETRIES) -> bytes:
             attempt += 1
 
 
-def _get_bytes(http: httpx2.Client, url: str) -> bytes:
+def _request_bytes(http: httpx2.Client, method: str, url: str, body: Any = None) -> bytes:
     try:
-        with http.stream("GET", url) as response:
+        with http.stream(method, url, json=body) as response:
             if response.status_code in (404, 410):
                 raise WebNotFound(f"{url}: not found ({response.status_code})")
             if response.status_code in RETRY_STATUSES:
