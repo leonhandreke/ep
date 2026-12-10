@@ -9,6 +9,9 @@ struct ReviewSheet: View {
     let jobID: String
     /// After Confirm: the job runs again.
     let confirmed: (Components.Schemas.ImportJobRead) -> Void
+    /// After Confirm, where the review was opened from (the import sheet, which replaces
+    /// this one); without it the sheet closes.
+    var back: (() -> Void)?
 
     @Environment(ServerConnection.self) private var connection
     @Environment(Player.self) private var player
@@ -196,7 +199,7 @@ struct ReviewSheet: View {
         Task {
             guard let job = await model.confirm() else { return }
             confirmed(job)
-            dismiss()
+            if let back { back() } else { dismiss() }
         }
     }
 }

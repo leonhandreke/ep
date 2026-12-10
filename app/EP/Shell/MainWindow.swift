@@ -205,15 +205,17 @@ struct MainWindow: View {
         case .importer(let link, let focusLink):
             ImportSheet(
                 link: link, focusLink: focusLink,
-                review: { id in model.present(WindowSheet(kind: .review(jobID: id))) },
+                review: { id in model.present(WindowSheet(kind: .review(jobID: id, fromImporter: true))) },
                 reviewMatches: { model.openMatchReview() },
                 addAlbumFromMusicBrainz: { model.openMusicBrainzAlbum() },
                 show: { ref in
                     model.sheet = nil
                     model.open(OpenTarget(entity: ref))
                 })
-        case .review(let jobID):
-            ReviewSheet(jobID: jobID) { job in imports.started(job) }
+        case .review(let jobID, let fromImporter):
+            ReviewSheet(
+                jobID: jobID, confirmed: { job in imports.started(job) },
+                back: fromImporter ? { model.openImports() } : nil)
         case .matchReview:
             MatchReviewSheet()
         }

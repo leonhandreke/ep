@@ -2,7 +2,8 @@ import XCTest
 
 /// Import review by keyboard: open the queue (⇧⌘I), review the NTS episode, keep the
 /// preselected "same recording", accept the next question, make Arca a new artist, and
-/// confirm (⌘↩); the server queues the job to run again with the answers.
+/// confirm (⌘↩): back on the import sheet, and the server queues the job to run again
+/// with the answers.
 final class ImportFlowTests: EPUITestCase {
     func testResolveAReviewByKeyboard() async throws {
         let app = try launchConnected()
@@ -19,6 +20,7 @@ final class ImportFlowTests: EPUITestCase {
         waitForText("New artist", in: app.element("review.row.uncertain_artist:Arca"))
         app.typeKey(.return, modifierFlags: .command)
         waitForAbsence(app.element("review.sheet"))
+        waitFor(app.element("import.sheet"))  // back where Review was pressed
 
         // The answers went with the review: the job is queued to run again with them,
         // and reads with them on its issues (no worker runs in the harness).

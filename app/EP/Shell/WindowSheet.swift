@@ -18,8 +18,9 @@ struct WindowSheet: Identifiable {
         /// The import sheet (start and jobs), with a link to start from; the link field
         /// takes the keyboard unless the sheet was opened for its jobs (⇧⌘I).
         case importer(link: String?, focusLink: Bool = true)
-        /// The review sheet of an import job.
-        case review(jobID: String)
+        /// The review sheet of an import job; `fromImporter`: opened from the import sheet,
+        /// which Confirm goes back to.
+        case review(jobID: String, fromImporter: Bool = false)
         /// The radio entries whose MusicBrainz candidates wait for a decision.
         case matchReview
     }
