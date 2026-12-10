@@ -1,4 +1,4 @@
-"""What a client shows about the server: version, library counts.
+"""What a client shows about the server: version, library counts, sharing.
 
 ``GET /server``: version, library counts (artists and release groups shown by default
 and radio-only ones, recordings, tracks, shows, episodes). The repositories are
@@ -12,7 +12,7 @@ from sqlalchemy import ScalarSelect
 from sqlalchemy import select as sa_select
 from sqlmodel import col, func
 
-from ep.api.deps import SessionDep
+from ep.api.deps import SessionDep, SettingsDep
 from ep.api.schemas import LibraryCountsRead, ServerRead
 from ep.models import Artist, Base, RadioEpisode, RadioShow, Recording, ReleaseGroup, Track
 from ep.radio import radio_only_artist, radio_only_release_group
@@ -21,10 +21,10 @@ router = APIRouter(tags=["server"])
 
 
 @router.get("/server")
-def get_server(session: SessionDep) -> ServerRead:
+def get_server(session: SessionDep, settings: SettingsDep) -> ServerRead:
     """The server's version, how much the library holds (artists shown by default and
     those known only from radio, release groups, recordings, tracks, radio shows and
-    episodes; one query)."""
+    episodes; one query), and whether share links can be made (``sharing``)."""
 
     def count(model: type[Base]) -> ScalarSelect[int]:
         return sa_select(func.count()).select_from(model).scalar_subquery()
@@ -75,4 +75,5 @@ def get_server(session: SessionDep) -> ServerRead:
             radio_shows=shows,
             radio_episodes=episodes,
         ),
+        sharing=settings.public_url is not None,
     )

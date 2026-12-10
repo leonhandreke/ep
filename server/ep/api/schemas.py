@@ -1614,6 +1614,8 @@ class LibraryCountsRead(BaseModel):
 class ServerRead(BaseModel):
     version: str
     counts: LibraryCountsRead
+    # Whether share links can be made (``EP_PUBLIC_URL`` is set: ``GET /share-links``).
+    sharing: bool
 
 
 # Links to other services

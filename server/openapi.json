@@ -32,7 +32,7 @@
           "server"
         ],
         "summary": "Get Server",
-        "description": "The server's version, how much the library holds (artists shown by default and\nthose known only from radio, release groups, recordings, tracks, radio shows and\nepisodes; one query).",
+        "description": "The server's version, how much the library holds (artists shown by default and\nthose known only from radio, release groups, recordings, tracks, radio shows and\nepisodes; one query), and whether share links can be made (``sharing``).",
         "operationId": "get_server",
         "responses": {
           "200": {
@@ -14832,12 +14832,17 @@
           },
           "counts": {
             "$ref": "#/components/schemas/LibraryCountsRead"
+          },
+          "sharing": {
+            "type": "boolean",
+            "title": "Sharing"
           }
         },
         "type": "object",
         "required": [
           "version",
-          "counts"
+          "counts",
+          "sharing"
         ],
         "title": "ServerRead"
       },

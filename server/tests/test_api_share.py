@@ -157,6 +157,7 @@ def test_shares_are_public_and_not_indexed(library: dict[str, Any], public: Test
 
     # The link: from the API, with auth.
     assert public.get(f"/api/share-links/track/{ruth}").status_code == 401
+    assert public.get("/api/server", auth=AUTH).json()["sharing"] is True
     link = public.get(f"/api/share-links/track/{ruth}", auth=AUTH).json()
     assert link == {"url": f"https://ep.example.org/share/track/{ruth}"}
     missing = public.get(f"/api/share-links/playlist/{ruth}", auth=AUTH)
@@ -173,6 +174,7 @@ def test_shares_are_public_and_not_indexed(library: dict[str, Any], public: Test
 
 
 def test_no_share_links_without_a_public_url(client: TestClient, library: dict[str, Any]) -> None:
+    assert client.get("/api/server").json()["sharing"] is False
     response = client.get(f"/api/share-links/track/{library['ruth']['id']}")
     assert response.status_code == 409
     assert "EP_PUBLIC_URL" in response.json()["detail"]
