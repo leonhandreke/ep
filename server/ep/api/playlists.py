@@ -45,7 +45,6 @@ from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND, not_found, unprocess
 from ep.api.reads.playback import playability_read, playback_read
 from ep.api.reads.radio import (
     EpisodeTrackPlaybacks,
-    episode_track_recordings,
     episode_track_sources,
 )
 from ep.api.schemas import (
@@ -216,13 +215,14 @@ def _detail(session: Session, settings: Settings, id: uuid.UUID) -> PlaylistDeta
     where = episode_track_sources(episode_tracks, recording_ids=recordings)
     resolved = resolve_where_flagged(session, where) if where is not None else []
     found = playabilities_of(recordings.values(), resolved, settings)
-    track_playbacks = EpisodeTrackPlaybacks(
-        resolved, recording_albums(session, episode_track_recordings(episode_tracks))
-    )
+    albums = recording_albums(session, recordings)
+    track_playbacks = EpisodeTrackPlaybacks(resolved, albums)
 
     def recording_read(recording: Recording) -> PlayableRecordingRead:
         return PlayableRecordingRead.from_row(
-            recording, playability=playability_read(found[recording.id])
+            recording,
+            playability=playability_read(found[recording.id]),
+            cover_url=albums[recording.id].cover_url if recording.id in albums else None,
         )
 
     reads = []

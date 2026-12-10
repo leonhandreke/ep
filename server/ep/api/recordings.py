@@ -35,6 +35,7 @@ from ep.api.deps import (
     get_or_404,
     get_or_422,
 )
+from ep.api.entities import recording_covers
 from ep.api.errors import CONFLICT, NOT_FOUND, not_found, unprocessable
 from ep.api.external_ids import add_external_id_routes
 from ep.api.inputs import add_source, change_source
@@ -130,7 +131,11 @@ def get_recording(id: uuid.UUID, session: SessionDep, settings: SettingsDep) -> 
     )
     recording = found_or_404(recording, Recording, id)
     playability = playabilities(session, [recording], settings)[recording.id]
-    return RecordingDetail.from_row(recording, playability=playability_read(playability))
+    return RecordingDetail.from_row(
+        recording,
+        playability=playability_read(playability),
+        cover_url=recording_covers(session, [recording.id]).get(recording.id),
+    )
 
 
 @router.patch("/{id}", responses=NOT_FOUND | CONFLICT)

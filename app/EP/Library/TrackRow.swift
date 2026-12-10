@@ -29,6 +29,9 @@ struct TrackRow: Identifiable, Hashable {
     let playedOnRadio: Bool
     /// A playlist holds the recording (the playlist marker).
     let inPlaylist: Bool
+    /// The recording's own cover (`cover_url`: a loose recording's is the picture in its
+    /// file) for a row not from an album; nil for an album's track (the album's cover).
+    let coverPath: String?
 
     struct Note: Hashable {
         var text: String
@@ -53,6 +56,7 @@ struct TrackRow: Identifiable, Hashable {
         hasNote = recording.hasNote
         playedOnRadio = recording.playedOnRadio
         inPlaylist = recording.inPlaylist
+        coverPath = nil
         let credit = recording.artistCredit
         note = Self.note(
             for: track.playability,
@@ -75,6 +79,7 @@ struct TrackRow: Identifiable, Hashable {
         hasNote = recording.hasNote
         playedOnRadio = recording.playedOnRadio
         inPlaylist = recording.inPlaylist
+        coverPath = recording.coverUrl
         let names = recording.artistCredit.names
         let differs = names.count != 1 || names.first?.artistId != artistID
         note = Self.note(for: recording.playability, credit: differs ? recording.artistCredit.name : nil)
@@ -96,6 +101,7 @@ struct TrackRow: Identifiable, Hashable {
         hasNote = recording.hasNote
         playedOnRadio = recording.playedOnRadio
         inPlaylist = recording.inPlaylist
+        coverPath = recording.coverUrl
         note = Self.note(for: recording.playability, credit: nil)
     }
 

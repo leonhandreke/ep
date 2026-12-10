@@ -211,15 +211,16 @@ def test_radio_list_query_counts(
         ("/radio/shows", 2),
         (f"/radio/shows/{show.id}/episodes", 3),
         # episode + show, tracks + recordings + credits, credit names, sources + ancestors,
-        # the recordings' albums (covers)
-        (f"/radio/episodes/{episode.id}", 5),
+        # the recordings' albums (covers), the files of those on none (their covers)
+        (f"/radio/episodes/{episode.id}", 6),
         # recording, entries + episodes + shows + recording credits + slices, names,
         # slices + ancestors
         (f"/recordings/{library['ruth']['id']}/radio-appearances", 4),
         (f"/artists/{library['kozelek']['id']}/radio-appearances", 4),
         ("/artists", 2),
-        # artist, total, recordings + credits, names, sources + ancestors
-        (f"/artists/{library['kozelek']['id']}/recordings", 5),
+        # artist, total, recordings + credits, names, sources + ancestors, albums
+        # (covers), the files of those on none (their covers)
+        (f"/artists/{library['kozelek']['id']}/recordings", 7),
     ]:
         with count_selects(session) as statements:
             response = client.get(path)

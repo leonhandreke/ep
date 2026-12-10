@@ -3977,6 +3977,8 @@ extension Components {
         public struct PlayableRecordingRead: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/PlayableRecordingRead/artist_credit`.
             public var artistCredit: Components.Schemas.ArtistCreditRead
+            /// - Remark: Generated from `#/components/schemas/PlayableRecordingRead/cover_url`.
+            public var coverUrl: Swift.String?
             /// - Remark: Generated from `#/components/schemas/PlayableRecordingRead/created_at`.
             public var createdAt: Foundation.Date
             /// - Remark: Generated from `#/components/schemas/PlayableRecordingRead/has_note`.
@@ -4007,6 +4009,7 @@ extension Components {
             ///
             /// - Parameters:
             ///   - artistCredit:
+            ///   - coverUrl:
             ///   - createdAt:
             ///   - hasNote:
             ///   - id:
@@ -4021,6 +4024,7 @@ extension Components {
             ///   - updatedAt:
             public init(
                 artistCredit: Components.Schemas.ArtistCreditRead,
+                coverUrl: Swift.String? = nil,
                 createdAt: Foundation.Date,
                 hasNote: Swift.Bool,
                 id: Swift.String,
@@ -4035,6 +4039,7 @@ extension Components {
                 updatedAt: Foundation.Date
             ) {
                 self.artistCredit = artistCredit
+                self.coverUrl = coverUrl
                 self.createdAt = createdAt
                 self.hasNote = hasNote
                 self.id = id
@@ -4050,6 +4055,7 @@ extension Components {
             }
             public enum CodingKeys: String, CodingKey {
                 case artistCredit = "artist_credit"
+                case coverUrl = "cover_url"
                 case createdAt = "created_at"
                 case hasNote = "has_note"
                 case id
@@ -5576,6 +5582,8 @@ extension Components {
         public struct RecordingDetail: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/RecordingDetail/artist_credit`.
             public var artistCredit: Components.Schemas.ArtistCreditRead
+            /// - Remark: Generated from `#/components/schemas/RecordingDetail/cover_url`.
+            public var coverUrl: Swift.String?
             /// - Remark: Generated from `#/components/schemas/RecordingDetail/created_at`.
             public var createdAt: Foundation.Date
             /// - Remark: Generated from `#/components/schemas/RecordingDetail/has_note`.
@@ -5608,6 +5616,7 @@ extension Components {
             ///
             /// - Parameters:
             ///   - artistCredit:
+            ///   - coverUrl:
             ///   - createdAt:
             ///   - hasNote:
             ///   - id:
@@ -5623,6 +5632,7 @@ extension Components {
             ///   - updatedAt:
             public init(
                 artistCredit: Components.Schemas.ArtistCreditRead,
+                coverUrl: Swift.String? = nil,
                 createdAt: Foundation.Date,
                 hasNote: Swift.Bool,
                 id: Swift.String,
@@ -5638,6 +5648,7 @@ extension Components {
                 updatedAt: Foundation.Date
             ) {
                 self.artistCredit = artistCredit
+                self.coverUrl = coverUrl
                 self.createdAt = createdAt
                 self.hasNote = hasNote
                 self.id = id
@@ -5654,6 +5665,7 @@ extension Components {
             }
             public enum CodingKeys: String, CodingKey {
                 case artistCredit = "artist_credit"
+                case coverUrl = "cover_url"
                 case createdAt = "created_at"
                 case hasNote = "has_note"
                 case id

@@ -30,6 +30,7 @@ from ep.api.deps import (
     WikidataDep,
     get_or_404,
 )
+from ep.api.entities import recording_covers
 from ep.api.errors import BAD_GATEWAY, CONFLICT, NOT_FOUND, not_found
 from ep.api.external_ids import add_external_id_routes
 from ep.api.reads.orders import release_group_order
@@ -367,8 +368,13 @@ def list_artist_recordings(
         .options(with_credit(Recording.artist_credit))
     ).all()
     found = playabilities(session, recordings, settings)
+    cover_urls = recording_covers(session, (recording.id for recording in recordings))
     return [
-        PlayableRecordingRead.from_row(recording, playability=playability_read(found[recording.id]))
+        PlayableRecordingRead.from_row(
+            recording,
+            playability=playability_read(found[recording.id]),
+            cover_url=cover_urls.get(recording.id),
+        )
         for recording in recordings
     ]
 

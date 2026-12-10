@@ -33,7 +33,12 @@ def test_create_and_get_recording(client: TestClient) -> None:
         "missing_file_source_id": None,
     }
     # A standalone recording, metadata only.
-    assert response.json() == {**recording, "tracks": [], "playability": no_source}
+    assert response.json() == {
+        **recording,
+        "tracks": [],
+        "playability": no_source,
+        "cover_url": None,
+    }
     assert client.get(f"/recordings/{uuid.uuid4()}").status_code == 404
 
 

@@ -36,7 +36,8 @@ def get_entity_or_404(session: Session, entity_type: EntityType, ref: uuid.UUID)
 
 @dataclass(frozen=True)
 class RecordingAlbum:
-    """For a recording's summary: the (oldest) release group it is on, and a cover."""
+    """For a recording's summary: the (oldest) release group it is on, and a cover (on
+    none: the picture embedded in its file, ``ep.covers``)."""
 
     title: str | None = None
     cover_url: str | None = None
@@ -46,7 +47,9 @@ def recording_albums(
     session: Session, recording_ids: Iterable[uuid.UUID]
 ) -> dict[uuid.UUID, RecordingAlbum]:
     """For each recording on a release group: the oldest one's title, and the cover of
-    the oldest one with a cover (one query)."""
+    the oldest one with a cover (one query). For each on none with a file of its own:
+    no title, and the picture embedded in the file as the cover
+    (``covers.recording_cover_url``; one query more if there are such recordings)."""
     ids = set(recording_ids)
     albums: dict[uuid.UUID, RecordingAlbum] = {}
     if not ids:
@@ -63,7 +66,17 @@ def recording_albums(
             cover = covers.image_url("release-group", release_group_id, cover_uri)
             album = RecordingAlbum(album.title, cover)
         albums[recording_id] = album
+    for recording_id, file in covers.recording_files(session, ids - albums.keys()).items():
+        albums[recording_id] = RecordingAlbum(
+            cover_url=covers.recording_cover_url(recording_id, file)
+        )
     return albums
+
+
+def recording_covers(session: Session, recording_ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """The cover of each of the recordings that has one (``recording_albums``)."""
+    albums = recording_albums(session, recording_ids)
+    return {id: album.cover_url for id, album in albums.items() if album.cover_url}
 
 
 def entity_read(entity: Base, albums: dict[uuid.UUID, RecordingAlbum]) -> EntityRead:

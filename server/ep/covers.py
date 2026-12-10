@@ -10,6 +10,17 @@ their ``ep://`` URIs. ``GET /covers/...`` answers ``Cache-Control: immutable`` (
 for the current version ``?v=``, else ``no-cache``, with the version as ``ETag``
 (``If-None-Match`` gives 304). The URLs are ``cover_url``, ``image_url`` and
 ``EntityRead.cover_url``.
+
+A recording's cover is that of the oldest release group with a cover it is on. A
+recording on no release group (a loose track: a single YouTube video, ...) has the
+picture embedded in its file as its cover (``GET /covers/recording/{id}``): the file
+of its own (``recording_files``: its preferred source if that is a file, else its oldest
+file; not a slice of a larger file, and none for a recording without a file) is read
+for one the first time the cover is asked for (``read_file_cover``), not when it is
+imported, so files imported before are read too. The picture is stored as covers are
+(``_covers/source/``) and the file source remembers it (``Source.cover_uri``,
+``cover_checked``). Until the file is read the URL has no version (revalidated by
+ETag); once read, it is versioned, or null if the file has no picture.
 """
 
 import hashlib
@@ -17,11 +28,15 @@ import logging
 import os
 import tempfile
 import uuid
+from collections.abc import Iterable
 from pathlib import Path
 
+from sqlmodel import Session, col, select
+
 from ep.metadata.musicbrainz import MBRelease, MusicBrainz, MusicBrainzError
-from ep.models import ReleaseGroup
-from ep.repositories import try_local_path, uri_of
+from ep.models import Recording, ReleaseGroup, Source, SourceKind
+from ep.probe import embedded_cover
+from ep.repositories import InvalidUri, NotInRepository, confined_path, try_local_path, uri_of
 from ep.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -62,7 +77,8 @@ def cover_file(uri: str, settings: Settings) -> Path | None:
 
 def write_image(kind: str, entity_id: uuid.UUID, data: bytes, settings: Settings) -> str:
     """Write ``data`` as the image of an entity (``kind``: ``release-group``,
-    ``radio-show``, ``radio-episode``) under the covers dir and return its URI.
+    ``radio-show``, ``radio-episode``; ``source`` for the picture in a file) under the
+    covers dir and return its URI.
 
     Raises ValueError if the data is not a JPEG, PNG or WebP image.
     """
@@ -120,3 +136,57 @@ def remove_cover_file(uri: str, settings: Settings) -> None:
     """Delete a cover file, but only one EP wrote (``cover_file``)."""
     if (path := cover_file(uri, settings)) is not None:
         path.unlink(missing_ok=True)
+
+
+def recording_files(
+    session: Session, recording_ids: Iterable[uuid.UUID]
+) -> dict[uuid.UUID, Source]:
+    """The file of its own of each of the recordings that has one (a ``file`` source of
+    the recording): its preferred source if that is one, else its oldest (one query)."""
+    ids = set(recording_ids)
+    if not ids:
+        return {}
+    rows = session.exec(
+        select(Source, Recording.preferred_source_id)
+        .join(Recording, col(Source.recording_id) == Recording.id)
+        .where(col(Source.recording_id).in_(ids), Source.kind == SourceKind.file)
+        .order_by(col(Source.created_at), col(Source.id))
+    )
+    files: dict[uuid.UUID, Source] = {}
+    for source, preferred in rows:
+        assert source.recording_id is not None
+        if source.recording_id not in files or source.id == preferred:
+            files[source.recording_id] = source
+    return files
+
+
+def recording_cover_url(recording_id: uuid.UUID, file: Source) -> str | None:
+    """The cover URL of a recording on no release group, from its file
+    (``recording_files``): versioned once the file was read for a picture, without a
+    version before (the first request reads it); None if the file has none."""
+    if not file.cover_checked:
+        return f"/covers/recording/{recording_id}"
+    return image_url("recording", recording_id, file.cover_uri)
+
+
+def read_file_cover(file: Source, settings: Settings) -> bool:
+    """Read the picture embedded in a file source, once (``cover_checked``): store it as
+    covers are and point ``cover_uri`` at it. A picture that is not a JPEG, PNG or WebP
+    image counts as none. False if the file is not there (nothing is recorded: it is
+    read when it is back)."""
+    if file.cover_checked:
+        return True
+    try:
+        path = confined_path(file.uri or "", settings)
+    except InvalidUri, NotInRepository:
+        return False
+    if not path.is_file():
+        return False
+    uri = None
+    if (found := embedded_cover(path)) is not None:
+        try:
+            uri = write_image("source", file.id, found.data, settings)
+        except ValueError as e:
+            logger.info("picture in %s not used: %s", file.uri, e)
+    file.cover_uri, file.cover_checked = uri, True
+    return True

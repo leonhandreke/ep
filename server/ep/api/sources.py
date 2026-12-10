@@ -26,6 +26,7 @@ from fastapi import APIRouter, HTTPException, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
 
+from ep import covers
 from ep.api.deps import SessionDep, SettingsDep, get_or_404
 from ep.api.errors import CONFLICT, NOT_FOUND, ErrorRead, not_found
 from ep.api.inputs import add_source, change_source
@@ -85,13 +86,17 @@ def update_source(
 
 
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND | CONFLICT)
-def delete_source(id: uuid.UUID, session: SessionDep) -> None:
-    """Delete a source with no derived sources. Never deletes the file on disk."""
+def delete_source(id: uuid.UUID, session: SessionDep, settings: SettingsDep) -> None:
+    """Delete a source with no derived sources. Never deletes the file on disk (only the
+    copy of the picture in it that EP stored, ``cover_uri``)."""
     source = get_or_404(session, Source, id)
     if source.children:
         raise HTTPException(status.HTTP_409_CONFLICT, "source still has derived sources")
+    cover_uri = source.cover_uri
     session.delete(source)
     session.commit()
+    if cover_uri:
+        covers.remove_cover_file(cover_uri, settings)
 
 
 @router.post("/{id}/move", responses=NOT_FOUND | CONFLICT)

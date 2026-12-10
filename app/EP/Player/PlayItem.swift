@@ -166,7 +166,7 @@ extension PlayItem {
         let albumTarget = album.map { OpenTarget(entity: EntityRef(type: .releaseGroup, id: $0.id)) }
         self.init(
             kind: kind, title: row.title, subtitle: Self.subtitle(artist: row.artistName, album: album?.title),
-            coverPath: album?.coverUrl, target: row.libraryEntity, streamPath: playback.streamUrl,
+            coverPath: album?.coverUrl ?? row.coverPath, target: row.libraryEntity, streamPath: playback.streamUrl,
             subtitleLinks: [PlayerLink(text: row.artistName, target: row.artistTarget)]
                 + (album.map { [PlayerLink(text: $0.title, target: albumTarget)] } ?? []),
             albumTarget: albumTarget, mediaType: playback.mediaType,
@@ -183,7 +183,7 @@ extension PlayItem {
         let last = group.compactMap(\.playability.playback).max { $0.startMs < $1.startMs }
         return PlayItem(
             kind: .singleFile(album: album?.title ?? row.title, trackCount: album?.trackCount ?? trackCount),
-            title: album?.title ?? row.title, subtitle: row.artistName, coverPath: album?.coverUrl,
+            title: album?.title ?? row.title, subtitle: row.artistName, coverPath: album?.coverUrl ?? row.coverPath,
             target: row.libraryEntity, streamPath: playback.streamUrl,
             subtitleLinks: [PlayerLink(text: row.artistName, target: row.artistTarget)],
             albumTarget: album.map { OpenTarget(entity: EntityRef(type: .releaseGroup, id: $0.id)) },

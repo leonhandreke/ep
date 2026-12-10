@@ -318,9 +318,10 @@ private struct PlaylistItemRow: View {
         return item.recording?.playability.state ?? .noSource
     }
 
-    /// The album's cover; for an episode track, that of an album its recording is on.
+    /// The album's cover; for an episode track, that of an album its recording is on; for
+    /// a recording on no album, its own (the picture in its file).
     private var coverPath: String? {
-        item.releaseGroup?.coverUrl ?? item.episodeTrack?.track.coverUrl
+        item.releaseGroup?.coverUrl ?? item.episodeTrack?.track.coverUrl ?? item.recording?.coverUrl
     }
 
     /// The item's recording in the Library: a library item's, or the one an episode track is

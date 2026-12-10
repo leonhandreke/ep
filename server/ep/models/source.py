@@ -68,6 +68,13 @@ class Source(Base, table=True):
     bit_depth: int | None = None
     bit_rate: int | None = None
     channels: int | None = None
+    # A recording's own ``file``: the picture embedded in it (a YouTube video's
+    # thumbnail, ...), stored as covers are (``ep.covers``: an ``ep://`` URI in the
+    # managed repository), the cover of a recording on no release group; null if it has
+    # none or was not read yet. ``cover_checked``: the file was read for one. Read the
+    # first time the cover is asked for (``GET /covers/recording/{id}``).
+    cover_uri: str | None = None
+    cover_checked: bool = False
     # Extractor leftovers (yt-dlp, tags, ...).
     meta: dict[str, Any] = Field(default_factory=dict, sa_type=JSONB)
 

@@ -426,6 +426,12 @@ class PlayabilityRead(BaseModel):
 
 class PlayableRecordingRead(RecordingRead):
     playability: PlayabilityRead
+    # The cover of the oldest release group with a cover the recording is on; for a
+    # recording on none, the picture embedded in its file of its own (its preferred
+    # source if that is a file, else its oldest: ``GET /covers/recording/{id}``; before
+    # the file was first read for one, the URL has no version and may be a 404); null
+    # if none.
+    cover_url: str | None
 
 
 class RecordingDetail(PlayableRecordingRead):
@@ -590,7 +596,9 @@ class RadioEpisodeTrackRead(Read):
     source_id: uuid.UUID | None
     # The matched recording; null while unmatched.
     recording: RecordingRead | None
-    # Cover of an album the matched recording is on (the oldest with one); null if none.
+    # Cover of an album the matched recording is on (the oldest with one); for one on no
+    # album, the picture embedded in its file (``GET /covers/recording/{id}``); null if
+    # none.
     cover_url: str | None
     # Whether the library has the recording other than from radio (a file, or a slice
     # of an album file), and how to play that.
@@ -1112,8 +1120,9 @@ class EntityRead(BaseModel):
     # Artist disambiguation, the artist credit of a release group / recording, the
     # station of a show, the show of an episode.
     subtitle: str | None
-    # A release group's cover; for a recording, the cover of a release group it is on;
-    # a show's or episode's image.
+    # A release group's cover; for a recording, the cover of a release group it is on
+    # (on none: the picture embedded in its file, ``GET /covers/recording/{id}``); a
+    # show's or episode's image.
     cover_url: str | None
     # Facts for a second line: a release group's type and date; a recording's length
     # and the (oldest) release group it is on; an episode's broadcast date (YYYY-MM-DD).

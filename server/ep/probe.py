@@ -3,7 +3,8 @@
 Pure reading: files are opened read-only and never modified (they may live in a
 read-only repository).
 
-``POST /sources`` uses ``probe`` to fill in a new file source's facts.
+``POST /sources`` uses ``probe`` to fill in a new file source's facts; ``embedded_cover``
+reads only the picture (a loose recording's cover, ``ep.covers``).
 """
 
 import base64
@@ -235,6 +236,17 @@ def _read_tags(path: Path) -> tuple[Tags, Cover | None]:
         mb_album_artist_ids=ids("musicbrainz_albumartistid"),
     )
     return tags, _cover(full)
+
+
+def embedded_cover(path: Path) -> Cover | None:
+    """The picture embedded in an audio file (as ``probe`` reads it: the front cover,
+    else the first), without the rest of ``probe``; None if it has none or cannot be
+    read (mutagen's errors, a missing file among them: check that it is there first).
+    """
+    try:
+        return _cover(mutagen.File(path))
+    except mutagen.MutagenError:
+        return None
 
 
 def _number_pair(value: str | None) -> tuple[int | None, int | None]:

@@ -2115,6 +2115,129 @@ public struct Client: APIProtocol {
             }
         )
     }
+    /// Get Recording Cover
+    ///
+    /// The cover of a recording on no release group: the picture embedded in its file
+    /// (its preferred source if that is a file, else its oldest file). The file is read for
+    /// it on the first request (a 404 if it has none, and the recording's ``cover_url`` is
+    /// null from then on); cached as covers are.
+    ///
+    /// A recording on a release group has the release group's cover (``cover_url``), and
+    /// none here (404).
+    ///
+    /// - Remark: HTTP `GET /covers/recording/{id}`.
+    /// - Remark: Generated from `#/paths//covers/recording/{id}/get(get_recording_cover)`.
+    public func getRecordingCover(_ input: Operations.GetRecordingCover.Input) async throws -> Operations.GetRecordingCover.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.GetRecordingCover.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/covers/recording/{}",
+                    parameters: [
+                        input.path.id
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "v",
+                    value: input.query.v
+                )
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetRecordingCover.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "image/*"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "image/*":
+                        body = try converter.getResponseBodyAsBinary(
+                            OpenAPIRuntime.HTTPBody.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .image_Ast_(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                case 304:
+                    return .notModified(.init())
+                case 404:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetRecordingCover.Output.NotFound.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .notFound(.init(body: body))
+                case 422:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetRecordingCover.Output.UnprocessableContent.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.HTTPValidationError.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .unprocessableContent(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
     /// Get Release Group Cover
     ///
     /// A release group's cover. Cached for good when ``v`` is the current version
@@ -11513,7 +11636,8 @@ public struct Client: APIProtocol {
     }
     /// Delete Source
     ///
-    /// Delete a source with no derived sources. Never deletes the file on disk.
+    /// Delete a source with no derived sources. Never deletes the file on disk (only the
+    /// copy of the picture in it that EP stored, ``cover_uri``).
     ///
     /// - Remark: HTTP `DELETE /sources/{id}`.
     /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)`.

@@ -147,6 +147,19 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /covers/radio-show/{id}`.
     /// - Remark: Generated from `#/paths//covers/radio-show/{id}/get(get_radio_show_image)`.
     func getRadioShowImage(_ input: Operations.GetRadioShowImage.Input) async throws -> Operations.GetRadioShowImage.Output
+    /// Get Recording Cover
+    ///
+    /// The cover of a recording on no release group: the picture embedded in its file
+    /// (its preferred source if that is a file, else its oldest file). The file is read for
+    /// it on the first request (a 404 if it has none, and the recording's ``cover_url`` is
+    /// null from then on); cached as covers are.
+    ///
+    /// A recording on a release group has the release group's cover (``cover_url``), and
+    /// none here (404).
+    ///
+    /// - Remark: HTTP `GET /covers/recording/{id}`.
+    /// - Remark: Generated from `#/paths//covers/recording/{id}/get(get_recording_cover)`.
+    func getRecordingCover(_ input: Operations.GetRecordingCover.Input) async throws -> Operations.GetRecordingCover.Output
     /// Get Release Group Cover
     ///
     /// A release group's cover. Cached for good when ``v`` is the current version
@@ -852,7 +865,8 @@ public protocol APIProtocol: Sendable {
     func updateSource(_ input: Operations.UpdateSource.Input) async throws -> Operations.UpdateSource.Output
     /// Delete Source
     ///
-    /// Delete a source with no derived sources. Never deletes the file on disk.
+    /// Delete a source with no derived sources. Never deletes the file on disk (only the
+    /// copy of the picture in it that EP stored, ``cover_uri``).
     ///
     /// - Remark: HTTP `DELETE /sources/{id}`.
     /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)`.
@@ -1227,6 +1241,29 @@ extension APIProtocol {
         headers: Operations.GetRadioShowImage.Input.Headers = .init()
     ) async throws -> Operations.GetRadioShowImage.Output {
         try await getRadioShowImage(Operations.GetRadioShowImage.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Get Recording Cover
+    ///
+    /// The cover of a recording on no release group: the picture embedded in its file
+    /// (its preferred source if that is a file, else its oldest file). The file is read for
+    /// it on the first request (a 404 if it has none, and the recording's ``cover_url`` is
+    /// null from then on); cached as covers are.
+    ///
+    /// A recording on a release group has the release group's cover (``cover_url``), and
+    /// none here (404).
+    ///
+    /// - Remark: HTTP `GET /covers/recording/{id}`.
+    /// - Remark: Generated from `#/paths//covers/recording/{id}/get(get_recording_cover)`.
+    public func getRecordingCover(
+        path: Operations.GetRecordingCover.Input.Path,
+        query: Operations.GetRecordingCover.Input.Query = .init(),
+        headers: Operations.GetRecordingCover.Input.Headers = .init()
+    ) async throws -> Operations.GetRecordingCover.Output {
+        try await getRecordingCover(Operations.GetRecordingCover.Input(
             path: path,
             query: query,
             headers: headers
@@ -2599,7 +2636,8 @@ extension APIProtocol {
     }
     /// Delete Source
     ///
-    /// Delete a source with no derived sources. Never deletes the file on disk.
+    /// Delete a source with no derived sources. Never deletes the file on disk (only the
+    /// copy of the picture in it that EP stored, ``cover_uri``).
     ///
     /// - Remark: HTTP `DELETE /sources/{id}`.
     /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)`.

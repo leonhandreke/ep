@@ -5,13 +5,13 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from ep import covers
 from ep.api.deps import SessionDep, SettingsDep, get_or_404
 from ep.api.errors import NOT_FOUND, ErrorRead, not_found
 from ep.api.schemas import ReleaseGroupRead
-from ep.models import RadioEpisode, RadioShow, ReleaseGroup
+from ep.models import RadioEpisode, RadioShow, Recording, ReleaseGroup, Track
 from ep.settings import Settings
 
 router = APIRouter(prefix="/covers", tags=["covers"])
@@ -80,6 +80,28 @@ def get_radio_episode_image(
     """A radio episode's image (from the station); cached as covers are."""
     episode = get_or_404(session, RadioEpisode, id)
     return _image("radio_episode", id, episode.image_uri, v, request, settings)
+
+
+@router.get("/recording/{id}", response_class=FileResponse, responses=IMAGE)
+def get_recording_cover(
+    id: uuid.UUID, request: Request, session: SessionDep, settings: SettingsDep, v: Version = None
+) -> Response:
+    """The cover of a recording on no release group: the picture embedded in its file
+    (its preferred source if that is a file, else its oldest file). The file is read for
+    it on the first request (a 404 if it has none, and the recording's ``cover_url`` is
+    null from then on); cached as covers are.
+
+    A recording on a release group has the release group's cover (``cover_url``), and
+    none here (404).
+    """
+    get_or_404(session, Recording, id)
+    if session.exec(select(Track.id).where(Track.recording_id == id)).first() is not None:
+        raise not_found(f"recording {id} is on a release group: it has the release group's cover")
+    file = covers.recording_files(session, [id]).get(id)
+    if file is not None and not file.cover_checked and covers.read_file_cover(file, settings):
+        session.commit()
+    uri = file.cover_uri if file is not None else None
+    return _image("recording", id, uri, v, request, settings)
 
 
 _IMAGE_BODY = {"schema": {"type": "string", "format": "binary"}}

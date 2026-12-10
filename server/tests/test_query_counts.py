@@ -100,13 +100,13 @@ CASES: list[tuple[str, Callable[[dict[str, str]], str], int]] = [
     # artist, total, release groups + credits, credit names
     ("artist_release_groups", lambda ids: f"/artists/{ids['artist']}/release-groups", 4),
     ("artist_appearances", lambda ids: f"/artists/{ids['artist']}/appearances", 4),
-    # ... and sources + ancestors (playability)
-    ("artist_recordings", lambda ids: f"/artists/{ids['artist']}/recordings", 5),
+    # ... and sources + ancestors (playability), release groups of the recordings (covers)
+    ("artist_recordings", lambda ids: f"/artists/{ids['artist']}/recordings", 6),
     # artist, its counts (one statement)
     ("artist_detail", lambda ids: f"/artists/{ids['artist']}", 2),
     # recording + credit + tracks + release groups + their credits, names for each
-    # credit, sources + ancestors
-    ("recording_detail", lambda ids: f"/recordings/{ids['recording']}", 4),
+    # credit, sources + ancestors, release groups with a cover (its cover)
+    ("recording_detail", lambda ids: f"/recordings/{ids['recording']}", 5),
     # release group + credit + names, tracks + recordings, sources + ancestors
     ("release_group_detail", lambda ids: f"/release-groups/{ids['release_group']}", 4),
     # recording, sources + ancestors (twice: the list, and what plays), the imports
@@ -263,8 +263,9 @@ def build_playlist(
 PLAYLIST_CASES: list[tuple[str, Callable[[dict[str, str]], str], int]] = [
     # playlist; items + recordings + credits + tracks + release groups + credits +
     # episode tracks + slices + episodes + shows + matched recordings + credits; credit names
-    # (3 paths); sources + ancestors; the episode tracks' albums (covers)
-    ("playlist", lambda ids: f"/playlists/{ids['playlist']}", 7),
+    # (3 paths); sources + ancestors; the recordings' albums (covers); the files of the
+    # recordings on none (their covers)
+    ("playlist", lambda ids: f"/playlists/{ids['playlist']}", 8),
     ("playlists", lambda ids: f"/playlists?recording_id={ids['recording']}", 1),
 ]
 
