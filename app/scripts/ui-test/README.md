@@ -23,7 +23,7 @@ app/scripts/ui-test/uitest shot main radio unreachable settings                 
 app/scripts/ui-test/uitest shot --list        # scenario names
 app/scripts/ui-test/uitest test               # all flow tests, compact summary        ~13 s
 app/scripts/ui-test/uitest test ConnectionFlowTests/testChangingServerAddressChangesConnection
-app/scripts/ui-test/uitest api server         # GET on the private backend (JSON)
+app/scripts/ui-test/uitest api server         # GET /api/server on the private backend (JSON)
 app/scripts/ui-test/uitest reset              # back to the seeded state               <1 s
 app/scripts/ui-test/uitest status
 app/scripts/ui-test/uitest down               # stop and clean up — always when done   <1 s

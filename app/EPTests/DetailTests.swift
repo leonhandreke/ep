@@ -39,7 +39,7 @@ nonisolated enum DetailFixtures {
         let playback =
             startMS == nil
             ? "null"
-            : #"{"source_id": "x", "file_source_id": "f", "start_ms": \#(start), "end_ms": null, "file_duration_ms": null, "media_type": "audio/ogg", "codec": "opus", "stream_url": "/sources/f/stream"}"#
+            : #"{"source_id": "x", "file_source_id": "f", "start_ms": \#(start), "end_ms": null, "file_duration_ms": null, "media_type": "audio/ogg", "codec": "opus", "stream_url": "/api/sources/f/stream"}"#
         return
             #"{"episode_track_id": "rt1", "position": 7, "start_ms": \#(start), "end_ms": null, "offset_is_estimate": \#(estimated), "recording": \#(recording), "episode": \#(episode), "show": \#(show), "playback": \#(playback)}"#
     }
@@ -62,7 +62,7 @@ private typealias D = DetailFixtures
 struct EntityDetailsTests {
     @Test func loadsNoteTagsBacklinksAndRadioAppearancesInOneRequest() async throws {
         let server = StubServer([
-            "/server": (.ok, Fixtures.server), "/entity-details/artist/a1": (.ok, D.artistDetails),
+            "/api/server": (.ok, Fixtures.server), "/api/entity-details/artist/a1": (.ok, D.artistDetails),
         ])
         let details = EntityDetails(connection: await stubConnection(server))
         details.show(EntityRef(type: .artist, id: "a1"))
@@ -84,7 +84,7 @@ struct EntityDetailsTests {
     }
 
     @Test func showingNothingClearsAndAFailureIsShown() async throws {
-        let server = StubServer(["/server": (.ok, Fixtures.server)])
+        let server = StubServer(["/api/server": (.ok, Fixtures.server)])
         let details = EntityDetails(connection: await stubConnection(server))
         details.show(EntityRef(type: .artist, id: "missing"))
         await details.settle()
@@ -96,13 +96,13 @@ struct EntityDetailsTests {
     @Test func addingAndRemovingATagShowTheServersList() async throws {
         let strings = D.tag("t2", "strings", count: 43)
         let server = StubServer([
-            "/server": (.ok, Fixtures.server),
-            "/entity-details/release_group/g1": (
+            "/api/server": (.ok, Fixtures.server),
+            "/api/entity-details/release_group/g1": (
                 .ok,
                 #"{"entity": \#(D.entity("release_group", "g1", "Homogenic")), "note": \#(D.note("release_group", "g1")), "tags": [], "backlinks": [], "radio_appearances": []}"#
             ),
-            "POST /entity-tags/release_group/g1": (.ok, "[\(strings)]"),
-            "DELETE /entity-tags/release_group/g1/t2": (.ok, "[]"),
+            "POST /api/entity-tags/release_group/g1": (.ok, "[\(strings)]"),
+            "DELETE /api/entity-tags/release_group/g1/t2": (.ok, "[]"),
         ])
         let details = EntityDetails(connection: await stubConnection(server))
         details.show(EntityRef(type: .releaseGroup, id: "g1"))
@@ -120,7 +120,7 @@ struct EntityDetailsTests {
         #expect(details.tags.isEmpty)
         #expect(details.tagError == nil)
         // The removal's answer is the list: nothing is read again.
-        let reads = server.requests.filter { $0.path.hasPrefix("/entity-tags") }
+        let reads = server.requests.filter { $0.path.hasPrefix("/api/entity-tags") }
         #expect(reads.allSatisfy { $0.method != .get })
     }
 }
@@ -129,8 +129,8 @@ struct EntityDetailsTests {
 struct TagSuggestionsTests {
     @Test func suggestsOtherTagsThenCreateUnlessTheNameExists() async throws {
         let server = StubServer([
-            "/server": (.ok, Fixtures.server),
-            "/tags": (.ok, "[\(D.tag("t1", "string-quartet", count: 6)), \(D.tag("t2", "strings", count: 42))]"),
+            "/api/server": (.ok, Fixtures.server),
+            "/api/tags": (.ok, "[\(D.tag("t1", "string-quartet", count: 6)), \(D.tag("t2", "strings", count: 42))]"),
         ])
         let model = TagSuggestions(connection: await stubConnection(server), debounce: .zero)
         let has = try JSONDecoder().decode(
@@ -167,12 +167,12 @@ struct ServiceLinkTests {
     /// without links (no gap), the links once loaded, Retry on a 502.
     @Test func linksAreShownOnlyWhenThereAreSome() async throws {
         let server = StubServer([
-            "/server": (.ok, Fixtures.server),
-            "/artists/a1/links": (.ok, "[]"),
-            "/artists/a2/links": (
+            "/api/server": (.ok, Fixtures.server),
+            "/api/artists/a1/links": (.ok, "[]"),
+            "/api/artists/a2/links": (
                 .ok, #"[{"service": "musicbrainz", "url": "https://musicbrainz.org/artist/x", "label": null}]"#
             ),
-            "/release-groups/g1/links": (.badGateway, #"{"detail": "MusicBrainz is unreachable"}"#),
+            "/api/release-groups/g1/links": (.badGateway, #"{"detail": "MusicBrainz is unreachable"}"#),
         ])
         let links = ServiceLinks(connection: await stubConnection(server))
         links.show(EntityRef(type: .artist, id: "a1"))

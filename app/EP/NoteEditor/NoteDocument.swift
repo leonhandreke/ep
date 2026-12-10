@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 /// One entity's note while it is shown: the text being edited, what the server has, and
-/// autosave with optimistic concurrency (`PUT /notes` with `base_updated_at`; a 409 is a
+/// autosave with optimistic concurrency (`PUT /api/notes` with `base_updated_at`; a 409 is a
 /// conflict the user resolves). Edits are saved `debounce` after the last keystroke, and
 /// at once when the note is left (`flush`). Nothing is kept on disk.
 @Observable

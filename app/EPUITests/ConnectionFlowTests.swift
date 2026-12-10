@@ -20,7 +20,7 @@ final class ConnectionFlowTests: EPUITestCase {
         // The server's own counts, as Settings shows them.
         let server = try await Harness.get("server") as? [String: Any]
         let artists = (server?["counts"] as? [String: Any])?["artists"] as? Int
-        XCTAssertNotNil(artists, "GET /server has no counts.artists")
+        XCTAssertNotNil(artists, "GET /api/server has no counts.artists")
         waitForText("\(artists ?? -1) artists", in: settings.element("settings.serverInfo"))
 
         // An address where nothing listens: not reachable, and the main window says so.

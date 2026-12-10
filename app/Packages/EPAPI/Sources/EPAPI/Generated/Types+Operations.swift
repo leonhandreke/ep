@@ -22,20 +22,20 @@ public enum Operations {
     /// (index-backed; for ranked fuzzy matching use ``/search``). Where an artist or a typed
     /// name is in this list: ``GET /artists/position``.
     ///
-    /// - Remark: HTTP `GET /artists`.
-    /// - Remark: Generated from `#/paths//artists/get(list_artists)`.
+    /// - Remark: HTTP `GET /api/artists`.
+    /// - Remark: Generated from `#/paths//api/artists/get(list_artists)`.
     public enum ListArtists {
         public static let id: Swift.String = "list_artists"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/GET/query`.
+            /// - Remark: Generated from `#/paths/api/artists/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/GET/query/include_radio_only`.
+                /// - Remark: Generated from `#/paths/api/artists/GET/query/include_radio_only`.
                 public var includeRadioOnly: Swift.Bool?
-                /// - Remark: Generated from `#/paths/artists/GET/query/q`.
+                /// - Remark: Generated from `#/paths/api/artists/GET/query/q`.
                 public var q: Swift.String?
-                /// - Remark: Generated from `#/paths/artists/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/artists/GET/query/limit`.
                 public var limit: Swift.Int?
-                /// - Remark: Generated from `#/paths/artists/GET/query/offset`.
+                /// - Remark: Generated from `#/paths/api/artists/GET/query/offset`.
                 public var offset: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -57,7 +57,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.ListArtists.Input.Query
-            /// - Remark: Generated from `#/paths/artists/GET/header`.
+            /// - Remark: Generated from `#/paths/api/artists/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListArtists.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -84,11 +84,11 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/GET/responses/200/headers`.
+                /// - Remark: Generated from `#/paths/api/artists/GET/responses/200/headers`.
                 public struct Headers: Sendable, Hashable {
                     /// Number of items in the whole list (all pages).
                     ///
-                    /// - Remark: Generated from `#/paths/artists/GET/responses/200/headers/X-Total-Count`.
+                    /// - Remark: Generated from `#/paths/api/artists/GET/responses/200/headers/X-Total-Count`.
                     public var xTotalCount: Swift.Int
                     /// Creates a new `Headers`.
                     ///
@@ -100,9 +100,9 @@ public enum Operations {
                 }
                 /// Received HTTP response headers
                 public var headers: Operations.ListArtists.Output.Ok.Headers
-                /// - Remark: Generated from `#/paths/artists/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/artists/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.ArtistRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -134,7 +134,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/get(list_artists)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/artists/get(list_artists)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListArtists.Output.Ok)
@@ -156,9 +156,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -185,7 +185,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/get(list_artists)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/get(list_artists)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListArtists.Output.UnprocessableContent)
@@ -239,12 +239,12 @@ public enum Operations {
     }
     /// Create Artist
     ///
-    /// - Remark: HTTP `POST /artists`.
-    /// - Remark: Generated from `#/paths//artists/post(create_artist)`.
+    /// - Remark: HTTP `POST /api/artists`.
+    /// - Remark: Generated from `#/paths//api/artists/post(create_artist)`.
     public enum CreateArtist {
         public static let id: Swift.String = "create_artist"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/POST/header`.
+            /// - Remark: Generated from `#/paths/api/artists/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.CreateArtist.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -256,9 +256,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.CreateArtist.Input.Headers
-            /// - Remark: Generated from `#/paths/artists/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/artists/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/artists/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.ArtistCreate)
             }
             public var body: Operations.CreateArtist.Input.Body
@@ -277,9 +277,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/artists/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.ArtistRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -306,7 +306,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/post(create_artist)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/artists/post(create_artist)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.CreateArtist.Output.Created)
@@ -328,9 +328,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/artists/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -357,7 +357,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//artists/post(create_artist)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/artists/post(create_artist)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.CreateArtist.Output.Conflict)
@@ -379,9 +379,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -408,7 +408,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/post(create_artist)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/post(create_artist)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.CreateArtist.Output.UnprocessableContent)
@@ -467,14 +467,14 @@ public enum Operations {
     /// (``ep.radio``); radio episodes that played them; and whether the artist is known
     /// only from radio.
     ///
-    /// - Remark: HTTP `GET /artists/{id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/get(get_artist)`.
+    /// - Remark: HTTP `GET /api/artists/{id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/get(get_artist)`.
     public enum GetArtist {
         public static let id: Swift.String = "get_artist"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -485,7 +485,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetArtist.Input.Path
-            /// - Remark: Generated from `#/paths/artists/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetArtist.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -512,9 +512,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.ArtistDetail)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -541,7 +541,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/get(get_artist)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/get(get_artist)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetArtist.Output.Ok)
@@ -563,9 +563,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -592,7 +592,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/get(get_artist)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/get(get_artist)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetArtist.Output.NotFound)
@@ -614,9 +614,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -643,7 +643,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/get(get_artist)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/get(get_artist)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetArtist.Output.UnprocessableContent)
@@ -697,14 +697,14 @@ public enum Operations {
     }
     /// Update Artist
     ///
-    /// - Remark: HTTP `PATCH /artists/{id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/patch(update_artist)`.
+    /// - Remark: HTTP `PATCH /api/artists/{id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/patch(update_artist)`.
     public enum UpdateArtist {
         public static let id: Swift.String = "update_artist"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/{id}/PATCH/path`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/PATCH/path/id`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -715,7 +715,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.UpdateArtist.Input.Path
-            /// - Remark: Generated from `#/paths/artists/{id}/PATCH/header`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateArtist.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -727,9 +727,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.UpdateArtist.Input.Headers
-            /// - Remark: Generated from `#/paths/artists/{id}/PATCH/requestBody`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/PATCH/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/requestBody/content/application\/json`.
                 case json(Components.Schemas.ArtistUpdate)
             }
             public var body: Operations.UpdateArtist.Input.Body
@@ -751,9 +751,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/PATCH/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/PATCH/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/responses/200/content/application\/json`.
                     case json(Components.Schemas.ArtistRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -780,7 +780,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/patch(update_artist)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/patch(update_artist)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.UpdateArtist.Output.Ok)
@@ -802,9 +802,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/PATCH/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/PATCH/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -831,7 +831,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/patch(update_artist)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/patch(update_artist)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.UpdateArtist.Output.NotFound)
@@ -853,9 +853,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/PATCH/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/PATCH/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -882,7 +882,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/patch(update_artist)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/patch(update_artist)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.UpdateArtist.Output.Conflict)
@@ -904,9 +904,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/PATCH/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/PATCH/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/PATCH/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -933,7 +933,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/patch(update_artist)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/patch(update_artist)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.UpdateArtist.Output.UnprocessableContent)
@@ -989,14 +989,14 @@ public enum Operations {
     ///
     /// Delete an artist that is not credited on anything.
     ///
-    /// - Remark: HTTP `DELETE /artists/{id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/delete(delete_artist)`.
+    /// - Remark: HTTP `DELETE /api/artists/{id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/delete(delete_artist)`.
     public enum DeleteArtist {
         public static let id: Swift.String = "delete_artist"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/{id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/DELETE/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -1007,7 +1007,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.DeleteArtist.Input.Path
-            /// - Remark: Generated from `#/paths/artists/{id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteArtist.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -1039,13 +1039,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/delete(delete_artist)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/delete(delete_artist)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.DeleteArtist.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/delete(delete_artist)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/delete(delete_artist)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -1069,9 +1069,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1098,7 +1098,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/delete(delete_artist)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/delete(delete_artist)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.DeleteArtist.Output.NotFound)
@@ -1120,9 +1120,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/DELETE/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/DELETE/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/DELETE/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/DELETE/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1149,7 +1149,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/delete(delete_artist)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/delete(delete_artist)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.DeleteArtist.Output.Conflict)
@@ -1171,9 +1171,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1200,7 +1200,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/delete(delete_artist)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/delete(delete_artist)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.DeleteArtist.Output.UnprocessableContent)
@@ -1258,14 +1258,14 @@ public enum Operations {
     /// recording credits the artist ("Bonobo feat. Rhye" on Bonobo's album), oldest first.
     /// Radio-only ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/appearances`.
-    /// - Remark: Generated from `#/paths//artists/{id}/appearances/get(list_artist_appearances)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/appearances`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/appearances/get(list_artist_appearances)`.
     public enum ListArtistAppearances {
         public static let id: Swift.String = "list_artist_appearances"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/path`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -1276,13 +1276,13 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListArtistAppearances.Input.Path
-            /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/query`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/query/include_radio_only`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/query/include_radio_only`.
                 public var includeRadioOnly: Swift.Bool?
-                /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/query/limit`.
                 public var limit: Swift.Int?
-                /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/query/offset`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/query/offset`.
                 public var offset: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -1301,7 +1301,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.ListArtistAppearances.Input.Query
-            /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/header`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListArtistAppearances.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -1331,11 +1331,11 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/responses/200/headers`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/responses/200/headers`.
                 public struct Headers: Sendable, Hashable {
                     /// Number of items in the whole list (all pages).
                     ///
-                    /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/responses/200/headers/X-Total-Count`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/responses/200/headers/X-Total-Count`.
                     public var xTotalCount: Swift.Int
                     /// Creates a new `Headers`.
                     ///
@@ -1347,9 +1347,9 @@ public enum Operations {
                 }
                 /// Received HTTP response headers
                 public var headers: Operations.ListArtistAppearances.Output.Ok.Headers
-                /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.ArtistReleaseGroupRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1381,7 +1381,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/appearances/get(list_artist_appearances)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/appearances/get(list_artist_appearances)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListArtistAppearances.Output.Ok)
@@ -1403,9 +1403,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1432,7 +1432,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/appearances/get(list_artist_appearances)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/appearances/get(list_artist_appearances)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListArtistAppearances.Output.NotFound)
@@ -1454,9 +1454,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/appearances/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/appearances/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1483,7 +1483,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/appearances/get(list_artist_appearances)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/appearances/get(list_artist_appearances)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListArtistAppearances.Output.UnprocessableContent)
@@ -1537,14 +1537,14 @@ public enum Operations {
     }
     /// List Artist External Ids
     ///
-    /// - Remark: HTTP `GET /artists/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//artists/{id}/external-ids/get(list_artist_external_ids)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/get(list_artist_external_ids)`.
     public enum ListArtistExternalIds {
         public static let id: Swift.String = "list_artist_external_ids"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/{id}/external-ids/GET/path`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -1555,7 +1555,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListArtistExternalIds.Input.Path
-            /// - Remark: Generated from `#/paths/artists/{id}/external-ids/GET/header`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListArtistExternalIds.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -1582,9 +1582,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/external-ids/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.ExternalIdRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1611,7 +1611,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/external-ids/get(list_artist_external_ids)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/get(list_artist_external_ids)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListArtistExternalIds.Output.Ok)
@@ -1633,9 +1633,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/external-ids/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1662,7 +1662,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/external-ids/get(list_artist_external_ids)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/get(list_artist_external_ids)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListArtistExternalIds.Output.NotFound)
@@ -1684,9 +1684,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/external-ids/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1713,7 +1713,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/external-ids/get(list_artist_external_ids)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/get(list_artist_external_ids)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListArtistExternalIds.Output.UnprocessableContent)
@@ -1767,14 +1767,14 @@ public enum Operations {
     }
     /// Add Artist External Id
     ///
-    /// - Remark: HTTP `POST /artists/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//artists/{id}/external-ids/post(add_artist_external_id)`.
+    /// - Remark: HTTP `POST /api/artists/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/post(add_artist_external_id)`.
     public enum AddArtistExternalId {
         public static let id: Swift.String = "add_artist_external_id"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/path`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -1785,7 +1785,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.AddArtistExternalId.Input.Path
-            /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/header`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AddArtistExternalId.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -1797,9 +1797,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.AddArtistExternalId.Input.Headers
-            /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.ExternalIdCreate)
             }
             public var body: Operations.AddArtistExternalId.Input.Body
@@ -1821,9 +1821,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.ExternalIdRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1850,7 +1850,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/external-ids/post(add_artist_external_id)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/post(add_artist_external_id)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.AddArtistExternalId.Output.Created)
@@ -1872,9 +1872,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1901,7 +1901,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/external-ids/post(add_artist_external_id)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/post(add_artist_external_id)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.AddArtistExternalId.Output.NotFound)
@@ -1923,9 +1923,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -1952,7 +1952,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/external-ids/post(add_artist_external_id)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/post(add_artist_external_id)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.AddArtistExternalId.Output.Conflict)
@@ -1974,9 +1974,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/external-ids/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -2003,7 +2003,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/external-ids/post(add_artist_external_id)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/post(add_artist_external_id)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.AddArtistExternalId.Output.UnprocessableContent)
@@ -2057,16 +2057,16 @@ public enum Operations {
     }
     /// Remove Artist External Id
     ///
-    /// - Remark: HTTP `DELETE /artists/{id}/external-ids/{external_id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)`.
+    /// - Remark: HTTP `DELETE /api/artists/{id}/external-ids/{external_id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)`.
     public enum RemoveArtistExternalId {
         public static let id: Swift.String = "remove_artist_external_id"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/{id}/external-ids/{external_id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/{external_id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/{external_id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/{external_id}/DELETE/path/id`.
                 public var id: Swift.String
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/{external_id}/DELETE/path/external_id`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/{external_id}/DELETE/path/external_id`.
                 public var externalId: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -2082,7 +2082,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.RemoveArtistExternalId.Input.Path
-            /// - Remark: Generated from `#/paths/artists/{id}/external-ids/{external_id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/{external_id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RemoveArtistExternalId.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -2114,13 +2114,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.RemoveArtistExternalId.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -2144,9 +2144,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/{external_id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/{external_id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/external-ids/{external_id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/{external_id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -2173,7 +2173,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.RemoveArtistExternalId.Output.NotFound)
@@ -2195,9 +2195,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/external-ids/{external_id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/{external_id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/external-ids/{external_id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/external-ids/{external_id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -2224,7 +2224,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.RemoveArtistExternalId.Output.UnprocessableContent)
@@ -2283,14 +2283,14 @@ public enum Operations {
     /// order, at most one of each. Empty for an artist without MBID. 502 if MusicBrainz
     /// cannot be asked; without Wikipedia if only Wikidata cannot.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/links`.
-    /// - Remark: Generated from `#/paths//artists/{id}/links/get(list_artist_links)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/links`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/links/get(list_artist_links)`.
     public enum ListArtistLinks {
         public static let id: Swift.String = "list_artist_links"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/{id}/links/GET/path`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/links/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/links/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/links/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -2301,7 +2301,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListArtistLinks.Input.Path
-            /// - Remark: Generated from `#/paths/artists/{id}/links/GET/header`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/links/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListArtistLinks.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -2328,9 +2328,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/links/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/links/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/links/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/links/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.ServiceLinkRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -2357,7 +2357,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/links/get(list_artist_links)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/links/get(list_artist_links)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListArtistLinks.Output.Ok)
@@ -2379,9 +2379,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/links/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/links/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/links/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/links/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -2408,7 +2408,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/links/get(list_artist_links)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/links/get(list_artist_links)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListArtistLinks.Output.NotFound)
@@ -2430,9 +2430,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/links/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/links/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/links/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/links/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -2459,7 +2459,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/links/get(list_artist_links)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/links/get(list_artist_links)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListArtistLinks.Output.UnprocessableContent)
@@ -2481,9 +2481,9 @@ public enum Operations {
                 }
             }
             public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/links/GET/responses/502/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/links/GET/responses/502/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/links/GET/responses/502/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/links/GET/responses/502/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -2510,7 +2510,7 @@ public enum Operations {
             }
             /// Upstream service failed
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/links/get(list_artist_links)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/links/get(list_artist_links)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
             case badGateway(Operations.ListArtistLinks.Output.BadGateway)
@@ -2566,14 +2566,14 @@ public enum Operations {
     ///
     /// The radio episodes that played recordings credited to this artist, newest first.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/radio-appearances`.
-    /// - Remark: Generated from `#/paths//artists/{id}/radio-appearances/get(list_artist_radio_appearances)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/radio-appearances`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/radio-appearances/get(list_artist_radio_appearances)`.
     public enum ListArtistRadioAppearances {
         public static let id: Swift.String = "list_artist_radio_appearances"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/{id}/radio-appearances/GET/path`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/radio-appearances/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/radio-appearances/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/radio-appearances/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -2584,7 +2584,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListArtistRadioAppearances.Input.Path
-            /// - Remark: Generated from `#/paths/artists/{id}/radio-appearances/GET/header`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/radio-appearances/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListArtistRadioAppearances.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -2611,9 +2611,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/radio-appearances/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/radio-appearances/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/radio-appearances/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/radio-appearances/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.RadioAppearanceRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -2640,7 +2640,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/radio-appearances/get(list_artist_radio_appearances)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/radio-appearances/get(list_artist_radio_appearances)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListArtistRadioAppearances.Output.Ok)
@@ -2662,9 +2662,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/radio-appearances/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/radio-appearances/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/radio-appearances/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/radio-appearances/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -2691,7 +2691,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/radio-appearances/get(list_artist_radio_appearances)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/radio-appearances/get(list_artist_radio_appearances)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListArtistRadioAppearances.Output.NotFound)
@@ -2713,9 +2713,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/radio-appearances/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/radio-appearances/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/radio-appearances/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/radio-appearances/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -2742,7 +2742,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/radio-appearances/get(list_artist_radio_appearances)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/radio-appearances/get(list_artist_radio_appearances)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListArtistRadioAppearances.Output.UnprocessableContent)
@@ -2803,14 +2803,14 @@ public enum Operations {
     /// from radio tracklists (``ep.radio``) are left out unless ``include_radio_only``.
     /// Each with how it plays.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/recordings`.
-    /// - Remark: Generated from `#/paths//artists/{id}/recordings/get(list_artist_recordings)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/recordings`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/recordings/get(list_artist_recordings)`.
     public enum ListArtistRecordings {
         public static let id: Swift.String = "list_artist_recordings"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/path`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -2821,15 +2821,15 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListArtistRecordings.Input.Path
-            /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/query`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/query/standalone`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/query/standalone`.
                 public var standalone: Swift.Bool?
-                /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/query/include_radio_only`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/query/include_radio_only`.
                 public var includeRadioOnly: Swift.Bool?
-                /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/query/limit`.
                 public var limit: Swift.Int?
-                /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/query/offset`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/query/offset`.
                 public var offset: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -2851,7 +2851,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.ListArtistRecordings.Input.Query
-            /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/header`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListArtistRecordings.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -2881,11 +2881,11 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/responses/200/headers`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/responses/200/headers`.
                 public struct Headers: Sendable, Hashable {
                     /// Number of items in the whole list (all pages).
                     ///
-                    /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/responses/200/headers/X-Total-Count`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/responses/200/headers/X-Total-Count`.
                     public var xTotalCount: Swift.Int
                     /// Creates a new `Headers`.
                     ///
@@ -2897,9 +2897,9 @@ public enum Operations {
                 }
                 /// Received HTTP response headers
                 public var headers: Operations.ListArtistRecordings.Output.Ok.Headers
-                /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.PlayableRecordingRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -2931,7 +2931,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/recordings/get(list_artist_recordings)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/recordings/get(list_artist_recordings)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListArtistRecordings.Output.Ok)
@@ -2953,9 +2953,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -2982,7 +2982,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/recordings/get(list_artist_recordings)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/recordings/get(list_artist_recordings)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListArtistRecordings.Output.NotFound)
@@ -3004,9 +3004,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/recordings/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/recordings/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -3033,7 +3033,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/recordings/get(list_artist_recordings)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/recordings/get(list_artist_recordings)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListArtistRecordings.Output.UnprocessableContent)
@@ -3090,14 +3090,14 @@ public enum Operations {
     /// Release groups whose artist credit includes this artist, oldest first. Radio-only
     /// ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/release-groups`.
-    /// - Remark: Generated from `#/paths//artists/{id}/release-groups/get(list_artist_release_groups)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/release-groups`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/release-groups/get(list_artist_release_groups)`.
     public enum ListArtistReleaseGroups {
         public static let id: Swift.String = "list_artist_release_groups"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/path`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -3108,13 +3108,13 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListArtistReleaseGroups.Input.Path
-            /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/query`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/query/include_radio_only`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/query/include_radio_only`.
                 public var includeRadioOnly: Swift.Bool?
-                /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/query/limit`.
                 public var limit: Swift.Int?
-                /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/query/offset`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/query/offset`.
                 public var offset: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -3133,7 +3133,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.ListArtistReleaseGroups.Input.Query
-            /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/header`.
+            /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListArtistReleaseGroups.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -3163,11 +3163,11 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/responses/200/headers`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/responses/200/headers`.
                 public struct Headers: Sendable, Hashable {
                     /// Number of items in the whole list (all pages).
                     ///
-                    /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/responses/200/headers/X-Total-Count`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/responses/200/headers/X-Total-Count`.
                     public var xTotalCount: Swift.Int
                     /// Creates a new `Headers`.
                     ///
@@ -3179,9 +3179,9 @@ public enum Operations {
                 }
                 /// Received HTTP response headers
                 public var headers: Operations.ListArtistReleaseGroups.Output.Ok.Headers
-                /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.ArtistReleaseGroupRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -3213,7 +3213,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/release-groups/get(list_artist_release_groups)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/release-groups/get(list_artist_release_groups)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListArtistReleaseGroups.Output.Ok)
@@ -3235,9 +3235,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -3264,7 +3264,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/release-groups/get(list_artist_release_groups)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/release-groups/get(list_artist_release_groups)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListArtistReleaseGroups.Output.NotFound)
@@ -3286,9 +3286,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/{id}/release-groups/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/{id}/release-groups/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -3315,7 +3315,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/{id}/release-groups/get(list_artist_release_groups)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/{id}/release-groups/get(list_artist_release_groups)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListArtistReleaseGroups.Output.UnprocessableContent)
@@ -3375,20 +3375,20 @@ public enum Operations {
     /// artist that sorts at or after it, as type-to-select does: "bjo" finds "Björk";
     /// past the end of the list: ``offset`` is the number of artists and ``id`` null).
     ///
-    /// - Remark: HTTP `GET /artists/position`.
-    /// - Remark: Generated from `#/paths//artists/position/get(get_artist_position)`.
+    /// - Remark: HTTP `GET /api/artists/position`.
+    /// - Remark: Generated from `#/paths//api/artists/position/get(get_artist_position)`.
     public enum GetArtistPosition {
         public static let id: Swift.String = "get_artist_position"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/artists/position/GET/query`.
+            /// - Remark: Generated from `#/paths/api/artists/position/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/position/GET/query/include_radio_only`.
+                /// - Remark: Generated from `#/paths/api/artists/position/GET/query/include_radio_only`.
                 public var includeRadioOnly: Swift.Bool?
-                /// - Remark: Generated from `#/paths/artists/position/GET/query/q`.
+                /// - Remark: Generated from `#/paths/api/artists/position/GET/query/q`.
                 public var q: Swift.String?
-                /// - Remark: Generated from `#/paths/artists/position/GET/query/id`.
+                /// - Remark: Generated from `#/paths/api/artists/position/GET/query/id`.
                 public var id: Swift.String?
-                /// - Remark: Generated from `#/paths/artists/position/GET/query/sort_name`.
+                /// - Remark: Generated from `#/paths/api/artists/position/GET/query/sort_name`.
                 public var sortName: Swift.String?
                 /// Creates a new `Query`.
                 ///
@@ -3410,7 +3410,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.GetArtistPosition.Input.Query
-            /// - Remark: Generated from `#/paths/artists/position/GET/header`.
+            /// - Remark: Generated from `#/paths/api/artists/position/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetArtistPosition.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -3437,9 +3437,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/position/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/artists/position/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/position/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/position/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.ArtistPositionRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -3466,7 +3466,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//artists/position/get(get_artist_position)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/artists/position/get(get_artist_position)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetArtistPosition.Output.Ok)
@@ -3488,9 +3488,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/position/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/artists/position/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/position/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/position/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -3517,7 +3517,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//artists/position/get(get_artist_position)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/artists/position/get(get_artist_position)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetArtistPosition.Output.NotFound)
@@ -3539,9 +3539,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/artists/position/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/artists/position/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/artists/position/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/artists/position/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -3568,7 +3568,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//artists/position/get(get_artist_position)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/artists/position/get(get_artist_position)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetArtistPosition.Output.UnprocessableContent)
@@ -3626,16 +3626,16 @@ public enum Operations {
     /// not a backlink of its release group), most recently edited first, each with the
     /// entity it belongs to and the line around each link.
     ///
-    /// - Remark: HTTP `GET /backlinks/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//backlinks/{type}/{id}/get(list_backlinks)`.
+    /// - Remark: HTTP `GET /api/backlinks/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/backlinks/{type}/{id}/get(list_backlinks)`.
     public enum ListBacklinks {
         public static let id: Swift.String = "list_backlinks"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/backlinks/{type}/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/backlinks/{type}/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/backlinks/{type}/{id}/GET/path/type`.
+                /// - Remark: Generated from `#/paths/api/backlinks/{type}/{id}/GET/path/type`.
                 public var _type: Components.Schemas.EntityType
-                /// - Remark: Generated from `#/paths/backlinks/{type}/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/backlinks/{type}/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -3651,7 +3651,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListBacklinks.Input.Path
-            /// - Remark: Generated from `#/paths/backlinks/{type}/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/backlinks/{type}/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListBacklinks.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -3678,9 +3678,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/backlinks/{type}/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/backlinks/{type}/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/backlinks/{type}/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/backlinks/{type}/{id}/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.BacklinkRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -3707,7 +3707,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//backlinks/{type}/{id}/get(list_backlinks)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/backlinks/{type}/{id}/get(list_backlinks)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListBacklinks.Output.Ok)
@@ -3729,9 +3729,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/backlinks/{type}/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/backlinks/{type}/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/backlinks/{type}/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/backlinks/{type}/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -3758,7 +3758,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//backlinks/{type}/{id}/get(list_backlinks)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/backlinks/{type}/{id}/get(list_backlinks)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListBacklinks.Output.NotFound)
@@ -3780,9 +3780,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/backlinks/{type}/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/backlinks/{type}/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/backlinks/{type}/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/backlinks/{type}/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -3809,7 +3809,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//backlinks/{type}/{id}/get(list_backlinks)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/backlinks/{type}/{id}/get(list_backlinks)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListBacklinks.Output.UnprocessableContent)
@@ -3865,14 +3865,14 @@ public enum Operations {
     ///
     /// A radio episode's image (from the station); cached as covers are.
     ///
-    /// - Remark: HTTP `GET /covers/radio-episode/{id}`.
-    /// - Remark: Generated from `#/paths//covers/radio-episode/{id}/get(get_radio_episode_image)`.
+    /// - Remark: HTTP `GET /api/covers/radio-episode/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/radio-episode/{id}/get(get_radio_episode_image)`.
     public enum GetRadioEpisodeImage {
         public static let id: Swift.String = "get_radio_episode_image"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/covers/radio-episode/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/covers/radio-episode/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/radio-episode/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/covers/radio-episode/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -3883,11 +3883,11 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetRadioEpisodeImage.Input.Path
-            /// - Remark: Generated from `#/paths/covers/radio-episode/{id}/GET/query`.
+            /// - Remark: Generated from `#/paths/api/covers/radio-episode/{id}/GET/query`.
             public struct Query: Sendable, Hashable {
                 /// The image's version, as in the URL the API gives (``cover_url``).
                 ///
-                /// - Remark: Generated from `#/paths/covers/radio-episode/{id}/GET/query/v`.
+                /// - Remark: Generated from `#/paths/api/covers/radio-episode/{id}/GET/query/v`.
                 public var v: Swift.String?
                 /// Creates a new `Query`.
                 ///
@@ -3898,7 +3898,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.GetRadioEpisodeImage.Input.Query
-            /// - Remark: Generated from `#/paths/covers/radio-episode/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/covers/radio-episode/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetRadioEpisodeImage.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -3928,9 +3928,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/radio-episode/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/covers/radio-episode/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/radio-episode/{id}/GET/responses/200/content/image\/*`.
+                    /// - Remark: Generated from `#/paths/api/covers/radio-episode/{id}/GET/responses/200/content/image\/*`.
                     case image_Ast_(OpenAPIRuntime.HTTPBody)
                     /// The associated value of the enum case if `self` is `.image_Ast_`.
                     ///
@@ -3957,7 +3957,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//covers/radio-episode/{id}/get(get_radio_episode_image)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/covers/radio-episode/{id}/get(get_radio_episode_image)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetRadioEpisodeImage.Output.Ok)
@@ -3984,13 +3984,13 @@ public enum Operations {
             }
             /// Not modified (``If-None-Match``)
             ///
-            /// - Remark: Generated from `#/paths//covers/radio-episode/{id}/get(get_radio_episode_image)/responses/304`.
+            /// - Remark: Generated from `#/paths//api/covers/radio-episode/{id}/get(get_radio_episode_image)/responses/304`.
             ///
             /// HTTP response code: `304 notModified`.
             case notModified(Operations.GetRadioEpisodeImage.Output.NotModified)
             /// Not modified (``If-None-Match``)
             ///
-            /// - Remark: Generated from `#/paths//covers/radio-episode/{id}/get(get_radio_episode_image)/responses/304`.
+            /// - Remark: Generated from `#/paths//api/covers/radio-episode/{id}/get(get_radio_episode_image)/responses/304`.
             ///
             /// HTTP response code: `304 notModified`.
             public static var notModified: Self {
@@ -4014,9 +4014,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/radio-episode/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/covers/radio-episode/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/radio-episode/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/radio-episode/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -4043,7 +4043,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//covers/radio-episode/{id}/get(get_radio_episode_image)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/covers/radio-episode/{id}/get(get_radio_episode_image)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetRadioEpisodeImage.Output.NotFound)
@@ -4065,9 +4065,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/radio-episode/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/covers/radio-episode/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/radio-episode/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/radio-episode/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -4094,7 +4094,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//covers/radio-episode/{id}/get(get_radio_episode_image)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/covers/radio-episode/{id}/get(get_radio_episode_image)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetRadioEpisodeImage.Output.UnprocessableContent)
@@ -4156,14 +4156,14 @@ public enum Operations {
     ///
     /// A radio show's image (from the station); cached as covers are.
     ///
-    /// - Remark: HTTP `GET /covers/radio-show/{id}`.
-    /// - Remark: Generated from `#/paths//covers/radio-show/{id}/get(get_radio_show_image)`.
+    /// - Remark: HTTP `GET /api/covers/radio-show/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/radio-show/{id}/get(get_radio_show_image)`.
     public enum GetRadioShowImage {
         public static let id: Swift.String = "get_radio_show_image"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/covers/radio-show/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/covers/radio-show/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/radio-show/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/covers/radio-show/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -4174,11 +4174,11 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetRadioShowImage.Input.Path
-            /// - Remark: Generated from `#/paths/covers/radio-show/{id}/GET/query`.
+            /// - Remark: Generated from `#/paths/api/covers/radio-show/{id}/GET/query`.
             public struct Query: Sendable, Hashable {
                 /// The image's version, as in the URL the API gives (``cover_url``).
                 ///
-                /// - Remark: Generated from `#/paths/covers/radio-show/{id}/GET/query/v`.
+                /// - Remark: Generated from `#/paths/api/covers/radio-show/{id}/GET/query/v`.
                 public var v: Swift.String?
                 /// Creates a new `Query`.
                 ///
@@ -4189,7 +4189,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.GetRadioShowImage.Input.Query
-            /// - Remark: Generated from `#/paths/covers/radio-show/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/covers/radio-show/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetRadioShowImage.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -4219,9 +4219,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/radio-show/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/covers/radio-show/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/radio-show/{id}/GET/responses/200/content/image\/*`.
+                    /// - Remark: Generated from `#/paths/api/covers/radio-show/{id}/GET/responses/200/content/image\/*`.
                     case image_Ast_(OpenAPIRuntime.HTTPBody)
                     /// The associated value of the enum case if `self` is `.image_Ast_`.
                     ///
@@ -4248,7 +4248,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//covers/radio-show/{id}/get(get_radio_show_image)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/covers/radio-show/{id}/get(get_radio_show_image)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetRadioShowImage.Output.Ok)
@@ -4275,13 +4275,13 @@ public enum Operations {
             }
             /// Not modified (``If-None-Match``)
             ///
-            /// - Remark: Generated from `#/paths//covers/radio-show/{id}/get(get_radio_show_image)/responses/304`.
+            /// - Remark: Generated from `#/paths//api/covers/radio-show/{id}/get(get_radio_show_image)/responses/304`.
             ///
             /// HTTP response code: `304 notModified`.
             case notModified(Operations.GetRadioShowImage.Output.NotModified)
             /// Not modified (``If-None-Match``)
             ///
-            /// - Remark: Generated from `#/paths//covers/radio-show/{id}/get(get_radio_show_image)/responses/304`.
+            /// - Remark: Generated from `#/paths//api/covers/radio-show/{id}/get(get_radio_show_image)/responses/304`.
             ///
             /// HTTP response code: `304 notModified`.
             public static var notModified: Self {
@@ -4305,9 +4305,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/radio-show/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/covers/radio-show/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/radio-show/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/radio-show/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -4334,7 +4334,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//covers/radio-show/{id}/get(get_radio_show_image)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/covers/radio-show/{id}/get(get_radio_show_image)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetRadioShowImage.Output.NotFound)
@@ -4356,9 +4356,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/radio-show/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/covers/radio-show/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/radio-show/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/radio-show/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -4385,7 +4385,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//covers/radio-show/{id}/get(get_radio_show_image)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/covers/radio-show/{id}/get(get_radio_show_image)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetRadioShowImage.Output.UnprocessableContent)
@@ -4453,14 +4453,14 @@ public enum Operations {
     /// A recording on a release group has the release group's cover (``cover_url``), and
     /// none here (404).
     ///
-    /// - Remark: HTTP `GET /covers/recording/{id}`.
-    /// - Remark: Generated from `#/paths//covers/recording/{id}/get(get_recording_cover)`.
+    /// - Remark: HTTP `GET /api/covers/recording/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/recording/{id}/get(get_recording_cover)`.
     public enum GetRecordingCover {
         public static let id: Swift.String = "get_recording_cover"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/covers/recording/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/covers/recording/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/recording/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/covers/recording/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -4471,11 +4471,11 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetRecordingCover.Input.Path
-            /// - Remark: Generated from `#/paths/covers/recording/{id}/GET/query`.
+            /// - Remark: Generated from `#/paths/api/covers/recording/{id}/GET/query`.
             public struct Query: Sendable, Hashable {
                 /// The image's version, as in the URL the API gives (``cover_url``).
                 ///
-                /// - Remark: Generated from `#/paths/covers/recording/{id}/GET/query/v`.
+                /// - Remark: Generated from `#/paths/api/covers/recording/{id}/GET/query/v`.
                 public var v: Swift.String?
                 /// Creates a new `Query`.
                 ///
@@ -4486,7 +4486,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.GetRecordingCover.Input.Query
-            /// - Remark: Generated from `#/paths/covers/recording/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/covers/recording/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetRecordingCover.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -4516,9 +4516,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/recording/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/covers/recording/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/recording/{id}/GET/responses/200/content/image\/*`.
+                    /// - Remark: Generated from `#/paths/api/covers/recording/{id}/GET/responses/200/content/image\/*`.
                     case image_Ast_(OpenAPIRuntime.HTTPBody)
                     /// The associated value of the enum case if `self` is `.image_Ast_`.
                     ///
@@ -4545,7 +4545,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//covers/recording/{id}/get(get_recording_cover)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/covers/recording/{id}/get(get_recording_cover)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetRecordingCover.Output.Ok)
@@ -4572,13 +4572,13 @@ public enum Operations {
             }
             /// Not modified (``If-None-Match``)
             ///
-            /// - Remark: Generated from `#/paths//covers/recording/{id}/get(get_recording_cover)/responses/304`.
+            /// - Remark: Generated from `#/paths//api/covers/recording/{id}/get(get_recording_cover)/responses/304`.
             ///
             /// HTTP response code: `304 notModified`.
             case notModified(Operations.GetRecordingCover.Output.NotModified)
             /// Not modified (``If-None-Match``)
             ///
-            /// - Remark: Generated from `#/paths//covers/recording/{id}/get(get_recording_cover)/responses/304`.
+            /// - Remark: Generated from `#/paths//api/covers/recording/{id}/get(get_recording_cover)/responses/304`.
             ///
             /// HTTP response code: `304 notModified`.
             public static var notModified: Self {
@@ -4602,9 +4602,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/recording/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/covers/recording/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/recording/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/recording/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -4631,7 +4631,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//covers/recording/{id}/get(get_recording_cover)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/covers/recording/{id}/get(get_recording_cover)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetRecordingCover.Output.NotFound)
@@ -4653,9 +4653,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/recording/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/covers/recording/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/recording/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/recording/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -4682,7 +4682,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//covers/recording/{id}/get(get_recording_cover)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/covers/recording/{id}/get(get_recording_cover)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetRecordingCover.Output.UnprocessableContent)
@@ -4745,14 +4745,14 @@ public enum Operations {
     /// A release group's cover. Cached for good when ``v`` is the current version
     /// (the URL in ``cover_url``), otherwise revalidated by ETag.
     ///
-    /// - Remark: HTTP `GET /covers/release-group/{id}`.
-    /// - Remark: Generated from `#/paths//covers/release-group/{id}/get(get_release_group_cover)`.
+    /// - Remark: HTTP `GET /api/covers/release-group/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/get(get_release_group_cover)`.
     public enum GetReleaseGroupCover {
         public static let id: Swift.String = "get_release_group_cover"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/covers/release-group/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -4763,11 +4763,11 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetReleaseGroupCover.Input.Path
-            /// - Remark: Generated from `#/paths/covers/release-group/{id}/GET/query`.
+            /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/GET/query`.
             public struct Query: Sendable, Hashable {
                 /// The image's version, as in the URL the API gives (``cover_url``).
                 ///
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/GET/query/v`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/GET/query/v`.
                 public var v: Swift.String?
                 /// Creates a new `Query`.
                 ///
@@ -4778,7 +4778,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.GetReleaseGroupCover.Input.Query
-            /// - Remark: Generated from `#/paths/covers/release-group/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetReleaseGroupCover.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -4808,9 +4808,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/release-group/{id}/GET/responses/200/content/image\/*`.
+                    /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/GET/responses/200/content/image\/*`.
                     case image_Ast_(OpenAPIRuntime.HTTPBody)
                     /// The associated value of the enum case if `self` is `.image_Ast_`.
                     ///
@@ -4837,7 +4837,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/get(get_release_group_cover)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/get(get_release_group_cover)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetReleaseGroupCover.Output.Ok)
@@ -4864,13 +4864,13 @@ public enum Operations {
             }
             /// Not modified (``If-None-Match``)
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/get(get_release_group_cover)/responses/304`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/get(get_release_group_cover)/responses/304`.
             ///
             /// HTTP response code: `304 notModified`.
             case notModified(Operations.GetReleaseGroupCover.Output.NotModified)
             /// Not modified (``If-None-Match``)
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/get(get_release_group_cover)/responses/304`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/get(get_release_group_cover)/responses/304`.
             ///
             /// HTTP response code: `304 notModified`.
             public static var notModified: Self {
@@ -4894,9 +4894,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/release-group/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -4923,7 +4923,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/get(get_release_group_cover)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/get(get_release_group_cover)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetReleaseGroupCover.Output.NotFound)
@@ -4945,9 +4945,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/release-group/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -4974,7 +4974,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/get(get_release_group_cover)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/get(get_release_group_cover)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetReleaseGroupCover.Output.UnprocessableContent)
@@ -5039,14 +5039,14 @@ public enum Operations {
     ///
     /// Stored in the managed repository (``_covers/``).
     ///
-    /// - Remark: HTTP `PUT /covers/release-group/{id}`.
-    /// - Remark: Generated from `#/paths//covers/release-group/{id}/put(set_release_group_cover)`.
+    /// - Remark: HTTP `PUT /api/covers/release-group/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/put(set_release_group_cover)`.
     public enum SetReleaseGroupCover {
         public static let id: Swift.String = "set_release_group_cover"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/path`.
+            /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/path/id`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -5057,7 +5057,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.SetReleaseGroupCover.Input.Path
-            /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/header`.
+            /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SetReleaseGroupCover.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -5069,13 +5069,13 @@ public enum Operations {
                 }
             }
             public var headers: Operations.SetReleaseGroupCover.Input.Headers
-            /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/requestBody`.
+            /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/requestBody/content/image\/jpeg`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/requestBody/content/image\/jpeg`.
                 case jpeg(OpenAPIRuntime.HTTPBody)
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/requestBody/content/image\/png`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/requestBody/content/image\/png`.
                 case png(OpenAPIRuntime.HTTPBody)
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/requestBody/content/image\/webp`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/requestBody/content/image\/webp`.
                 case imageWebp(OpenAPIRuntime.HTTPBody)
             }
             public var body: Operations.SetReleaseGroupCover.Input.Body
@@ -5097,9 +5097,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/responses/200/content/application\/json`.
                     case json(Components.Schemas.ReleaseGroupRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -5126,7 +5126,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/put(set_release_group_cover)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/put(set_release_group_cover)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.SetReleaseGroupCover.Output.Ok)
@@ -5148,9 +5148,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -5177,7 +5177,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/put(set_release_group_cover)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/put(set_release_group_cover)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.SetReleaseGroupCover.Output.NotFound)
@@ -5199,9 +5199,9 @@ public enum Operations {
                 }
             }
             public struct UnsupportedMediaType: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/responses/415/content`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/responses/415/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/responses/415/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/responses/415/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -5228,7 +5228,7 @@ public enum Operations {
             }
             /// Not a JPEG, PNG or WebP image
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/put(set_release_group_cover)/responses/415`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/put(set_release_group_cover)/responses/415`.
             ///
             /// HTTP response code: `415 unsupportedMediaType`.
             case unsupportedMediaType(Operations.SetReleaseGroupCover.Output.UnsupportedMediaType)
@@ -5250,9 +5250,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/release-group/{id}/PUT/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/PUT/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -5279,7 +5279,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/put(set_release_group_cover)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/put(set_release_group_cover)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.SetReleaseGroupCover.Output.UnprocessableContent)
@@ -5333,14 +5333,14 @@ public enum Operations {
     }
     /// Delete Release Group Cover
     ///
-    /// - Remark: HTTP `DELETE /covers/release-group/{id}`.
-    /// - Remark: Generated from `#/paths//covers/release-group/{id}/delete(delete_release_group_cover)`.
+    /// - Remark: HTTP `DELETE /api/covers/release-group/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/delete(delete_release_group_cover)`.
     public enum DeleteReleaseGroupCover {
         public static let id: Swift.String = "delete_release_group_cover"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/covers/release-group/{id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/DELETE/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -5351,7 +5351,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.DeleteReleaseGroupCover.Input.Path
-            /// - Remark: Generated from `#/paths/covers/release-group/{id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteReleaseGroupCover.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -5383,13 +5383,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/delete(delete_release_group_cover)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/delete(delete_release_group_cover)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.DeleteReleaseGroupCover.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/delete(delete_release_group_cover)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/delete(delete_release_group_cover)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -5413,9 +5413,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/release-group/{id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -5442,7 +5442,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/delete(delete_release_group_cover)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/delete(delete_release_group_cover)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.DeleteReleaseGroupCover.Output.NotFound)
@@ -5464,9 +5464,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/covers/release-group/{id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/covers/release-group/{id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/covers/release-group/{id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -5493,7 +5493,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//covers/release-group/{id}/delete(delete_release_group_cover)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/delete(delete_release_group_cover)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.DeleteReleaseGroupCover.Output.UnprocessableContent)
@@ -5552,16 +5552,16 @@ public enum Operations {
     /// its tags, the notes linking to it and, for a recording, an artist or a release
     /// group, the radio episodes that played it (or something of theirs).
     ///
-    /// - Remark: HTTP `GET /entity-details/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//entity-details/{type}/{id}/get(get_entity_details)`.
+    /// - Remark: HTTP `GET /api/entity-details/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/entity-details/{type}/{id}/get(get_entity_details)`.
     public enum GetEntityDetails {
         public static let id: Swift.String = "get_entity_details"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/entity-details/{type}/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/entity-details/{type}/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-details/{type}/{id}/GET/path/type`.
+                /// - Remark: Generated from `#/paths/api/entity-details/{type}/{id}/GET/path/type`.
                 public var _type: Components.Schemas.EntityType
-                /// - Remark: Generated from `#/paths/entity-details/{type}/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/entity-details/{type}/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -5577,7 +5577,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetEntityDetails.Input.Path
-            /// - Remark: Generated from `#/paths/entity-details/{type}/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/entity-details/{type}/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetEntityDetails.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -5604,9 +5604,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-details/{type}/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/entity-details/{type}/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/entity-details/{type}/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/entity-details/{type}/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.EntityDetailsRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -5633,7 +5633,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//entity-details/{type}/{id}/get(get_entity_details)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/entity-details/{type}/{id}/get(get_entity_details)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetEntityDetails.Output.Ok)
@@ -5655,9 +5655,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-details/{type}/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/entity-details/{type}/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/entity-details/{type}/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/entity-details/{type}/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -5684,7 +5684,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//entity-details/{type}/{id}/get(get_entity_details)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/entity-details/{type}/{id}/get(get_entity_details)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetEntityDetails.Output.NotFound)
@@ -5706,9 +5706,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-details/{type}/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/entity-details/{type}/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/entity-details/{type}/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/entity-details/{type}/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -5735,7 +5735,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//entity-details/{type}/{id}/get(get_entity_details)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/entity-details/{type}/{id}/get(get_entity_details)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetEntityDetails.Output.UnprocessableContent)
@@ -5792,16 +5792,16 @@ public enum Operations {
     /// The tags of an entity (``id``: its MBID or internal ID), by name, with how many
     /// entities have each.
     ///
-    /// - Remark: HTTP `GET /entity-tags/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/get(list_entity_tags)`.
+    /// - Remark: HTTP `GET /api/entity-tags/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/get(list_entity_tags)`.
     public enum ListEntityTags {
         public static let id: Swift.String = "list_entity_tags"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/GET/path/type`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/GET/path/type`.
                 public var _type: Components.Schemas.EntityType
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -5817,7 +5817,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListEntityTags.Input.Path
-            /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListEntityTags.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -5844,9 +5844,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.TagRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -5873,7 +5873,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/get(list_entity_tags)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/get(list_entity_tags)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListEntityTags.Output.Ok)
@@ -5895,9 +5895,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -5924,7 +5924,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/get(list_entity_tags)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/get(list_entity_tags)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListEntityTags.Output.NotFound)
@@ -5946,9 +5946,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -5975,7 +5975,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/get(list_entity_tags)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/get(list_entity_tags)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListEntityTags.Output.UnprocessableContent)
@@ -6032,16 +6032,16 @@ public enum Operations {
     /// Add a tag by name (an existing tag, ignoring case, or a new one); nothing
     /// changes if the entity has it. Returns the entity's tags.
     ///
-    /// - Remark: HTTP `POST /entity-tags/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/post(add_entity_tag)`.
+    /// - Remark: HTTP `POST /api/entity-tags/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/post(add_entity_tag)`.
     public enum AddEntityTag {
         public static let id: Swift.String = "add_entity_tag"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/POST/path`.
+            /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/POST/path/type`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/POST/path/type`.
                 public var _type: Components.Schemas.EntityType
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -6057,7 +6057,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.AddEntityTag.Input.Path
-            /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/POST/header`.
+            /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AddEntityTag.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -6069,9 +6069,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.AddEntityTag.Input.Headers
-            /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.TagAdd)
             }
             public var body: Operations.AddEntityTag.Input.Body
@@ -6093,9 +6093,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/POST/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/POST/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/POST/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/POST/responses/200/content/application\/json`.
                     case json([Components.Schemas.TagRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -6122,7 +6122,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/post(add_entity_tag)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/post(add_entity_tag)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.AddEntityTag.Output.Ok)
@@ -6144,9 +6144,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -6173,7 +6173,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/post(add_entity_tag)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/post(add_entity_tag)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.AddEntityTag.Output.NotFound)
@@ -6195,9 +6195,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -6224,7 +6224,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/post(add_entity_tag)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/post(add_entity_tag)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.AddEntityTag.Output.UnprocessableContent)
@@ -6281,18 +6281,18 @@ public enum Operations {
     /// Remove a tag from an entity (the tag stays, even if nothing has it any more).
     /// Returns the entity's tags, as adding one does.
     ///
-    /// - Remark: HTTP `DELETE /entity-tags/{type}/{id}/{tag_id}`.
-    /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)`.
+    /// - Remark: HTTP `DELETE /api/entity-tags/{type}/{id}/{tag_id}`.
+    /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)`.
     public enum RemoveEntityTag {
         public static let id: Swift.String = "remove_entity_tag"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/{tag_id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/{tag_id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/{tag_id}/DELETE/path/type`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/{tag_id}/DELETE/path/type`.
                 public var _type: Components.Schemas.EntityType
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/{tag_id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/{tag_id}/DELETE/path/id`.
                 public var id: Swift.String
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/{tag_id}/DELETE/path/tag_id`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/{tag_id}/DELETE/path/tag_id`.
                 public var tagId: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -6311,7 +6311,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.RemoveEntityTag.Input.Path
-            /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/{tag_id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/{tag_id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RemoveEntityTag.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -6338,9 +6338,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/{tag_id}/DELETE/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/{tag_id}/DELETE/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/{tag_id}/DELETE/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/{tag_id}/DELETE/responses/200/content/application\/json`.
                     case json([Components.Schemas.TagRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -6367,7 +6367,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.RemoveEntityTag.Output.Ok)
@@ -6389,9 +6389,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/{tag_id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/{tag_id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/{tag_id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/{tag_id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -6418,7 +6418,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.RemoveEntityTag.Output.NotFound)
@@ -6440,9 +6440,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/{tag_id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/{tag_id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/entity-tags/{type}/{id}/{tag_id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/entity-tags/{type}/{id}/{tag_id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -6469,7 +6469,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.RemoveEntityTag.Output.UnprocessableContent)
@@ -6523,12 +6523,12 @@ public enum Operations {
     }
     /// Get Health
     ///
-    /// - Remark: HTTP `GET /health`.
-    /// - Remark: Generated from `#/paths//health/get(get_health)`.
+    /// - Remark: HTTP `GET /api/health`.
+    /// - Remark: Generated from `#/paths//api/health/get(get_health)`.
     public enum GetHealth {
         public static let id: Swift.String = "get_health"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/health/GET/header`.
+            /// - Remark: Generated from `#/paths/api/health/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetHealth.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -6550,9 +6550,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/health/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/health/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/health/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/health/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.Health)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -6579,7 +6579,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//health/get(get_health)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/health/get(get_health)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetHealth.Output.Ok)
@@ -6638,24 +6638,24 @@ public enum Operations {
     /// without them: ``attention=false``. Each with what it imports (title, cover, counts),
     /// its progress, what it is stuck on and the job a queued one waits for.
     ///
-    /// - Remark: HTTP `GET /imports`.
-    /// - Remark: Generated from `#/paths//imports/get(list_import_jobs)`.
+    /// - Remark: HTTP `GET /api/imports`.
+    /// - Remark: Generated from `#/paths//api/imports/get(list_import_jobs)`.
     public enum ListImportJobs {
         public static let id: Swift.String = "list_import_jobs"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/imports/GET/query`.
+            /// - Remark: Generated from `#/paths/api/imports/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/GET/query/state`.
+                /// - Remark: Generated from `#/paths/api/imports/GET/query/state`.
                 public var state: [Components.Schemas.KnownJobState]?
-                /// - Remark: Generated from `#/paths/imports/GET/query/kind`.
+                /// - Remark: Generated from `#/paths/api/imports/GET/query/kind`.
                 public var kind: Components.Schemas.ImportKind?
                 /// true: only jobs that need attention (``needs_review``, ``failed``: the inbox); false: only the others. Combines with ``state``.
                 ///
-                /// - Remark: Generated from `#/paths/imports/GET/query/attention`.
+                /// - Remark: Generated from `#/paths/api/imports/GET/query/attention`.
                 public var attention: Swift.Bool?
-                /// - Remark: Generated from `#/paths/imports/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/imports/GET/query/limit`.
                 public var limit: Swift.Int?
-                /// - Remark: Generated from `#/paths/imports/GET/query/offset`.
+                /// - Remark: Generated from `#/paths/api/imports/GET/query/offset`.
                 public var offset: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -6680,7 +6680,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.ListImportJobs.Input.Query
-            /// - Remark: Generated from `#/paths/imports/GET/header`.
+            /// - Remark: Generated from `#/paths/api/imports/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListImportJobs.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -6707,11 +6707,11 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/GET/responses/200/headers`.
+                /// - Remark: Generated from `#/paths/api/imports/GET/responses/200/headers`.
                 public struct Headers: Sendable, Hashable {
                     /// Number of items in the whole list (all pages).
                     ///
-                    /// - Remark: Generated from `#/paths/imports/GET/responses/200/headers/X-Total-Count`.
+                    /// - Remark: Generated from `#/paths/api/imports/GET/responses/200/headers/X-Total-Count`.
                     public var xTotalCount: Swift.Int
                     /// Creates a new `Headers`.
                     ///
@@ -6723,9 +6723,9 @@ public enum Operations {
                 }
                 /// Received HTTP response headers
                 public var headers: Operations.ListImportJobs.Output.Ok.Headers
-                /// - Remark: Generated from `#/paths/imports/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/imports/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.ImportJobSummary])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -6757,7 +6757,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//imports/get(list_import_jobs)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/imports/get(list_import_jobs)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListImportJobs.Output.Ok)
@@ -6779,9 +6779,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/imports/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -6808,7 +6808,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//imports/get(list_import_jobs)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/imports/get(list_import_jobs)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListImportJobs.Output.UnprocessableContent)
@@ -6871,12 +6871,12 @@ public enum Operations {
     /// has one); downloaded into the
     /// managed repository. URLs are stored canonical (tracking parameters dropped).
     ///
-    /// - Remark: HTTP `POST /imports`.
-    /// - Remark: Generated from `#/paths//imports/post(create_import_job)`.
+    /// - Remark: HTTP `POST /api/imports`.
+    /// - Remark: Generated from `#/paths//api/imports/post(create_import_job)`.
     public enum CreateImportJob {
         public static let id: Swift.String = "create_import_job"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/imports/POST/header`.
+            /// - Remark: Generated from `#/paths/api/imports/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.CreateImportJob.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -6888,9 +6888,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.CreateImportJob.Input.Headers
-            /// - Remark: Generated from `#/paths/imports/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/imports/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/imports/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.ImportCreate)
             }
             public var body: Operations.CreateImportJob.Input.Body
@@ -6909,9 +6909,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/imports/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.ImportJobRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -6938,7 +6938,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//imports/post(create_import_job)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/imports/post(create_import_job)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.CreateImportJob.Output.Created)
@@ -6960,9 +6960,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/imports/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -6989,7 +6989,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//imports/post(create_import_job)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/imports/post(create_import_job)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.CreateImportJob.Output.UnprocessableContent)
@@ -7045,14 +7045,14 @@ public enum Operations {
     ///
     /// State, progress, log and proposal (with its issues) of a job.
     ///
-    /// - Remark: HTTP `GET /imports/{id}`.
-    /// - Remark: Generated from `#/paths//imports/{id}/get(get_import_job)`.
+    /// - Remark: HTTP `GET /api/imports/{id}`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/get(get_import_job)`.
     public enum GetImportJob {
         public static let id: Swift.String = "get_import_job"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/imports/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -7063,7 +7063,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetImportJob.Input.Path
-            /// - Remark: Generated from `#/paths/imports/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetImportJob.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -7090,9 +7090,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.ImportJobRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7119,7 +7119,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/get(get_import_job)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/get(get_import_job)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetImportJob.Output.Ok)
@@ -7141,9 +7141,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7170,7 +7170,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/get(get_import_job)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/get(get_import_job)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetImportJob.Output.NotFound)
@@ -7192,9 +7192,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7221,7 +7221,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/get(get_import_job)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/get(get_import_job)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetImportJob.Output.UnprocessableContent)
@@ -7280,14 +7280,14 @@ public enum Operations {
     /// killed); what it fetched is deleted and nothing is imported. A job already writing
     /// to the library (``applying``) finishes: 409.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/cancel`.
-    /// - Remark: Generated from `#/paths//imports/{id}/cancel/post(cancel_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/cancel`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/cancel/post(cancel_import_job)`.
     public enum CancelImportJob {
         public static let id: Swift.String = "cancel_import_job"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/imports/{id}/cancel/POST/path`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/cancel/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/cancel/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/cancel/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -7298,7 +7298,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.CancelImportJob.Input.Path
-            /// - Remark: Generated from `#/paths/imports/{id}/cancel/POST/header`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/cancel/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.CancelImportJob.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -7325,9 +7325,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/cancel/POST/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/cancel/POST/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/cancel/POST/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/cancel/POST/responses/200/content/application\/json`.
                     case json(Components.Schemas.ImportJobRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7354,7 +7354,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/cancel/post(cancel_import_job)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/cancel/post(cancel_import_job)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.CancelImportJob.Output.Ok)
@@ -7376,9 +7376,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/cancel/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/cancel/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/cancel/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/cancel/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7405,7 +7405,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/cancel/post(cancel_import_job)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/cancel/post(cancel_import_job)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.CancelImportJob.Output.NotFound)
@@ -7427,9 +7427,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/cancel/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/cancel/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/cancel/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/cancel/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7456,7 +7456,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/cancel/post(cancel_import_job)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/cancel/post(cancel_import_job)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.CancelImportJob.Output.Conflict)
@@ -7478,9 +7478,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/cancel/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/cancel/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/cancel/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/cancel/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7507,7 +7507,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/cancel/post(cancel_import_job)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/cancel/post(cancel_import_job)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.CancelImportJob.Output.UnprocessableContent)
@@ -7565,14 +7565,14 @@ public enum Operations {
     /// imported, and its downloads are deleted; the watcher does not queue the folder again
     /// until it changes.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/dismiss`.
-    /// - Remark: Generated from `#/paths//imports/{id}/dismiss/post(dismiss_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/dismiss`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/dismiss/post(dismiss_import_job)`.
     public enum DismissImportJob {
         public static let id: Swift.String = "dismiss_import_job"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/imports/{id}/dismiss/POST/path`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/dismiss/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/dismiss/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/dismiss/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -7583,7 +7583,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.DismissImportJob.Input.Path
-            /// - Remark: Generated from `#/paths/imports/{id}/dismiss/POST/header`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/dismiss/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DismissImportJob.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -7610,9 +7610,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/dismiss/POST/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/dismiss/POST/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/dismiss/POST/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/dismiss/POST/responses/200/content/application\/json`.
                     case json(Components.Schemas.ImportJobRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7639,7 +7639,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/dismiss/post(dismiss_import_job)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/dismiss/post(dismiss_import_job)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.DismissImportJob.Output.Ok)
@@ -7661,9 +7661,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/dismiss/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/dismiss/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/dismiss/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/dismiss/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7690,7 +7690,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/dismiss/post(dismiss_import_job)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/dismiss/post(dismiss_import_job)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.DismissImportJob.Output.NotFound)
@@ -7712,9 +7712,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/dismiss/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/dismiss/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/dismiss/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/dismiss/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7741,7 +7741,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/dismiss/post(dismiss_import_job)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/dismiss/post(dismiss_import_job)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.DismissImportJob.Output.Conflict)
@@ -7763,9 +7763,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/dismiss/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/dismiss/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/dismiss/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/dismiss/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7792,7 +7792,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/dismiss/post(dismiss_import_job)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/dismiss/post(dismiss_import_job)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.DismissImportJob.Output.UnprocessableContent)
@@ -7850,14 +7850,14 @@ public enum Operations {
     /// answers: failed downloads and reads are tried again (``ImportCountsRead.failed``).
     /// A done job creates nothing new: files already imported are left out.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/retry`.
-    /// - Remark: Generated from `#/paths//imports/{id}/retry/post(retry_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/retry`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/retry/post(retry_import_job)`.
     public enum RetryImportJob {
         public static let id: Swift.String = "retry_import_job"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/imports/{id}/retry/POST/path`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/retry/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/retry/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/retry/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -7868,7 +7868,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.RetryImportJob.Input.Path
-            /// - Remark: Generated from `#/paths/imports/{id}/retry/POST/header`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/retry/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RetryImportJob.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -7895,9 +7895,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/retry/POST/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/retry/POST/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/retry/POST/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/retry/POST/responses/200/content/application\/json`.
                     case json(Components.Schemas.ImportJobRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7924,7 +7924,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/retry/post(retry_import_job)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/retry/post(retry_import_job)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.RetryImportJob.Output.Ok)
@@ -7946,9 +7946,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/retry/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/retry/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/retry/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/retry/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -7975,7 +7975,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/retry/post(retry_import_job)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/retry/post(retry_import_job)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.RetryImportJob.Output.NotFound)
@@ -7997,9 +7997,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/retry/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/retry/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/retry/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/retry/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -8026,7 +8026,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/retry/post(retry_import_job)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/retry/post(retry_import_job)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.RetryImportJob.Output.Conflict)
@@ -8048,9 +8048,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/retry/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/retry/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/retry/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/retry/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -8077,7 +8077,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/retry/post(retry_import_job)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/retry/post(retry_import_job)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.RetryImportJob.Output.UnprocessableContent)
@@ -8138,14 +8138,14 @@ public enum Operations {
     /// stored answer and simply runs again. 422 for an unknown issue or a choice that does
     /// not fit; 409 unless the job is ``needs_review`` or ``failed``.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/review`.
-    /// - Remark: Generated from `#/paths//imports/{id}/review/post(review_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/review`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/review/post(review_import_job)`.
     public enum ReviewImportJob {
         public static let id: Swift.String = "review_import_job"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/imports/{id}/review/POST/path`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/review/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -8156,7 +8156,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ReviewImportJob.Input.Path
-            /// - Remark: Generated from `#/paths/imports/{id}/review/POST/header`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ReviewImportJob.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -8168,9 +8168,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.ReviewImportJob.Input.Headers
-            /// - Remark: Generated from `#/paths/imports/{id}/review/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/review/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.ReviewRequest)
             }
             public var body: Operations.ReviewImportJob.Input.Body
@@ -8192,9 +8192,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/review/POST/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/review/POST/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/responses/200/content/application\/json`.
                     case json(Components.Schemas.ImportJobRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -8221,7 +8221,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/review/post(review_import_job)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/review/post(review_import_job)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ReviewImportJob.Output.Ok)
@@ -8243,9 +8243,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/review/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/review/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -8272,7 +8272,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/review/post(review_import_job)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/review/post(review_import_job)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ReviewImportJob.Output.NotFound)
@@ -8294,9 +8294,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/review/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/review/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -8323,7 +8323,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/review/post(review_import_job)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/review/post(review_import_job)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.ReviewImportJob.Output.Conflict)
@@ -8345,9 +8345,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/review/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/review/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/review/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -8374,7 +8374,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/review/post(review_import_job)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/review/post(review_import_job)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ReviewImportJob.Output.UnprocessableContent)
@@ -8432,14 +8432,14 @@ public enum Operations {
     /// review: the whole file of its medium, with HTTP Range; play the track's
     /// ``start_ms``..``end_ms``. 409 while the medium is not downloaded (or has no audio).
     ///
-    /// - Remark: HTTP `GET /imports/{id}/stream`.
-    /// - Remark: Generated from `#/paths//imports/{id}/stream/get(stream_import_track)`.
+    /// - Remark: HTTP `GET /api/imports/{id}/stream`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/stream/get(stream_import_track)`.
     public enum StreamImportTrack {
         public static let id: Swift.String = "stream_import_track"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/path`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -8450,9 +8450,9 @@ public enum Operations {
                 }
             }
             public var path: Operations.StreamImportTrack.Input.Path
-            /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/query`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/query/track_key`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/query/track_key`.
                 public var trackKey: Swift.String
                 /// Creates a new `Query`.
                 ///
@@ -8463,7 +8463,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.StreamImportTrack.Input.Query
-            /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/header`.
+            /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StreamImportTrack.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -8493,9 +8493,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/responses/200/content/audio\/*`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/responses/200/content/audio\/*`.
                     case audio_Ast_(OpenAPIRuntime.HTTPBody)
                     /// The associated value of the enum case if `self` is `.audio_Ast_`.
                     ///
@@ -8522,7 +8522,7 @@ public enum Operations {
             }
             /// The whole audio file
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/stream/get(stream_import_track)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/stream/get(stream_import_track)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.StreamImportTrack.Output.Ok)
@@ -8544,9 +8544,9 @@ public enum Operations {
                 }
             }
             public struct PartialContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/responses/206/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/responses/206/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/responses/206/content/audio\/*`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/responses/206/content/audio\/*`.
                     case audio_Ast_(OpenAPIRuntime.HTTPBody)
                     /// The associated value of the enum case if `self` is `.audio_Ast_`.
                     ///
@@ -8573,7 +8573,7 @@ public enum Operations {
             }
             /// The requested byte range (Range header)
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/stream/get(stream_import_track)/responses/206`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/stream/get(stream_import_track)/responses/206`.
             ///
             /// HTTP response code: `206 partialContent`.
             case partialContent(Operations.StreamImportTrack.Output.PartialContent)
@@ -8595,9 +8595,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -8624,7 +8624,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/stream/get(stream_import_track)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/stream/get(stream_import_track)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.StreamImportTrack.Output.NotFound)
@@ -8646,9 +8646,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -8675,7 +8675,7 @@ public enum Operations {
             }
             /// The track's audio is not available (not downloaded yet)
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/stream/get(stream_import_track)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/stream/get(stream_import_track)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.StreamImportTrack.Output.Conflict)
@@ -8697,9 +8697,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/{id}/stream/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/{id}/stream/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -8726,7 +8726,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//imports/{id}/stream/get(stream_import_track)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/imports/{id}/stream/get(stream_import_track)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.StreamImportTrack.Output.UnprocessableContent)
@@ -8791,12 +8791,12 @@ public enum Operations {
     /// reload ``GET /imports`` when ``changed_at`` moves. Also how many radio entries have
     /// MusicBrainz candidates to review (``GET /match-review``).
     ///
-    /// - Remark: HTTP `GET /imports/summary`.
-    /// - Remark: Generated from `#/paths//imports/summary/get(get_imports_summary)`.
+    /// - Remark: HTTP `GET /api/imports/summary`.
+    /// - Remark: Generated from `#/paths//api/imports/summary/get(get_imports_summary)`.
     public enum GetImportsSummary {
         public static let id: Swift.String = "get_imports_summary"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/imports/summary/GET/header`.
+            /// - Remark: Generated from `#/paths/api/imports/summary/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetImportsSummary.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -8818,9 +8818,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/imports/summary/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/imports/summary/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/imports/summary/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/imports/summary/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.ImportsSummaryRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -8847,7 +8847,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//imports/summary/get(get_imports_summary)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/imports/summary/get(get_imports_summary)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetImportsSummary.Output.Ok)
@@ -8906,14 +8906,14 @@ public enum Operations {
     /// it would be stored as, the import that takes it (null: not importable) and its
     /// canonical form. All fields null for a URL EP does not know.
     ///
-    /// - Remark: HTTP `GET /links/classify`.
-    /// - Remark: Generated from `#/paths//links/classify/get(classify_link)`.
+    /// - Remark: HTTP `GET /api/links/classify`.
+    /// - Remark: Generated from `#/paths//api/links/classify/get(classify_link)`.
     public enum ClassifyLink {
         public static let id: Swift.String = "classify_link"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/links/classify/GET/query`.
+            /// - Remark: Generated from `#/paths/api/links/classify/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/links/classify/GET/query/url`.
+                /// - Remark: Generated from `#/paths/api/links/classify/GET/query/url`.
                 public var url: Swift.String
                 /// Creates a new `Query`.
                 ///
@@ -8924,7 +8924,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.ClassifyLink.Input.Query
-            /// - Remark: Generated from `#/paths/links/classify/GET/header`.
+            /// - Remark: Generated from `#/paths/api/links/classify/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ClassifyLink.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -8951,9 +8951,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/links/classify/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/links/classify/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/links/classify/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/links/classify/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.LinkInfoRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -8980,7 +8980,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//links/classify/get(classify_link)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/links/classify/get(classify_link)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ClassifyLink.Output.Ok)
@@ -9002,9 +9002,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/links/classify/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/links/classify/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/links/classify/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/links/classify/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9031,7 +9031,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//links/classify/get(classify_link)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/links/classify/get(classify_link)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ClassifyLink.Output.UnprocessableContent)
@@ -9087,16 +9087,16 @@ public enum Operations {
     ///
     /// Radio entries with MusicBrainz candidates to review, newest episode first.
     ///
-    /// - Remark: HTTP `GET /match-review`.
-    /// - Remark: Generated from `#/paths//match-review/get(list_match_review)`.
+    /// - Remark: HTTP `GET /api/match-review`.
+    /// - Remark: Generated from `#/paths//api/match-review/get(list_match_review)`.
     public enum ListMatchReview {
         public static let id: Swift.String = "list_match_review"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/match-review/GET/query`.
+            /// - Remark: Generated from `#/paths/api/match-review/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/match-review/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/match-review/GET/query/limit`.
                 public var limit: Swift.Int?
-                /// - Remark: Generated from `#/paths/match-review/GET/query/offset`.
+                /// - Remark: Generated from `#/paths/api/match-review/GET/query/offset`.
                 public var offset: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -9112,7 +9112,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.ListMatchReview.Input.Query
-            /// - Remark: Generated from `#/paths/match-review/GET/header`.
+            /// - Remark: Generated from `#/paths/api/match-review/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListMatchReview.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -9139,11 +9139,11 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/match-review/GET/responses/200/headers`.
+                /// - Remark: Generated from `#/paths/api/match-review/GET/responses/200/headers`.
                 public struct Headers: Sendable, Hashable {
                     /// Number of items in the whole list (all pages).
                     ///
-                    /// - Remark: Generated from `#/paths/match-review/GET/responses/200/headers/X-Total-Count`.
+                    /// - Remark: Generated from `#/paths/api/match-review/GET/responses/200/headers/X-Total-Count`.
                     public var xTotalCount: Swift.Int
                     /// Creates a new `Headers`.
                     ///
@@ -9155,9 +9155,9 @@ public enum Operations {
                 }
                 /// Received HTTP response headers
                 public var headers: Operations.ListMatchReview.Output.Ok.Headers
-                /// - Remark: Generated from `#/paths/match-review/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/match-review/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/match-review/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/match-review/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.MatchReviewEntryRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9189,7 +9189,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//match-review/get(list_match_review)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/match-review/get(list_match_review)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListMatchReview.Output.Ok)
@@ -9211,9 +9211,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/match-review/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/match-review/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/match-review/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/match-review/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9240,7 +9240,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//match-review/get(list_match_review)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/match-review/get(list_match_review)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListMatchReview.Output.UnprocessableContent)
@@ -9297,14 +9297,14 @@ public enum Operations {
     /// Accept a candidate, reject them all, or search MusicBrainz for more (see the
     /// module docstring); returns the entry with its open candidates.
     ///
-    /// - Remark: HTTP `POST /match-review/{episode_track_id}`.
-    /// - Remark: Generated from `#/paths//match-review/{episode_track_id}/post(review_match)`.
+    /// - Remark: HTTP `POST /api/match-review/{episode_track_id}`.
+    /// - Remark: Generated from `#/paths//api/match-review/{episode_track_id}/post(review_match)`.
     public enum ReviewMatch {
         public static let id: Swift.String = "review_match"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/path`.
+            /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/path/episode_track_id`.
+                /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/path/episode_track_id`.
                 public var episodeTrackId: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -9315,7 +9315,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ReviewMatch.Input.Path
-            /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/header`.
+            /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ReviewMatch.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -9327,9 +9327,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.ReviewMatch.Input.Headers
-            /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.MatchReviewRequest)
             }
             public var body: Operations.ReviewMatch.Input.Body
@@ -9351,9 +9351,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/responses/200/content/application\/json`.
                     case json(Components.Schemas.MatchReviewEntryRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9380,7 +9380,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//match-review/{episode_track_id}/post(review_match)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/match-review/{episode_track_id}/post(review_match)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ReviewMatch.Output.Ok)
@@ -9402,9 +9402,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9431,7 +9431,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//match-review/{episode_track_id}/post(review_match)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/match-review/{episode_track_id}/post(review_match)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ReviewMatch.Output.NotFound)
@@ -9453,9 +9453,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9482,7 +9482,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//match-review/{episode_track_id}/post(review_match)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/match-review/{episode_track_id}/post(review_match)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.ReviewMatch.Output.Conflict)
@@ -9504,9 +9504,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9533,7 +9533,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//match-review/{episode_track_id}/post(review_match)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/match-review/{episode_track_id}/post(review_match)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ReviewMatch.Output.UnprocessableContent)
@@ -9555,9 +9555,9 @@ public enum Operations {
                 }
             }
             public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/responses/502/content`.
+                /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/responses/502/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/match-review/{episode_track_id}/POST/responses/502/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/match-review/{episode_track_id}/POST/responses/502/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9584,7 +9584,7 @@ public enum Operations {
             }
             /// Upstream service failed
             ///
-            /// - Remark: Generated from `#/paths//match-review/{episode_track_id}/post(review_match)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/match-review/{episode_track_id}/post(review_match)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
             case badGateway(Operations.ReviewMatch.Output.BadGateway)
@@ -9650,12 +9650,12 @@ public enum Operations {
     /// not answering: no cover). A recording becomes a standalone recording (no track) with
     /// its artists and ISRCs.
     ///
-    /// - Remark: HTTP `POST /musicbrainz/import`.
-    /// - Remark: Generated from `#/paths//musicbrainz/import/post(import_from_musicbrainz)`.
+    /// - Remark: HTTP `POST /api/musicbrainz/import`.
+    /// - Remark: Generated from `#/paths//api/musicbrainz/import/post(import_from_musicbrainz)`.
     public enum ImportFromMusicbrainz {
         public static let id: Swift.String = "import_from_musicbrainz"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/musicbrainz/import/POST/header`.
+            /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ImportFromMusicbrainz.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -9667,9 +9667,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.ImportFromMusicbrainz.Input.Headers
-            /// - Remark: Generated from `#/paths/musicbrainz/import/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/import/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.MusicBrainzImport)
             }
             public var body: Operations.ImportFromMusicbrainz.Input.Body
@@ -9688,9 +9688,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/import/POST/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/musicbrainz/import/POST/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/responses/200/content/application\/json`.
                     case json(Components.Schemas.EntityRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9717,7 +9717,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//musicbrainz/import/post(import_from_musicbrainz)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/musicbrainz/import/post(import_from_musicbrainz)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ImportFromMusicbrainz.Output.Ok)
@@ -9739,9 +9739,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/import/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/musicbrainz/import/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9768,7 +9768,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//musicbrainz/import/post(import_from_musicbrainz)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/musicbrainz/import/post(import_from_musicbrainz)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ImportFromMusicbrainz.Output.NotFound)
@@ -9790,9 +9790,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/import/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/musicbrainz/import/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9819,7 +9819,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//musicbrainz/import/post(import_from_musicbrainz)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/musicbrainz/import/post(import_from_musicbrainz)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.ImportFromMusicbrainz.Output.Conflict)
@@ -9841,9 +9841,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/import/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/musicbrainz/import/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9870,7 +9870,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//musicbrainz/import/post(import_from_musicbrainz)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/musicbrainz/import/post(import_from_musicbrainz)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ImportFromMusicbrainz.Output.UnprocessableContent)
@@ -9892,9 +9892,9 @@ public enum Operations {
                 }
             }
             public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/import/POST/responses/502/content`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/responses/502/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/musicbrainz/import/POST/responses/502/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/musicbrainz/import/POST/responses/502/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -9921,7 +9921,7 @@ public enum Operations {
             }
             /// Upstream service failed
             ///
-            /// - Remark: Generated from `#/paths//musicbrainz/import/post(import_from_musicbrainz)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/musicbrainz/import/post(import_from_musicbrainz)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
             case badGateway(Operations.ImportFromMusicbrainz.Output.BadGateway)
@@ -9982,18 +9982,18 @@ public enum Operations {
     /// group's cover, type, country and track count; every hit with what the library has
     /// with its MBID (``library_id``).
     ///
-    /// - Remark: HTTP `GET /musicbrainz/search`.
-    /// - Remark: Generated from `#/paths//musicbrainz/search/get(search_musicbrainz)`.
+    /// - Remark: HTTP `GET /api/musicbrainz/search`.
+    /// - Remark: Generated from `#/paths//api/musicbrainz/search/get(search_musicbrainz)`.
     public enum SearchMusicbrainz {
         public static let id: Swift.String = "search_musicbrainz"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/musicbrainz/search/GET/query`.
+            /// - Remark: Generated from `#/paths/api/musicbrainz/search/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/search/GET/query/type`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/search/GET/query/type`.
                 public var _type: Components.Schemas.MusicBrainzSearchType
-                /// - Remark: Generated from `#/paths/musicbrainz/search/GET/query/q`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/search/GET/query/q`.
                 public var q: Swift.String
-                /// - Remark: Generated from `#/paths/musicbrainz/search/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/search/GET/query/limit`.
                 public var limit: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -10012,7 +10012,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.SearchMusicbrainz.Input.Query
-            /// - Remark: Generated from `#/paths/musicbrainz/search/GET/header`.
+            /// - Remark: Generated from `#/paths/api/musicbrainz/search/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SearchMusicbrainz.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -10039,9 +10039,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/search/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/search/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/musicbrainz/search/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/musicbrainz/search/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.MusicBrainzHitRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10068,7 +10068,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//musicbrainz/search/get(search_musicbrainz)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/musicbrainz/search/get(search_musicbrainz)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.SearchMusicbrainz.Output.Ok)
@@ -10090,9 +10090,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/search/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/search/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/musicbrainz/search/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/musicbrainz/search/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10119,7 +10119,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//musicbrainz/search/get(search_musicbrainz)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/musicbrainz/search/get(search_musicbrainz)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.SearchMusicbrainz.Output.UnprocessableContent)
@@ -10141,9 +10141,9 @@ public enum Operations {
                 }
             }
             public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/search/GET/responses/502/content`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/search/GET/responses/502/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/musicbrainz/search/GET/responses/502/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/musicbrainz/search/GET/responses/502/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10170,7 +10170,7 @@ public enum Operations {
             }
             /// Upstream service failed
             ///
-            /// - Remark: Generated from `#/paths//musicbrainz/search/get(search_musicbrainz)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/musicbrainz/search/get(search_musicbrainz)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
             case badGateway(Operations.SearchMusicbrainz.Output.BadGateway)
@@ -10239,16 +10239,16 @@ public enum Operations {
     /// and what the library has: the recording, and the release group imported from that
     /// release. Text without words (only punctuation) finds nothing.
     ///
-    /// - Remark: HTTP `GET /musicbrainz/tracks`.
-    /// - Remark: Generated from `#/paths//musicbrainz/tracks/get(search_musicbrainz_tracks)`.
+    /// - Remark: HTTP `GET /api/musicbrainz/tracks`.
+    /// - Remark: Generated from `#/paths//api/musicbrainz/tracks/get(search_musicbrainz_tracks)`.
     public enum SearchMusicbrainzTracks {
         public static let id: Swift.String = "search_musicbrainz_tracks"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/musicbrainz/tracks/GET/query`.
+            /// - Remark: Generated from `#/paths/api/musicbrainz/tracks/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/tracks/GET/query/q`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/tracks/GET/query/q`.
                 public var q: Swift.String
-                /// - Remark: Generated from `#/paths/musicbrainz/tracks/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/tracks/GET/query/limit`.
                 public var limit: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -10264,7 +10264,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.SearchMusicbrainzTracks.Input.Query
-            /// - Remark: Generated from `#/paths/musicbrainz/tracks/GET/header`.
+            /// - Remark: Generated from `#/paths/api/musicbrainz/tracks/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SearchMusicbrainzTracks.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -10291,9 +10291,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/tracks/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/tracks/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/musicbrainz/tracks/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/musicbrainz/tracks/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.MusicBrainzTrackHitRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10320,7 +10320,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//musicbrainz/tracks/get(search_musicbrainz_tracks)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/musicbrainz/tracks/get(search_musicbrainz_tracks)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.SearchMusicbrainzTracks.Output.Ok)
@@ -10342,9 +10342,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/tracks/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/tracks/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/musicbrainz/tracks/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/musicbrainz/tracks/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10371,7 +10371,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//musicbrainz/tracks/get(search_musicbrainz_tracks)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/musicbrainz/tracks/get(search_musicbrainz_tracks)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.SearchMusicbrainzTracks.Output.UnprocessableContent)
@@ -10393,9 +10393,9 @@ public enum Operations {
                 }
             }
             public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/musicbrainz/tracks/GET/responses/502/content`.
+                /// - Remark: Generated from `#/paths/api/musicbrainz/tracks/GET/responses/502/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/musicbrainz/tracks/GET/responses/502/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/musicbrainz/tracks/GET/responses/502/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10422,7 +10422,7 @@ public enum Operations {
             }
             /// Upstream service failed
             ///
-            /// - Remark: Generated from `#/paths//musicbrainz/tracks/get(search_musicbrainz_tracks)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/musicbrainz/tracks/get(search_musicbrainz_tracks)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
             case badGateway(Operations.SearchMusicbrainzTracks.Output.BadGateway)
@@ -10481,16 +10481,16 @@ public enum Operations {
     /// range in the body and the entity they point at (null: broken), so the editor can
     /// show them without further requests.
     ///
-    /// - Remark: HTTP `GET /notes/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//notes/{type}/{id}/get(get_note)`.
+    /// - Remark: HTTP `GET /api/notes/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/get(get_note)`.
     public enum GetNote {
         public static let id: Swift.String = "get_note"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/notes/{type}/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/{type}/{id}/GET/path/type`.
+                /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/GET/path/type`.
                 public var _type: Components.Schemas.EntityType
-                /// - Remark: Generated from `#/paths/notes/{type}/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -10506,7 +10506,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetNote.Input.Path
-            /// - Remark: Generated from `#/paths/notes/{type}/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetNote.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -10533,9 +10533,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/{type}/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/notes/{type}/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.NoteRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10562,7 +10562,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//notes/{type}/{id}/get(get_note)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/get(get_note)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetNote.Output.Ok)
@@ -10584,9 +10584,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/{type}/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/notes/{type}/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10613,7 +10613,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//notes/{type}/{id}/get(get_note)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/get(get_note)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetNote.Output.NotFound)
@@ -10635,9 +10635,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/{type}/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/notes/{type}/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10664,7 +10664,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//notes/{type}/{id}/get(get_note)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/get(get_note)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetNote.Output.UnprocessableContent)
@@ -10723,16 +10723,16 @@ public enum Operations {
     /// differs from the current one), nothing is saved and the answer is a 409 with the
     /// current note. Links are parsed and resolved again on every save.
     ///
-    /// - Remark: HTTP `PUT /notes/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//notes/{type}/{id}/put(save_note)`.
+    /// - Remark: HTTP `PUT /api/notes/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/put(save_note)`.
     public enum SaveNote {
         public static let id: Swift.String = "save_note"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/path`.
+            /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/path/type`.
+                /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/path/type`.
                 public var _type: Components.Schemas.EntityType
-                /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/path/id`.
+                /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -10748,7 +10748,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.SaveNote.Input.Path
-            /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/header`.
+            /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SaveNote.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -10760,9 +10760,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.SaveNote.Input.Headers
-            /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/requestBody`.
+            /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/requestBody/content/application\/json`.
                 case json(Components.Schemas.NoteWrite)
             }
             public var body: Operations.SaveNote.Input.Body
@@ -10784,9 +10784,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/responses/200/content/application\/json`.
                     case json(Components.Schemas.NoteRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10813,7 +10813,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//notes/{type}/{id}/put(save_note)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/put(save_note)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.SaveNote.Output.Ok)
@@ -10835,9 +10835,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10864,7 +10864,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//notes/{type}/{id}/put(save_note)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/put(save_note)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.SaveNote.Output.NotFound)
@@ -10886,9 +10886,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/responses/409/content/application\/json`.
                     case json(Components.Schemas.NoteConflictRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10915,7 +10915,7 @@ public enum Operations {
             }
             /// The note changed since the edit started
             ///
-            /// - Remark: Generated from `#/paths//notes/{type}/{id}/put(save_note)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/put(save_note)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.SaveNote.Output.Conflict)
@@ -10937,9 +10937,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/notes/{type}/{id}/PUT/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/notes/{type}/{id}/PUT/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -10966,7 +10966,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//notes/{type}/{id}/put(save_note)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/put(save_note)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.SaveNote.Output.UnprocessableContent)
@@ -11025,20 +11025,20 @@ public enum Operations {
     /// a snippet. Case- and accent-insensitive, no stemming (notes mix languages); links
     /// count as their display text. ``types`` (repeatable) limits the entity types.
     ///
-    /// - Remark: HTTP `GET /notes/search`.
-    /// - Remark: Generated from `#/paths//notes/search/get(search_notes)`.
+    /// - Remark: HTTP `GET /api/notes/search`.
+    /// - Remark: Generated from `#/paths//api/notes/search/get(search_notes)`.
     public enum SearchNotes {
         public static let id: Swift.String = "search_notes"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/notes/search/GET/query`.
+            /// - Remark: Generated from `#/paths/api/notes/search/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/search/GET/query/q`.
+                /// - Remark: Generated from `#/paths/api/notes/search/GET/query/q`.
                 public var q: Swift.String
-                /// - Remark: Generated from `#/paths/notes/search/GET/query/types`.
+                /// - Remark: Generated from `#/paths/api/notes/search/GET/query/types`.
                 public var types: [Components.Schemas.EntityType]?
-                /// - Remark: Generated from `#/paths/notes/search/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/notes/search/GET/query/limit`.
                 public var limit: Swift.Int?
-                /// - Remark: Generated from `#/paths/notes/search/GET/query/offset`.
+                /// - Remark: Generated from `#/paths/api/notes/search/GET/query/offset`.
                 public var offset: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -11060,7 +11060,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.SearchNotes.Input.Query
-            /// - Remark: Generated from `#/paths/notes/search/GET/header`.
+            /// - Remark: Generated from `#/paths/api/notes/search/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SearchNotes.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -11087,11 +11087,11 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/search/GET/responses/200/headers`.
+                /// - Remark: Generated from `#/paths/api/notes/search/GET/responses/200/headers`.
                 public struct Headers: Sendable, Hashable {
                     /// Number of items in the whole list (all pages).
                     ///
-                    /// - Remark: Generated from `#/paths/notes/search/GET/responses/200/headers/X-Total-Count`.
+                    /// - Remark: Generated from `#/paths/api/notes/search/GET/responses/200/headers/X-Total-Count`.
                     public var xTotalCount: Swift.Int
                     /// Creates a new `Headers`.
                     ///
@@ -11103,9 +11103,9 @@ public enum Operations {
                 }
                 /// Received HTTP response headers
                 public var headers: Operations.SearchNotes.Output.Ok.Headers
-                /// - Remark: Generated from `#/paths/notes/search/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/notes/search/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/notes/search/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/notes/search/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.NoteSearchHitRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -11137,7 +11137,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//notes/search/get(search_notes)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/notes/search/get(search_notes)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.SearchNotes.Output.Ok)
@@ -11159,9 +11159,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/notes/search/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/notes/search/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/notes/search/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/notes/search/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -11188,7 +11188,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//notes/search/get(search_notes)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/notes/search/get(search_notes)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.SearchNotes.Output.UnprocessableContent)
@@ -11247,16 +11247,16 @@ public enum Operations {
     /// not as a radio episode track matched to it) or the radio episode track, each with
     /// the ids of the items that are it (``matching_item_ids``).
     ///
-    /// - Remark: HTTP `GET /playlists`.
-    /// - Remark: Generated from `#/paths//playlists/get(list_playlists)`.
+    /// - Remark: HTTP `GET /api/playlists`.
+    /// - Remark: Generated from `#/paths//api/playlists/get(list_playlists)`.
     public enum ListPlaylists {
         public static let id: Swift.String = "list_playlists"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/playlists/GET/query`.
+            /// - Remark: Generated from `#/paths/api/playlists/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/GET/query/recording_id`.
+                /// - Remark: Generated from `#/paths/api/playlists/GET/query/recording_id`.
                 public var recordingId: Swift.String?
-                /// - Remark: Generated from `#/paths/playlists/GET/query/episode_track_id`.
+                /// - Remark: Generated from `#/paths/api/playlists/GET/query/episode_track_id`.
                 public var episodeTrackId: Swift.String?
                 /// Creates a new `Query`.
                 ///
@@ -11272,7 +11272,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.ListPlaylists.Input.Query
-            /// - Remark: Generated from `#/paths/playlists/GET/header`.
+            /// - Remark: Generated from `#/paths/api/playlists/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListPlaylists.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -11299,9 +11299,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.PlaylistRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -11328,7 +11328,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//playlists/get(list_playlists)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/playlists/get(list_playlists)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListPlaylists.Output.Ok)
@@ -11350,9 +11350,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -11379,7 +11379,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//playlists/get(list_playlists)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/playlists/get(list_playlists)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListPlaylists.Output.UnprocessableContent)
@@ -11433,12 +11433,12 @@ public enum Operations {
     }
     /// Create Playlist
     ///
-    /// - Remark: HTTP `POST /playlists`.
-    /// - Remark: Generated from `#/paths//playlists/post(create_playlist)`.
+    /// - Remark: HTTP `POST /api/playlists`.
+    /// - Remark: Generated from `#/paths//api/playlists/post(create_playlist)`.
     public enum CreatePlaylist {
         public static let id: Swift.String = "create_playlist"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/playlists/POST/header`.
+            /// - Remark: Generated from `#/paths/api/playlists/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.CreatePlaylist.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -11450,9 +11450,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.CreatePlaylist.Input.Headers
-            /// - Remark: Generated from `#/paths/playlists/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/playlists/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/playlists/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.PlaylistCreate)
             }
             public var body: Operations.CreatePlaylist.Input.Body
@@ -11471,9 +11471,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.PlaylistRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -11500,7 +11500,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//playlists/post(create_playlist)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/playlists/post(create_playlist)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.CreatePlaylist.Output.Created)
@@ -11522,9 +11522,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -11551,7 +11551,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//playlists/post(create_playlist)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/playlists/post(create_playlist)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.CreatePlaylist.Output.UnprocessableContent)
@@ -11607,14 +11607,14 @@ public enum Operations {
     ///
     /// A playlist with its items in order, each with what it shows and how it plays.
     ///
-    /// - Remark: HTTP `GET /playlists/{id}`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/get(get_playlist)`.
+    /// - Remark: HTTP `GET /api/playlists/{id}`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/get(get_playlist)`.
     public enum GetPlaylist {
         public static let id: Swift.String = "get_playlist"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/playlists/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -11625,7 +11625,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetPlaylist.Input.Path
-            /// - Remark: Generated from `#/paths/playlists/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetPlaylist.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -11652,9 +11652,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.PlaylistDetail)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -11681,7 +11681,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/get(get_playlist)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/get(get_playlist)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetPlaylist.Output.Ok)
@@ -11703,9 +11703,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -11732,7 +11732,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/get(get_playlist)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/get(get_playlist)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetPlaylist.Output.NotFound)
@@ -11754,9 +11754,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -11783,7 +11783,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/get(get_playlist)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/get(get_playlist)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetPlaylist.Output.UnprocessableContent)
@@ -11837,14 +11837,14 @@ public enum Operations {
     }
     /// Update Playlist
     ///
-    /// - Remark: HTTP `PATCH /playlists/{id}`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/patch(update_playlist)`.
+    /// - Remark: HTTP `PATCH /api/playlists/{id}`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/patch(update_playlist)`.
     public enum UpdatePlaylist {
         public static let id: Swift.String = "update_playlist"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/playlists/{id}/PATCH/path`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/PATCH/path/id`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/PATCH/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -11855,7 +11855,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.UpdatePlaylist.Input.Path
-            /// - Remark: Generated from `#/paths/playlists/{id}/PATCH/header`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdatePlaylist.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -11867,9 +11867,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.UpdatePlaylist.Input.Headers
-            /// - Remark: Generated from `#/paths/playlists/{id}/PATCH/requestBody`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/PATCH/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/PATCH/requestBody/content/application\/json`.
                 case json(Components.Schemas.PlaylistUpdate)
             }
             public var body: Operations.UpdatePlaylist.Input.Body
@@ -11891,9 +11891,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/PATCH/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/PATCH/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/PATCH/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/PATCH/responses/200/content/application\/json`.
                     case json(Components.Schemas.PlaylistRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -11920,7 +11920,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/patch(update_playlist)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/patch(update_playlist)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.UpdatePlaylist.Output.Ok)
@@ -11942,9 +11942,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/PATCH/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/PATCH/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/PATCH/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/PATCH/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -11971,7 +11971,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/patch(update_playlist)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/patch(update_playlist)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.UpdatePlaylist.Output.NotFound)
@@ -11993,9 +11993,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/PATCH/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/PATCH/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/PATCH/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/PATCH/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -12022,7 +12022,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/patch(update_playlist)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/patch(update_playlist)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.UpdatePlaylist.Output.UnprocessableContent)
@@ -12078,14 +12078,14 @@ public enum Operations {
     ///
     /// Delete a playlist and its items (not what they point at).
     ///
-    /// - Remark: HTTP `DELETE /playlists/{id}`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/delete(delete_playlist)`.
+    /// - Remark: HTTP `DELETE /api/playlists/{id}`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/delete(delete_playlist)`.
     public enum DeletePlaylist {
         public static let id: Swift.String = "delete_playlist"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/playlists/{id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/DELETE/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -12096,7 +12096,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.DeletePlaylist.Input.Path
-            /// - Remark: Generated from `#/paths/playlists/{id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeletePlaylist.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -12128,13 +12128,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/delete(delete_playlist)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/delete(delete_playlist)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.DeletePlaylist.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/delete(delete_playlist)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/delete(delete_playlist)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -12158,9 +12158,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -12187,7 +12187,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/delete(delete_playlist)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/delete(delete_playlist)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.DeletePlaylist.Output.NotFound)
@@ -12209,9 +12209,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -12238,7 +12238,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/delete(delete_playlist)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/delete(delete_playlist)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.DeletePlaylist.Output.UnprocessableContent)
@@ -12298,14 +12298,14 @@ public enum Operations {
     /// too and does not play (``playback`` null), as a library item without a source. 422
     /// for an unknown recording, track or episode track, or a track of another recording.
     ///
-    /// - Remark: HTTP `POST /playlists/{id}/items`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)`.
+    /// - Remark: HTTP `POST /api/playlists/{id}/items`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/post(add_playlist_item)`.
     public enum AddPlaylistItem {
         public static let id: Swift.String = "add_playlist_item"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/path`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -12316,7 +12316,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.AddPlaylistItem.Input.Path
-            /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/header`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AddPlaylistItem.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -12328,9 +12328,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.AddPlaylistItem.Input.Headers
-            /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.PlaylistItemCreate)
             }
             public var body: Operations.AddPlaylistItem.Input.Body
@@ -12352,9 +12352,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.PlaylistDetail)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -12381,7 +12381,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/post(add_playlist_item)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.AddPlaylistItem.Output.Created)
@@ -12403,9 +12403,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -12432,7 +12432,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/post(add_playlist_item)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.AddPlaylistItem.Output.NotFound)
@@ -12454,9 +12454,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -12483,7 +12483,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/post(add_playlist_item)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.AddPlaylistItem.Output.Conflict)
@@ -12505,9 +12505,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -12534,7 +12534,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/post(add_playlist_item)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.AddPlaylistItem.Output.UnprocessableContent)
@@ -12591,14 +12591,14 @@ public enum Operations {
     /// Remove items (``item_id`` repeated, at least one; duplicates are fine), all or
     /// none: 404 if any is not an item of this playlist.
     ///
-    /// - Remark: HTTP `DELETE /playlists/{id}/items`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/delete(remove_playlist_items)`.
+    /// - Remark: HTTP `DELETE /api/playlists/{id}/items`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/delete(remove_playlist_items)`.
     public enum RemovePlaylistItems {
         public static let id: Swift.String = "remove_playlist_items"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/playlists/{id}/items/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/items/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/DELETE/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -12609,9 +12609,9 @@ public enum Operations {
                 }
             }
             public var path: Operations.RemovePlaylistItems.Input.Path
-            /// - Remark: Generated from `#/paths/playlists/{id}/items/DELETE/query`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/items/DELETE/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/DELETE/query/item_id`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/DELETE/query/item_id`.
                 public var itemId: [Swift.String]
                 /// Creates a new `Query`.
                 ///
@@ -12622,7 +12622,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.RemovePlaylistItems.Input.Query
-            /// - Remark: Generated from `#/paths/playlists/{id}/items/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/items/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RemovePlaylistItems.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -12652,9 +12652,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/DELETE/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/DELETE/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/DELETE/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/DELETE/responses/200/content/application\/json`.
                     case json(Components.Schemas.PlaylistDetail)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -12681,7 +12681,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/delete(remove_playlist_items)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/delete(remove_playlist_items)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.RemovePlaylistItems.Output.Ok)
@@ -12703,9 +12703,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -12732,7 +12732,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/delete(remove_playlist_items)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/delete(remove_playlist_items)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.RemovePlaylistItems.Output.NotFound)
@@ -12754,9 +12754,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -12783,7 +12783,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/delete(remove_playlist_items)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/delete(remove_playlist_items)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.RemovePlaylistItems.Output.UnprocessableContent)
@@ -12848,14 +12848,14 @@ public enum Operations {
     /// MusicBrainz has no such release or the recording is not on it; 502 if MusicBrainz
     /// fails.
     ///
-    /// - Remark: HTTP `POST /playlists/{id}/items/musicbrainz`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)`.
+    /// - Remark: HTTP `POST /api/playlists/{id}/items/musicbrainz`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)`.
     public enum AddPlaylistItemFromMusicbrainz {
         public static let id: Swift.String = "add_playlist_item_from_musicbrainz"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/path`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -12866,7 +12866,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.AddPlaylistItemFromMusicbrainz.Input.Path
-            /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/header`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AddPlaylistItemFromMusicbrainz.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -12878,9 +12878,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.AddPlaylistItemFromMusicbrainz.Input.Headers
-            /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.PlaylistMusicBrainzItemCreate)
             }
             public var body: Operations.AddPlaylistItemFromMusicbrainz.Input.Body
@@ -12902,9 +12902,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.PlaylistDetail)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -12931,7 +12931,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.AddPlaylistItemFromMusicbrainz.Output.Created)
@@ -12953,9 +12953,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -12982,7 +12982,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.AddPlaylistItemFromMusicbrainz.Output.NotFound)
@@ -13004,9 +13004,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13033,7 +13033,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.AddPlaylistItemFromMusicbrainz.Output.Conflict)
@@ -13055,9 +13055,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13084,7 +13084,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.AddPlaylistItemFromMusicbrainz.Output.UnprocessableContent)
@@ -13106,9 +13106,9 @@ public enum Operations {
                 }
             }
             public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/responses/502/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/responses/502/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/musicbrainz/POST/responses/502/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/musicbrainz/POST/responses/502/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13135,7 +13135,7 @@ public enum Operations {
             }
             /// Upstream service failed
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
             case badGateway(Operations.AddPlaylistItemFromMusicbrainz.Output.BadGateway)
@@ -13192,14 +13192,14 @@ public enum Operations {
     /// Put the items in a new order (e.g. after dragging rows): ``item_ids`` lists every
     /// item of the playlist once (else 422).
     ///
-    /// - Remark: HTTP `PUT /playlists/{id}/items/order`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/order/put(set_playlist_item_order)`.
+    /// - Remark: HTTP `PUT /api/playlists/{id}/items/order`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/order/put(set_playlist_item_order)`.
     public enum SetPlaylistItemOrder {
         public static let id: Swift.String = "set_playlist_item_order"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/path`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/path/id`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -13210,7 +13210,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.SetPlaylistItemOrder.Input.Path
-            /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/header`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SetPlaylistItemOrder.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -13222,9 +13222,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.SetPlaylistItemOrder.Input.Headers
-            /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/requestBody`.
+            /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/requestBody/content/application\/json`.
                 case json(Components.Schemas.PlaylistOrderWrite)
             }
             public var body: Operations.SetPlaylistItemOrder.Input.Body
@@ -13246,9 +13246,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/responses/200/content/application\/json`.
                     case json(Components.Schemas.PlaylistDetail)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13275,7 +13275,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/order/put(set_playlist_item_order)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/order/put(set_playlist_item_order)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.SetPlaylistItemOrder.Output.Ok)
@@ -13297,9 +13297,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13326,7 +13326,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/order/put(set_playlist_item_order)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/order/put(set_playlist_item_order)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.SetPlaylistItemOrder.Output.NotFound)
@@ -13348,9 +13348,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13377,7 +13377,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/order/put(set_playlist_item_order)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/order/put(set_playlist_item_order)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.SetPlaylistItemOrder.Output.Conflict)
@@ -13399,9 +13399,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/playlists/{id}/items/order/PUT/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/playlists/{id}/items/order/PUT/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13428,7 +13428,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//playlists/{id}/items/order/put(set_playlist_item_order)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/playlists/{id}/items/order/put(set_playlist_item_order)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.SetPlaylistItemOrder.Output.UnprocessableContent)
@@ -13492,14 +13492,14 @@ public enum Operations {
     /// previous recording is deleted if it was only known from radio and no episode track
     /// plays it any more. Errors as for the POST; nothing is changed then.
     ///
-    /// - Remark: HTTP `PATCH /radio/episode-tracks/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)`.
+    /// - Remark: HTTP `PATCH /api/radio/episode-tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/patch(update_radio_episode_track)`.
     public enum UpdateRadioEpisodeTrack {
         public static let id: Swift.String = "update_radio_episode_track"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/path`.
+            /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/path/id`.
+                /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -13510,7 +13510,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.UpdateRadioEpisodeTrack.Input.Path
-            /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/header`.
+            /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateRadioEpisodeTrack.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -13522,9 +13522,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.UpdateRadioEpisodeTrack.Input.Headers
-            /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/requestBody`.
+            /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/requestBody/content/application\/json`.
                 case json(Components.Schemas.RadioEpisodeTrackUpdate)
             }
             public var body: Operations.UpdateRadioEpisodeTrack.Input.Body
@@ -13546,9 +13546,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/responses/200/content/application\/json`.
                     case json(Components.Schemas.RadioEpisodeTrackRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13575,7 +13575,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/patch(update_radio_episode_track)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.UpdateRadioEpisodeTrack.Output.Ok)
@@ -13597,9 +13597,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13626,7 +13626,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/patch(update_radio_episode_track)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.UpdateRadioEpisodeTrack.Output.NotFound)
@@ -13648,9 +13648,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13677,7 +13677,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/patch(update_radio_episode_track)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.UpdateRadioEpisodeTrack.Output.Conflict)
@@ -13699,9 +13699,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13728,7 +13728,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/patch(update_radio_episode_track)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.UpdateRadioEpisodeTrack.Output.UnprocessableContent)
@@ -13750,9 +13750,9 @@ public enum Operations {
                 }
             }
             public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/responses/502/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/responses/502/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/PATCH/responses/502/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/PATCH/responses/502/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13779,7 +13779,7 @@ public enum Operations {
             }
             /// Upstream service failed
             ///
-            /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/patch(update_radio_episode_track)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
             case badGateway(Operations.UpdateRadioEpisodeTrack.Output.BadGateway)
@@ -13838,14 +13838,14 @@ public enum Operations {
     /// playlists keep it); the later tracks move up. An entry of the station's tracklist
     /// comes back with the next import of the episode.
     ///
-    /// - Remark: HTTP `DELETE /radio/episode-tracks/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/delete(delete_radio_episode_track)`.
+    /// - Remark: HTTP `DELETE /api/radio/episode-tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/delete(delete_radio_episode_track)`.
     public enum DeleteRadioEpisodeTrack {
         public static let id: Swift.String = "delete_radio_episode_track"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/DELETE/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -13856,7 +13856,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.DeleteRadioEpisodeTrack.Input.Path
-            /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteRadioEpisodeTrack.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -13888,13 +13888,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/delete(delete_radio_episode_track)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/delete(delete_radio_episode_track)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.DeleteRadioEpisodeTrack.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/delete(delete_radio_episode_track)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/delete(delete_radio_episode_track)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -13918,9 +13918,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13947,7 +13947,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/delete(delete_radio_episode_track)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/delete(delete_radio_episode_track)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.DeleteRadioEpisodeTrack.Output.NotFound)
@@ -13969,9 +13969,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episode-tracks/{id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episode-tracks/{id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -13998,7 +13998,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/delete(delete_radio_episode_track)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/delete(delete_radio_episode_track)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.DeleteRadioEpisodeTrack.Output.UnprocessableContent)
@@ -14054,14 +14054,14 @@ public enum Operations {
     ///
     /// An episode with its show and its tracklist, in order.
     ///
-    /// - Remark: HTTP `GET /radio/episodes/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/get(get_radio_episode)`.
+    /// - Remark: HTTP `GET /api/radio/episodes/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/get(get_radio_episode)`.
     public enum GetRadioEpisode {
         public static let id: Swift.String = "get_radio_episode"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/radio/episodes/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -14072,7 +14072,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetRadioEpisode.Input.Path
-            /// - Remark: Generated from `#/paths/radio/episodes/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetRadioEpisode.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -14099,9 +14099,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.RadioEpisodeDetail)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -14128,7 +14128,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/get(get_radio_episode)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/get(get_radio_episode)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetRadioEpisode.Output.Ok)
@@ -14150,9 +14150,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -14179,7 +14179,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/get(get_radio_episode)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/get(get_radio_episode)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetRadioEpisode.Output.NotFound)
@@ -14201,9 +14201,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -14230,7 +14230,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/get(get_radio_episode)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/get(get_radio_episode)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetRadioEpisode.Output.UnprocessableContent)
@@ -14284,14 +14284,14 @@ public enum Operations {
     }
     /// Update Radio Episode
     ///
-    /// - Remark: HTTP `PATCH /radio/episodes/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/patch(update_radio_episode)`.
+    /// - Remark: HTTP `PATCH /api/radio/episodes/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/patch(update_radio_episode)`.
     public enum UpdateRadioEpisode {
         public static let id: Swift.String = "update_radio_episode"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/path`.
+            /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/path/id`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -14302,7 +14302,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.UpdateRadioEpisode.Input.Path
-            /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/header`.
+            /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateRadioEpisode.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -14314,9 +14314,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.UpdateRadioEpisode.Input.Headers
-            /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/requestBody`.
+            /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/requestBody/content/application\/json`.
                 case json(Components.Schemas.RadioEpisodeUpdate)
             }
             public var body: Operations.UpdateRadioEpisode.Input.Body
@@ -14338,9 +14338,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/responses/200/content/application\/json`.
                     case json(Components.Schemas.RadioEpisodeRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -14367,7 +14367,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/patch(update_radio_episode)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/patch(update_radio_episode)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.UpdateRadioEpisode.Output.Ok)
@@ -14389,9 +14389,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -14418,7 +14418,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/patch(update_radio_episode)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/patch(update_radio_episode)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.UpdateRadioEpisode.Output.NotFound)
@@ -14440,9 +14440,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -14469,7 +14469,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/patch(update_radio_episode)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/patch(update_radio_episode)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.UpdateRadioEpisode.Output.Conflict)
@@ -14491,9 +14491,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/PATCH/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/PATCH/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -14520,7 +14520,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/patch(update_radio_episode)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/patch(update_radio_episode)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.UpdateRadioEpisode.Output.UnprocessableContent)
@@ -14579,14 +14579,14 @@ public enum Operations {
     /// the library otherwise keep everything but their slice. The audio file stays unless
     /// ``delete_audio`` (only a file EP downloaded into the managed library is deleted).
     ///
-    /// - Remark: HTTP `DELETE /radio/episodes/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/delete(delete_radio_episode)`.
+    /// - Remark: HTTP `DELETE /api/radio/episodes/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/delete(delete_radio_episode)`.
     public enum DeleteRadioEpisode {
         public static let id: Swift.String = "delete_radio_episode"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/radio/episodes/{id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/DELETE/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -14597,9 +14597,9 @@ public enum Operations {
                 }
             }
             public var path: Operations.DeleteRadioEpisode.Input.Path
-            /// - Remark: Generated from `#/paths/radio/episodes/{id}/DELETE/query`.
+            /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/DELETE/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/DELETE/query/delete_audio`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/DELETE/query/delete_audio`.
                 public var deleteAudio: Swift.Bool?
                 /// Creates a new `Query`.
                 ///
@@ -14610,7 +14610,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.DeleteRadioEpisode.Input.Query
-            /// - Remark: Generated from `#/paths/radio/episodes/{id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteRadioEpisode.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -14645,13 +14645,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/delete(delete_radio_episode)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/delete(delete_radio_episode)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.DeleteRadioEpisode.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/delete(delete_radio_episode)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/delete(delete_radio_episode)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -14675,9 +14675,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -14704,7 +14704,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/delete(delete_radio_episode)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/delete(delete_radio_episode)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.DeleteRadioEpisode.Output.NotFound)
@@ -14726,9 +14726,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -14755,7 +14755,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/delete(delete_radio_episode)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/delete(delete_radio_episode)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.DeleteRadioEpisode.Output.UnprocessableContent)
@@ -14817,14 +14817,14 @@ public enum Operations {
     /// release, 409 if the release conflicts with the library, 502 if MusicBrainz cannot
     /// be asked; nothing is created then). Imports of the episode again keep it.
     ///
-    /// - Remark: HTTP `POST /radio/episodes/{id}/tracks`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/tracks/post(create_radio_episode_track)`.
+    /// - Remark: HTTP `POST /api/radio/episodes/{id}/tracks`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/tracks/post(create_radio_episode_track)`.
     public enum CreateRadioEpisodeTrack {
         public static let id: Swift.String = "create_radio_episode_track"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/path`.
+            /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -14835,7 +14835,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.CreateRadioEpisodeTrack.Input.Path
-            /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/header`.
+            /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.CreateRadioEpisodeTrack.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -14847,9 +14847,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.CreateRadioEpisodeTrack.Input.Headers
-            /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.RadioEpisodeTrackCreate)
             }
             public var body: Operations.CreateRadioEpisodeTrack.Input.Body
@@ -14871,9 +14871,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.RadioEpisodeTrackRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -14900,7 +14900,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/tracks/post(create_radio_episode_track)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/tracks/post(create_radio_episode_track)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.CreateRadioEpisodeTrack.Output.Created)
@@ -14922,9 +14922,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -14951,7 +14951,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/tracks/post(create_radio_episode_track)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/tracks/post(create_radio_episode_track)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.CreateRadioEpisodeTrack.Output.NotFound)
@@ -14973,9 +14973,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -15002,7 +15002,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/tracks/post(create_radio_episode_track)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/tracks/post(create_radio_episode_track)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.CreateRadioEpisodeTrack.Output.Conflict)
@@ -15024,9 +15024,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -15053,7 +15053,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/tracks/post(create_radio_episode_track)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/tracks/post(create_radio_episode_track)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.CreateRadioEpisodeTrack.Output.UnprocessableContent)
@@ -15075,9 +15075,9 @@ public enum Operations {
                 }
             }
             public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/responses/502/content`.
+                /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/responses/502/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/episodes/{id}/tracks/POST/responses/502/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/episodes/{id}/tracks/POST/responses/502/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -15104,7 +15104,7 @@ public enum Operations {
             }
             /// Upstream service failed
             ///
-            /// - Remark: Generated from `#/paths//radio/episodes/{id}/tracks/post(create_radio_episode_track)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/tracks/post(create_radio_episode_track)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
             case badGateway(Operations.CreateRadioEpisodeTrack.Output.BadGateway)
@@ -15160,16 +15160,16 @@ public enum Operations {
     ///
     /// Radio shows, by name.
     ///
-    /// - Remark: HTTP `GET /radio/shows`.
-    /// - Remark: Generated from `#/paths//radio/shows/get(list_radio_shows)`.
+    /// - Remark: HTTP `GET /api/radio/shows`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/get(list_radio_shows)`.
     public enum ListRadioShows {
         public static let id: Swift.String = "list_radio_shows"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/radio/shows/GET/query`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/GET/query/limit`.
                 public var limit: Swift.Int?
-                /// - Remark: Generated from `#/paths/radio/shows/GET/query/offset`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/GET/query/offset`.
                 public var offset: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -15185,7 +15185,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.ListRadioShows.Input.Query
-            /// - Remark: Generated from `#/paths/radio/shows/GET/header`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListRadioShows.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -15212,11 +15212,11 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/GET/responses/200/headers`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/GET/responses/200/headers`.
                 public struct Headers: Sendable, Hashable {
                     /// Number of items in the whole list (all pages).
                     ///
-                    /// - Remark: Generated from `#/paths/radio/shows/GET/responses/200/headers/X-Total-Count`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/GET/responses/200/headers/X-Total-Count`.
                     public var xTotalCount: Swift.Int
                     /// Creates a new `Headers`.
                     ///
@@ -15228,9 +15228,9 @@ public enum Operations {
                 }
                 /// Received HTTP response headers
                 public var headers: Operations.ListRadioShows.Output.Ok.Headers
-                /// - Remark: Generated from `#/paths/radio/shows/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.RadioShowRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -15262,7 +15262,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/get(list_radio_shows)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/get(list_radio_shows)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListRadioShows.Output.Ok)
@@ -15284,9 +15284,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -15313,7 +15313,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/get(list_radio_shows)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/get(list_radio_shows)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListRadioShows.Output.UnprocessableContent)
@@ -15369,14 +15369,14 @@ public enum Operations {
     ///
     /// A show with its number of episodes.
     ///
-    /// - Remark: HTTP `GET /radio/shows/{id}`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/get(get_radio_show)`.
+    /// - Remark: HTTP `GET /api/radio/shows/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/get(get_radio_show)`.
     public enum GetRadioShow {
         public static let id: Swift.String = "get_radio_show"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/radio/shows/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -15387,7 +15387,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetRadioShow.Input.Path
-            /// - Remark: Generated from `#/paths/radio/shows/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetRadioShow.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -15414,9 +15414,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.RadioShowDetail)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -15443,7 +15443,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/get(get_radio_show)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/get(get_radio_show)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetRadioShow.Output.Ok)
@@ -15465,9 +15465,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -15494,7 +15494,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/get(get_radio_show)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/get(get_radio_show)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetRadioShow.Output.NotFound)
@@ -15516,9 +15516,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -15545,7 +15545,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/get(get_radio_show)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/get(get_radio_show)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetRadioShow.Output.UnprocessableContent)
@@ -15599,14 +15599,14 @@ public enum Operations {
     }
     /// Update Radio Show
     ///
-    /// - Remark: HTTP `PATCH /radio/shows/{id}`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/patch(update_radio_show)`.
+    /// - Remark: HTTP `PATCH /api/radio/shows/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/patch(update_radio_show)`.
     public enum UpdateRadioShow {
         public static let id: Swift.String = "update_radio_show"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/path`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/path/id`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -15617,7 +15617,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.UpdateRadioShow.Input.Path
-            /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/header`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateRadioShow.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -15629,9 +15629,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.UpdateRadioShow.Input.Headers
-            /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/requestBody`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/requestBody/content/application\/json`.
                 case json(Components.Schemas.RadioShowUpdate)
             }
             public var body: Operations.UpdateRadioShow.Input.Body
@@ -15653,9 +15653,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/responses/200/content/application\/json`.
                     case json(Components.Schemas.RadioShowRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -15682,7 +15682,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/patch(update_radio_show)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/patch(update_radio_show)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.UpdateRadioShow.Output.Ok)
@@ -15704,9 +15704,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -15733,7 +15733,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/patch(update_radio_show)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/patch(update_radio_show)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.UpdateRadioShow.Output.NotFound)
@@ -15755,9 +15755,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -15784,7 +15784,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/patch(update_radio_show)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/patch(update_radio_show)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.UpdateRadioShow.Output.Conflict)
@@ -15806,9 +15806,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/PATCH/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/PATCH/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -15835,7 +15835,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/patch(update_radio_show)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/patch(update_radio_show)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.UpdateRadioShow.Output.UnprocessableContent)
@@ -15891,14 +15891,14 @@ public enum Operations {
     ///
     /// Delete a show with its episodes (see ``DELETE /radio/episodes/{id}``).
     ///
-    /// - Remark: HTTP `DELETE /radio/shows/{id}`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/delete(delete_radio_show)`.
+    /// - Remark: HTTP `DELETE /api/radio/shows/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/delete(delete_radio_show)`.
     public enum DeleteRadioShow {
         public static let id: Swift.String = "delete_radio_show"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/radio/shows/{id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/DELETE/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -15909,9 +15909,9 @@ public enum Operations {
                 }
             }
             public var path: Operations.DeleteRadioShow.Input.Path
-            /// - Remark: Generated from `#/paths/radio/shows/{id}/DELETE/query`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/{id}/DELETE/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/DELETE/query/delete_audio`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/DELETE/query/delete_audio`.
                 public var deleteAudio: Swift.Bool?
                 /// Creates a new `Query`.
                 ///
@@ -15922,7 +15922,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.DeleteRadioShow.Input.Query
-            /// - Remark: Generated from `#/paths/radio/shows/{id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteRadioShow.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -15957,13 +15957,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/delete(delete_radio_show)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/delete(delete_radio_show)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.DeleteRadioShow.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/delete(delete_radio_show)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/delete(delete_radio_show)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -15987,9 +15987,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16016,7 +16016,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/delete(delete_radio_show)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/delete(delete_radio_show)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.DeleteRadioShow.Output.NotFound)
@@ -16038,9 +16038,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16067,7 +16067,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/delete(delete_radio_show)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/delete(delete_radio_show)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.DeleteRadioShow.Output.UnprocessableContent)
@@ -16123,14 +16123,14 @@ public enum Operations {
     ///
     /// A show's episodes, newest first.
     ///
-    /// - Remark: HTTP `GET /radio/shows/{id}/episodes`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/episodes/get(list_radio_show_episodes)`.
+    /// - Remark: HTTP `GET /api/radio/shows/{id}/episodes`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/episodes/get(list_radio_show_episodes)`.
     public enum ListRadioShowEpisodes {
         public static let id: Swift.String = "list_radio_show_episodes"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/path`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -16141,11 +16141,11 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListRadioShowEpisodes.Input.Path
-            /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/query`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/query/limit`.
                 public var limit: Swift.Int?
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/query/offset`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/query/offset`.
                 public var offset: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -16161,7 +16161,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.ListRadioShowEpisodes.Input.Query
-            /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/header`.
+            /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListRadioShowEpisodes.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -16191,11 +16191,11 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/responses/200/headers`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/responses/200/headers`.
                 public struct Headers: Sendable, Hashable {
                     /// Number of items in the whole list (all pages).
                     ///
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/responses/200/headers/X-Total-Count`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/responses/200/headers/X-Total-Count`.
                     public var xTotalCount: Swift.Int
                     /// Creates a new `Headers`.
                     ///
@@ -16207,9 +16207,9 @@ public enum Operations {
                 }
                 /// Received HTTP response headers
                 public var headers: Operations.ListRadioShowEpisodes.Output.Ok.Headers
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.RadioEpisodeRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16241,7 +16241,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/episodes/get(list_radio_show_episodes)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/episodes/get(list_radio_show_episodes)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListRadioShowEpisodes.Output.Ok)
@@ -16263,9 +16263,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16292,7 +16292,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/episodes/get(list_radio_show_episodes)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/episodes/get(list_radio_show_episodes)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListRadioShowEpisodes.Output.NotFound)
@@ -16314,9 +16314,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/radio/shows/{id}/episodes/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/radio/shows/{id}/episodes/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16343,7 +16343,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//radio/shows/{id}/episodes/get(list_radio_show_episodes)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/radio/shows/{id}/episodes/get(list_radio_show_episodes)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListRadioShowEpisodes.Output.UnprocessableContent)
@@ -16397,12 +16397,12 @@ public enum Operations {
     }
     /// Create Recording
     ///
-    /// - Remark: HTTP `POST /recordings`.
-    /// - Remark: Generated from `#/paths//recordings/post(create_recording)`.
+    /// - Remark: HTTP `POST /api/recordings`.
+    /// - Remark: Generated from `#/paths//api/recordings/post(create_recording)`.
     public enum CreateRecording {
         public static let id: Swift.String = "create_recording"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/POST/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.CreateRecording.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -16414,9 +16414,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.CreateRecording.Input.Headers
-            /// - Remark: Generated from `#/paths/recordings/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/recordings/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/recordings/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.RecordingCreate)
             }
             public var body: Operations.CreateRecording.Input.Body
@@ -16435,9 +16435,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.RecordingRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16464,7 +16464,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/post(create_recording)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/recordings/post(create_recording)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.CreateRecording.Output.Created)
@@ -16486,9 +16486,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16515,7 +16515,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//recordings/post(create_recording)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/recordings/post(create_recording)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.CreateRecording.Output.Conflict)
@@ -16537,9 +16537,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16566,7 +16566,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/post(create_recording)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/post(create_recording)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.CreateRecording.Output.UnprocessableContent)
@@ -16624,14 +16624,14 @@ public enum Operations {
     ///
     /// Tracks by release group (oldest first, as on an artist), then disc and position.
     ///
-    /// - Remark: HTTP `GET /recordings/{id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/get(get_recording)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/get(get_recording)`.
     public enum GetRecording {
         public static let id: Swift.String = "get_recording"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -16642,7 +16642,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetRecording.Input.Path
-            /// - Remark: Generated from `#/paths/recordings/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetRecording.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -16669,9 +16669,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.RecordingDetail)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16698,7 +16698,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/get(get_recording)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/get(get_recording)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetRecording.Output.Ok)
@@ -16720,9 +16720,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16749,7 +16749,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/get(get_recording)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/get(get_recording)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetRecording.Output.NotFound)
@@ -16771,9 +16771,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16800,7 +16800,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/get(get_recording)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/get(get_recording)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetRecording.Output.UnprocessableContent)
@@ -16856,14 +16856,14 @@ public enum Operations {
     ///
     /// Change a recording (its preferred source: ``PUT /recordings/{id}/preferred-source``).
     ///
-    /// - Remark: HTTP `PATCH /recordings/{id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/patch(update_recording)`.
+    /// - Remark: HTTP `PATCH /api/recordings/{id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/patch(update_recording)`.
     public enum UpdateRecording {
         public static let id: Swift.String = "update_recording"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/path`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/path/id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -16874,7 +16874,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.UpdateRecording.Input.Path
-            /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateRecording.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -16886,9 +16886,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.UpdateRecording.Input.Headers
-            /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/requestBody`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/requestBody/content/application\/json`.
                 case json(Components.Schemas.RecordingUpdate)
             }
             public var body: Operations.UpdateRecording.Input.Body
@@ -16910,9 +16910,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/responses/200/content/application\/json`.
                     case json(Components.Schemas.RecordingRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16939,7 +16939,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/patch(update_recording)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/patch(update_recording)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.UpdateRecording.Output.Ok)
@@ -16961,9 +16961,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -16990,7 +16990,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/patch(update_recording)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/patch(update_recording)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.UpdateRecording.Output.NotFound)
@@ -17012,9 +17012,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -17041,7 +17041,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/patch(update_recording)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/patch(update_recording)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.UpdateRecording.Output.Conflict)
@@ -17063,9 +17063,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/PATCH/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/PATCH/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -17092,7 +17092,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/patch(update_recording)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/patch(update_recording)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.UpdateRecording.Output.UnprocessableContent)
@@ -17148,14 +17148,14 @@ public enum Operations {
     ///
     /// Delete a recording that is not a track of any release group and has no sources.
     ///
-    /// - Remark: HTTP `DELETE /recordings/{id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/delete(delete_recording)`.
+    /// - Remark: HTTP `DELETE /api/recordings/{id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/delete(delete_recording)`.
     public enum DeleteRecording {
         public static let id: Swift.String = "delete_recording"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/{id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/DELETE/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -17166,7 +17166,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.DeleteRecording.Input.Path
-            /// - Remark: Generated from `#/paths/recordings/{id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteRecording.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -17198,13 +17198,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/delete(delete_recording)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/delete(delete_recording)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.DeleteRecording.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/delete(delete_recording)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/delete(delete_recording)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -17228,9 +17228,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -17257,7 +17257,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/delete(delete_recording)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/delete(delete_recording)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.DeleteRecording.Output.NotFound)
@@ -17279,9 +17279,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/DELETE/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/DELETE/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/DELETE/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/DELETE/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -17308,7 +17308,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/delete(delete_recording)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/delete(delete_recording)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.DeleteRecording.Output.Conflict)
@@ -17330,9 +17330,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -17359,7 +17359,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/delete(delete_recording)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/delete(delete_recording)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.DeleteRecording.Output.UnprocessableContent)
@@ -17413,14 +17413,14 @@ public enum Operations {
     }
     /// List Recording External Ids
     ///
-    /// - Remark: HTTP `GET /recordings/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/get(list_recording_external_ids)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/get(list_recording_external_ids)`.
     public enum ListRecordingExternalIds {
         public static let id: Swift.String = "list_recording_external_ids"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/GET/path`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -17431,7 +17431,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListRecordingExternalIds.Input.Path
-            /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/GET/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListRecordingExternalIds.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -17458,9 +17458,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.ExternalIdRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -17487,7 +17487,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/get(list_recording_external_ids)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/get(list_recording_external_ids)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListRecordingExternalIds.Output.Ok)
@@ -17509,9 +17509,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -17538,7 +17538,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/get(list_recording_external_ids)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/get(list_recording_external_ids)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListRecordingExternalIds.Output.NotFound)
@@ -17560,9 +17560,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -17589,7 +17589,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/get(list_recording_external_ids)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/get(list_recording_external_ids)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListRecordingExternalIds.Output.UnprocessableContent)
@@ -17643,14 +17643,14 @@ public enum Operations {
     }
     /// Add Recording External Id
     ///
-    /// - Remark: HTTP `POST /recordings/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/post(add_recording_external_id)`.
+    /// - Remark: HTTP `POST /api/recordings/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/post(add_recording_external_id)`.
     public enum AddRecordingExternalId {
         public static let id: Swift.String = "add_recording_external_id"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/path`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -17661,7 +17661,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.AddRecordingExternalId.Input.Path
-            /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AddRecordingExternalId.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -17673,9 +17673,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.AddRecordingExternalId.Input.Headers
-            /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.ExternalIdCreate)
             }
             public var body: Operations.AddRecordingExternalId.Input.Body
@@ -17697,9 +17697,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.ExternalIdRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -17726,7 +17726,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/post(add_recording_external_id)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/post(add_recording_external_id)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.AddRecordingExternalId.Output.Created)
@@ -17748,9 +17748,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -17777,7 +17777,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/post(add_recording_external_id)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/post(add_recording_external_id)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.AddRecordingExternalId.Output.NotFound)
@@ -17799,9 +17799,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -17828,7 +17828,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/post(add_recording_external_id)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/post(add_recording_external_id)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.AddRecordingExternalId.Output.Conflict)
@@ -17850,9 +17850,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -17879,7 +17879,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/post(add_recording_external_id)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/post(add_recording_external_id)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.AddRecordingExternalId.Output.UnprocessableContent)
@@ -17933,16 +17933,16 @@ public enum Operations {
     }
     /// Remove Recording External Id
     ///
-    /// - Remark: HTTP `DELETE /recordings/{id}/external-ids/{external_id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)`.
+    /// - Remark: HTTP `DELETE /api/recordings/{id}/external-ids/{external_id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)`.
     public enum RemoveRecordingExternalId {
         public static let id: Swift.String = "remove_recording_external_id"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/{external_id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/{external_id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/{external_id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/{external_id}/DELETE/path/id`.
                 public var id: Swift.String
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/{external_id}/DELETE/path/external_id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/{external_id}/DELETE/path/external_id`.
                 public var externalId: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -17958,7 +17958,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.RemoveRecordingExternalId.Input.Path
-            /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/{external_id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/{external_id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RemoveRecordingExternalId.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -17990,13 +17990,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.RemoveRecordingExternalId.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -18020,9 +18020,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/{external_id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/{external_id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/{external_id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/{external_id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -18049,7 +18049,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.RemoveRecordingExternalId.Output.NotFound)
@@ -18071,9 +18071,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/{external_id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/{external_id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/external-ids/{external_id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/external-ids/{external_id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -18100,7 +18100,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.RemoveRecordingExternalId.Output.UnprocessableContent)
@@ -18160,16 +18160,16 @@ public enum Operations {
     /// deleted (``ep.recordings``). 409 if they are the same recording or MusicBrainz
     /// recordings with different MBIDs. Returns the recording merged into.
     ///
-    /// - Remark: HTTP `POST /recordings/{id}/merge-into/{other_id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/merge-into/{other_id}/post(merge_recording)`.
+    /// - Remark: HTTP `POST /api/recordings/{id}/merge-into/{other_id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/merge-into/{other_id}/post(merge_recording)`.
     public enum MergeRecording {
         public static let id: Swift.String = "merge_recording"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/{id}/merge-into/{other_id}/POST/path`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/merge-into/{other_id}/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/merge-into/{other_id}/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/merge-into/{other_id}/POST/path/id`.
                 public var id: Swift.String
-                /// - Remark: Generated from `#/paths/recordings/{id}/merge-into/{other_id}/POST/path/other_id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/merge-into/{other_id}/POST/path/other_id`.
                 public var otherId: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -18185,7 +18185,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.MergeRecording.Input.Path
-            /// - Remark: Generated from `#/paths/recordings/{id}/merge-into/{other_id}/POST/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/merge-into/{other_id}/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.MergeRecording.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -18212,9 +18212,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/merge-into/{other_id}/POST/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/merge-into/{other_id}/POST/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/merge-into/{other_id}/POST/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/merge-into/{other_id}/POST/responses/200/content/application\/json`.
                     case json(Components.Schemas.RecordingRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -18241,7 +18241,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/merge-into/{other_id}/post(merge_recording)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/merge-into/{other_id}/post(merge_recording)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.MergeRecording.Output.Ok)
@@ -18263,9 +18263,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/merge-into/{other_id}/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/merge-into/{other_id}/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/merge-into/{other_id}/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/merge-into/{other_id}/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -18292,7 +18292,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/merge-into/{other_id}/post(merge_recording)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/merge-into/{other_id}/post(merge_recording)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.MergeRecording.Output.NotFound)
@@ -18314,9 +18314,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/merge-into/{other_id}/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/merge-into/{other_id}/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/merge-into/{other_id}/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/merge-into/{other_id}/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -18343,7 +18343,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/merge-into/{other_id}/post(merge_recording)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/merge-into/{other_id}/post(merge_recording)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.MergeRecording.Output.Conflict)
@@ -18365,9 +18365,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/merge-into/{other_id}/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/merge-into/{other_id}/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/merge-into/{other_id}/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/merge-into/{other_id}/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -18394,7 +18394,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/merge-into/{other_id}/post(merge_recording)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/merge-into/{other_id}/post(merge_recording)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.MergeRecording.Output.UnprocessableContent)
@@ -18452,14 +18452,14 @@ public enum Operations {
     /// default choice (``source_id`` null): the oldest library source whose file is there,
     /// else the oldest radio excerpt. Returns the recording's sources.
     ///
-    /// - Remark: HTTP `PUT /recordings/{id}/preferred-source`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/preferred-source/put(set_preferred_source)`.
+    /// - Remark: HTTP `PUT /api/recordings/{id}/preferred-source`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/preferred-source/put(set_preferred_source)`.
     public enum SetPreferredSource {
         public static let id: Swift.String = "set_preferred_source"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/{id}/preferred-source/PUT/path`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/preferred-source/PUT/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/preferred-source/PUT/path/id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/preferred-source/PUT/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -18470,7 +18470,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.SetPreferredSource.Input.Path
-            /// - Remark: Generated from `#/paths/recordings/{id}/preferred-source/PUT/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/preferred-source/PUT/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SetPreferredSource.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -18482,9 +18482,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.SetPreferredSource.Input.Headers
-            /// - Remark: Generated from `#/paths/recordings/{id}/preferred-source/PUT/requestBody`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/preferred-source/PUT/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/preferred-source/PUT/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/preferred-source/PUT/requestBody/content/application\/json`.
                 case json(Components.Schemas.PreferredSourceWrite)
             }
             public var body: Operations.SetPreferredSource.Input.Body
@@ -18506,9 +18506,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/preferred-source/PUT/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/preferred-source/PUT/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/preferred-source/PUT/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/preferred-source/PUT/responses/200/content/application\/json`.
                     case json([Components.Schemas.RecordingSourceRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -18535,7 +18535,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/preferred-source/put(set_preferred_source)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/preferred-source/put(set_preferred_source)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.SetPreferredSource.Output.Ok)
@@ -18557,9 +18557,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/preferred-source/PUT/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/preferred-source/PUT/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/preferred-source/PUT/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/preferred-source/PUT/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -18586,7 +18586,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/preferred-source/put(set_preferred_source)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/preferred-source/put(set_preferred_source)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.SetPreferredSource.Output.NotFound)
@@ -18608,9 +18608,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/preferred-source/PUT/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/preferred-source/PUT/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/preferred-source/PUT/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/preferred-source/PUT/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -18637,7 +18637,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/preferred-source/put(set_preferred_source)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/preferred-source/put(set_preferred_source)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.SetPreferredSource.Output.UnprocessableContent)
@@ -18693,14 +18693,14 @@ public enum Operations {
     ///
     /// The radio episodes that played this recording, newest first, with the time.
     ///
-    /// - Remark: HTTP `GET /recordings/{id}/radio-appearances`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/radio-appearances/get(list_recording_radio_appearances)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}/radio-appearances`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/radio-appearances/get(list_recording_radio_appearances)`.
     public enum ListRecordingRadioAppearances {
         public static let id: Swift.String = "list_recording_radio_appearances"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/{id}/radio-appearances/GET/path`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/radio-appearances/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/radio-appearances/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/radio-appearances/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -18711,7 +18711,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListRecordingRadioAppearances.Input.Path
-            /// - Remark: Generated from `#/paths/recordings/{id}/radio-appearances/GET/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/radio-appearances/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListRecordingRadioAppearances.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -18738,9 +18738,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/radio-appearances/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/radio-appearances/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/radio-appearances/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/radio-appearances/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.RadioAppearanceRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -18767,7 +18767,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/radio-appearances/get(list_recording_radio_appearances)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/radio-appearances/get(list_recording_radio_appearances)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListRecordingRadioAppearances.Output.Ok)
@@ -18789,9 +18789,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/radio-appearances/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/radio-appearances/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/radio-appearances/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/radio-appearances/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -18818,7 +18818,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/radio-appearances/get(list_recording_radio_appearances)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/radio-appearances/get(list_recording_radio_appearances)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListRecordingRadioAppearances.Output.NotFound)
@@ -18840,9 +18840,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/radio-appearances/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/radio-appearances/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/radio-appearances/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/radio-appearances/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -18869,7 +18869,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/radio-appearances/get(list_recording_radio_appearances)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/radio-appearances/get(list_recording_radio_appearances)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListRecordingRadioAppearances.Output.UnprocessableContent)
@@ -18933,14 +18933,14 @@ public enum Operations {
     /// ``PATCH /recordings/{id}/sources/{source_id}``,
     /// ``PUT /recordings/{id}/preferred-source``) answer with it.
     ///
-    /// - Remark: HTTP `GET /recordings/{id}/sources`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/sources/get(list_recording_sources)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}/sources`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/get(list_recording_sources)`.
     public enum ListRecordingSources {
         public static let id: Swift.String = "list_recording_sources"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/{id}/sources/GET/path`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -18951,7 +18951,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListRecordingSources.Input.Path
-            /// - Remark: Generated from `#/paths/recordings/{id}/sources/GET/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListRecordingSources.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -18978,9 +18978,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/sources/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.RecordingSourceRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19007,7 +19007,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/sources/get(list_recording_sources)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/get(list_recording_sources)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListRecordingSources.Output.Ok)
@@ -19029,9 +19029,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/sources/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19058,7 +19058,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/sources/get(list_recording_sources)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/get(list_recording_sources)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListRecordingSources.Output.NotFound)
@@ -19080,9 +19080,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/sources/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19109,7 +19109,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/sources/get(list_recording_sources)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/get(list_recording_sources)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListRecordingSources.Output.UnprocessableContent)
@@ -19166,14 +19166,14 @@ public enum Operations {
     /// Add a source to this recording (as ``POST /sources``: a file, a slice, a link).
     /// Returns the recording's sources.
     ///
-    /// - Remark: HTTP `POST /recordings/{id}/sources`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/sources/post(add_recording_source)`.
+    /// - Remark: HTTP `POST /api/recordings/{id}/sources`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/post(add_recording_source)`.
     public enum AddRecordingSource {
         public static let id: Swift.String = "add_recording_source"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/path`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -19184,7 +19184,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.AddRecordingSource.Input.Path
-            /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AddRecordingSource.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -19196,9 +19196,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.AddRecordingSource.Input.Headers
-            /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.RecordingSourceCreate)
             }
             public var body: Operations.AddRecordingSource.Input.Body
@@ -19220,9 +19220,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/responses/201/content/application\/json`.
                     case json([Components.Schemas.RecordingSourceRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19249,7 +19249,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/sources/post(add_recording_source)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/post(add_recording_source)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.AddRecordingSource.Output.Created)
@@ -19271,9 +19271,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19300,7 +19300,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/sources/post(add_recording_source)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/post(add_recording_source)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.AddRecordingSource.Output.NotFound)
@@ -19322,9 +19322,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19351,7 +19351,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/sources/post(add_recording_source)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/post(add_recording_source)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.AddRecordingSource.Output.Conflict)
@@ -19373,9 +19373,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/sources/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19402,7 +19402,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/sources/post(add_recording_source)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/post(add_recording_source)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.AddRecordingSource.Output.UnprocessableContent)
@@ -19460,16 +19460,16 @@ public enum Operations {
     /// its sources, or a source one derives from (an album or episode file shared with
     /// other recordings). Returns the recording's sources.
     ///
-    /// - Remark: HTTP `PATCH /recordings/{id}/sources/{source_id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/sources/{source_id}/patch(update_recording_source)`.
+    /// - Remark: HTTP `PATCH /api/recordings/{id}/sources/{source_id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/{source_id}/patch(update_recording_source)`.
     public enum UpdateRecordingSource {
         public static let id: Swift.String = "update_recording_source"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/path`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/path/id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/path/id`.
                 public var id: Swift.String
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/path/source_id`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/path/source_id`.
                 public var sourceId: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -19485,7 +19485,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.UpdateRecordingSource.Input.Path
-            /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/header`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateRecordingSource.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -19497,9 +19497,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.UpdateRecordingSource.Input.Headers
-            /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/requestBody`.
+            /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/requestBody/content/application\/json`.
                 case json(Components.Schemas.SourceUpdate)
             }
             public var body: Operations.UpdateRecordingSource.Input.Body
@@ -19521,9 +19521,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/responses/200/content/application\/json`.
                     case json([Components.Schemas.RecordingSourceRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19550,7 +19550,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/sources/{source_id}/patch(update_recording_source)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/{source_id}/patch(update_recording_source)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.UpdateRecordingSource.Output.Ok)
@@ -19572,9 +19572,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19601,7 +19601,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/sources/{source_id}/patch(update_recording_source)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/{source_id}/patch(update_recording_source)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.UpdateRecordingSource.Output.NotFound)
@@ -19623,9 +19623,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19652,7 +19652,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/sources/{source_id}/patch(update_recording_source)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/{source_id}/patch(update_recording_source)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.UpdateRecordingSource.Output.Conflict)
@@ -19674,9 +19674,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/recordings/{id}/sources/{source_id}/PATCH/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/recordings/{id}/sources/{source_id}/PATCH/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19703,7 +19703,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//recordings/{id}/sources/{source_id}/patch(update_recording_source)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/{source_id}/patch(update_recording_source)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.UpdateRecordingSource.Output.UnprocessableContent)
@@ -19761,12 +19761,12 @@ public enum Operations {
     /// (``EP_RELAY``), and the clients connected for it. A client connects
     /// (``/relay/control``) only when ``enabled``.
     ///
-    /// - Remark: HTTP `GET /relay`.
-    /// - Remark: Generated from `#/paths//relay/get(get_relay)`.
+    /// - Remark: HTTP `GET /api/relay`.
+    /// - Remark: Generated from `#/paths//api/relay/get(get_relay)`.
     public enum GetRelay {
         public static let id: Swift.String = "get_relay"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/relay/GET/header`.
+            /// - Remark: Generated from `#/paths/api/relay/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetRelay.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -19788,9 +19788,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/relay/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/relay/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/relay/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/relay/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.RelayRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19817,7 +19817,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//relay/get(get_relay)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/relay/get(get_relay)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetRelay.Output.Ok)
@@ -19871,12 +19871,12 @@ public enum Operations {
     }
     /// Create Release Group
     ///
-    /// - Remark: HTTP `POST /release-groups`.
-    /// - Remark: Generated from `#/paths//release-groups/post(create_release_group)`.
+    /// - Remark: HTTP `POST /api/release-groups`.
+    /// - Remark: Generated from `#/paths//api/release-groups/post(create_release_group)`.
     public enum CreateReleaseGroup {
         public static let id: Swift.String = "create_release_group"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/release-groups/POST/header`.
+            /// - Remark: Generated from `#/paths/api/release-groups/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.CreateReleaseGroup.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -19888,9 +19888,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.CreateReleaseGroup.Input.Headers
-            /// - Remark: Generated from `#/paths/release-groups/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/release-groups/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/release-groups/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.ReleaseGroupCreate)
             }
             public var body: Operations.CreateReleaseGroup.Input.Body
@@ -19909,9 +19909,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.ReleaseGroupRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19938,7 +19938,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//release-groups/post(create_release_group)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/release-groups/post(create_release_group)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.CreateReleaseGroup.Output.Created)
@@ -19960,9 +19960,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -19989,7 +19989,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//release-groups/post(create_release_group)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/release-groups/post(create_release_group)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.CreateReleaseGroup.Output.Conflict)
@@ -20011,9 +20011,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -20040,7 +20040,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//release-groups/post(create_release_group)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/release-groups/post(create_release_group)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.CreateReleaseGroup.Output.UnprocessableContent)
@@ -20098,14 +20098,14 @@ public enum Operations {
     /// length, how many are in each play state, and the kinds of link the link-only ones
     /// have; and whether it is known only from radio (``ep.radio``).
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/get(get_release_group)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/get(get_release_group)`.
     public enum GetReleaseGroup {
         public static let id: Swift.String = "get_release_group"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/release-groups/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -20116,7 +20116,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetReleaseGroup.Input.Path
-            /// - Remark: Generated from `#/paths/release-groups/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetReleaseGroup.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -20143,9 +20143,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.ReleaseGroupDetail)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -20172,7 +20172,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/get(get_release_group)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/get(get_release_group)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetReleaseGroup.Output.Ok)
@@ -20194,9 +20194,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -20223,7 +20223,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/get(get_release_group)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/get(get_release_group)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetReleaseGroup.Output.NotFound)
@@ -20245,9 +20245,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -20274,7 +20274,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/get(get_release_group)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/get(get_release_group)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetReleaseGroup.Output.UnprocessableContent)
@@ -20328,14 +20328,14 @@ public enum Operations {
     }
     /// Update Release Group
     ///
-    /// - Remark: HTTP `PATCH /release-groups/{id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/patch(update_release_group)`.
+    /// - Remark: HTTP `PATCH /api/release-groups/{id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/patch(update_release_group)`.
     public enum UpdateReleaseGroup {
         public static let id: Swift.String = "update_release_group"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/path`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/path/id`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -20346,7 +20346,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.UpdateReleaseGroup.Input.Path
-            /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/header`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateReleaseGroup.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -20358,9 +20358,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.UpdateReleaseGroup.Input.Headers
-            /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/requestBody`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/requestBody/content/application\/json`.
                 case json(Components.Schemas.ReleaseGroupUpdate)
             }
             public var body: Operations.UpdateReleaseGroup.Input.Body
@@ -20382,9 +20382,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/responses/200/content/application\/json`.
                     case json(Components.Schemas.ReleaseGroupRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -20411,7 +20411,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/patch(update_release_group)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/patch(update_release_group)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.UpdateReleaseGroup.Output.Ok)
@@ -20433,9 +20433,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -20462,7 +20462,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/patch(update_release_group)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/patch(update_release_group)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.UpdateReleaseGroup.Output.NotFound)
@@ -20484,9 +20484,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -20513,7 +20513,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/patch(update_release_group)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/patch(update_release_group)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.UpdateReleaseGroup.Output.Conflict)
@@ -20535,9 +20535,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/PATCH/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/PATCH/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -20564,7 +20564,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/patch(update_release_group)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/patch(update_release_group)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.UpdateReleaseGroup.Output.UnprocessableContent)
@@ -20620,14 +20620,14 @@ public enum Operations {
     ///
     /// Delete a release group, its tracks and its cover. The recordings stay.
     ///
-    /// - Remark: HTTP `DELETE /release-groups/{id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/delete(delete_release_group)`.
+    /// - Remark: HTTP `DELETE /api/release-groups/{id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/delete(delete_release_group)`.
     public enum DeleteReleaseGroup {
         public static let id: Swift.String = "delete_release_group"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/release-groups/{id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/DELETE/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -20638,7 +20638,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.DeleteReleaseGroup.Input.Path
-            /// - Remark: Generated from `#/paths/release-groups/{id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteReleaseGroup.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -20670,13 +20670,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/delete(delete_release_group)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/delete(delete_release_group)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.DeleteReleaseGroup.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/delete(delete_release_group)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/delete(delete_release_group)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -20700,9 +20700,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -20729,7 +20729,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/delete(delete_release_group)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/delete(delete_release_group)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.DeleteReleaseGroup.Output.NotFound)
@@ -20751,9 +20751,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/DELETE/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/DELETE/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/DELETE/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/DELETE/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -20780,7 +20780,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/delete(delete_release_group)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/delete(delete_release_group)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.DeleteReleaseGroup.Output.Conflict)
@@ -20802,9 +20802,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -20831,7 +20831,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/delete(delete_release_group)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/delete(delete_release_group)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.DeleteReleaseGroup.Output.UnprocessableContent)
@@ -20885,14 +20885,14 @@ public enum Operations {
     }
     /// List Release Group External Ids
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/get(list_release_group_external_ids)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/get(list_release_group_external_ids)`.
     public enum ListReleaseGroupExternalIds {
         public static let id: Swift.String = "list_release_group_external_ids"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/GET/path`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -20903,7 +20903,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListReleaseGroupExternalIds.Input.Path
-            /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/GET/header`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListReleaseGroupExternalIds.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -20930,9 +20930,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.ExternalIdRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -20959,7 +20959,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/get(list_release_group_external_ids)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/get(list_release_group_external_ids)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListReleaseGroupExternalIds.Output.Ok)
@@ -20981,9 +20981,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -21010,7 +21010,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/get(list_release_group_external_ids)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/get(list_release_group_external_ids)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListReleaseGroupExternalIds.Output.NotFound)
@@ -21032,9 +21032,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -21061,7 +21061,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/get(list_release_group_external_ids)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/get(list_release_group_external_ids)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListReleaseGroupExternalIds.Output.UnprocessableContent)
@@ -21115,14 +21115,14 @@ public enum Operations {
     }
     /// Add Release Group External Id
     ///
-    /// - Remark: HTTP `POST /release-groups/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/post(add_release_group_external_id)`.
+    /// - Remark: HTTP `POST /api/release-groups/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/post(add_release_group_external_id)`.
     public enum AddReleaseGroupExternalId {
         public static let id: Swift.String = "add_release_group_external_id"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/path`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -21133,7 +21133,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.AddReleaseGroupExternalId.Input.Path
-            /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/header`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.AddReleaseGroupExternalId.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -21145,9 +21145,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.AddReleaseGroupExternalId.Input.Headers
-            /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.ExternalIdCreate)
             }
             public var body: Operations.AddReleaseGroupExternalId.Input.Body
@@ -21169,9 +21169,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.ExternalIdRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -21198,7 +21198,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/post(add_release_group_external_id)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/post(add_release_group_external_id)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.AddReleaseGroupExternalId.Output.Created)
@@ -21220,9 +21220,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -21249,7 +21249,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/post(add_release_group_external_id)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/post(add_release_group_external_id)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.AddReleaseGroupExternalId.Output.NotFound)
@@ -21271,9 +21271,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -21300,7 +21300,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/post(add_release_group_external_id)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/post(add_release_group_external_id)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.AddReleaseGroupExternalId.Output.Conflict)
@@ -21322,9 +21322,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -21351,7 +21351,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/post(add_release_group_external_id)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/post(add_release_group_external_id)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.AddReleaseGroupExternalId.Output.UnprocessableContent)
@@ -21405,16 +21405,16 @@ public enum Operations {
     }
     /// Remove Release Group External Id
     ///
-    /// - Remark: HTTP `DELETE /release-groups/{id}/external-ids/{external_id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)`.
+    /// - Remark: HTTP `DELETE /api/release-groups/{id}/external-ids/{external_id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)`.
     public enum RemoveReleaseGroupExternalId {
         public static let id: Swift.String = "remove_release_group_external_id"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/{external_id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/{external_id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/{external_id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/{external_id}/DELETE/path/id`.
                 public var id: Swift.String
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/{external_id}/DELETE/path/external_id`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/{external_id}/DELETE/path/external_id`.
                 public var externalId: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -21430,7 +21430,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.RemoveReleaseGroupExternalId.Input.Path
-            /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/{external_id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/{external_id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RemoveReleaseGroupExternalId.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -21462,13 +21462,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.RemoveReleaseGroupExternalId.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -21492,9 +21492,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/{external_id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/{external_id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/{external_id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/{external_id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -21521,7 +21521,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.RemoveReleaseGroupExternalId.Output.NotFound)
@@ -21543,9 +21543,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/{external_id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/{external_id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/external-ids/{external_id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/external-ids/{external_id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -21572,7 +21572,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.RemoveReleaseGroupExternalId.Output.UnprocessableContent)
@@ -21632,14 +21632,14 @@ public enum Operations {
     /// order, at most one of each. Empty for a release group without MBID. 502 if
     /// MusicBrainz cannot be asked; without Wikipedia if only Wikidata cannot.
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}/links`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/links/get(list_release_group_links)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}/links`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/links/get(list_release_group_links)`.
     public enum ListReleaseGroupLinks {
         public static let id: Swift.String = "list_release_group_links"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/release-groups/{id}/links/GET/path`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/links/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/links/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/links/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -21650,7 +21650,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListReleaseGroupLinks.Input.Path
-            /// - Remark: Generated from `#/paths/release-groups/{id}/links/GET/header`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/links/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListReleaseGroupLinks.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -21677,9 +21677,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/links/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/links/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/links/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/links/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.ServiceLinkRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -21706,7 +21706,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/links/get(list_release_group_links)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/links/get(list_release_group_links)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListReleaseGroupLinks.Output.Ok)
@@ -21728,9 +21728,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/links/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/links/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/links/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/links/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -21757,7 +21757,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/links/get(list_release_group_links)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/links/get(list_release_group_links)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListReleaseGroupLinks.Output.NotFound)
@@ -21779,9 +21779,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/links/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/links/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/links/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/links/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -21808,7 +21808,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/links/get(list_release_group_links)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/links/get(list_release_group_links)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListReleaseGroupLinks.Output.UnprocessableContent)
@@ -21830,9 +21830,9 @@ public enum Operations {
                 }
             }
             public struct BadGateway: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/links/GET/responses/502/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/links/GET/responses/502/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/links/GET/responses/502/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/links/GET/responses/502/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -21859,7 +21859,7 @@ public enum Operations {
             }
             /// Upstream service failed
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/links/get(list_release_group_links)/responses/502`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/links/get(list_release_group_links)/responses/502`.
             ///
             /// HTTP response code: `502 badGateway`.
             case badGateway(Operations.ListReleaseGroupLinks.Output.BadGateway)
@@ -21917,14 +21917,14 @@ public enum Operations {
     /// Lists every track of the release group once; two tracks at one place are a 422.
     /// Returns the tracks in their new order.
     ///
-    /// - Remark: HTTP `PUT /release-groups/{id}/track-order`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/track-order/put(set_release_group_track_order)`.
+    /// - Remark: HTTP `PUT /api/release-groups/{id}/track-order`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/track-order/put(set_release_group_track_order)`.
     public enum SetReleaseGroupTrackOrder {
         public static let id: Swift.String = "set_release_group_track_order"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/path`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/path/id`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -21935,7 +21935,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.SetReleaseGroupTrackOrder.Input.Path
-            /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/header`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SetReleaseGroupTrackOrder.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -21947,9 +21947,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.SetReleaseGroupTrackOrder.Input.Headers
-            /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/requestBody`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/requestBody/content/application\/json`.
                 case json(Components.Schemas.TrackOrderWrite)
             }
             public var body: Operations.SetReleaseGroupTrackOrder.Input.Body
@@ -21971,9 +21971,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/responses/200/content/application\/json`.
                     case json([Components.Schemas.TrackRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22000,7 +22000,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/track-order/put(set_release_group_track_order)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/track-order/put(set_release_group_track_order)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.SetReleaseGroupTrackOrder.Output.Ok)
@@ -22022,9 +22022,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22051,7 +22051,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/track-order/put(set_release_group_track_order)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/track-order/put(set_release_group_track_order)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.SetReleaseGroupTrackOrder.Output.NotFound)
@@ -22073,9 +22073,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22102,7 +22102,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/track-order/put(set_release_group_track_order)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/track-order/put(set_release_group_track_order)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.SetReleaseGroupTrackOrder.Output.Conflict)
@@ -22124,9 +22124,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/track-order/PUT/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/track-order/PUT/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22153,7 +22153,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/track-order/put(set_release_group_track_order)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/track-order/put(set_release_group_track_order)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.SetReleaseGroupTrackOrder.Output.UnprocessableContent)
@@ -22209,14 +22209,14 @@ public enum Operations {
     ///
     /// Tracks in disc and position order, each with its recording and how to play it.
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}/tracks`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/tracks/get(list_release_group_tracks)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}/tracks`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/tracks/get(list_release_group_tracks)`.
     public enum ListReleaseGroupTracks {
         public static let id: Swift.String = "list_release_group_tracks"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/path`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -22227,11 +22227,11 @@ public enum Operations {
                 }
             }
             public var path: Operations.ListReleaseGroupTracks.Input.Path
-            /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/query`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/query/limit`.
                 public var limit: Swift.Int?
-                /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/query/offset`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/query/offset`.
                 public var offset: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -22247,7 +22247,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.ListReleaseGroupTracks.Input.Query
-            /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/header`.
+            /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListReleaseGroupTracks.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -22277,11 +22277,11 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/responses/200/headers`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/responses/200/headers`.
                 public struct Headers: Sendable, Hashable {
                     /// Number of items in the whole list (all pages).
                     ///
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/responses/200/headers/X-Total-Count`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/responses/200/headers/X-Total-Count`.
                     public var xTotalCount: Swift.Int
                     /// Creates a new `Headers`.
                     ///
@@ -22293,9 +22293,9 @@ public enum Operations {
                 }
                 /// Received HTTP response headers
                 public var headers: Operations.ListReleaseGroupTracks.Output.Ok.Headers
-                /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.TrackRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22327,7 +22327,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/tracks/get(list_release_group_tracks)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/tracks/get(list_release_group_tracks)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListReleaseGroupTracks.Output.Ok)
@@ -22349,9 +22349,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22378,7 +22378,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/tracks/get(list_release_group_tracks)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/tracks/get(list_release_group_tracks)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ListReleaseGroupTracks.Output.NotFound)
@@ -22400,9 +22400,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/release-groups/{id}/tracks/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/release-groups/{id}/tracks/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22429,7 +22429,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//release-groups/{id}/tracks/get(list_release_group_tracks)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/release-groups/{id}/tracks/get(list_release_group_tracks)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListReleaseGroupTracks.Output.UnprocessableContent)
@@ -22486,12 +22486,12 @@ public enum Operations {
     /// The configured repositories by name, with their status (importing, idle) and when
     /// they last queued an import.
     ///
-    /// - Remark: HTTP `GET /repositories`.
-    /// - Remark: Generated from `#/paths//repositories/get(list_repositories)`.
+    /// - Remark: HTTP `GET /api/repositories`.
+    /// - Remark: Generated from `#/paths//api/repositories/get(list_repositories)`.
     public enum ListRepositories {
         public static let id: Swift.String = "list_repositories"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/repositories/GET/header`.
+            /// - Remark: Generated from `#/paths/api/repositories/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListRepositories.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -22513,9 +22513,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/repositories/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/repositories/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/repositories/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/repositories/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.RepositoryRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22542,7 +22542,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//repositories/get(list_repositories)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/repositories/get(list_repositories)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListRepositories.Output.Ok)
@@ -22596,14 +22596,14 @@ public enum Operations {
     }
     /// Get Repository
     ///
-    /// - Remark: HTTP `GET /repositories/{name}`.
-    /// - Remark: Generated from `#/paths//repositories/{name}/get(get_repository)`.
+    /// - Remark: HTTP `GET /api/repositories/{name}`.
+    /// - Remark: Generated from `#/paths//api/repositories/{name}/get(get_repository)`.
     public enum GetRepository {
         public static let id: Swift.String = "get_repository"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/repositories/{name}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/repositories/{name}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/repositories/{name}/GET/path/name`.
+                /// - Remark: Generated from `#/paths/api/repositories/{name}/GET/path/name`.
                 public var name: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -22614,7 +22614,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetRepository.Input.Path
-            /// - Remark: Generated from `#/paths/repositories/{name}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/repositories/{name}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetRepository.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -22641,9 +22641,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/repositories/{name}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/repositories/{name}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/repositories/{name}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/repositories/{name}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.RepositoryRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22670,7 +22670,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//repositories/{name}/get(get_repository)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/repositories/{name}/get(get_repository)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetRepository.Output.Ok)
@@ -22692,9 +22692,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/repositories/{name}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/repositories/{name}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/repositories/{name}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/repositories/{name}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22721,7 +22721,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//repositories/{name}/get(get_repository)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/repositories/{name}/get(get_repository)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetRepository.Output.NotFound)
@@ -22743,9 +22743,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/repositories/{name}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/repositories/{name}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/repositories/{name}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/repositories/{name}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22772,7 +22772,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//repositories/{name}/get(get_repository)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/repositories/{name}/get(get_repository)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetRepository.Output.UnprocessableContent)
@@ -22832,14 +22832,14 @@ public enum Operations {
     /// repository that is not watched). Folders changed within the settle period are left
     /// to the watcher. Returns the queued jobs.
     ///
-    /// - Remark: HTTP `POST /repositories/{name}/scan`.
-    /// - Remark: Generated from `#/paths//repositories/{name}/scan/post(scan_repository)`.
+    /// - Remark: HTTP `POST /api/repositories/{name}/scan`.
+    /// - Remark: Generated from `#/paths//api/repositories/{name}/scan/post(scan_repository)`.
     public enum ScanRepository {
         public static let id: Swift.String = "scan_repository"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/repositories/{name}/scan/POST/path`.
+            /// - Remark: Generated from `#/paths/api/repositories/{name}/scan/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/repositories/{name}/scan/POST/path/name`.
+                /// - Remark: Generated from `#/paths/api/repositories/{name}/scan/POST/path/name`.
                 public var name: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -22850,7 +22850,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ScanRepository.Input.Path
-            /// - Remark: Generated from `#/paths/repositories/{name}/scan/POST/header`.
+            /// - Remark: Generated from `#/paths/api/repositories/{name}/scan/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ScanRepository.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -22862,9 +22862,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.ScanRepository.Input.Headers
-            /// - Remark: Generated from `#/paths/repositories/{name}/scan/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/repositories/{name}/scan/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/repositories/{name}/scan/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/repositories/{name}/scan/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.RepositoryScan)
             }
             public var body: Operations.ScanRepository.Input.Body?
@@ -22886,9 +22886,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/repositories/{name}/scan/POST/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/repositories/{name}/scan/POST/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/repositories/{name}/scan/POST/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/repositories/{name}/scan/POST/responses/200/content/application\/json`.
                     case json([Components.Schemas.ImportJobSummary])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22915,7 +22915,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//repositories/{name}/scan/post(scan_repository)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/repositories/{name}/scan/post(scan_repository)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ScanRepository.Output.Ok)
@@ -22937,9 +22937,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/repositories/{name}/scan/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/repositories/{name}/scan/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/repositories/{name}/scan/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/repositories/{name}/scan/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -22966,7 +22966,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//repositories/{name}/scan/post(scan_repository)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/repositories/{name}/scan/post(scan_repository)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ScanRepository.Output.NotFound)
@@ -22988,9 +22988,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/repositories/{name}/scan/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/repositories/{name}/scan/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/repositories/{name}/scan/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/repositories/{name}/scan/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -23017,7 +23017,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//repositories/{name}/scan/post(scan_repository)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/repositories/{name}/scan/post(scan_repository)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ScanRepository.Output.UnprocessableContent)
@@ -23076,16 +23076,16 @@ public enum Operations {
     /// A release group is also found by the MBID of its release. Radio shows and episodes
     /// have internal IDs only.
     ///
-    /// - Remark: HTTP `GET /resolve/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//resolve/{type}/{id}/get(resolve_entity)`.
+    /// - Remark: HTTP `GET /api/resolve/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/resolve/{type}/{id}/get(resolve_entity)`.
     public enum ResolveEntity {
         public static let id: Swift.String = "resolve_entity"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/resolve/{type}/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/resolve/{type}/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/resolve/{type}/{id}/GET/path/type`.
+                /// - Remark: Generated from `#/paths/api/resolve/{type}/{id}/GET/path/type`.
                 public var _type: Components.Schemas.EntityType
-                /// - Remark: Generated from `#/paths/resolve/{type}/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/resolve/{type}/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -23101,7 +23101,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.ResolveEntity.Input.Path
-            /// - Remark: Generated from `#/paths/resolve/{type}/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/resolve/{type}/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ResolveEntity.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -23128,9 +23128,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/resolve/{type}/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/resolve/{type}/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/resolve/{type}/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/resolve/{type}/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.ResolvedRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -23157,7 +23157,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//resolve/{type}/{id}/get(resolve_entity)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/resolve/{type}/{id}/get(resolve_entity)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ResolveEntity.Output.Ok)
@@ -23179,9 +23179,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/resolve/{type}/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/resolve/{type}/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/resolve/{type}/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/resolve/{type}/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -23208,7 +23208,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//resolve/{type}/{id}/get(resolve_entity)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/resolve/{type}/{id}/get(resolve_entity)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.ResolveEntity.Output.NotFound)
@@ -23230,9 +23230,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/resolve/{type}/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/resolve/{type}/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/resolve/{type}/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/resolve/{type}/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -23259,7 +23259,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//resolve/{type}/{id}/get(resolve_entity)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/resolve/{type}/{id}/get(resolve_entity)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ResolveEntity.Output.UnprocessableContent)
@@ -23335,26 +23335,26 @@ public enum Operations {
     /// carries the link to write for it (``link``: ``[[type:uuid|Title]]``, the UUID being
     /// the MBID if there is one, else the id).
     ///
-    /// - Remark: HTTP `GET /search`.
-    /// - Remark: Generated from `#/paths//search/get(search_library)`.
+    /// - Remark: HTTP `GET /api/search`.
+    /// - Remark: Generated from `#/paths//api/search/get(search_library)`.
     public enum SearchLibrary {
         public static let id: Swift.String = "search_library"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/search/GET/query`.
+            /// - Remark: Generated from `#/paths/api/search/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/search/GET/query/q`.
+                /// - Remark: Generated from `#/paths/api/search/GET/query/q`.
                 public var q: Swift.String?
-                /// - Remark: Generated from `#/paths/search/GET/query/types`.
+                /// - Remark: Generated from `#/paths/api/search/GET/query/types`.
                 public var types: [Components.Schemas.EntityType]?
-                /// - Remark: Generated from `#/paths/search/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/search/GET/query/limit`.
                 public var limit: Swift.Int?
-                /// - Remark: Generated from `#/paths/search/GET/query/per_type`.
+                /// - Remark: Generated from `#/paths/api/search/GET/query/per_type`.
                 public var perType: Swift.Int?
-                /// - Remark: Generated from `#/paths/search/GET/query/offset`.
+                /// - Remark: Generated from `#/paths/api/search/GET/query/offset`.
                 public var offset: Swift.Int?
-                /// - Remark: Generated from `#/paths/search/GET/query/tag_id`.
+                /// - Remark: Generated from `#/paths/api/search/GET/query/tag_id`.
                 public var tagId: Swift.String?
-                /// - Remark: Generated from `#/paths/search/GET/query/include_radio_only`.
+                /// - Remark: Generated from `#/paths/api/search/GET/query/include_radio_only`.
                 public var includeRadioOnly: Swift.Bool?
                 /// Creates a new `Query`.
                 ///
@@ -23385,7 +23385,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.SearchLibrary.Input.Query
-            /// - Remark: Generated from `#/paths/search/GET/header`.
+            /// - Remark: Generated from `#/paths/api/search/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.SearchLibrary.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -23412,11 +23412,11 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/search/GET/responses/200/headers`.
+                /// - Remark: Generated from `#/paths/api/search/GET/responses/200/headers`.
                 public struct Headers: Sendable, Hashable {
                     /// Number of items in the whole list (all pages).
                     ///
-                    /// - Remark: Generated from `#/paths/search/GET/responses/200/headers/X-Total-Count`.
+                    /// - Remark: Generated from `#/paths/api/search/GET/responses/200/headers/X-Total-Count`.
                     public var xTotalCount: Swift.Int
                     /// Creates a new `Headers`.
                     ///
@@ -23428,9 +23428,9 @@ public enum Operations {
                 }
                 /// Received HTTP response headers
                 public var headers: Operations.SearchLibrary.Output.Ok.Headers
-                /// - Remark: Generated from `#/paths/search/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/search/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/search/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/search/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.SearchHitRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -23462,7 +23462,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//search/get(search_library)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/search/get(search_library)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.SearchLibrary.Output.Ok)
@@ -23484,9 +23484,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/search/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/search/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/search/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/search/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -23513,7 +23513,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//search/get(search_library)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/search/get(search_library)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.SearchLibrary.Output.UnprocessableContent)
@@ -23569,14 +23569,14 @@ public enum Operations {
     ///
     /// The server's version, how much the library holds (artists shown by default and
     /// those known only from radio, release groups, recordings, tracks, radio shows and
-    /// episodes; one query).
+    /// episodes; one query), and whether share links can be made (``sharing``).
     ///
-    /// - Remark: HTTP `GET /server`.
-    /// - Remark: Generated from `#/paths//server/get(get_server)`.
+    /// - Remark: HTTP `GET /api/server`.
+    /// - Remark: Generated from `#/paths//api/server/get(get_server)`.
     public enum GetServer {
         public static let id: Swift.String = "get_server"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/server/GET/header`.
+            /// - Remark: Generated from `#/paths/api/server/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetServer.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -23598,9 +23598,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/server/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/server/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/server/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/server/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.ServerRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -23627,7 +23627,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//server/get(get_server)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/server/get(get_server)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetServer.Output.Ok)
@@ -23679,6 +23679,1746 @@ public enum Operations {
             }
         }
     }
+    /// Get Share Link
+    ///
+    /// The public link to an album (release group), a track (recording) or a playlist:
+    /// a page anyone with it can open, play and download from (``ep.api.share``).
+    ///
+    /// - Remark: HTTP `GET /api/share-links/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//api/share-links/{kind}/{id}/get(get_share_link)`.
+    public enum GetShareLink {
+        public static let id: Swift.String = "get_share_link"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/api/share-links/{kind}/{id}/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share-links/{kind}/{id}/GET/path/kind`.
+                public var kind: Components.Schemas.ShareKind
+                /// - Remark: Generated from `#/paths/api/share-links/{kind}/{id}/GET/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - kind:
+                ///   - id:
+                public init(
+                    kind: Components.Schemas.ShareKind,
+                    id: Swift.String
+                ) {
+                    self.kind = kind
+                    self.id = id
+                }
+            }
+            public var path: Operations.GetShareLink.Input.Path
+            /// - Remark: Generated from `#/paths/api/share-links/{kind}/{id}/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetShareLink.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetShareLink.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetShareLink.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.GetShareLink.Input.Path,
+                headers: Operations.GetShareLink.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share-links/{kind}/{id}/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share-links/{kind}/{id}/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.ShareLinkRead)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ShareLinkRead {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareLink.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareLink.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Successful Response
+            ///
+            /// - Remark: Generated from `#/paths//api/share-links/{kind}/{id}/get(get_share_link)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetShareLink.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetShareLink.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share-links/{kind}/{id}/GET/responses/404/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share-links/{kind}/{id}/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas.ErrorRead)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ErrorRead {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareLink.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareLink.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// Not found
+            ///
+            /// - Remark: Generated from `#/paths//api/share-links/{kind}/{id}/get(get_share_link)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.GetShareLink.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Operations.GetShareLink.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share-links/{kind}/{id}/GET/responses/409/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share-links/{kind}/{id}/GET/responses/409/content/application\/json`.
+                    case json(Components.Schemas.ErrorRead)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ErrorRead {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareLink.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareLink.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// EP_PUBLIC_URL is not set
+            ///
+            /// - Remark: Generated from `#/paths//api/share-links/{kind}/{id}/get(get_share_link)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.GetShareLink.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            public var conflict: Operations.GetShareLink.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct UnprocessableContent: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share-links/{kind}/{id}/GET/responses/422/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share-links/{kind}/{id}/GET/responses/422/content/application\/json`.
+                    case json(Components.Schemas.HTTPValidationError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.HTTPValidationError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareLink.Output.UnprocessableContent.Body
+                /// Creates a new `UnprocessableContent`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareLink.Output.UnprocessableContent.Body) {
+                    self.body = body
+                }
+            }
+            /// Validation Error
+            ///
+            /// - Remark: Generated from `#/paths//api/share-links/{kind}/{id}/get(get_share_link)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Operations.GetShareLink.Output.UnprocessableContent)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            public var unprocessableContent: Operations.GetShareLink.Output.UnprocessableContent {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Get Share
+    ///
+    /// What a share shows: an album's tracks, a track, or a playlist's items.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/get(get_share)`.
+    public enum GetShare {
+        public static let id: Swift.String = "get_share"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/GET/path/kind`.
+                public var kind: Components.Schemas.ShareKind
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/GET/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - kind:
+                ///   - id:
+                public init(
+                    kind: Components.Schemas.ShareKind,
+                    id: Swift.String
+                ) {
+                    self.kind = kind
+                    self.id = id
+                }
+            }
+            public var path: Operations.GetShare.Input.Path
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetShare.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetShare.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetShare.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.GetShare.Input.Path,
+                headers: Operations.GetShare.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.ShareRead)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ShareRead {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShare.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShare.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Successful Response
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/get(get_share)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetShare.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetShare.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/GET/responses/404/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas.ErrorRead)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ErrorRead {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShare.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShare.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// Not found
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/get(get_share)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.GetShare.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Operations.GetShare.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct UnprocessableContent: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/GET/responses/422/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/GET/responses/422/content/application\/json`.
+                    case json(Components.Schemas.HTTPValidationError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.HTTPValidationError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShare.Output.UnprocessableContent.Body
+                /// Creates a new `UnprocessableContent`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShare.Output.UnprocessableContent.Body) {
+                    self.body = body
+                }
+            }
+            /// Validation Error
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/get(get_share)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Operations.GetShare.Output.UnprocessableContent)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            public var unprocessableContent: Operations.GetShare.Output.UnprocessableContent {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Get Share Cover
+    ///
+    /// The share's image (an album's cover, a track's); none for a playlist.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/cover`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/cover/get(get_share_cover)`.
+    public enum GetShareCover {
+        public static let id: Swift.String = "get_share_cover"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/cover/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/cover/GET/path/kind`.
+                public var kind: Components.Schemas.ShareKind
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/cover/GET/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - kind:
+                ///   - id:
+                public init(
+                    kind: Components.Schemas.ShareKind,
+                    id: Swift.String
+                ) {
+                    self.kind = kind
+                    self.id = id
+                }
+            }
+            public var path: Operations.GetShareCover.Input.Path
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/cover/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// The image's version, as in the URL the API gives (``cover_url``).
+                ///
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/cover/GET/query/v`.
+                public var v: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - v: The image's version, as in the URL the API gives (``cover_url``).
+                public init(v: Swift.String? = nil) {
+                    self.v = v
+                }
+            }
+            public var query: Operations.GetShareCover.Input.Query
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/cover/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetShareCover.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetShareCover.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetShareCover.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - query:
+            ///   - headers:
+            public init(
+                path: Operations.GetShareCover.Input.Path,
+                query: Operations.GetShareCover.Input.Query = .init(),
+                headers: Operations.GetShareCover.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/cover/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/cover/GET/responses/200/content/image\/*`.
+                    case image_Ast_(OpenAPIRuntime.HTTPBody)
+                    /// The associated value of the enum case if `self` is `.image_Ast_`.
+                    ///
+                    /// - Throws: An error if `self` is not `.image_Ast_`.
+                    /// - SeeAlso: `.image_Ast_`.
+                    public var image_Ast_: OpenAPIRuntime.HTTPBody {
+                        get throws {
+                            switch self {
+                            case let .image_Ast_(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareCover.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareCover.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Successful Response
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/cover/get(get_share_cover)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetShareCover.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetShareCover.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotModified: Sendable, Hashable {
+                /// Creates a new `NotModified`.
+                public init() {}
+            }
+            /// Not modified (``If-None-Match``)
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/cover/get(get_share_cover)/responses/304`.
+            ///
+            /// HTTP response code: `304 notModified`.
+            case notModified(Operations.GetShareCover.Output.NotModified)
+            /// Not modified (``If-None-Match``)
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/cover/get(get_share_cover)/responses/304`.
+            ///
+            /// HTTP response code: `304 notModified`.
+            public static var notModified: Self {
+                .notModified(.init())
+            }
+            /// The associated value of the enum case if `self` is `.notModified`.
+            ///
+            /// - Throws: An error if `self` is not `.notModified`.
+            /// - SeeAlso: `.notModified`.
+            public var notModified: Operations.GetShareCover.Output.NotModified {
+                get throws {
+                    switch self {
+                    case let .notModified(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notModified",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/cover/GET/responses/404/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/cover/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas.ErrorRead)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ErrorRead {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareCover.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareCover.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// Not found
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/cover/get(get_share_cover)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.GetShareCover.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Operations.GetShareCover.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct UnprocessableContent: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/cover/GET/responses/422/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/cover/GET/responses/422/content/application\/json`.
+                    case json(Components.Schemas.HTTPValidationError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.HTTPValidationError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareCover.Output.UnprocessableContent.Body
+                /// Creates a new `UnprocessableContent`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareCover.Output.UnprocessableContent.Body) {
+                    self.body = body
+                }
+            }
+            /// Validation Error
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/cover/get(get_share_cover)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Operations.GetShareCover.Output.UnprocessableContent)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            public var unprocessableContent: Operations.GetShareCover.Output.UnprocessableContent {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case image_Ast_
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "image/*":
+                    self = .image_Ast_
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .image_Ast_:
+                    return "image/*"
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .image_Ast_,
+                    .json
+                ]
+            }
+        }
+    }
+    /// Download Share
+    ///
+    /// A track's audio, or an album's or playlist's tracks that play as a ZIP archive
+    /// (a folder named after it, a file per track: number, artist, title), as attachments.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/download`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/download/get(download_share)`.
+    public enum DownloadShare {
+        public static let id: Swift.String = "download_share"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/download/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/download/GET/path/kind`.
+                public var kind: Components.Schemas.ShareKind
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/download/GET/path/id`.
+                public var id: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - kind:
+                ///   - id:
+                public init(
+                    kind: Components.Schemas.ShareKind,
+                    id: Swift.String
+                ) {
+                    self.kind = kind
+                    self.id = id
+                }
+            }
+            public var path: Operations.DownloadShare.Input.Path
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/download/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DownloadShare.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DownloadShare.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.DownloadShare.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            public init(
+                path: Operations.DownloadShare.Input.Path,
+                headers: Operations.DownloadShare.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/download/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/download/GET/responses/200/content/application\/zip`.
+                    case applicationZip(OpenAPIRuntime.HTTPBody)
+                    /// The associated value of the enum case if `self` is `.applicationZip`.
+                    ///
+                    /// - Throws: An error if `self` is not `.applicationZip`.
+                    /// - SeeAlso: `.applicationZip`.
+                    public var applicationZip: OpenAPIRuntime.HTTPBody {
+                        get throws {
+                            switch self {
+                            case let .applicationZip(body):
+                                return body
+                            default:
+                                try throwUnexpectedResponseBody(
+                                    expectedContent: "application/zip",
+                                    body: self
+                                )
+                            }
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/download/GET/responses/200/content/audio\/*`.
+                    case audio_Ast_(OpenAPIRuntime.HTTPBody)
+                    /// The associated value of the enum case if `self` is `.audio_Ast_`.
+                    ///
+                    /// - Throws: An error if `self` is not `.audio_Ast_`.
+                    /// - SeeAlso: `.audio_Ast_`.
+                    public var audio_Ast_: OpenAPIRuntime.HTTPBody {
+                        get throws {
+                            switch self {
+                            case let .audio_Ast_(body):
+                                return body
+                            default:
+                                try throwUnexpectedResponseBody(
+                                    expectedContent: "audio/*",
+                                    body: self
+                                )
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.DownloadShare.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.DownloadShare.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Successful Response
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/download/get(download_share)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.DownloadShare.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.DownloadShare.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/download/GET/responses/404/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/download/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas.ErrorRead)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ErrorRead {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.DownloadShare.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.DownloadShare.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// Not found
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/download/get(download_share)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.DownloadShare.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Operations.DownloadShare.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct UnprocessableContent: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/download/GET/responses/422/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/download/GET/responses/422/content/application\/json`.
+                    case json(Components.Schemas.HTTPValidationError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.HTTPValidationError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.DownloadShare.Output.UnprocessableContent.Body
+                /// Creates a new `UnprocessableContent`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.DownloadShare.Output.UnprocessableContent.Body) {
+                    self.body = body
+                }
+            }
+            /// Validation Error
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/download/get(download_share)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Operations.DownloadShare.Output.UnprocessableContent)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            public var unprocessableContent: Operations.DownloadShare.Output.UnprocessableContent {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case applicationZip
+            case audio_Ast_
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/zip":
+                    self = .applicationZip
+                case "audio/*":
+                    self = .audio_Ast_
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .applicationZip:
+                    return "application/zip"
+                case .audio_Ast_:
+                    return "audio/*"
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .applicationZip,
+                    .audio_Ast_,
+                    .json
+                ]
+            }
+        }
+    }
+    /// Get Share Track Audio
+    ///
+    /// A track's audio: a whole file with HTTP Range, a cut of a file streamed.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/tracks/{n}/audio`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/audio/get(get_share_track_audio)`.
+    public enum GetShareTrackAudio {
+        public static let id: Swift.String = "get_share_track_audio"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/path/kind`.
+                public var kind: Components.Schemas.ShareKind
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/path/n`.
+                public var n: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - kind:
+                ///   - id:
+                ///   - n:
+                public init(
+                    kind: Components.Schemas.ShareKind,
+                    id: Swift.String,
+                    n: Swift.Int
+                ) {
+                    self.kind = kind
+                    self.id = id
+                    self.n = n
+                }
+            }
+            public var path: Operations.GetShareTrackAudio.Input.Path
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// Send it as an attachment.
+                ///
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/query/download`.
+                public var download: Swift.Bool?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - download: Send it as an attachment.
+                public init(download: Swift.Bool? = nil) {
+                    self.download = download
+                }
+            }
+            public var query: Operations.GetShareTrackAudio.Input.Query
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetShareTrackAudio.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetShareTrackAudio.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetShareTrackAudio.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - query:
+            ///   - headers:
+            public init(
+                path: Operations.GetShareTrackAudio.Input.Path,
+                query: Operations.GetShareTrackAudio.Input.Query = .init(),
+                headers: Operations.GetShareTrackAudio.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/responses/200/content/application\/zip`.
+                    case applicationZip(OpenAPIRuntime.HTTPBody)
+                    /// The associated value of the enum case if `self` is `.applicationZip`.
+                    ///
+                    /// - Throws: An error if `self` is not `.applicationZip`.
+                    /// - SeeAlso: `.applicationZip`.
+                    public var applicationZip: OpenAPIRuntime.HTTPBody {
+                        get throws {
+                            switch self {
+                            case let .applicationZip(body):
+                                return body
+                            default:
+                                try throwUnexpectedResponseBody(
+                                    expectedContent: "application/zip",
+                                    body: self
+                                )
+                            }
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/responses/200/content/audio\/*`.
+                    case audio_Ast_(OpenAPIRuntime.HTTPBody)
+                    /// The associated value of the enum case if `self` is `.audio_Ast_`.
+                    ///
+                    /// - Throws: An error if `self` is not `.audio_Ast_`.
+                    /// - SeeAlso: `.audio_Ast_`.
+                    public var audio_Ast_: OpenAPIRuntime.HTTPBody {
+                        get throws {
+                            switch self {
+                            case let .audio_Ast_(body):
+                                return body
+                            default:
+                                try throwUnexpectedResponseBody(
+                                    expectedContent: "audio/*",
+                                    body: self
+                                )
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareTrackAudio.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareTrackAudio.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Successful Response
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/audio/get(get_share_track_audio)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetShareTrackAudio.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetShareTrackAudio.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct PartialContent: Sendable, Hashable {
+                /// Creates a new `PartialContent`.
+                public init() {}
+            }
+            /// The requested byte range (Range)
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/audio/get(get_share_track_audio)/responses/206`.
+            ///
+            /// HTTP response code: `206 partialContent`.
+            case partialContent(Operations.GetShareTrackAudio.Output.PartialContent)
+            /// The requested byte range (Range)
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/audio/get(get_share_track_audio)/responses/206`.
+            ///
+            /// HTTP response code: `206 partialContent`.
+            public static var partialContent: Self {
+                .partialContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.partialContent`.
+            ///
+            /// - Throws: An error if `self` is not `.partialContent`.
+            /// - SeeAlso: `.partialContent`.
+            public var partialContent: Operations.GetShareTrackAudio.Output.PartialContent {
+                get throws {
+                    switch self {
+                    case let .partialContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "partialContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/responses/404/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas.ErrorRead)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ErrorRead {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareTrackAudio.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareTrackAudio.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// Not found
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/audio/get(get_share_track_audio)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.GetShareTrackAudio.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Operations.GetShareTrackAudio.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct UnprocessableContent: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/responses/422/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/audio/GET/responses/422/content/application\/json`.
+                    case json(Components.Schemas.HTTPValidationError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.HTTPValidationError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareTrackAudio.Output.UnprocessableContent.Body
+                /// Creates a new `UnprocessableContent`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareTrackAudio.Output.UnprocessableContent.Body) {
+                    self.body = body
+                }
+            }
+            /// Validation Error
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/audio/get(get_share_track_audio)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Operations.GetShareTrackAudio.Output.UnprocessableContent)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            public var unprocessableContent: Operations.GetShareTrackAudio.Output.UnprocessableContent {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case applicationZip
+            case audio_Ast_
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/zip":
+                    self = .applicationZip
+                case "audio/*":
+                    self = .audio_Ast_
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .applicationZip:
+                    return "application/zip"
+                case .audio_Ast_:
+                    return "audio/*"
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .applicationZip,
+                    .audio_Ast_,
+                    .json
+                ]
+            }
+        }
+    }
+    /// Get Share Track Cover
+    ///
+    /// A track's image: its album's cover, its file's picture, its radio episode's.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/tracks/{n}/cover`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/cover/get(get_share_track_cover)`.
+    public enum GetShareTrackCover {
+        public static let id: Swift.String = "get_share_track_cover"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/path/kind`.
+                public var kind: Components.Schemas.ShareKind
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/path/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/path/n`.
+                public var n: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - kind:
+                ///   - id:
+                ///   - n:
+                public init(
+                    kind: Components.Schemas.ShareKind,
+                    id: Swift.String,
+                    n: Swift.Int
+                ) {
+                    self.kind = kind
+                    self.id = id
+                    self.n = n
+                }
+            }
+            public var path: Operations.GetShareTrackCover.Input.Path
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// The image's version, as in the URL the API gives (``cover_url``).
+                ///
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/query/v`.
+                public var v: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - v: The image's version, as in the URL the API gives (``cover_url``).
+                public init(v: Swift.String? = nil) {
+                    self.v = v
+                }
+            }
+            public var query: Operations.GetShareTrackCover.Input.Query
+            /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetShareTrackCover.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetShareTrackCover.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetShareTrackCover.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - query:
+            ///   - headers:
+            public init(
+                path: Operations.GetShareTrackCover.Input.Path,
+                query: Operations.GetShareTrackCover.Input.Query = .init(),
+                headers: Operations.GetShareTrackCover.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/responses/200/content/image\/*`.
+                    case image_Ast_(OpenAPIRuntime.HTTPBody)
+                    /// The associated value of the enum case if `self` is `.image_Ast_`.
+                    ///
+                    /// - Throws: An error if `self` is not `.image_Ast_`.
+                    /// - SeeAlso: `.image_Ast_`.
+                    public var image_Ast_: OpenAPIRuntime.HTTPBody {
+                        get throws {
+                            switch self {
+                            case let .image_Ast_(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareTrackCover.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareTrackCover.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Successful Response
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/cover/get(get_share_track_cover)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetShareTrackCover.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetShareTrackCover.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotModified: Sendable, Hashable {
+                /// Creates a new `NotModified`.
+                public init() {}
+            }
+            /// Not modified (``If-None-Match``)
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/cover/get(get_share_track_cover)/responses/304`.
+            ///
+            /// HTTP response code: `304 notModified`.
+            case notModified(Operations.GetShareTrackCover.Output.NotModified)
+            /// Not modified (``If-None-Match``)
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/cover/get(get_share_track_cover)/responses/304`.
+            ///
+            /// HTTP response code: `304 notModified`.
+            public static var notModified: Self {
+                .notModified(.init())
+            }
+            /// The associated value of the enum case if `self` is `.notModified`.
+            ///
+            /// - Throws: An error if `self` is not `.notModified`.
+            /// - SeeAlso: `.notModified`.
+            public var notModified: Operations.GetShareTrackCover.Output.NotModified {
+                get throws {
+                    switch self {
+                    case let .notModified(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notModified",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/responses/404/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas.ErrorRead)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ErrorRead {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareTrackCover.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareTrackCover.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// Not found
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/cover/get(get_share_track_cover)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.GetShareTrackCover.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Operations.GetShareTrackCover.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct UnprocessableContent: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/responses/422/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/share/{kind}/{id}/tracks/{n}/cover/GET/responses/422/content/application\/json`.
+                    case json(Components.Schemas.HTTPValidationError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.HTTPValidationError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetShareTrackCover.Output.UnprocessableContent.Body
+                /// Creates a new `UnprocessableContent`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetShareTrackCover.Output.UnprocessableContent.Body) {
+                    self.body = body
+                }
+            }
+            /// Validation Error
+            ///
+            /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/cover/get(get_share_track_cover)/responses/422`.
+            ///
+            /// HTTP response code: `422 unprocessableContent`.
+            case unprocessableContent(Operations.GetShareTrackCover.Output.UnprocessableContent)
+            /// The associated value of the enum case if `self` is `.unprocessableContent`.
+            ///
+            /// - Throws: An error if `self` is not `.unprocessableContent`.
+            /// - SeeAlso: `.unprocessableContent`.
+            public var unprocessableContent: Operations.GetShareTrackCover.Output.UnprocessableContent {
+                get throws {
+                    switch self {
+                    case let .unprocessableContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unprocessableContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case image_Ast_
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "image/*":
+                    self = .image_Ast_
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .image_Ast_:
+                    return "image/*"
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .image_Ast_,
+                    .json
+                ]
+            }
+        }
+    }
     /// Create Source
     ///
     /// Create a source of any kind: a file (must exist), a slice of a source, a remote link.
@@ -23689,12 +25429,12 @@ public enum Operations {
     /// repository. Its codec,
     /// duration, size and stream facts are read from the file.
     ///
-    /// - Remark: HTTP `POST /sources`.
-    /// - Remark: Generated from `#/paths//sources/post(create_source)`.
+    /// - Remark: HTTP `POST /api/sources`.
+    /// - Remark: Generated from `#/paths//api/sources/post(create_source)`.
     public enum CreateSource {
         public static let id: Swift.String = "create_source"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/sources/POST/header`.
+            /// - Remark: Generated from `#/paths/api/sources/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.CreateSource.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -23706,9 +25446,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.CreateSource.Input.Headers
-            /// - Remark: Generated from `#/paths/sources/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/sources/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/sources/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.SourceCreate)
             }
             public var body: Operations.CreateSource.Input.Body
@@ -23727,9 +25467,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/sources/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.SourceRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -23756,7 +25496,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//sources/post(create_source)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/sources/post(create_source)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.CreateSource.Output.Created)
@@ -23778,9 +25518,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/sources/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -23807,7 +25547,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//sources/post(create_source)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/sources/post(create_source)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.CreateSource.Output.Conflict)
@@ -23829,9 +25569,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/sources/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -23858,7 +25598,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//sources/post(create_source)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/sources/post(create_source)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.CreateSource.Output.UnprocessableContent)
@@ -23912,14 +25652,14 @@ public enum Operations {
     }
     /// Get Source
     ///
-    /// - Remark: HTTP `GET /sources/{id}`.
-    /// - Remark: Generated from `#/paths//sources/{id}/get(get_source)`.
+    /// - Remark: HTTP `GET /api/sources/{id}`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/get(get_source)`.
     public enum GetSource {
         public static let id: Swift.String = "get_source"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/sources/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/sources/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -23930,7 +25670,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetSource.Input.Path
-            /// - Remark: Generated from `#/paths/sources/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/sources/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSource.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -23957,9 +25697,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.SourceRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -23986,7 +25726,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/get(get_source)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/get(get_source)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetSource.Output.Ok)
@@ -24008,9 +25748,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24037,7 +25777,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/get(get_source)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/get(get_source)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetSource.Output.NotFound)
@@ -24059,9 +25799,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24088,7 +25828,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/get(get_source)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/get(get_source)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetSource.Output.UnprocessableContent)
@@ -24147,14 +25887,14 @@ public enum Operations {
     /// /recordings/{id}/sources/{id}`` does the same and answers with the recording's
     /// sources.)
     ///
-    /// - Remark: HTTP `PATCH /sources/{id}`.
-    /// - Remark: Generated from `#/paths//sources/{id}/patch(update_source)`.
+    /// - Remark: HTTP `PATCH /api/sources/{id}`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/patch(update_source)`.
     public enum UpdateSource {
         public static let id: Swift.String = "update_source"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/sources/{id}/PATCH/path`.
+            /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/PATCH/path/id`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -24165,7 +25905,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.UpdateSource.Input.Path
-            /// - Remark: Generated from `#/paths/sources/{id}/PATCH/header`.
+            /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateSource.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -24177,9 +25917,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.UpdateSource.Input.Headers
-            /// - Remark: Generated from `#/paths/sources/{id}/PATCH/requestBody`.
+            /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/PATCH/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/requestBody/content/application\/json`.
                 case json(Components.Schemas.SourceUpdate)
             }
             public var body: Operations.UpdateSource.Input.Body
@@ -24201,9 +25941,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/PATCH/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/PATCH/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/responses/200/content/application\/json`.
                     case json(Components.Schemas.SourceRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24230,7 +25970,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/patch(update_source)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/patch(update_source)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.UpdateSource.Output.Ok)
@@ -24252,9 +25992,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/PATCH/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/PATCH/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24281,7 +26021,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/patch(update_source)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/patch(update_source)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.UpdateSource.Output.NotFound)
@@ -24303,9 +26043,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/PATCH/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/PATCH/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24332,7 +26072,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/patch(update_source)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/patch(update_source)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.UpdateSource.Output.Conflict)
@@ -24354,9 +26094,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/PATCH/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/PATCH/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/PATCH/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24383,7 +26123,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/patch(update_source)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/patch(update_source)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.UpdateSource.Output.UnprocessableContent)
@@ -24440,14 +26180,14 @@ public enum Operations {
     /// Delete a source with no derived sources. Never deletes the file on disk (only the
     /// copy of the picture in it that EP stored, ``cover_uri``).
     ///
-    /// - Remark: HTTP `DELETE /sources/{id}`.
-    /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)`.
+    /// - Remark: HTTP `DELETE /api/sources/{id}`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/delete(delete_source)`.
     public enum DeleteSource {
         public static let id: Swift.String = "delete_source"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/sources/{id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/sources/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/DELETE/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -24458,7 +26198,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.DeleteSource.Input.Path
-            /// - Remark: Generated from `#/paths/sources/{id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/sources/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteSource.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -24490,13 +26230,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/delete(delete_source)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.DeleteSource.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/delete(delete_source)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -24520,9 +26260,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24549,7 +26289,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/delete(delete_source)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.DeleteSource.Output.NotFound)
@@ -24571,9 +26311,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/DELETE/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/DELETE/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/DELETE/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/DELETE/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24600,7 +26340,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/delete(delete_source)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.DeleteSource.Output.Conflict)
@@ -24622,9 +26362,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24651,7 +26391,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/delete(delete_source)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.DeleteSource.Output.UnprocessableContent)
@@ -24719,14 +26459,14 @@ public enum Operations {
     /// file there, nothing in the catalogue to place it by, several release groups and none
     /// named, or the target exists (on disk or as a source): it is never replaced.
     ///
-    /// - Remark: HTTP `POST /sources/{id}/move`.
-    /// - Remark: Generated from `#/paths//sources/{id}/move/post(move_source)`.
+    /// - Remark: HTTP `POST /api/sources/{id}/move`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/move/post(move_source)`.
     public enum MoveSource {
         public static let id: Swift.String = "move_source"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/sources/{id}/move/POST/path`.
+            /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/move/POST/path/id`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -24737,11 +26477,11 @@ public enum Operations {
                 }
             }
             public var path: Operations.MoveSource.Input.Path
-            /// - Remark: Generated from `#/paths/sources/{id}/move/POST/query`.
+            /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/move/POST/query/dry_run`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/query/dry_run`.
                 public var dryRun: Swift.Bool?
-                /// - Remark: Generated from `#/paths/sources/{id}/move/POST/query/release_group_id`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/query/release_group_id`.
                 public var releaseGroupId: Swift.String?
                 /// Creates a new `Query`.
                 ///
@@ -24757,7 +26497,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.MoveSource.Input.Query
-            /// - Remark: Generated from `#/paths/sources/{id}/move/POST/header`.
+            /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.MoveSource.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -24787,9 +26527,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/move/POST/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/move/POST/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/responses/200/content/application\/json`.
                     case json(Components.Schemas.SourceMoveRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24816,7 +26556,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/move/post(move_source)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/move/post(move_source)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.MoveSource.Output.Ok)
@@ -24838,9 +26578,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/move/POST/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/move/POST/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24867,7 +26607,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/move/post(move_source)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/move/post(move_source)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.MoveSource.Output.NotFound)
@@ -24889,9 +26629,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/move/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/move/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24918,7 +26658,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/move/post(move_source)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/move/post(move_source)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.MoveSource.Output.Conflict)
@@ -24940,9 +26680,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/move/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/move/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/move/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -24969,7 +26709,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/move/post(move_source)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/move/post(move_source)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.MoveSource.Output.UnprocessableContent)
@@ -25030,14 +26770,14 @@ public enum Operations {
     /// that is not there, or in a repository that is not configured, a 404, and one that
     /// leads out of its repository (a symlink) a 403.
     ///
-    /// - Remark: HTTP `GET /sources/{id}/stream`.
-    /// - Remark: Generated from `#/paths//sources/{id}/stream/get(stream_source)`.
+    /// - Remark: HTTP `GET /api/sources/{id}/stream`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/stream/get(stream_source)`.
     public enum StreamSource {
         public static let id: Swift.String = "stream_source"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/path`.
+            /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -25048,7 +26788,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.StreamSource.Input.Path
-            /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/header`.
+            /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.StreamSource.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -25075,9 +26815,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/responses/200/content/audio\/*`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/responses/200/content/audio\/*`.
                     case audio_Ast_(OpenAPIRuntime.HTTPBody)
                     /// The associated value of the enum case if `self` is `.audio_Ast_`.
                     ///
@@ -25104,7 +26844,7 @@ public enum Operations {
             }
             /// The whole audio file
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/stream/get(stream_source)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/stream/get(stream_source)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.StreamSource.Output.Ok)
@@ -25126,9 +26866,9 @@ public enum Operations {
                 }
             }
             public struct PartialContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/responses/206/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/responses/206/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/responses/206/content/audio\/*`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/responses/206/content/audio\/*`.
                     case audio_Ast_(OpenAPIRuntime.HTTPBody)
                     /// The associated value of the enum case if `self` is `.audio_Ast_`.
                     ///
@@ -25155,7 +26895,7 @@ public enum Operations {
             }
             /// The requested byte range (Range header)
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/stream/get(stream_source)/responses/206`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/stream/get(stream_source)/responses/206`.
             ///
             /// HTTP response code: `206 partialContent`.
             case partialContent(Operations.StreamSource.Output.PartialContent)
@@ -25177,9 +26917,9 @@ public enum Operations {
                 }
             }
             public struct Forbidden: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/responses/403/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/responses/403/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/responses/403/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/responses/403/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -25206,7 +26946,7 @@ public enum Operations {
             }
             /// The file is outside its repository (through a symlink)
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/stream/get(stream_source)/responses/403`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/stream/get(stream_source)/responses/403`.
             ///
             /// HTTP response code: `403 forbidden`.
             case forbidden(Operations.StreamSource.Output.Forbidden)
@@ -25228,9 +26968,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -25257,7 +26997,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/stream/get(stream_source)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/stream/get(stream_source)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.StreamSource.Output.NotFound)
@@ -25279,9 +27019,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -25308,7 +27048,7 @@ public enum Operations {
             }
             /// Source has no file to play
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/stream/get(stream_source)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/stream/get(stream_source)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.StreamSource.Output.Conflict)
@@ -25330,9 +27070,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/sources/{id}/stream/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/sources/{id}/stream/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -25359,7 +27099,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//sources/{id}/stream/get(stream_source)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/sources/{id}/stream/get(stream_source)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.StreamSource.Output.UnprocessableContent)
@@ -25422,20 +27162,20 @@ public enum Operations {
     /// Tags with how many entities have each, by name or (``sort=count``) most used
     /// first. ``prefix`` (ignoring case) narrows them, for autocomplete.
     ///
-    /// - Remark: HTTP `GET /tags`.
-    /// - Remark: Generated from `#/paths//tags/get(list_tags)`.
+    /// - Remark: HTTP `GET /api/tags`.
+    /// - Remark: Generated from `#/paths//api/tags/get(list_tags)`.
     public enum ListTags {
         public static let id: Swift.String = "list_tags"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/tags/GET/query`.
+            /// - Remark: Generated from `#/paths/api/tags/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/GET/query/prefix`.
+                /// - Remark: Generated from `#/paths/api/tags/GET/query/prefix`.
                 public var prefix: Swift.String?
-                /// - Remark: Generated from `#/paths/tags/GET/query/sort`.
+                /// - Remark: Generated from `#/paths/api/tags/GET/query/sort`.
                 public var sort: Components.Schemas.TagSort?
-                /// - Remark: Generated from `#/paths/tags/GET/query/limit`.
+                /// - Remark: Generated from `#/paths/api/tags/GET/query/limit`.
                 public var limit: Swift.Int?
-                /// - Remark: Generated from `#/paths/tags/GET/query/offset`.
+                /// - Remark: Generated from `#/paths/api/tags/GET/query/offset`.
                 public var offset: Swift.Int?
                 /// Creates a new `Query`.
                 ///
@@ -25457,7 +27197,7 @@ public enum Operations {
                 }
             }
             public var query: Operations.ListTags.Input.Query
-            /// - Remark: Generated from `#/paths/tags/GET/header`.
+            /// - Remark: Generated from `#/paths/api/tags/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListTags.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -25484,11 +27224,11 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/GET/responses/200/headers`.
+                /// - Remark: Generated from `#/paths/api/tags/GET/responses/200/headers`.
                 public struct Headers: Sendable, Hashable {
                     /// Number of items in the whole list (all pages).
                     ///
-                    /// - Remark: Generated from `#/paths/tags/GET/responses/200/headers/X-Total-Count`.
+                    /// - Remark: Generated from `#/paths/api/tags/GET/responses/200/headers/X-Total-Count`.
                     public var xTotalCount: Swift.Int
                     /// Creates a new `Headers`.
                     ///
@@ -25500,9 +27240,9 @@ public enum Operations {
                 }
                 /// Received HTTP response headers
                 public var headers: Operations.ListTags.Output.Ok.Headers
-                /// - Remark: Generated from `#/paths/tags/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/tags/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tags/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tags/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.TagRead])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -25534,7 +27274,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//tags/get(list_tags)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/tags/get(list_tags)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.ListTags.Output.Ok)
@@ -25556,9 +27296,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/tags/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tags/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tags/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -25585,7 +27325,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//tags/get(list_tags)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/tags/get(list_tags)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.ListTags.Output.UnprocessableContent)
@@ -25639,14 +27379,14 @@ public enum Operations {
     }
     /// Get Tag
     ///
-    /// - Remark: HTTP `GET /tags/{id}`.
-    /// - Remark: Generated from `#/paths//tags/{id}/get(get_tag)`.
+    /// - Remark: HTTP `GET /api/tags/{id}`.
+    /// - Remark: Generated from `#/paths//api/tags/{id}/get(get_tag)`.
     public enum GetTag {
         public static let id: Swift.String = "get_tag"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/tags/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/tags/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -25657,7 +27397,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetTag.Input.Path
-            /// - Remark: Generated from `#/paths/tags/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/tags/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetTag.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -25684,9 +27424,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tags/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tags/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.TagRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -25713,7 +27453,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//tags/{id}/get(get_tag)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/tags/{id}/get(get_tag)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetTag.Output.Ok)
@@ -25735,9 +27475,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tags/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tags/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -25764,7 +27504,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//tags/{id}/get(get_tag)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/tags/{id}/get(get_tag)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetTag.Output.NotFound)
@@ -25786,9 +27526,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tags/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tags/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -25815,7 +27555,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//tags/{id}/get(get_tag)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/tags/{id}/get(get_tag)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetTag.Output.UnprocessableContent)
@@ -25873,14 +27613,14 @@ public enum Operations {
     /// merged into it (its entities get that tag, now spelt as given) and deleted: the
     /// answer is the other tag.
     ///
-    /// - Remark: HTTP `PATCH /tags/{id}`.
-    /// - Remark: Generated from `#/paths//tags/{id}/patch(update_tag)`.
+    /// - Remark: HTTP `PATCH /api/tags/{id}`.
+    /// - Remark: Generated from `#/paths//api/tags/{id}/patch(update_tag)`.
     public enum UpdateTag {
         public static let id: Swift.String = "update_tag"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/tags/{id}/PATCH/path`.
+            /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/PATCH/path/id`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -25891,7 +27631,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.UpdateTag.Input.Path
-            /// - Remark: Generated from `#/paths/tags/{id}/PATCH/header`.
+            /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateTag.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -25903,9 +27643,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.UpdateTag.Input.Headers
-            /// - Remark: Generated from `#/paths/tags/{id}/PATCH/requestBody`.
+            /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/PATCH/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/requestBody/content/application\/json`.
                 case json(Components.Schemas.TagUpdate)
             }
             public var body: Operations.UpdateTag.Input.Body
@@ -25927,9 +27667,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/PATCH/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tags/{id}/PATCH/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/responses/200/content/application\/json`.
                     case json(Components.Schemas.TagRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -25956,7 +27696,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//tags/{id}/patch(update_tag)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/tags/{id}/patch(update_tag)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.UpdateTag.Output.Ok)
@@ -25978,9 +27718,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/PATCH/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tags/{id}/PATCH/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26007,7 +27747,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//tags/{id}/patch(update_tag)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/tags/{id}/patch(update_tag)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.UpdateTag.Output.NotFound)
@@ -26029,9 +27769,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/PATCH/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tags/{id}/PATCH/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26058,7 +27798,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//tags/{id}/patch(update_tag)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/tags/{id}/patch(update_tag)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.UpdateTag.Output.Conflict)
@@ -26080,9 +27820,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/PATCH/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tags/{id}/PATCH/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tags/{id}/PATCH/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26109,7 +27849,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//tags/{id}/patch(update_tag)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/tags/{id}/patch(update_tag)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.UpdateTag.Output.UnprocessableContent)
@@ -26165,14 +27905,14 @@ public enum Operations {
     ///
     /// Delete a tag and remove it from every entity.
     ///
-    /// - Remark: HTTP `DELETE /tags/{id}`.
-    /// - Remark: Generated from `#/paths//tags/{id}/delete(delete_tag)`.
+    /// - Remark: HTTP `DELETE /api/tags/{id}`.
+    /// - Remark: Generated from `#/paths//api/tags/{id}/delete(delete_tag)`.
     public enum DeleteTag {
         public static let id: Swift.String = "delete_tag"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/tags/{id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/tags/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/DELETE/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -26183,7 +27923,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.DeleteTag.Input.Path
-            /// - Remark: Generated from `#/paths/tags/{id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/tags/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteTag.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -26215,13 +27955,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//tags/{id}/delete(delete_tag)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/tags/{id}/delete(delete_tag)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.DeleteTag.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//tags/{id}/delete(delete_tag)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/tags/{id}/delete(delete_tag)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -26245,9 +27985,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tags/{id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tags/{id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26274,7 +28014,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//tags/{id}/delete(delete_tag)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/tags/{id}/delete(delete_tag)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.DeleteTag.Output.NotFound)
@@ -26296,9 +28036,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tags/{id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/tags/{id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tags/{id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tags/{id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26325,7 +28065,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//tags/{id}/delete(delete_tag)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/tags/{id}/delete(delete_tag)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.DeleteTag.Output.UnprocessableContent)
@@ -26383,12 +28123,12 @@ public enum Operations {
     /// it (credited like the release group unless a credit is given). Without a
     /// position it goes after the last track of its disc.
     ///
-    /// - Remark: HTTP `POST /tracks`.
-    /// - Remark: Generated from `#/paths//tracks/post(create_track)`.
+    /// - Remark: HTTP `POST /api/tracks`.
+    /// - Remark: Generated from `#/paths//api/tracks/post(create_track)`.
     public enum CreateTrack {
         public static let id: Swift.String = "create_track"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/tracks/POST/header`.
+            /// - Remark: Generated from `#/paths/api/tracks/POST/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.CreateTrack.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -26400,9 +28140,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.CreateTrack.Input.Headers
-            /// - Remark: Generated from `#/paths/tracks/POST/requestBody`.
+            /// - Remark: Generated from `#/paths/api/tracks/POST/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/POST/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/tracks/POST/requestBody/content/application\/json`.
                 case json(Components.Schemas.TrackCreate)
             }
             public var body: Operations.CreateTrack.Input.Body
@@ -26421,9 +28161,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/POST/responses/201/content`.
+                /// - Remark: Generated from `#/paths/api/tracks/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tracks/POST/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tracks/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.TrackRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26450,7 +28190,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//tracks/post(create_track)/responses/201`.
+            /// - Remark: Generated from `#/paths//api/tracks/post(create_track)/responses/201`.
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.CreateTrack.Output.Created)
@@ -26472,9 +28212,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/POST/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/tracks/POST/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tracks/POST/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tracks/POST/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26501,7 +28241,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//tracks/post(create_track)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/tracks/post(create_track)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.CreateTrack.Output.Conflict)
@@ -26523,9 +28263,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/POST/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/tracks/POST/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tracks/POST/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tracks/POST/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26552,7 +28292,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//tracks/post(create_track)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/tracks/post(create_track)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.CreateTrack.Output.UnprocessableContent)
@@ -26606,14 +28346,14 @@ public enum Operations {
     }
     /// Get Track
     ///
-    /// - Remark: HTTP `GET /tracks/{id}`.
-    /// - Remark: Generated from `#/paths//tracks/{id}/get(get_track)`.
+    /// - Remark: HTTP `GET /api/tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/tracks/{id}/get(get_track)`.
     public enum GetTrack {
         public static let id: Swift.String = "get_track"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/tracks/{id}/GET/path`.
+            /// - Remark: Generated from `#/paths/api/tracks/{id}/GET/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/GET/path/id`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/GET/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -26624,7 +28364,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.GetTrack.Input.Path
-            /// - Remark: Generated from `#/paths/tracks/{id}/GET/header`.
+            /// - Remark: Generated from `#/paths/api/tracks/{id}/GET/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetTrack.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -26651,9 +28391,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tracks/{id}/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tracks/{id}/GET/responses/200/content/application\/json`.
                     case json(Components.Schemas.TrackRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26680,7 +28420,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//tracks/{id}/get(get_track)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/tracks/{id}/get(get_track)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetTrack.Output.Ok)
@@ -26702,9 +28442,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/GET/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/GET/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tracks/{id}/GET/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tracks/{id}/GET/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26731,7 +28471,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//tracks/{id}/get(get_track)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/tracks/{id}/get(get_track)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetTrack.Output.NotFound)
@@ -26753,9 +28493,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/GET/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/GET/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tracks/{id}/GET/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tracks/{id}/GET/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26782,7 +28522,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//tracks/{id}/get(get_track)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/tracks/{id}/get(get_track)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.GetTrack.Output.UnprocessableContent)
@@ -26836,14 +28576,14 @@ public enum Operations {
     }
     /// Update Track
     ///
-    /// - Remark: HTTP `PATCH /tracks/{id}`.
-    /// - Remark: Generated from `#/paths//tracks/{id}/patch(update_track)`.
+    /// - Remark: HTTP `PATCH /api/tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/tracks/{id}/patch(update_track)`.
     public enum UpdateTrack {
         public static let id: Swift.String = "update_track"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/path`.
+            /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/path/id`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -26854,7 +28594,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.UpdateTrack.Input.Path
-            /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/header`.
+            /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UpdateTrack.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -26866,9 +28606,9 @@ public enum Operations {
                 }
             }
             public var headers: Operations.UpdateTrack.Input.Headers
-            /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/requestBody`.
+            /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/requestBody`.
             @frozen public enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/requestBody/content/application\/json`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/requestBody/content/application\/json`.
                 case json(Components.Schemas.TrackUpdate)
             }
             public var body: Operations.UpdateTrack.Input.Body
@@ -26890,9 +28630,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/responses/200/content/application\/json`.
                     case json(Components.Schemas.TrackRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26919,7 +28659,7 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//tracks/{id}/patch(update_track)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/tracks/{id}/patch(update_track)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.UpdateTrack.Output.Ok)
@@ -26941,9 +28681,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -26970,7 +28710,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//tracks/{id}/patch(update_track)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/tracks/{id}/patch(update_track)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.UpdateTrack.Output.NotFound)
@@ -26992,9 +28732,9 @@ public enum Operations {
                 }
             }
             public struct Conflict: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/responses/409/content`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/responses/409/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/responses/409/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/responses/409/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -27021,7 +28761,7 @@ public enum Operations {
             }
             /// Conflicts with existing data
             ///
-            /// - Remark: Generated from `#/paths//tracks/{id}/patch(update_track)/responses/409`.
+            /// - Remark: Generated from `#/paths//api/tracks/{id}/patch(update_track)/responses/409`.
             ///
             /// HTTP response code: `409 conflict`.
             case conflict(Operations.UpdateTrack.Output.Conflict)
@@ -27043,9 +28783,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tracks/{id}/PATCH/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tracks/{id}/PATCH/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -27072,7 +28812,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//tracks/{id}/patch(update_track)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/tracks/{id}/patch(update_track)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.UpdateTrack.Output.UnprocessableContent)
@@ -27126,14 +28866,14 @@ public enum Operations {
     }
     /// Delete Track
     ///
-    /// - Remark: HTTP `DELETE /tracks/{id}`.
-    /// - Remark: Generated from `#/paths//tracks/{id}/delete(delete_track)`.
+    /// - Remark: HTTP `DELETE /api/tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/tracks/{id}/delete(delete_track)`.
     public enum DeleteTrack {
         public static let id: Swift.String = "delete_track"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/tracks/{id}/DELETE/path`.
+            /// - Remark: Generated from `#/paths/api/tracks/{id}/DELETE/path`.
             public struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/DELETE/path/id`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/DELETE/path/id`.
                 public var id: Swift.String
                 /// Creates a new `Path`.
                 ///
@@ -27144,7 +28884,7 @@ public enum Operations {
                 }
             }
             public var path: Operations.DeleteTrack.Input.Path
-            /// - Remark: Generated from `#/paths/tracks/{id}/DELETE/header`.
+            /// - Remark: Generated from `#/paths/api/tracks/{id}/DELETE/header`.
             public struct Headers: Sendable, Hashable {
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.DeleteTrack.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -27176,13 +28916,13 @@ public enum Operations {
             }
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//tracks/{id}/delete(delete_track)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/tracks/{id}/delete(delete_track)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             case noContent(Operations.DeleteTrack.Output.NoContent)
             /// Successful Response
             ///
-            /// - Remark: Generated from `#/paths//tracks/{id}/delete(delete_track)/responses/204`.
+            /// - Remark: Generated from `#/paths//api/tracks/{id}/delete(delete_track)/responses/204`.
             ///
             /// HTTP response code: `204 noContent`.
             public static var noContent: Self {
@@ -27206,9 +28946,9 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/DELETE/responses/404/content`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/DELETE/responses/404/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tracks/{id}/DELETE/responses/404/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tracks/{id}/DELETE/responses/404/content/application\/json`.
                     case json(Components.Schemas.ErrorRead)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -27235,7 +28975,7 @@ public enum Operations {
             }
             /// Not found
             ///
-            /// - Remark: Generated from `#/paths//tracks/{id}/delete(delete_track)/responses/404`.
+            /// - Remark: Generated from `#/paths//api/tracks/{id}/delete(delete_track)/responses/404`.
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.DeleteTrack.Output.NotFound)
@@ -27257,9 +28997,9 @@ public enum Operations {
                 }
             }
             public struct UnprocessableContent: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/tracks/{id}/DELETE/responses/422/content`.
+                /// - Remark: Generated from `#/paths/api/tracks/{id}/DELETE/responses/422/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/tracks/{id}/DELETE/responses/422/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/tracks/{id}/DELETE/responses/422/content/application\/json`.
                     case json(Components.Schemas.HTTPValidationError)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -27286,7 +29026,7 @@ public enum Operations {
             }
             /// Validation Error
             ///
-            /// - Remark: Generated from `#/paths//tracks/{id}/delete(delete_track)/responses/422`.
+            /// - Remark: Generated from `#/paths//api/tracks/{id}/delete(delete_track)/responses/422`.
             ///
             /// HTTP response code: `422 unprocessableContent`.
             case unprocessableContent(Operations.DeleteTrack.Output.UnprocessableContent)

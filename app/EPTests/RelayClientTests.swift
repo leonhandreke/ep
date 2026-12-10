@@ -7,24 +7,25 @@ struct RelayClientTests {
     @Test func webSocketURLsFollowTheServerAddress() {
         let local = URL(string: "http://localhost:8000")!
         #expect(
-            RelayClient.webSocketURL(local, path: "/relay/control", name: "Mac (2)")?.absoluteString
-                == "ws://localhost:8000/relay/control?name=Mac%20(2)")
+            RelayClient.webSocketURL(local, path: "/api/relay/control", name: "Mac (2)")?.absoluteString
+                == "ws://localhost:8000/api/relay/control?name=Mac%20(2)")
         let tailnet = URL(string: "https://ep.example.ts.net/")!
         #expect(
-            RelayClient.webSocketURL(tailnet, path: "/relay/streams/abc")?.absoluteString
-                == "wss://ep.example.ts.net/relay/streams/abc")
-        #expect(RelayClient.webSocketURL(URL(string: "ftp://x")!, path: "/relay/control") == nil)
+            RelayClient.webSocketURL(tailnet, path: "/api/relay/streams/abc")?.absoluteString
+                == "wss://ep.example.ts.net/api/relay/streams/abc")
+        #expect(RelayClient.webSocketURL(URL(string: "ftp://x")!, path: "/api/relay/control") == nil)
     }
 
     @Test func credentialsInTheServerAddressAreSentToWebSockets() throws {
         let base = try #require(AppSettings.parseServerURL("leon:p%40ss@localhost:8000"))
         #expect(base.hostAndPort == "localhost:8000")
-        let url = try #require(RelayClient.webSocketURL(base, path: "/relay/control"))
-        #expect(url.absoluteString == "ws://leon:p%40ss@localhost:8000/relay/control")
+        let url = try #require(RelayClient.webSocketURL(base, path: "/api/relay/control"))
+        #expect(url.absoluteString == "ws://leon:p%40ss@localhost:8000/api/relay/control")
         #expect(
             RelayClient.webSocketRequest(url).value(forHTTPHeaderField: "Authorization")
                 == "Basic " + Data("leon:p@ss".utf8).base64EncodedString())
-        let open = try #require(RelayClient.webSocketURL(URL(string: "http://localhost:8000")!, path: "/relay/control"))
+        let open = try #require(
+            RelayClient.webSocketURL(URL(string: "http://localhost:8000")!, path: "/api/relay/control"))
         #expect(RelayClient.webSocketRequest(open).value(forHTTPHeaderField: "Authorization") == nil)
     }
 

@@ -33,7 +33,7 @@ EP/                   the app target
                       ID), OpenTarget (what a link opens; WindowTarget, what a new window opens
                       to), RepositoryURI (an ep:// URI as its repository and decoded path)
   Settings/           AppSettings (UserDefaults + launch overrides), Settings window,
-                      Repositories (/repositories: the server's, read-only, with Scan)
+                      Repositories (/api/repositories: the server's, read-only, with Scan)
   Shell/              main window: WindowModel (per window: its stores, sheet, prompt, search
                       and actions), DetailPanelsModel (the four EntityDetails, cross-reloads),
                       MainWindow (layout only), toolbar, list columns, detail panels;
@@ -45,7 +45,7 @@ EP/                   the app target
   Sources/            a track's sources: SourcesStore, the tracks column's popover, the track
                       panel's Sources section
   Details/            detail panels: EntityDetails (one entity's note, tags, backlinks, radio
-                      appearances from GET /entity-details), the Note / Tags / Linked from
+                      appearances from GET /api/entity-details), the Note / Tags / Linked from
                       sections (stacked in the Library's and the Radio view's panels; Links: ServiceLinks), tag suggestions,
                       EntitySummary (an entity as a mixed-type row shows it)
   NoteEditor/         the note editor: NoteLinks, NoteStyling, LinkQuery (pure, UTF-16
@@ -67,12 +67,12 @@ EP/                   the app target
                       as tokens, create by hand (Creator), MusicBrainz search
   Import/             ImportStore (one for the app: summary polling while jobs run, jobs,
                       logs, actions, toast, library reloads), ImportDraft (link kind via
-                      /links/classify), ReviewModel (issues as
+                      /api/links/classify), ReviewModel (issues as
                       questions, defaults, keys, answers); the import and review sheets,
                       toolbar button, toast, PasteLinkMonitor (⌘V); MusicBrainzAlbumSheet
                       (an album from MusicBrainz as metadata only); MatchReviewModel and
                       MatchReviewSheet (radio entries' MusicBrainz candidates: accept,
-                      none of these, search; GET/POST /match-review)
+                      none of these, search; GET/POST /api/match-review)
   Player/             Player (one for the app: item, queue, transport), PlayItem (spans,
                       long-file entries), player bar, Now Playing, Space key
     Audio/            engines: AVPlayer, and AVAudioEngine fed by decoders for Ogg
@@ -149,7 +149,7 @@ names).
   `client.listPlaylists(...)` with `Operations.ListPlaylists.Input`/`Output`. What a schema
   holds is in `server/ep/api/schemas.py`, or
   `jq '.components.schemas.PlaylistRead' server/openapi.json`; an endpoint is in its
-  router (`server/ep/api/playlists.py`), or `jq '.paths["/playlists"]' server/openapi.json`.
+  router (`server/ep/api/playlists.py`), or `jq '.paths["/api/playlists"]' server/openapi.json`.
 - swift-openapi-generator 1.x supports nullability only as `type: [X, "null"]` and leaves
   out every property or parameter written `anyOf: [X, {"type": "null"}]` (how the server
   writes nullable values, with a generation warning). The script therefore runs
@@ -164,6 +164,10 @@ names).
   `init(_ known:)` and `==` with a known case; `switch` on `.known`, with a generic branch.
 - `Client.ep(serverURL:transport:)` is the configured client (fractional-second
   timestamps, explicit nulls). The app has one, `ServerConnection.client`.
+- The API is under `/api` on the server address (`/api/artists`; the document's paths
+  say so, and paths the API returns, `cover_url`, `stream_url`, start with it). The one
+  path the app builds itself is the relay's WebSockets (`/api/relay/control`,
+  `/api/relay/streams/<id>`, `RelayClient`); unit tests' stub routes are full paths too.
 - A new call: use the generated method (`try await connection.client.listArtists(...)`,
   idiomatic names from the operation IDs), then `.ok.body.json`. No hand-written DTOs.
 - Clearing a field in a PATCH (JSON `null`):
@@ -282,9 +286,9 @@ sheet's `import.matchReview`. Containers a test needs to find (columns,
   The player's title (and ⌘L) shows an episode played from the Radio view there, at the
   entry playing, and anything else in the Library. Playing goes
   through `LibraryBrowser.play(_:)` (`onPlay`, wired to the player by `WindowModel`).
-- **Imports**: `ImportStore` polls `GET /imports/summary` only while a job is queued or
+- **Imports**: `ImportStore` polls `GET /api/imports/summary` only while a job is queued or
   running (and once on connect, window activation and after a start, review or action),
-  reloads `GET /imports` when the summary changes, toasts a job that reached done, failed
+  reloads `GET /api/imports` when the summary changes, toasts a job that reached done, failed
   or needs review, and bumps `libraryChanges` (windows reload) when one put rows into the
   library. A job row's line says what its last apply created ("10 tracks · 1 new artist";
   loose recordings, a single video's, count as tracks), and below it chips for what it
@@ -294,20 +298,20 @@ sheet's `import.matchReview`. Containers a test needs to find (columns,
   its settings) and are never named by a path, here or on the server, but by an
   `ep://<repository>/<path>` URI, shown as "music › Artist/Album/01.flac"
   (`RepositoryURI`); what is in a repository is imported by its watcher, or by Scan in
-  Settings (`POST /repositories/{name}/scan`). The
+  Settings (`POST /api/repositories/{name}/scan`). The
   review sheet works for any issue kind: the kinds it has words for get a question, any
   other (also one this app does not know) shows its message and its known choices. A
   job queued again after review shows the answers given (`Issue.answer`) above the log of
   its expanded row. ⇧⌘I opens the sheet for its jobs (Return reviews
   the newest job waiting); ⌘V with a link (not in a text field) opens it with the link.
-  Radio entries whose MusicBrainz lookup kept candidates (`GET /match-review`, counted
+  Radio entries whose MusicBrainz lookup kept candidates (`GET /api/match-review`, counted
   by the summary's `match_review`) are reviewed in the match review sheet (⌥⇧⌘I, or the
   import sheet's "N matches to review"): ↑↓ entry, 1–9 candidate, ↩ accept (with its
   album unless A turns that off), ⌫ none of these, / search MusicBrainz, Space plays the
   entry's slice of the episode (`ReviewPreview`). Accepting bumps `libraryChanges`.
 - **Playback**: `Player` (in the environment of every window) plays what
   `LibraryBrowser.play(_:)` asks for and, for the Radio view, `playEpisode(_:from:)`.
-  An item is a span of one file streamed from `GET /sources/{id}/stream`; a
+  An item is a span of one file streamed from `GET /api/sources/{id}/stream`; a
   single-file album or an episode is one item whose entries (tracks, tracklist) give
   the marks, the title and previous/next. `AudioOutput` picks the engine from the
   file's `PlaybackRead.mediaType` (the stream's `Content-Type`), before fetching

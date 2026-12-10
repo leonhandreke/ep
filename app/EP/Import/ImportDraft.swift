@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 /// The import sheet's start section: the link field and what the server says
-/// the link is (`GET /links/classify`: the kind pill); starting the job. Folders are not
+/// the link is (`GET /api/links/classify`: the kind pill); starting the job. Folders are not
 /// imported from this Mac: what is in the server's repositories is imported by their
 /// watchers or a scan (Settings).
 @Observable

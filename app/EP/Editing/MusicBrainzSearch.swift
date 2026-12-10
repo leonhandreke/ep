@@ -3,8 +3,8 @@ import Foundation
 import Observation
 
 /// "Search MusicBrainz" (the note autocomplete's ⇧↩): searches MusicBrainz through the
-/// server (`GET /musicbrainz/search`) and adds the chosen artist, release or recording to
-/// the library as metadata (`POST /musicbrainz/import`). Searches run on Return, not per
+/// server (`GET /api/musicbrainz/search`) and adds the chosen artist, release or recording to
+/// the library as metadata (`POST /api/musicbrainz/import`). Searches run on Return, not per
 /// keystroke: MusicBrainz allows one request a second.
 @Observable
 final class MusicBrainzSearch {

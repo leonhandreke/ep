@@ -3,10 +3,10 @@ import Foundation
 import Observation
 
 /// The match review sheet: radio entries whose MusicBrainz lookup did not take a recording
-/// without asking, each with its candidates (`GET /match-review`). A person accepts one
+/// without asking, each with its candidates (`GET /api/match-review`). A person accepts one
 /// (the entry gets that recording and, unless "Also add the album" is off, its album, as
 /// an automatic match does), says none of them is it, or searches MusicBrainz for more
-/// (`POST /match-review/{id}`). A decided entry leaves the list and the next is selected.
+/// (`POST /api/match-review/{id}`). A decided entry leaves the list and the next is selected.
 ///
 /// Keyboard: ↑↓ entry, 1–9 candidate, ↩ accept the chosen candidate (the first unless
 /// another was chosen), ⌫ none of these, A album on or off, / search, Space play the entry.

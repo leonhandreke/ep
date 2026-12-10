@@ -40,8 +40,8 @@ private typealias SF = SourcesFixtures
 struct SourcesStoreTests {
     private func store(_ extra: [String: (HTTPResponse.Status, String)] = [:]) async -> (SourcesStore, StubServer) {
         var routes: [String: (HTTPResponse.Status, String)] = [
-            "/server": (.ok, Fixtures.server),
-            "/recordings/r1/sources": (.ok, SF.list()),
+            "/api/server": (.ok, Fixtures.server),
+            "/api/recordings/r1/sources": (.ok, SF.list()),
         ]
         routes.merge(extra) { $1 }
         let server = StubServer(routes)
@@ -74,7 +74,7 @@ struct SourcesStoreTests {
 
     @Test func choosingAndGoingBackToTheDefaultShowTheAnswer() async throws {
         let (store, server) = await store([
-            "PUT /recordings/r1/preferred-source": (.ok, SF.list(preferred: "f1"))
+            "PUT /api/recordings/r1/preferred-source": (.ok, SF.list(preferred: "f1"))
         ])
         var changes = 0
         store.onChange = { changes += 1 }
@@ -87,11 +87,11 @@ struct SourcesStoreTests {
         #expect(changes == 2)
         #expect(store.error == nil)
         // Each answer is the list: nothing is read again.
-        #expect(server.requests.filter { $0.target != "/server" }.allSatisfy { $0.method == .put })
+        #expect(server.requests.filter { $0.target != "/api/server" }.allSatisfy { $0.method == .put })
     }
 
     @Test func theOneThatWillPlayIsChosenWithoutAPreference() async throws {
-        let (store, _) = await store(["/recordings/r1/sources": (.ok, SF.list(willPlay: "f2"))])
+        let (store, _) = await store(["/api/recordings/r1/sources": (.ok, SF.list(willPlay: "f2"))])
         store.load()
         await store.settle()
         #expect(store.chosenID == "f2" && !store.hasPreference)
@@ -99,11 +99,11 @@ struct SourcesStoreTests {
 
     @Test func addingALinkAsksWhatItIs() async throws {
         let (store, server) = await store([
-            "/links/classify": (
+            "/api/links/classify": (
                 .ok,
                 #"{"link_kind": "bandcamp_track", "source_kind": "bandcamp", "import_kind": "bandcamp", "url": "https://bjork.bandcamp.com/track/joga"}"#
             ),
-            "POST /recordings/r1/sources": (.created, SF.list()),
+            "POST /api/recordings/r1/sources": (.created, SF.list()),
         ])
         store.addLink("  https://bjork.bandcamp.com/track/joga?from=x ")
         await store.settle()
@@ -113,7 +113,7 @@ struct SourcesStoreTests {
 
     @Test func aLinkEPDoesNotKnowIsNotAdded() async throws {
         let (store, server) = await store([
-            "/links/classify": (.ok, #"{"link_kind": null, "source_kind": null, "import_kind": null, "url": null}"#)
+            "/api/links/classify": (.ok, #"{"link_kind": null, "source_kind": null, "import_kind": null, "url": null}"#)
         ])
         store.addLink("https://example.com/song")
         await store.settle()

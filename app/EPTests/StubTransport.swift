@@ -44,6 +44,7 @@ nonisolated enum Fixtures {
     static let server = """
         {
           "version": "0.1.0",
+          "sharing": false,
           "counts": {"artists": 12, "radio_only_artists": 3, "release_groups": 9, "radio_only_release_groups": 2,
                      "recordings": 40,
                      "tracks": 38, "radio_shows": 1, "radio_episodes": 2}

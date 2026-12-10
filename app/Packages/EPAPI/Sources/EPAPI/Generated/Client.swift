@@ -48,15 +48,15 @@ public struct Client: APIProtocol {
     /// (index-backed; for ranked fuzzy matching use ``/search``). Where an artist or a typed
     /// name is in this list: ``GET /artists/position``.
     ///
-    /// - Remark: HTTP `GET /artists`.
-    /// - Remark: Generated from `#/paths//artists/get(list_artists)`.
+    /// - Remark: HTTP `GET /api/artists`.
+    /// - Remark: Generated from `#/paths//api/artists/get(list_artists)`.
     public func listArtists(_ input: Operations.ListArtists.Input) async throws -> Operations.ListArtists.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListArtists.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists",
+                    template: "/api/artists",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -166,15 +166,15 @@ public struct Client: APIProtocol {
     }
     /// Create Artist
     ///
-    /// - Remark: HTTP `POST /artists`.
-    /// - Remark: Generated from `#/paths//artists/post(create_artist)`.
+    /// - Remark: HTTP `POST /api/artists`.
+    /// - Remark: Generated from `#/paths//api/artists/post(create_artist)`.
     public func createArtist(_ input: Operations.CreateArtist.Input) async throws -> Operations.CreateArtist.Output {
         try await client.send(
             input: input,
             forOperation: Operations.CreateArtist.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists",
+                    template: "/api/artists",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -284,15 +284,15 @@ public struct Client: APIProtocol {
     /// (``ep.radio``); radio episodes that played them; and whether the artist is known
     /// only from radio.
     ///
-    /// - Remark: HTTP `GET /artists/{id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/get(get_artist)`.
+    /// - Remark: HTTP `GET /api/artists/{id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/get(get_artist)`.
     public func getArtist(_ input: Operations.GetArtist.Input) async throws -> Operations.GetArtist.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetArtist.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists/{}",
+                    template: "/api/artists/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -390,15 +390,15 @@ public struct Client: APIProtocol {
     }
     /// Update Artist
     ///
-    /// - Remark: HTTP `PATCH /artists/{id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/patch(update_artist)`.
+    /// - Remark: HTTP `PATCH /api/artists/{id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/patch(update_artist)`.
     public func updateArtist(_ input: Operations.UpdateArtist.Input) async throws -> Operations.UpdateArtist.Output {
         try await client.send(
             input: input,
             forOperation: Operations.UpdateArtist.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists/{}",
+                    template: "/api/artists/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -529,15 +529,15 @@ public struct Client: APIProtocol {
     ///
     /// Delete an artist that is not credited on anything.
     ///
-    /// - Remark: HTTP `DELETE /artists/{id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/delete(delete_artist)`.
+    /// - Remark: HTTP `DELETE /api/artists/{id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/delete(delete_artist)`.
     public func deleteArtist(_ input: Operations.DeleteArtist.Input) async throws -> Operations.DeleteArtist.Output {
         try await client.send(
             input: input,
             forOperation: Operations.DeleteArtist.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists/{}",
+                    template: "/api/artists/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -641,15 +641,15 @@ public struct Client: APIProtocol {
     /// recording credits the artist ("Bonobo feat. Rhye" on Bonobo's album), oldest first.
     /// Radio-only ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/appearances`.
-    /// - Remark: Generated from `#/paths//artists/{id}/appearances/get(list_artist_appearances)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/appearances`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/appearances/get(list_artist_appearances)`.
     public func listArtistAppearances(_ input: Operations.ListArtistAppearances.Input) async throws -> Operations.ListArtistAppearances.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListArtistAppearances.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists/{}/appearances",
+                    template: "/api/artists/{}/appearances",
                     parameters: [
                         input.path.id
                     ]
@@ -776,15 +776,15 @@ public struct Client: APIProtocol {
     }
     /// List Artist External Ids
     ///
-    /// - Remark: HTTP `GET /artists/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//artists/{id}/external-ids/get(list_artist_external_ids)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/get(list_artist_external_ids)`.
     public func listArtistExternalIds(_ input: Operations.ListArtistExternalIds.Input) async throws -> Operations.ListArtistExternalIds.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListArtistExternalIds.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists/{}/external-ids",
+                    template: "/api/artists/{}/external-ids",
                     parameters: [
                         input.path.id
                     ]
@@ -882,15 +882,15 @@ public struct Client: APIProtocol {
     }
     /// Add Artist External Id
     ///
-    /// - Remark: HTTP `POST /artists/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//artists/{id}/external-ids/post(add_artist_external_id)`.
+    /// - Remark: HTTP `POST /api/artists/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/post(add_artist_external_id)`.
     public func addArtistExternalId(_ input: Operations.AddArtistExternalId.Input) async throws -> Operations.AddArtistExternalId.Output {
         try await client.send(
             input: input,
             forOperation: Operations.AddArtistExternalId.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists/{}/external-ids",
+                    template: "/api/artists/{}/external-ids",
                     parameters: [
                         input.path.id
                     ]
@@ -1019,15 +1019,15 @@ public struct Client: APIProtocol {
     }
     /// Remove Artist External Id
     ///
-    /// - Remark: HTTP `DELETE /artists/{id}/external-ids/{external_id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)`.
+    /// - Remark: HTTP `DELETE /api/artists/{id}/external-ids/{external_id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)`.
     public func removeArtistExternalId(_ input: Operations.RemoveArtistExternalId.Input) async throws -> Operations.RemoveArtistExternalId.Output {
         try await client.send(
             input: input,
             forOperation: Operations.RemoveArtistExternalId.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists/{}/external-ids/{}",
+                    template: "/api/artists/{}/external-ids/{}",
                     parameters: [
                         input.path.id,
                         input.path.externalId
@@ -1111,15 +1111,15 @@ public struct Client: APIProtocol {
     /// order, at most one of each. Empty for an artist without MBID. 502 if MusicBrainz
     /// cannot be asked; without Wikipedia if only Wikidata cannot.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/links`.
-    /// - Remark: Generated from `#/paths//artists/{id}/links/get(list_artist_links)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/links`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/links/get(list_artist_links)`.
     public func listArtistLinks(_ input: Operations.ListArtistLinks.Input) async throws -> Operations.ListArtistLinks.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListArtistLinks.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists/{}/links",
+                    template: "/api/artists/{}/links",
                     parameters: [
                         input.path.id
                     ]
@@ -1241,15 +1241,15 @@ public struct Client: APIProtocol {
     ///
     /// The radio episodes that played recordings credited to this artist, newest first.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/radio-appearances`.
-    /// - Remark: Generated from `#/paths//artists/{id}/radio-appearances/get(list_artist_radio_appearances)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/radio-appearances`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/radio-appearances/get(list_artist_radio_appearances)`.
     public func listArtistRadioAppearances(_ input: Operations.ListArtistRadioAppearances.Input) async throws -> Operations.ListArtistRadioAppearances.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListArtistRadioAppearances.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists/{}/radio-appearances",
+                    template: "/api/artists/{}/radio-appearances",
                     parameters: [
                         input.path.id
                     ]
@@ -1354,15 +1354,15 @@ public struct Client: APIProtocol {
     /// from radio tracklists (``ep.radio``) are left out unless ``include_radio_only``.
     /// Each with how it plays.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/recordings`.
-    /// - Remark: Generated from `#/paths//artists/{id}/recordings/get(list_artist_recordings)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/recordings`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/recordings/get(list_artist_recordings)`.
     public func listArtistRecordings(_ input: Operations.ListArtistRecordings.Input) async throws -> Operations.ListArtistRecordings.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListArtistRecordings.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists/{}/recordings",
+                    template: "/api/artists/{}/recordings",
                     parameters: [
                         input.path.id
                     ]
@@ -1499,15 +1499,15 @@ public struct Client: APIProtocol {
     /// Release groups whose artist credit includes this artist, oldest first. Radio-only
     /// ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/release-groups`.
-    /// - Remark: Generated from `#/paths//artists/{id}/release-groups/get(list_artist_release_groups)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/release-groups`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/release-groups/get(list_artist_release_groups)`.
     public func listArtistReleaseGroups(_ input: Operations.ListArtistReleaseGroups.Input) async throws -> Operations.ListArtistReleaseGroups.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListArtistReleaseGroups.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists/{}/release-groups",
+                    template: "/api/artists/{}/release-groups",
                     parameters: [
                         input.path.id
                     ]
@@ -1640,15 +1640,15 @@ public struct Client: APIProtocol {
     /// artist that sorts at or after it, as type-to-select does: "bjo" finds "Björk";
     /// past the end of the list: ``offset`` is the number of artists and ``id`` null).
     ///
-    /// - Remark: HTTP `GET /artists/position`.
-    /// - Remark: Generated from `#/paths//artists/position/get(get_artist_position)`.
+    /// - Remark: HTTP `GET /api/artists/position`.
+    /// - Remark: Generated from `#/paths//api/artists/position/get(get_artist_position)`.
     public func getArtistPosition(_ input: Operations.GetArtistPosition.Input) async throws -> Operations.GetArtistPosition.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetArtistPosition.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/artists/position",
+                    template: "/api/artists/position",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -1776,15 +1776,15 @@ public struct Client: APIProtocol {
     /// not a backlink of its release group), most recently edited first, each with the
     /// entity it belongs to and the line around each link.
     ///
-    /// - Remark: HTTP `GET /backlinks/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//backlinks/{type}/{id}/get(list_backlinks)`.
+    /// - Remark: HTTP `GET /api/backlinks/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/backlinks/{type}/{id}/get(list_backlinks)`.
     public func listBacklinks(_ input: Operations.ListBacklinks.Input) async throws -> Operations.ListBacklinks.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListBacklinks.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/backlinks/{}/{}",
+                    template: "/api/backlinks/{}/{}",
                     parameters: [
                         input.path._type,
                         input.path.id
@@ -1885,15 +1885,15 @@ public struct Client: APIProtocol {
     ///
     /// A radio episode's image (from the station); cached as covers are.
     ///
-    /// - Remark: HTTP `GET /covers/radio-episode/{id}`.
-    /// - Remark: Generated from `#/paths//covers/radio-episode/{id}/get(get_radio_episode_image)`.
+    /// - Remark: HTTP `GET /api/covers/radio-episode/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/radio-episode/{id}/get(get_radio_episode_image)`.
     public func getRadioEpisodeImage(_ input: Operations.GetRadioEpisodeImage.Input) async throws -> Operations.GetRadioEpisodeImage.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetRadioEpisodeImage.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/covers/radio-episode/{}",
+                    template: "/api/covers/radio-episode/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -2002,15 +2002,15 @@ public struct Client: APIProtocol {
     ///
     /// A radio show's image (from the station); cached as covers are.
     ///
-    /// - Remark: HTTP `GET /covers/radio-show/{id}`.
-    /// - Remark: Generated from `#/paths//covers/radio-show/{id}/get(get_radio_show_image)`.
+    /// - Remark: HTTP `GET /api/covers/radio-show/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/radio-show/{id}/get(get_radio_show_image)`.
     public func getRadioShowImage(_ input: Operations.GetRadioShowImage.Input) async throws -> Operations.GetRadioShowImage.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetRadioShowImage.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/covers/radio-show/{}",
+                    template: "/api/covers/radio-show/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -2125,15 +2125,15 @@ public struct Client: APIProtocol {
     /// A recording on a release group has the release group's cover (``cover_url``), and
     /// none here (404).
     ///
-    /// - Remark: HTTP `GET /covers/recording/{id}`.
-    /// - Remark: Generated from `#/paths//covers/recording/{id}/get(get_recording_cover)`.
+    /// - Remark: HTTP `GET /api/covers/recording/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/recording/{id}/get(get_recording_cover)`.
     public func getRecordingCover(_ input: Operations.GetRecordingCover.Input) async throws -> Operations.GetRecordingCover.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetRecordingCover.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/covers/recording/{}",
+                    template: "/api/covers/recording/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -2243,15 +2243,15 @@ public struct Client: APIProtocol {
     /// A release group's cover. Cached for good when ``v`` is the current version
     /// (the URL in ``cover_url``), otherwise revalidated by ETag.
     ///
-    /// - Remark: HTTP `GET /covers/release-group/{id}`.
-    /// - Remark: Generated from `#/paths//covers/release-group/{id}/get(get_release_group_cover)`.
+    /// - Remark: HTTP `GET /api/covers/release-group/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/get(get_release_group_cover)`.
     public func getReleaseGroupCover(_ input: Operations.GetReleaseGroupCover.Input) async throws -> Operations.GetReleaseGroupCover.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetReleaseGroupCover.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/covers/release-group/{}",
+                    template: "/api/covers/release-group/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -2363,15 +2363,15 @@ public struct Client: APIProtocol {
     ///
     /// Stored in the managed repository (``_covers/``).
     ///
-    /// - Remark: HTTP `PUT /covers/release-group/{id}`.
-    /// - Remark: Generated from `#/paths//covers/release-group/{id}/put(set_release_group_cover)`.
+    /// - Remark: HTTP `PUT /api/covers/release-group/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/put(set_release_group_cover)`.
     public func setReleaseGroupCover(_ input: Operations.SetReleaseGroupCover.Input) async throws -> Operations.SetReleaseGroupCover.Output {
         try await client.send(
             input: input,
             forOperation: Operations.SetReleaseGroupCover.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/covers/release-group/{}",
+                    template: "/api/covers/release-group/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -2512,15 +2512,15 @@ public struct Client: APIProtocol {
     }
     /// Delete Release Group Cover
     ///
-    /// - Remark: HTTP `DELETE /covers/release-group/{id}`.
-    /// - Remark: Generated from `#/paths//covers/release-group/{id}/delete(delete_release_group_cover)`.
+    /// - Remark: HTTP `DELETE /api/covers/release-group/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/delete(delete_release_group_cover)`.
     public func deleteReleaseGroupCover(_ input: Operations.DeleteReleaseGroupCover.Input) async throws -> Operations.DeleteReleaseGroupCover.Output {
         try await client.send(
             input: input,
             forOperation: Operations.DeleteReleaseGroupCover.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/covers/release-group/{}",
+                    template: "/api/covers/release-group/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -2603,15 +2603,15 @@ public struct Client: APIProtocol {
     /// its tags, the notes linking to it and, for a recording, an artist or a release
     /// group, the radio episodes that played it (or something of theirs).
     ///
-    /// - Remark: HTTP `GET /entity-details/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//entity-details/{type}/{id}/get(get_entity_details)`.
+    /// - Remark: HTTP `GET /api/entity-details/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/entity-details/{type}/{id}/get(get_entity_details)`.
     public func getEntityDetails(_ input: Operations.GetEntityDetails.Input) async throws -> Operations.GetEntityDetails.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetEntityDetails.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/entity-details/{}/{}",
+                    template: "/api/entity-details/{}/{}",
                     parameters: [
                         input.path._type,
                         input.path.id
@@ -2713,15 +2713,15 @@ public struct Client: APIProtocol {
     /// The tags of an entity (``id``: its MBID or internal ID), by name, with how many
     /// entities have each.
     ///
-    /// - Remark: HTTP `GET /entity-tags/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/get(list_entity_tags)`.
+    /// - Remark: HTTP `GET /api/entity-tags/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/get(list_entity_tags)`.
     public func listEntityTags(_ input: Operations.ListEntityTags.Input) async throws -> Operations.ListEntityTags.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListEntityTags.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/entity-tags/{}/{}",
+                    template: "/api/entity-tags/{}/{}",
                     parameters: [
                         input.path._type,
                         input.path.id
@@ -2823,15 +2823,15 @@ public struct Client: APIProtocol {
     /// Add a tag by name (an existing tag, ignoring case, or a new one); nothing
     /// changes if the entity has it. Returns the entity's tags.
     ///
-    /// - Remark: HTTP `POST /entity-tags/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/post(add_entity_tag)`.
+    /// - Remark: HTTP `POST /api/entity-tags/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/post(add_entity_tag)`.
     public func addEntityTag(_ input: Operations.AddEntityTag.Input) async throws -> Operations.AddEntityTag.Output {
         try await client.send(
             input: input,
             forOperation: Operations.AddEntityTag.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/entity-tags/{}/{}",
+                    template: "/api/entity-tags/{}/{}",
                     parameters: [
                         input.path._type,
                         input.path.id
@@ -2942,15 +2942,15 @@ public struct Client: APIProtocol {
     /// Remove a tag from an entity (the tag stays, even if nothing has it any more).
     /// Returns the entity's tags, as adding one does.
     ///
-    /// - Remark: HTTP `DELETE /entity-tags/{type}/{id}/{tag_id}`.
-    /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)`.
+    /// - Remark: HTTP `DELETE /api/entity-tags/{type}/{id}/{tag_id}`.
+    /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)`.
     public func removeEntityTag(_ input: Operations.RemoveEntityTag.Input) async throws -> Operations.RemoveEntityTag.Output {
         try await client.send(
             input: input,
             forOperation: Operations.RemoveEntityTag.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/entity-tags/{}/{}/{}",
+                    template: "/api/entity-tags/{}/{}/{}",
                     parameters: [
                         input.path._type,
                         input.path.id,
@@ -3050,15 +3050,15 @@ public struct Client: APIProtocol {
     }
     /// Get Health
     ///
-    /// - Remark: HTTP `GET /health`.
-    /// - Remark: Generated from `#/paths//health/get(get_health)`.
+    /// - Remark: HTTP `GET /api/health`.
+    /// - Remark: Generated from `#/paths//api/health/get(get_health)`.
     public func getHealth(_ input: Operations.GetHealth.Input) async throws -> Operations.GetHealth.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetHealth.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/health",
+                    template: "/api/health",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -3115,15 +3115,15 @@ public struct Client: APIProtocol {
     /// without them: ``attention=false``. Each with what it imports (title, cover, counts),
     /// its progress, what it is stuck on and the job a queued one waits for.
     ///
-    /// - Remark: HTTP `GET /imports`.
-    /// - Remark: Generated from `#/paths//imports/get(list_import_jobs)`.
+    /// - Remark: HTTP `GET /api/imports`.
+    /// - Remark: Generated from `#/paths//api/imports/get(list_import_jobs)`.
     public func listImportJobs(_ input: Operations.ListImportJobs.Input) async throws -> Operations.ListImportJobs.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListImportJobs.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/imports",
+                    template: "/api/imports",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -3249,15 +3249,15 @@ public struct Client: APIProtocol {
     /// has one); downloaded into the
     /// managed repository. URLs are stored canonical (tracking parameters dropped).
     ///
-    /// - Remark: HTTP `POST /imports`.
-    /// - Remark: Generated from `#/paths//imports/post(create_import_job)`.
+    /// - Remark: HTTP `POST /api/imports`.
+    /// - Remark: Generated from `#/paths//api/imports/post(create_import_job)`.
     public func createImportJob(_ input: Operations.CreateImportJob.Input) async throws -> Operations.CreateImportJob.Output {
         try await client.send(
             input: input,
             forOperation: Operations.CreateImportJob.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/imports",
+                    template: "/api/imports",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -3342,15 +3342,15 @@ public struct Client: APIProtocol {
     ///
     /// State, progress, log and proposal (with its issues) of a job.
     ///
-    /// - Remark: HTTP `GET /imports/{id}`.
-    /// - Remark: Generated from `#/paths//imports/{id}/get(get_import_job)`.
+    /// - Remark: HTTP `GET /api/imports/{id}`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/get(get_import_job)`.
     public func getImportJob(_ input: Operations.GetImportJob.Input) async throws -> Operations.GetImportJob.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetImportJob.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/imports/{}",
+                    template: "/api/imports/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -3453,15 +3453,15 @@ public struct Client: APIProtocol {
     /// killed); what it fetched is deleted and nothing is imported. A job already writing
     /// to the library (``applying``) finishes: 409.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/cancel`.
-    /// - Remark: Generated from `#/paths//imports/{id}/cancel/post(cancel_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/cancel`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/cancel/post(cancel_import_job)`.
     public func cancelImportJob(_ input: Operations.CancelImportJob.Input) async throws -> Operations.CancelImportJob.Output {
         try await client.send(
             input: input,
             forOperation: Operations.CancelImportJob.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/imports/{}/cancel",
+                    template: "/api/imports/{}/cancel",
                     parameters: [
                         input.path.id
                     ]
@@ -3585,15 +3585,15 @@ public struct Client: APIProtocol {
     /// imported, and its downloads are deleted; the watcher does not queue the folder again
     /// until it changes.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/dismiss`.
-    /// - Remark: Generated from `#/paths//imports/{id}/dismiss/post(dismiss_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/dismiss`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/dismiss/post(dismiss_import_job)`.
     public func dismissImportJob(_ input: Operations.DismissImportJob.Input) async throws -> Operations.DismissImportJob.Output {
         try await client.send(
             input: input,
             forOperation: Operations.DismissImportJob.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/imports/{}/dismiss",
+                    template: "/api/imports/{}/dismiss",
                     parameters: [
                         input.path.id
                     ]
@@ -3717,15 +3717,15 @@ public struct Client: APIProtocol {
     /// answers: failed downloads and reads are tried again (``ImportCountsRead.failed``).
     /// A done job creates nothing new: files already imported are left out.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/retry`.
-    /// - Remark: Generated from `#/paths//imports/{id}/retry/post(retry_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/retry`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/retry/post(retry_import_job)`.
     public func retryImportJob(_ input: Operations.RetryImportJob.Input) async throws -> Operations.RetryImportJob.Output {
         try await client.send(
             input: input,
             forOperation: Operations.RetryImportJob.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/imports/{}/retry",
+                    template: "/api/imports/{}/retry",
                     parameters: [
                         input.path.id
                     ]
@@ -3852,15 +3852,15 @@ public struct Client: APIProtocol {
     /// stored answer and simply runs again. 422 for an unknown issue or a choice that does
     /// not fit; 409 unless the job is ``needs_review`` or ``failed``.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/review`.
-    /// - Remark: Generated from `#/paths//imports/{id}/review/post(review_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/review`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/review/post(review_import_job)`.
     public func reviewImportJob(_ input: Operations.ReviewImportJob.Input) async throws -> Operations.ReviewImportJob.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ReviewImportJob.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/imports/{}/review",
+                    template: "/api/imports/{}/review",
                     parameters: [
                         input.path.id
                     ]
@@ -3993,15 +3993,15 @@ public struct Client: APIProtocol {
     /// review: the whole file of its medium, with HTTP Range; play the track's
     /// ``start_ms``..``end_ms``. 409 while the medium is not downloaded (or has no audio).
     ///
-    /// - Remark: HTTP `GET /imports/{id}/stream`.
-    /// - Remark: Generated from `#/paths//imports/{id}/stream/get(stream_import_track)`.
+    /// - Remark: HTTP `GET /api/imports/{id}/stream`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/stream/get(stream_import_track)`.
     public func streamImportTrack(_ input: Operations.StreamImportTrack.Input) async throws -> Operations.StreamImportTrack.Output {
         try await client.send(
             input: input,
             forOperation: Operations.StreamImportTrack.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/imports/{}/stream",
+                    template: "/api/imports/{}/stream",
                     parameters: [
                         input.path.id
                     ]
@@ -4155,15 +4155,15 @@ public struct Client: APIProtocol {
     /// reload ``GET /imports`` when ``changed_at`` moves. Also how many radio entries have
     /// MusicBrainz candidates to review (``GET /match-review``).
     ///
-    /// - Remark: HTTP `GET /imports/summary`.
-    /// - Remark: Generated from `#/paths//imports/summary/get(get_imports_summary)`.
+    /// - Remark: HTTP `GET /api/imports/summary`.
+    /// - Remark: Generated from `#/paths//api/imports/summary/get(get_imports_summary)`.
     public func getImportsSummary(_ input: Operations.GetImportsSummary.Input) async throws -> Operations.GetImportsSummary.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetImportsSummary.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/imports/summary",
+                    template: "/api/imports/summary",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -4220,15 +4220,15 @@ public struct Client: APIProtocol {
     /// it would be stored as, the import that takes it (null: not importable) and its
     /// canonical form. All fields null for a URL EP does not know.
     ///
-    /// - Remark: HTTP `GET /links/classify`.
-    /// - Remark: Generated from `#/paths//links/classify/get(classify_link)`.
+    /// - Remark: HTTP `GET /api/links/classify`.
+    /// - Remark: Generated from `#/paths//api/links/classify/get(classify_link)`.
     public func classifyLink(_ input: Operations.ClassifyLink.Input) async throws -> Operations.ClassifyLink.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ClassifyLink.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/links/classify",
+                    template: "/api/links/classify",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -4311,15 +4311,15 @@ public struct Client: APIProtocol {
     ///
     /// Radio entries with MusicBrainz candidates to review, newest episode first.
     ///
-    /// - Remark: HTTP `GET /match-review`.
-    /// - Remark: Generated from `#/paths//match-review/get(list_match_review)`.
+    /// - Remark: HTTP `GET /api/match-review`.
+    /// - Remark: Generated from `#/paths//api/match-review/get(list_match_review)`.
     public func listMatchReview(_ input: Operations.ListMatchReview.Input) async throws -> Operations.ListMatchReview.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListMatchReview.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/match-review",
+                    template: "/api/match-review",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -4418,15 +4418,15 @@ public struct Client: APIProtocol {
     /// Accept a candidate, reject them all, or search MusicBrainz for more (see the
     /// module docstring); returns the entry with its open candidates.
     ///
-    /// - Remark: HTTP `POST /match-review/{episode_track_id}`.
-    /// - Remark: Generated from `#/paths//match-review/{episode_track_id}/post(review_match)`.
+    /// - Remark: HTTP `POST /api/match-review/{episode_track_id}`.
+    /// - Remark: Generated from `#/paths//api/match-review/{episode_track_id}/post(review_match)`.
     public func reviewMatch(_ input: Operations.ReviewMatch.Input) async throws -> Operations.ReviewMatch.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ReviewMatch.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/match-review/{}",
+                    template: "/api/match-review/{}",
                     parameters: [
                         input.path.episodeTrackId
                     ]
@@ -4589,15 +4589,15 @@ public struct Client: APIProtocol {
     /// not answering: no cover). A recording becomes a standalone recording (no track) with
     /// its artists and ISRCs.
     ///
-    /// - Remark: HTTP `POST /musicbrainz/import`.
-    /// - Remark: Generated from `#/paths//musicbrainz/import/post(import_from_musicbrainz)`.
+    /// - Remark: HTTP `POST /api/musicbrainz/import`.
+    /// - Remark: Generated from `#/paths//api/musicbrainz/import/post(import_from_musicbrainz)`.
     public func importFromMusicbrainz(_ input: Operations.ImportFromMusicbrainz.Input) async throws -> Operations.ImportFromMusicbrainz.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ImportFromMusicbrainz.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/musicbrainz/import",
+                    template: "/api/musicbrainz/import",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -4753,15 +4753,15 @@ public struct Client: APIProtocol {
     /// group's cover, type, country and track count; every hit with what the library has
     /// with its MBID (``library_id``).
     ///
-    /// - Remark: HTTP `GET /musicbrainz/search`.
-    /// - Remark: Generated from `#/paths//musicbrainz/search/get(search_musicbrainz)`.
+    /// - Remark: HTTP `GET /api/musicbrainz/search`.
+    /// - Remark: Generated from `#/paths//api/musicbrainz/search/get(search_musicbrainz)`.
     public func searchMusicbrainz(_ input: Operations.SearchMusicbrainz.Input) async throws -> Operations.SearchMusicbrainz.Output {
         try await client.send(
             input: input,
             forOperation: Operations.SearchMusicbrainz.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/musicbrainz/search",
+                    template: "/api/musicbrainz/search",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -4893,15 +4893,15 @@ public struct Client: APIProtocol {
     /// and what the library has: the recording, and the release group imported from that
     /// release. Text without words (only punctuation) finds nothing.
     ///
-    /// - Remark: HTTP `GET /musicbrainz/tracks`.
-    /// - Remark: Generated from `#/paths//musicbrainz/tracks/get(search_musicbrainz_tracks)`.
+    /// - Remark: HTTP `GET /api/musicbrainz/tracks`.
+    /// - Remark: Generated from `#/paths//api/musicbrainz/tracks/get(search_musicbrainz_tracks)`.
     public func searchMusicbrainzTracks(_ input: Operations.SearchMusicbrainzTracks.Input) async throws -> Operations.SearchMusicbrainzTracks.Output {
         try await client.send(
             input: input,
             forOperation: Operations.SearchMusicbrainzTracks.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/musicbrainz/tracks",
+                    template: "/api/musicbrainz/tracks",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -5016,15 +5016,15 @@ public struct Client: APIProtocol {
     /// range in the body and the entity they point at (null: broken), so the editor can
     /// show them without further requests.
     ///
-    /// - Remark: HTTP `GET /notes/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//notes/{type}/{id}/get(get_note)`.
+    /// - Remark: HTTP `GET /api/notes/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/get(get_note)`.
     public func getNote(_ input: Operations.GetNote.Input) async throws -> Operations.GetNote.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetNote.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/notes/{}/{}",
+                    template: "/api/notes/{}/{}",
                     parameters: [
                         input.path._type,
                         input.path.id
@@ -5128,15 +5128,15 @@ public struct Client: APIProtocol {
     /// differs from the current one), nothing is saved and the answer is a 409 with the
     /// current note. Links are parsed and resolved again on every save.
     ///
-    /// - Remark: HTTP `PUT /notes/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//notes/{type}/{id}/put(save_note)`.
+    /// - Remark: HTTP `PUT /api/notes/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/put(save_note)`.
     public func saveNote(_ input: Operations.SaveNote.Input) async throws -> Operations.SaveNote.Output {
         try await client.send(
             input: input,
             forOperation: Operations.SaveNote.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/notes/{}/{}",
+                    template: "/api/notes/{}/{}",
                     parameters: [
                         input.path._type,
                         input.path.id
@@ -5271,15 +5271,15 @@ public struct Client: APIProtocol {
     /// a snippet. Case- and accent-insensitive, no stemming (notes mix languages); links
     /// count as their display text. ``types`` (repeatable) limits the entity types.
     ///
-    /// - Remark: HTTP `GET /notes/search`.
-    /// - Remark: Generated from `#/paths//notes/search/get(search_notes)`.
+    /// - Remark: HTTP `GET /api/notes/search`.
+    /// - Remark: Generated from `#/paths//api/notes/search/get(search_notes)`.
     public func searchNotes(_ input: Operations.SearchNotes.Input) async throws -> Operations.SearchNotes.Output {
         try await client.send(
             input: input,
             forOperation: Operations.SearchNotes.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/notes/search",
+                    template: "/api/notes/search",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -5394,15 +5394,15 @@ public struct Client: APIProtocol {
     /// not as a radio episode track matched to it) or the radio episode track, each with
     /// the ids of the items that are it (``matching_item_ids``).
     ///
-    /// - Remark: HTTP `GET /playlists`.
-    /// - Remark: Generated from `#/paths//playlists/get(list_playlists)`.
+    /// - Remark: HTTP `GET /api/playlists`.
+    /// - Remark: Generated from `#/paths//api/playlists/get(list_playlists)`.
     public func listPlaylists(_ input: Operations.ListPlaylists.Input) async throws -> Operations.ListPlaylists.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListPlaylists.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/playlists",
+                    template: "/api/playlists",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -5490,15 +5490,15 @@ public struct Client: APIProtocol {
     }
     /// Create Playlist
     ///
-    /// - Remark: HTTP `POST /playlists`.
-    /// - Remark: Generated from `#/paths//playlists/post(create_playlist)`.
+    /// - Remark: HTTP `POST /api/playlists`.
+    /// - Remark: Generated from `#/paths//api/playlists/post(create_playlist)`.
     public func createPlaylist(_ input: Operations.CreatePlaylist.Input) async throws -> Operations.CreatePlaylist.Output {
         try await client.send(
             input: input,
             forOperation: Operations.CreatePlaylist.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/playlists",
+                    template: "/api/playlists",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -5583,15 +5583,15 @@ public struct Client: APIProtocol {
     ///
     /// A playlist with its items in order, each with what it shows and how it plays.
     ///
-    /// - Remark: HTTP `GET /playlists/{id}`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/get(get_playlist)`.
+    /// - Remark: HTTP `GET /api/playlists/{id}`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/get(get_playlist)`.
     public func getPlaylist(_ input: Operations.GetPlaylist.Input) async throws -> Operations.GetPlaylist.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetPlaylist.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/playlists/{}",
+                    template: "/api/playlists/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -5689,15 +5689,15 @@ public struct Client: APIProtocol {
     }
     /// Update Playlist
     ///
-    /// - Remark: HTTP `PATCH /playlists/{id}`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/patch(update_playlist)`.
+    /// - Remark: HTTP `PATCH /api/playlists/{id}`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/patch(update_playlist)`.
     public func updatePlaylist(_ input: Operations.UpdatePlaylist.Input) async throws -> Operations.UpdatePlaylist.Output {
         try await client.send(
             input: input,
             forOperation: Operations.UpdatePlaylist.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/playlists/{}",
+                    template: "/api/playlists/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -5806,15 +5806,15 @@ public struct Client: APIProtocol {
     ///
     /// Delete a playlist and its items (not what they point at).
     ///
-    /// - Remark: HTTP `DELETE /playlists/{id}`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/delete(delete_playlist)`.
+    /// - Remark: HTTP `DELETE /api/playlists/{id}`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/delete(delete_playlist)`.
     public func deletePlaylist(_ input: Operations.DeletePlaylist.Input) async throws -> Operations.DeletePlaylist.Output {
         try await client.send(
             input: input,
             forOperation: Operations.DeletePlaylist.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/playlists/{}",
+                    template: "/api/playlists/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -5898,15 +5898,15 @@ public struct Client: APIProtocol {
     /// too and does not play (``playback`` null), as a library item without a source. 422
     /// for an unknown recording, track or episode track, or a track of another recording.
     ///
-    /// - Remark: HTTP `POST /playlists/{id}/items`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)`.
+    /// - Remark: HTTP `POST /api/playlists/{id}/items`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/post(add_playlist_item)`.
     public func addPlaylistItem(_ input: Operations.AddPlaylistItem.Input) async throws -> Operations.AddPlaylistItem.Output {
         try await client.send(
             input: input,
             forOperation: Operations.AddPlaylistItem.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/playlists/{}/items",
+                    template: "/api/playlists/{}/items",
                     parameters: [
                         input.path.id
                     ]
@@ -6038,15 +6038,15 @@ public struct Client: APIProtocol {
     /// Remove items (``item_id`` repeated, at least one; duplicates are fine), all or
     /// none: 404 if any is not an item of this playlist.
     ///
-    /// - Remark: HTTP `DELETE /playlists/{id}/items`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/delete(remove_playlist_items)`.
+    /// - Remark: HTTP `DELETE /api/playlists/{id}/items`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/delete(remove_playlist_items)`.
     public func removePlaylistItems(_ input: Operations.RemovePlaylistItems.Input) async throws -> Operations.RemovePlaylistItems.Output {
         try await client.send(
             input: input,
             forOperation: Operations.RemovePlaylistItems.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/playlists/{}/items",
+                    template: "/api/playlists/{}/items",
                     parameters: [
                         input.path.id
                     ]
@@ -6162,15 +6162,15 @@ public struct Client: APIProtocol {
     /// MusicBrainz has no such release or the recording is not on it; 502 if MusicBrainz
     /// fails.
     ///
-    /// - Remark: HTTP `POST /playlists/{id}/items/musicbrainz`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)`.
+    /// - Remark: HTTP `POST /api/playlists/{id}/items/musicbrainz`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)`.
     public func addPlaylistItemFromMusicbrainz(_ input: Operations.AddPlaylistItemFromMusicbrainz.Input) async throws -> Operations.AddPlaylistItemFromMusicbrainz.Output {
         try await client.send(
             input: input,
             forOperation: Operations.AddPlaylistItemFromMusicbrainz.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/playlists/{}/items/musicbrainz",
+                    template: "/api/playlists/{}/items/musicbrainz",
                     parameters: [
                         input.path.id
                     ]
@@ -6324,15 +6324,15 @@ public struct Client: APIProtocol {
     /// Put the items in a new order (e.g. after dragging rows): ``item_ids`` lists every
     /// item of the playlist once (else 422).
     ///
-    /// - Remark: HTTP `PUT /playlists/{id}/items/order`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/order/put(set_playlist_item_order)`.
+    /// - Remark: HTTP `PUT /api/playlists/{id}/items/order`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/order/put(set_playlist_item_order)`.
     public func setPlaylistItemOrder(_ input: Operations.SetPlaylistItemOrder.Input) async throws -> Operations.SetPlaylistItemOrder.Output {
         try await client.send(
             input: input,
             forOperation: Operations.SetPlaylistItemOrder.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/playlists/{}/items/order",
+                    template: "/api/playlists/{}/items/order",
                     parameters: [
                         input.path.id
                     ]
@@ -6471,15 +6471,15 @@ public struct Client: APIProtocol {
     /// previous recording is deleted if it was only known from radio and no episode track
     /// plays it any more. Errors as for the POST; nothing is changed then.
     ///
-    /// - Remark: HTTP `PATCH /radio/episode-tracks/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)`.
+    /// - Remark: HTTP `PATCH /api/radio/episode-tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/patch(update_radio_episode_track)`.
     public func updateRadioEpisodeTrack(_ input: Operations.UpdateRadioEpisodeTrack.Input) async throws -> Operations.UpdateRadioEpisodeTrack.Output {
         try await client.send(
             input: input,
             forOperation: Operations.UpdateRadioEpisodeTrack.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/radio/episode-tracks/{}",
+                    template: "/api/radio/episode-tracks/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -6635,15 +6635,15 @@ public struct Client: APIProtocol {
     /// playlists keep it); the later tracks move up. An entry of the station's tracklist
     /// comes back with the next import of the episode.
     ///
-    /// - Remark: HTTP `DELETE /radio/episode-tracks/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/delete(delete_radio_episode_track)`.
+    /// - Remark: HTTP `DELETE /api/radio/episode-tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/delete(delete_radio_episode_track)`.
     public func deleteRadioEpisodeTrack(_ input: Operations.DeleteRadioEpisodeTrack.Input) async throws -> Operations.DeleteRadioEpisodeTrack.Output {
         try await client.send(
             input: input,
             forOperation: Operations.DeleteRadioEpisodeTrack.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/radio/episode-tracks/{}",
+                    template: "/api/radio/episode-tracks/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -6723,15 +6723,15 @@ public struct Client: APIProtocol {
     ///
     /// An episode with its show and its tracklist, in order.
     ///
-    /// - Remark: HTTP `GET /radio/episodes/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/get(get_radio_episode)`.
+    /// - Remark: HTTP `GET /api/radio/episodes/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/get(get_radio_episode)`.
     public func getRadioEpisode(_ input: Operations.GetRadioEpisode.Input) async throws -> Operations.GetRadioEpisode.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetRadioEpisode.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/radio/episodes/{}",
+                    template: "/api/radio/episodes/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -6829,15 +6829,15 @@ public struct Client: APIProtocol {
     }
     /// Update Radio Episode
     ///
-    /// - Remark: HTTP `PATCH /radio/episodes/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/patch(update_radio_episode)`.
+    /// - Remark: HTTP `PATCH /api/radio/episodes/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/patch(update_radio_episode)`.
     public func updateRadioEpisode(_ input: Operations.UpdateRadioEpisode.Input) async throws -> Operations.UpdateRadioEpisode.Output {
         try await client.send(
             input: input,
             forOperation: Operations.UpdateRadioEpisode.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/radio/episodes/{}",
+                    template: "/api/radio/episodes/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -6971,15 +6971,15 @@ public struct Client: APIProtocol {
     /// the library otherwise keep everything but their slice. The audio file stays unless
     /// ``delete_audio`` (only a file EP downloaded into the managed library is deleted).
     ///
-    /// - Remark: HTTP `DELETE /radio/episodes/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/delete(delete_radio_episode)`.
+    /// - Remark: HTTP `DELETE /api/radio/episodes/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/delete(delete_radio_episode)`.
     public func deleteRadioEpisode(_ input: Operations.DeleteRadioEpisode.Input) async throws -> Operations.DeleteRadioEpisode.Output {
         try await client.send(
             input: input,
             forOperation: Operations.DeleteRadioEpisode.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/radio/episodes/{}",
+                    template: "/api/radio/episodes/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -7072,15 +7072,15 @@ public struct Client: APIProtocol {
     /// release, 409 if the release conflicts with the library, 502 if MusicBrainz cannot
     /// be asked; nothing is created then). Imports of the episode again keep it.
     ///
-    /// - Remark: HTTP `POST /radio/episodes/{id}/tracks`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/tracks/post(create_radio_episode_track)`.
+    /// - Remark: HTTP `POST /api/radio/episodes/{id}/tracks`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/tracks/post(create_radio_episode_track)`.
     public func createRadioEpisodeTrack(_ input: Operations.CreateRadioEpisodeTrack.Input) async throws -> Operations.CreateRadioEpisodeTrack.Output {
         try await client.send(
             input: input,
             forOperation: Operations.CreateRadioEpisodeTrack.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/radio/episodes/{}/tracks",
+                    template: "/api/radio/episodes/{}/tracks",
                     parameters: [
                         input.path.id
                     ]
@@ -7233,15 +7233,15 @@ public struct Client: APIProtocol {
     ///
     /// Radio shows, by name.
     ///
-    /// - Remark: HTTP `GET /radio/shows`.
-    /// - Remark: Generated from `#/paths//radio/shows/get(list_radio_shows)`.
+    /// - Remark: HTTP `GET /api/radio/shows`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/get(list_radio_shows)`.
     public func listRadioShows(_ input: Operations.ListRadioShows.Input) async throws -> Operations.ListRadioShows.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListRadioShows.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/radio/shows",
+                    template: "/api/radio/shows",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -7339,15 +7339,15 @@ public struct Client: APIProtocol {
     ///
     /// A show with its number of episodes.
     ///
-    /// - Remark: HTTP `GET /radio/shows/{id}`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/get(get_radio_show)`.
+    /// - Remark: HTTP `GET /api/radio/shows/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/get(get_radio_show)`.
     public func getRadioShow(_ input: Operations.GetRadioShow.Input) async throws -> Operations.GetRadioShow.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetRadioShow.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/radio/shows/{}",
+                    template: "/api/radio/shows/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -7445,15 +7445,15 @@ public struct Client: APIProtocol {
     }
     /// Update Radio Show
     ///
-    /// - Remark: HTTP `PATCH /radio/shows/{id}`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/patch(update_radio_show)`.
+    /// - Remark: HTTP `PATCH /api/radio/shows/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/patch(update_radio_show)`.
     public func updateRadioShow(_ input: Operations.UpdateRadioShow.Input) async throws -> Operations.UpdateRadioShow.Output {
         try await client.send(
             input: input,
             forOperation: Operations.UpdateRadioShow.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/radio/shows/{}",
+                    template: "/api/radio/shows/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -7584,15 +7584,15 @@ public struct Client: APIProtocol {
     ///
     /// Delete a show with its episodes (see ``DELETE /radio/episodes/{id}``).
     ///
-    /// - Remark: HTTP `DELETE /radio/shows/{id}`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/delete(delete_radio_show)`.
+    /// - Remark: HTTP `DELETE /api/radio/shows/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/delete(delete_radio_show)`.
     public func deleteRadioShow(_ input: Operations.DeleteRadioShow.Input) async throws -> Operations.DeleteRadioShow.Output {
         try await client.send(
             input: input,
             forOperation: Operations.DeleteRadioShow.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/radio/shows/{}",
+                    template: "/api/radio/shows/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -7679,15 +7679,15 @@ public struct Client: APIProtocol {
     ///
     /// A show's episodes, newest first.
     ///
-    /// - Remark: HTTP `GET /radio/shows/{id}/episodes`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/episodes/get(list_radio_show_episodes)`.
+    /// - Remark: HTTP `GET /api/radio/shows/{id}/episodes`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/episodes/get(list_radio_show_episodes)`.
     public func listRadioShowEpisodes(_ input: Operations.ListRadioShowEpisodes.Input) async throws -> Operations.ListRadioShowEpisodes.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListRadioShowEpisodes.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/radio/shows/{}/episodes",
+                    template: "/api/radio/shows/{}/episodes",
                     parameters: [
                         input.path.id
                     ]
@@ -7807,15 +7807,15 @@ public struct Client: APIProtocol {
     }
     /// Create Recording
     ///
-    /// - Remark: HTTP `POST /recordings`.
-    /// - Remark: Generated from `#/paths//recordings/post(create_recording)`.
+    /// - Remark: HTTP `POST /api/recordings`.
+    /// - Remark: Generated from `#/paths//api/recordings/post(create_recording)`.
     public func createRecording(_ input: Operations.CreateRecording.Input) async throws -> Operations.CreateRecording.Output {
         try await client.send(
             input: input,
             forOperation: Operations.CreateRecording.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings",
+                    template: "/api/recordings",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -7924,15 +7924,15 @@ public struct Client: APIProtocol {
     ///
     /// Tracks by release group (oldest first, as on an artist), then disc and position.
     ///
-    /// - Remark: HTTP `GET /recordings/{id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/get(get_recording)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/get(get_recording)`.
     public func getRecording(_ input: Operations.GetRecording.Input) async throws -> Operations.GetRecording.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetRecording.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings/{}",
+                    template: "/api/recordings/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -8032,15 +8032,15 @@ public struct Client: APIProtocol {
     ///
     /// Change a recording (its preferred source: ``PUT /recordings/{id}/preferred-source``).
     ///
-    /// - Remark: HTTP `PATCH /recordings/{id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/patch(update_recording)`.
+    /// - Remark: HTTP `PATCH /api/recordings/{id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/patch(update_recording)`.
     public func updateRecording(_ input: Operations.UpdateRecording.Input) async throws -> Operations.UpdateRecording.Output {
         try await client.send(
             input: input,
             forOperation: Operations.UpdateRecording.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings/{}",
+                    template: "/api/recordings/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -8171,15 +8171,15 @@ public struct Client: APIProtocol {
     ///
     /// Delete a recording that is not a track of any release group and has no sources.
     ///
-    /// - Remark: HTTP `DELETE /recordings/{id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/delete(delete_recording)`.
+    /// - Remark: HTTP `DELETE /api/recordings/{id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/delete(delete_recording)`.
     public func deleteRecording(_ input: Operations.DeleteRecording.Input) async throws -> Operations.DeleteRecording.Output {
         try await client.send(
             input: input,
             forOperation: Operations.DeleteRecording.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings/{}",
+                    template: "/api/recordings/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -8279,15 +8279,15 @@ public struct Client: APIProtocol {
     }
     /// List Recording External Ids
     ///
-    /// - Remark: HTTP `GET /recordings/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/get(list_recording_external_ids)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/get(list_recording_external_ids)`.
     public func listRecordingExternalIds(_ input: Operations.ListRecordingExternalIds.Input) async throws -> Operations.ListRecordingExternalIds.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListRecordingExternalIds.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings/{}/external-ids",
+                    template: "/api/recordings/{}/external-ids",
                     parameters: [
                         input.path.id
                     ]
@@ -8385,15 +8385,15 @@ public struct Client: APIProtocol {
     }
     /// Add Recording External Id
     ///
-    /// - Remark: HTTP `POST /recordings/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/post(add_recording_external_id)`.
+    /// - Remark: HTTP `POST /api/recordings/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/post(add_recording_external_id)`.
     public func addRecordingExternalId(_ input: Operations.AddRecordingExternalId.Input) async throws -> Operations.AddRecordingExternalId.Output {
         try await client.send(
             input: input,
             forOperation: Operations.AddRecordingExternalId.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings/{}/external-ids",
+                    template: "/api/recordings/{}/external-ids",
                     parameters: [
                         input.path.id
                     ]
@@ -8522,15 +8522,15 @@ public struct Client: APIProtocol {
     }
     /// Remove Recording External Id
     ///
-    /// - Remark: HTTP `DELETE /recordings/{id}/external-ids/{external_id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)`.
+    /// - Remark: HTTP `DELETE /api/recordings/{id}/external-ids/{external_id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)`.
     public func removeRecordingExternalId(_ input: Operations.RemoveRecordingExternalId.Input) async throws -> Operations.RemoveRecordingExternalId.Output {
         try await client.send(
             input: input,
             forOperation: Operations.RemoveRecordingExternalId.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings/{}/external-ids/{}",
+                    template: "/api/recordings/{}/external-ids/{}",
                     parameters: [
                         input.path.id,
                         input.path.externalId
@@ -8615,15 +8615,15 @@ public struct Client: APIProtocol {
     /// deleted (``ep.recordings``). 409 if they are the same recording or MusicBrainz
     /// recordings with different MBIDs. Returns the recording merged into.
     ///
-    /// - Remark: HTTP `POST /recordings/{id}/merge-into/{other_id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/merge-into/{other_id}/post(merge_recording)`.
+    /// - Remark: HTTP `POST /api/recordings/{id}/merge-into/{other_id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/merge-into/{other_id}/post(merge_recording)`.
     public func mergeRecording(_ input: Operations.MergeRecording.Input) async throws -> Operations.MergeRecording.Output {
         try await client.send(
             input: input,
             forOperation: Operations.MergeRecording.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings/{}/merge-into/{}",
+                    template: "/api/recordings/{}/merge-into/{}",
                     parameters: [
                         input.path.id,
                         input.path.otherId
@@ -8748,15 +8748,15 @@ public struct Client: APIProtocol {
     /// default choice (``source_id`` null): the oldest library source whose file is there,
     /// else the oldest radio excerpt. Returns the recording's sources.
     ///
-    /// - Remark: HTTP `PUT /recordings/{id}/preferred-source`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/preferred-source/put(set_preferred_source)`.
+    /// - Remark: HTTP `PUT /api/recordings/{id}/preferred-source`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/preferred-source/put(set_preferred_source)`.
     public func setPreferredSource(_ input: Operations.SetPreferredSource.Input) async throws -> Operations.SetPreferredSource.Output {
         try await client.send(
             input: input,
             forOperation: Operations.SetPreferredSource.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings/{}/preferred-source",
+                    template: "/api/recordings/{}/preferred-source",
                     parameters: [
                         input.path.id
                     ]
@@ -8865,15 +8865,15 @@ public struct Client: APIProtocol {
     ///
     /// The radio episodes that played this recording, newest first, with the time.
     ///
-    /// - Remark: HTTP `GET /recordings/{id}/radio-appearances`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/radio-appearances/get(list_recording_radio_appearances)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}/radio-appearances`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/radio-appearances/get(list_recording_radio_appearances)`.
     public func listRecordingRadioAppearances(_ input: Operations.ListRecordingRadioAppearances.Input) async throws -> Operations.ListRecordingRadioAppearances.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListRecordingRadioAppearances.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings/{}/radio-appearances",
+                    template: "/api/recordings/{}/radio-appearances",
                     parameters: [
                         input.path.id
                     ]
@@ -8981,15 +8981,15 @@ public struct Client: APIProtocol {
     /// ``PATCH /recordings/{id}/sources/{source_id}``,
     /// ``PUT /recordings/{id}/preferred-source``) answer with it.
     ///
-    /// - Remark: HTTP `GET /recordings/{id}/sources`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/sources/get(list_recording_sources)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}/sources`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/get(list_recording_sources)`.
     public func listRecordingSources(_ input: Operations.ListRecordingSources.Input) async throws -> Operations.ListRecordingSources.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListRecordingSources.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings/{}/sources",
+                    template: "/api/recordings/{}/sources",
                     parameters: [
                         input.path.id
                     ]
@@ -9090,15 +9090,15 @@ public struct Client: APIProtocol {
     /// Add a source to this recording (as ``POST /sources``: a file, a slice, a link).
     /// Returns the recording's sources.
     ///
-    /// - Remark: HTTP `POST /recordings/{id}/sources`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/sources/post(add_recording_source)`.
+    /// - Remark: HTTP `POST /api/recordings/{id}/sources`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/post(add_recording_source)`.
     public func addRecordingSource(_ input: Operations.AddRecordingSource.Input) async throws -> Operations.AddRecordingSource.Output {
         try await client.send(
             input: input,
             forOperation: Operations.AddRecordingSource.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings/{}/sources",
+                    template: "/api/recordings/{}/sources",
                     parameters: [
                         input.path.id
                     ]
@@ -9231,15 +9231,15 @@ public struct Client: APIProtocol {
     /// its sources, or a source one derives from (an album or episode file shared with
     /// other recordings). Returns the recording's sources.
     ///
-    /// - Remark: HTTP `PATCH /recordings/{id}/sources/{source_id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/sources/{source_id}/patch(update_recording_source)`.
+    /// - Remark: HTTP `PATCH /api/recordings/{id}/sources/{source_id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/{source_id}/patch(update_recording_source)`.
     public func updateRecordingSource(_ input: Operations.UpdateRecordingSource.Input) async throws -> Operations.UpdateRecordingSource.Output {
         try await client.send(
             input: input,
             forOperation: Operations.UpdateRecordingSource.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/recordings/{}/sources/{}",
+                    template: "/api/recordings/{}/sources/{}",
                     parameters: [
                         input.path.id,
                         input.path.sourceId
@@ -9373,15 +9373,15 @@ public struct Client: APIProtocol {
     /// (``EP_RELAY``), and the clients connected for it. A client connects
     /// (``/relay/control``) only when ``enabled``.
     ///
-    /// - Remark: HTTP `GET /relay`.
-    /// - Remark: Generated from `#/paths//relay/get(get_relay)`.
+    /// - Remark: HTTP `GET /api/relay`.
+    /// - Remark: Generated from `#/paths//api/relay/get(get_relay)`.
     public func getRelay(_ input: Operations.GetRelay.Input) async throws -> Operations.GetRelay.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetRelay.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/relay",
+                    template: "/api/relay",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -9433,15 +9433,15 @@ public struct Client: APIProtocol {
     }
     /// Create Release Group
     ///
-    /// - Remark: HTTP `POST /release-groups`.
-    /// - Remark: Generated from `#/paths//release-groups/post(create_release_group)`.
+    /// - Remark: HTTP `POST /api/release-groups`.
+    /// - Remark: Generated from `#/paths//api/release-groups/post(create_release_group)`.
     public func createReleaseGroup(_ input: Operations.CreateReleaseGroup.Input) async throws -> Operations.CreateReleaseGroup.Output {
         try await client.send(
             input: input,
             forOperation: Operations.CreateReleaseGroup.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/release-groups",
+                    template: "/api/release-groups",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -9550,15 +9550,15 @@ public struct Client: APIProtocol {
     /// length, how many are in each play state, and the kinds of link the link-only ones
     /// have; and whether it is known only from radio (``ep.radio``).
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/get(get_release_group)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/get(get_release_group)`.
     public func getReleaseGroup(_ input: Operations.GetReleaseGroup.Input) async throws -> Operations.GetReleaseGroup.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetReleaseGroup.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/release-groups/{}",
+                    template: "/api/release-groups/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -9656,15 +9656,15 @@ public struct Client: APIProtocol {
     }
     /// Update Release Group
     ///
-    /// - Remark: HTTP `PATCH /release-groups/{id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/patch(update_release_group)`.
+    /// - Remark: HTTP `PATCH /api/release-groups/{id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/patch(update_release_group)`.
     public func updateReleaseGroup(_ input: Operations.UpdateReleaseGroup.Input) async throws -> Operations.UpdateReleaseGroup.Output {
         try await client.send(
             input: input,
             forOperation: Operations.UpdateReleaseGroup.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/release-groups/{}",
+                    template: "/api/release-groups/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -9795,15 +9795,15 @@ public struct Client: APIProtocol {
     ///
     /// Delete a release group, its tracks and its cover. The recordings stay.
     ///
-    /// - Remark: HTTP `DELETE /release-groups/{id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/delete(delete_release_group)`.
+    /// - Remark: HTTP `DELETE /api/release-groups/{id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/delete(delete_release_group)`.
     public func deleteReleaseGroup(_ input: Operations.DeleteReleaseGroup.Input) async throws -> Operations.DeleteReleaseGroup.Output {
         try await client.send(
             input: input,
             forOperation: Operations.DeleteReleaseGroup.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/release-groups/{}",
+                    template: "/api/release-groups/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -9903,15 +9903,15 @@ public struct Client: APIProtocol {
     }
     /// List Release Group External Ids
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/get(list_release_group_external_ids)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/get(list_release_group_external_ids)`.
     public func listReleaseGroupExternalIds(_ input: Operations.ListReleaseGroupExternalIds.Input) async throws -> Operations.ListReleaseGroupExternalIds.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListReleaseGroupExternalIds.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/release-groups/{}/external-ids",
+                    template: "/api/release-groups/{}/external-ids",
                     parameters: [
                         input.path.id
                     ]
@@ -10009,15 +10009,15 @@ public struct Client: APIProtocol {
     }
     /// Add Release Group External Id
     ///
-    /// - Remark: HTTP `POST /release-groups/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/post(add_release_group_external_id)`.
+    /// - Remark: HTTP `POST /api/release-groups/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/post(add_release_group_external_id)`.
     public func addReleaseGroupExternalId(_ input: Operations.AddReleaseGroupExternalId.Input) async throws -> Operations.AddReleaseGroupExternalId.Output {
         try await client.send(
             input: input,
             forOperation: Operations.AddReleaseGroupExternalId.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/release-groups/{}/external-ids",
+                    template: "/api/release-groups/{}/external-ids",
                     parameters: [
                         input.path.id
                     ]
@@ -10146,15 +10146,15 @@ public struct Client: APIProtocol {
     }
     /// Remove Release Group External Id
     ///
-    /// - Remark: HTTP `DELETE /release-groups/{id}/external-ids/{external_id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)`.
+    /// - Remark: HTTP `DELETE /api/release-groups/{id}/external-ids/{external_id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)`.
     public func removeReleaseGroupExternalId(_ input: Operations.RemoveReleaseGroupExternalId.Input) async throws -> Operations.RemoveReleaseGroupExternalId.Output {
         try await client.send(
             input: input,
             forOperation: Operations.RemoveReleaseGroupExternalId.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/release-groups/{}/external-ids/{}",
+                    template: "/api/release-groups/{}/external-ids/{}",
                     parameters: [
                         input.path.id,
                         input.path.externalId
@@ -10239,15 +10239,15 @@ public struct Client: APIProtocol {
     /// order, at most one of each. Empty for a release group without MBID. 502 if
     /// MusicBrainz cannot be asked; without Wikipedia if only Wikidata cannot.
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}/links`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/links/get(list_release_group_links)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}/links`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/links/get(list_release_group_links)`.
     public func listReleaseGroupLinks(_ input: Operations.ListReleaseGroupLinks.Input) async throws -> Operations.ListReleaseGroupLinks.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListReleaseGroupLinks.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/release-groups/{}/links",
+                    template: "/api/release-groups/{}/links",
                     parameters: [
                         input.path.id
                     ]
@@ -10371,15 +10371,15 @@ public struct Client: APIProtocol {
     /// Lists every track of the release group once; two tracks at one place are a 422.
     /// Returns the tracks in their new order.
     ///
-    /// - Remark: HTTP `PUT /release-groups/{id}/track-order`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/track-order/put(set_release_group_track_order)`.
+    /// - Remark: HTTP `PUT /api/release-groups/{id}/track-order`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/track-order/put(set_release_group_track_order)`.
     public func setReleaseGroupTrackOrder(_ input: Operations.SetReleaseGroupTrackOrder.Input) async throws -> Operations.SetReleaseGroupTrackOrder.Output {
         try await client.send(
             input: input,
             forOperation: Operations.SetReleaseGroupTrackOrder.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/release-groups/{}/track-order",
+                    template: "/api/release-groups/{}/track-order",
                     parameters: [
                         input.path.id
                     ]
@@ -10510,15 +10510,15 @@ public struct Client: APIProtocol {
     ///
     /// Tracks in disc and position order, each with its recording and how to play it.
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}/tracks`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/tracks/get(list_release_group_tracks)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}/tracks`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/tracks/get(list_release_group_tracks)`.
     public func listReleaseGroupTracks(_ input: Operations.ListReleaseGroupTracks.Input) async throws -> Operations.ListReleaseGroupTracks.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListReleaseGroupTracks.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/release-groups/{}/tracks",
+                    template: "/api/release-groups/{}/tracks",
                     parameters: [
                         input.path.id
                     ]
@@ -10641,15 +10641,15 @@ public struct Client: APIProtocol {
     /// The configured repositories by name, with their status (importing, idle) and when
     /// they last queued an import.
     ///
-    /// - Remark: HTTP `GET /repositories`.
-    /// - Remark: Generated from `#/paths//repositories/get(list_repositories)`.
+    /// - Remark: HTTP `GET /api/repositories`.
+    /// - Remark: Generated from `#/paths//api/repositories/get(list_repositories)`.
     public func listRepositories(_ input: Operations.ListRepositories.Input) async throws -> Operations.ListRepositories.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListRepositories.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/repositories",
+                    template: "/api/repositories",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -10701,15 +10701,15 @@ public struct Client: APIProtocol {
     }
     /// Get Repository
     ///
-    /// - Remark: HTTP `GET /repositories/{name}`.
-    /// - Remark: Generated from `#/paths//repositories/{name}/get(get_repository)`.
+    /// - Remark: HTTP `GET /api/repositories/{name}`.
+    /// - Remark: Generated from `#/paths//api/repositories/{name}/get(get_repository)`.
     public func getRepository(_ input: Operations.GetRepository.Input) async throws -> Operations.GetRepository.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetRepository.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/repositories/{}",
+                    template: "/api/repositories/{}",
                     parameters: [
                         input.path.name
                     ]
@@ -10813,15 +10813,15 @@ public struct Client: APIProtocol {
     /// repository that is not watched). Folders changed within the settle period are left
     /// to the watcher. Returns the queued jobs.
     ///
-    /// - Remark: HTTP `POST /repositories/{name}/scan`.
-    /// - Remark: Generated from `#/paths//repositories/{name}/scan/post(scan_repository)`.
+    /// - Remark: HTTP `POST /api/repositories/{name}/scan`.
+    /// - Remark: Generated from `#/paths//api/repositories/{name}/scan/post(scan_repository)`.
     public func scanRepository(_ input: Operations.ScanRepository.Input) async throws -> Operations.ScanRepository.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ScanRepository.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/repositories/{}/scan",
+                    template: "/api/repositories/{}/scan",
                     parameters: [
                         input.path.name
                     ]
@@ -10935,15 +10935,15 @@ public struct Client: APIProtocol {
     /// A release group is also found by the MBID of its release. Radio shows and episodes
     /// have internal IDs only.
     ///
-    /// - Remark: HTTP `GET /resolve/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//resolve/{type}/{id}/get(resolve_entity)`.
+    /// - Remark: HTTP `GET /api/resolve/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/resolve/{type}/{id}/get(resolve_entity)`.
     public func resolveEntity(_ input: Operations.ResolveEntity.Input) async throws -> Operations.ResolveEntity.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ResolveEntity.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/resolve/{}/{}",
+                    template: "/api/resolve/{}/{}",
                     parameters: [
                         input.path._type,
                         input.path.id
@@ -11064,15 +11064,15 @@ public struct Client: APIProtocol {
     /// carries the link to write for it (``link``: ``[[type:uuid|Title]]``, the UUID being
     /// the MBID if there is one, else the id).
     ///
-    /// - Remark: HTTP `GET /search`.
-    /// - Remark: Generated from `#/paths//search/get(search_library)`.
+    /// - Remark: HTTP `GET /api/search`.
+    /// - Remark: Generated from `#/paths//api/search/get(search_library)`.
     public func searchLibrary(_ input: Operations.SearchLibrary.Input) async throws -> Operations.SearchLibrary.Output {
         try await client.send(
             input: input,
             forOperation: Operations.SearchLibrary.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/search",
+                    template: "/api/search",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -11205,17 +11205,17 @@ public struct Client: APIProtocol {
     ///
     /// The server's version, how much the library holds (artists shown by default and
     /// those known only from radio, release groups, recordings, tracks, radio shows and
-    /// episodes; one query).
+    /// episodes; one query), and whether share links can be made (``sharing``).
     ///
-    /// - Remark: HTTP `GET /server`.
-    /// - Remark: Generated from `#/paths//server/get(get_server)`.
+    /// - Remark: HTTP `GET /api/server`.
+    /// - Remark: Generated from `#/paths//api/server/get(get_server)`.
     public func getServer(_ input: Operations.GetServer.Input) async throws -> Operations.GetServer.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetServer.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/server",
+                    template: "/api/server",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -11265,6 +11265,731 @@ public struct Client: APIProtocol {
             }
         )
     }
+    /// Get Share Link
+    ///
+    /// The public link to an album (release group), a track (recording) or a playlist:
+    /// a page anyone with it can open, play and download from (``ep.api.share``).
+    ///
+    /// - Remark: HTTP `GET /api/share-links/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//api/share-links/{kind}/{id}/get(get_share_link)`.
+    public func getShareLink(_ input: Operations.GetShareLink.Input) async throws -> Operations.GetShareLink.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.GetShareLink.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/api/share-links/{}/{}",
+                    parameters: [
+                        input.path.kind,
+                        input.path.id
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareLink.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ShareLinkRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                case 404:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareLink.Output.NotFound.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .notFound(.init(body: body))
+                case 409:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareLink.Output.Conflict.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .conflict(.init(body: body))
+                case 422:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareLink.Output.UnprocessableContent.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.HTTPValidationError.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .unprocessableContent(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
+    /// Get Share
+    ///
+    /// What a share shows: an album's tracks, a track, or a playlist's items.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/get(get_share)`.
+    public func getShare(_ input: Operations.GetShare.Input) async throws -> Operations.GetShare.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.GetShare.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/api/share/{}/{}",
+                    parameters: [
+                        input.path.kind,
+                        input.path.id
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShare.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ShareRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                case 404:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShare.Output.NotFound.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .notFound(.init(body: body))
+                case 422:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShare.Output.UnprocessableContent.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.HTTPValidationError.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .unprocessableContent(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
+    /// Get Share Cover
+    ///
+    /// The share's image (an album's cover, a track's); none for a playlist.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/cover`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/cover/get(get_share_cover)`.
+    public func getShareCover(_ input: Operations.GetShareCover.Input) async throws -> Operations.GetShareCover.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.GetShareCover.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/api/share/{}/{}/cover",
+                    parameters: [
+                        input.path.kind,
+                        input.path.id
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "v",
+                    value: input.query.v
+                )
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareCover.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "image/*"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "image/*":
+                        body = try converter.getResponseBodyAsBinary(
+                            OpenAPIRuntime.HTTPBody.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .image_Ast_(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                case 304:
+                    return .notModified(.init())
+                case 404:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareCover.Output.NotFound.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .notFound(.init(body: body))
+                case 422:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareCover.Output.UnprocessableContent.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.HTTPValidationError.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .unprocessableContent(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
+    /// Download Share
+    ///
+    /// A track's audio, or an album's or playlist's tracks that play as a ZIP archive
+    /// (a folder named after it, a file per track: number, artist, title), as attachments.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/download`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/download/get(download_share)`.
+    public func downloadShare(_ input: Operations.DownloadShare.Input) async throws -> Operations.DownloadShare.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.DownloadShare.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/api/share/{}/{}/download",
+                    parameters: [
+                        input.path.kind,
+                        input.path.id
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.DownloadShare.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/zip",
+                            "audio/*"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/zip":
+                        body = try converter.getResponseBodyAsBinary(
+                            OpenAPIRuntime.HTTPBody.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .applicationZip(value)
+                            }
+                        )
+                    case "audio/*":
+                        body = try converter.getResponseBodyAsBinary(
+                            OpenAPIRuntime.HTTPBody.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .audio_Ast_(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                case 404:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.DownloadShare.Output.NotFound.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .notFound(.init(body: body))
+                case 422:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.DownloadShare.Output.UnprocessableContent.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.HTTPValidationError.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .unprocessableContent(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
+    /// Get Share Track Audio
+    ///
+    /// A track's audio: a whole file with HTTP Range, a cut of a file streamed.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/tracks/{n}/audio`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/audio/get(get_share_track_audio)`.
+    public func getShareTrackAudio(_ input: Operations.GetShareTrackAudio.Input) async throws -> Operations.GetShareTrackAudio.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.GetShareTrackAudio.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/api/share/{}/{}/tracks/{}/audio",
+                    parameters: [
+                        input.path.kind,
+                        input.path.id,
+                        input.path.n
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "download",
+                    value: input.query.download
+                )
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareTrackAudio.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/zip",
+                            "audio/*"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/zip":
+                        body = try converter.getResponseBodyAsBinary(
+                            OpenAPIRuntime.HTTPBody.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .applicationZip(value)
+                            }
+                        )
+                    case "audio/*":
+                        body = try converter.getResponseBodyAsBinary(
+                            OpenAPIRuntime.HTTPBody.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .audio_Ast_(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                case 206:
+                    return .partialContent(.init())
+                case 404:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareTrackAudio.Output.NotFound.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .notFound(.init(body: body))
+                case 422:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareTrackAudio.Output.UnprocessableContent.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.HTTPValidationError.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .unprocessableContent(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
+    /// Get Share Track Cover
+    ///
+    /// A track's image: its album's cover, its file's picture, its radio episode's.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/tracks/{n}/cover`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/cover/get(get_share_track_cover)`.
+    public func getShareTrackCover(_ input: Operations.GetShareTrackCover.Input) async throws -> Operations.GetShareTrackCover.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.GetShareTrackCover.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/api/share/{}/{}/tracks/{}/cover",
+                    parameters: [
+                        input.path.kind,
+                        input.path.id,
+                        input.path.n
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "v",
+                    value: input.query.v
+                )
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareTrackCover.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "image/*"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "image/*":
+                        body = try converter.getResponseBodyAsBinary(
+                            OpenAPIRuntime.HTTPBody.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .image_Ast_(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                case 304:
+                    return .notModified(.init())
+                case 404:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareTrackCover.Output.NotFound.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.ErrorRead.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .notFound(.init(body: body))
+                case 422:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetShareTrackCover.Output.UnprocessableContent.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Components.Schemas.HTTPValidationError.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .unprocessableContent(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
     /// Create Source
     ///
     /// Create a source of any kind: a file (must exist), a slice of a source, a remote link.
@@ -11275,15 +12000,15 @@ public struct Client: APIProtocol {
     /// repository. Its codec,
     /// duration, size and stream facts are read from the file.
     ///
-    /// - Remark: HTTP `POST /sources`.
-    /// - Remark: Generated from `#/paths//sources/post(create_source)`.
+    /// - Remark: HTTP `POST /api/sources`.
+    /// - Remark: Generated from `#/paths//api/sources/post(create_source)`.
     public func createSource(_ input: Operations.CreateSource.Input) async throws -> Operations.CreateSource.Output {
         try await client.send(
             input: input,
             forOperation: Operations.CreateSource.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/sources",
+                    template: "/api/sources",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -11388,15 +12113,15 @@ public struct Client: APIProtocol {
     }
     /// Get Source
     ///
-    /// - Remark: HTTP `GET /sources/{id}`.
-    /// - Remark: Generated from `#/paths//sources/{id}/get(get_source)`.
+    /// - Remark: HTTP `GET /api/sources/{id}`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/get(get_source)`.
     public func getSource(_ input: Operations.GetSource.Input) async throws -> Operations.GetSource.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetSource.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/sources/{}",
+                    template: "/api/sources/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -11499,15 +12224,15 @@ public struct Client: APIProtocol {
     /// /recordings/{id}/sources/{id}`` does the same and answers with the recording's
     /// sources.)
     ///
-    /// - Remark: HTTP `PATCH /sources/{id}`.
-    /// - Remark: Generated from `#/paths//sources/{id}/patch(update_source)`.
+    /// - Remark: HTTP `PATCH /api/sources/{id}`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/patch(update_source)`.
     public func updateSource(_ input: Operations.UpdateSource.Input) async throws -> Operations.UpdateSource.Output {
         try await client.send(
             input: input,
             forOperation: Operations.UpdateSource.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/sources/{}",
+                    template: "/api/sources/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -11639,15 +12364,15 @@ public struct Client: APIProtocol {
     /// Delete a source with no derived sources. Never deletes the file on disk (only the
     /// copy of the picture in it that EP stored, ``cover_uri``).
     ///
-    /// - Remark: HTTP `DELETE /sources/{id}`.
-    /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)`.
+    /// - Remark: HTTP `DELETE /api/sources/{id}`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/delete(delete_source)`.
     public func deleteSource(_ input: Operations.DeleteSource.Input) async throws -> Operations.DeleteSource.Output {
         try await client.send(
             input: input,
             forOperation: Operations.DeleteSource.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/sources/{}",
+                    template: "/api/sources/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -11761,15 +12486,15 @@ public struct Client: APIProtocol {
     /// file there, nothing in the catalogue to place it by, several release groups and none
     /// named, or the target exists (on disk or as a source): it is never replaced.
     ///
-    /// - Remark: HTTP `POST /sources/{id}/move`.
-    /// - Remark: Generated from `#/paths//sources/{id}/move/post(move_source)`.
+    /// - Remark: HTTP `POST /api/sources/{id}/move`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/move/post(move_source)`.
     public func moveSource(_ input: Operations.MoveSource.Input) async throws -> Operations.MoveSource.Output {
         try await client.send(
             input: input,
             forOperation: Operations.MoveSource.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/sources/{}/move",
+                    template: "/api/sources/{}/move",
                     parameters: [
                         input.path.id
                     ]
@@ -11910,15 +12635,15 @@ public struct Client: APIProtocol {
     /// that is not there, or in a repository that is not configured, a 404, and one that
     /// leads out of its repository (a symlink) a 403.
     ///
-    /// - Remark: HTTP `GET /sources/{id}/stream`.
-    /// - Remark: Generated from `#/paths//sources/{id}/stream/get(stream_source)`.
+    /// - Remark: HTTP `GET /api/sources/{id}/stream`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/stream/get(stream_source)`.
     public func streamSource(_ input: Operations.StreamSource.Input) async throws -> Operations.StreamSource.Output {
         try await client.send(
             input: input,
             forOperation: Operations.StreamSource.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/sources/{}/stream",
+                    template: "/api/sources/{}/stream",
                     parameters: [
                         input.path.id
                     ]
@@ -12085,15 +12810,15 @@ public struct Client: APIProtocol {
     /// Tags with how many entities have each, by name or (``sort=count``) most used
     /// first. ``prefix`` (ignoring case) narrows them, for autocomplete.
     ///
-    /// - Remark: HTTP `GET /tags`.
-    /// - Remark: Generated from `#/paths//tags/get(list_tags)`.
+    /// - Remark: HTTP `GET /api/tags`.
+    /// - Remark: Generated from `#/paths//api/tags/get(list_tags)`.
     public func listTags(_ input: Operations.ListTags.Input) async throws -> Operations.ListTags.Output {
         try await client.send(
             input: input,
             forOperation: Operations.ListTags.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/tags",
+                    template: "/api/tags",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -12203,15 +12928,15 @@ public struct Client: APIProtocol {
     }
     /// Get Tag
     ///
-    /// - Remark: HTTP `GET /tags/{id}`.
-    /// - Remark: Generated from `#/paths//tags/{id}/get(get_tag)`.
+    /// - Remark: HTTP `GET /api/tags/{id}`.
+    /// - Remark: Generated from `#/paths//api/tags/{id}/get(get_tag)`.
     public func getTag(_ input: Operations.GetTag.Input) async throws -> Operations.GetTag.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetTag.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/tags/{}",
+                    template: "/api/tags/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -12313,15 +13038,15 @@ public struct Client: APIProtocol {
     /// merged into it (its entities get that tag, now spelt as given) and deleted: the
     /// answer is the other tag.
     ///
-    /// - Remark: HTTP `PATCH /tags/{id}`.
-    /// - Remark: Generated from `#/paths//tags/{id}/patch(update_tag)`.
+    /// - Remark: HTTP `PATCH /api/tags/{id}`.
+    /// - Remark: Generated from `#/paths//api/tags/{id}/patch(update_tag)`.
     public func updateTag(_ input: Operations.UpdateTag.Input) async throws -> Operations.UpdateTag.Output {
         try await client.send(
             input: input,
             forOperation: Operations.UpdateTag.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/tags/{}",
+                    template: "/api/tags/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -12452,15 +13177,15 @@ public struct Client: APIProtocol {
     ///
     /// Delete a tag and remove it from every entity.
     ///
-    /// - Remark: HTTP `DELETE /tags/{id}`.
-    /// - Remark: Generated from `#/paths//tags/{id}/delete(delete_tag)`.
+    /// - Remark: HTTP `DELETE /api/tags/{id}`.
+    /// - Remark: Generated from `#/paths//api/tags/{id}/delete(delete_tag)`.
     public func deleteTag(_ input: Operations.DeleteTag.Input) async throws -> Operations.DeleteTag.Output {
         try await client.send(
             input: input,
             forOperation: Operations.DeleteTag.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/tags/{}",
+                    template: "/api/tags/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -12542,15 +13267,15 @@ public struct Client: APIProtocol {
     /// it (credited like the release group unless a credit is given). Without a
     /// position it goes after the last track of its disc.
     ///
-    /// - Remark: HTTP `POST /tracks`.
-    /// - Remark: Generated from `#/paths//tracks/post(create_track)`.
+    /// - Remark: HTTP `POST /api/tracks`.
+    /// - Remark: Generated from `#/paths//api/tracks/post(create_track)`.
     public func createTrack(_ input: Operations.CreateTrack.Input) async throws -> Operations.CreateTrack.Output {
         try await client.send(
             input: input,
             forOperation: Operations.CreateTrack.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/tracks",
+                    template: "/api/tracks",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
@@ -12655,15 +13380,15 @@ public struct Client: APIProtocol {
     }
     /// Get Track
     ///
-    /// - Remark: HTTP `GET /tracks/{id}`.
-    /// - Remark: Generated from `#/paths//tracks/{id}/get(get_track)`.
+    /// - Remark: HTTP `GET /api/tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/tracks/{id}/get(get_track)`.
     public func getTrack(_ input: Operations.GetTrack.Input) async throws -> Operations.GetTrack.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetTrack.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/tracks/{}",
+                    template: "/api/tracks/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -12761,15 +13486,15 @@ public struct Client: APIProtocol {
     }
     /// Update Track
     ///
-    /// - Remark: HTTP `PATCH /tracks/{id}`.
-    /// - Remark: Generated from `#/paths//tracks/{id}/patch(update_track)`.
+    /// - Remark: HTTP `PATCH /api/tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/tracks/{id}/patch(update_track)`.
     public func updateTrack(_ input: Operations.UpdateTrack.Input) async throws -> Operations.UpdateTrack.Output {
         try await client.send(
             input: input,
             forOperation: Operations.UpdateTrack.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/tracks/{}",
+                    template: "/api/tracks/{}",
                     parameters: [
                         input.path.id
                     ]
@@ -12898,15 +13623,15 @@ public struct Client: APIProtocol {
     }
     /// Delete Track
     ///
-    /// - Remark: HTTP `DELETE /tracks/{id}`.
-    /// - Remark: Generated from `#/paths//tracks/{id}/delete(delete_track)`.
+    /// - Remark: HTTP `DELETE /api/tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/tracks/{id}/delete(delete_track)`.
     public func deleteTrack(_ input: Operations.DeleteTrack.Input) async throws -> Operations.DeleteTrack.Output {
         try await client.send(
             input: input,
             forOperation: Operations.DeleteTrack.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/tracks/{}",
+                    template: "/api/tracks/{}",
                     parameters: [
                         input.path.id
                     ]

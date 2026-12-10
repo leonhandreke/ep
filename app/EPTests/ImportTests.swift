@@ -108,15 +108,15 @@ nonisolated enum ImportFixtures {
 private typealias F = ImportFixtures
 
 /// A server answering each route in turn from its list (the last answer repeats).
-/// `GET /imports` is asked twice per load (`attention=true`, then `false`): both read the
-/// "/imports" answers in turn, each keeping the jobs of its half.
+/// `GET /api/imports` is asked twice per load (`attention=true`, then `false`): both read the
+/// "/api/imports" answers in turn, each keeping the jobs of its half.
 nonisolated func sequenced(_ answers: [String: [(HTTPResponse.Status, String)]]) -> StubServer {
     let server = StubServer()
-    for (route, replies) in answers where route != "/imports" { server.on(route, replies: replies) }
-    guard let imports = answers["/imports"] else { return server }
+    for (route, replies) in answers where route != "/api/imports" { server.on(route, replies: replies) }
+    guard let imports = answers["/api/imports"] else { return server }
     let replies = imports.map { StubServer.Response.json($1, status: $0) }
     let other = StubServer.Replies(replies), attentionHalf = StubServer.Replies(replies)
-    return server.on("/imports") { request in
+    return server.on("/api/imports") { request in
         let attention = request.query("attention").map { $0 == "true" }
         guard var answer = (attention == true ? attentionHalf : other).next() else { return .notFound }
         if let attention, let json = answer.json,
@@ -139,12 +139,12 @@ struct ImportStoreTests {
 
     @Test func pollsWhileAJobRunsAndStopsWhenIdle() async throws {
         let server = sequenced([
-            "/server": [(.ok, Fixtures.server)],
-            "/imports/summary": [
+            "/api/server": [(.ok, Fixtures.server)],
+            "/api/imports/summary": [
                 (.ok, F.summary(running: 1, fraction: "0.25")), (.ok, F.summary(running: 1, fraction: "0.5")),
                 (.ok, F.summary(review: 1)),
             ],
-            "/imports": [(.ok, "[\(F.job("j1", state: "running"))]")],
+            "/api/imports": [(.ok, "[\(F.job("j1", state: "running"))]")],
         ])
         let store = await store(server)
         store.refresh()
@@ -152,20 +152,20 @@ struct ImportStoreTests {
         await store.settle()
 
         #expect(!store.isPolling)
-        #expect(server.count("* /imports/summary") == 3)
+        #expect(server.count("* /api/imports/summary") == 3)
         #expect(store.badge == .review(1))
         #expect(store.progress == nil)
 
         // Idle: a refresh asks once and stops.
         store.refresh()
         await store.settle()
-        #expect(server.count("* /imports/summary") == 4)
+        #expect(server.count("* /api/imports/summary") == 4)
     }
 
     @Test func pollingStopsWhenTheServerIsUnreachable() async throws {
         let up = Mutex(true)
         let summaries = Mutex(0)
-        let server = StubServer(["/server": Fixtures.server]).on("/imports/summary") { _ in
+        let server = StubServer(["/api/server": Fixtures.server]).on("/api/imports/summary") { _ in
             summaries.withLock { $0 += 1 }
             guard up.withLock({ $0 }) else { throw URLError(.cannotConnectToHost) }
             return .json(F.summary(running: 1, fraction: "0.5"))
@@ -186,9 +186,9 @@ struct ImportStoreTests {
 
     @Test func theBadgeAndRingFollowTheSummary() async throws {
         let server = sequenced([
-            "/server": [(.ok, Fixtures.server)],
-            "/imports/summary": [(.ok, F.summary(running: 1, review: 3, failed: 1, fraction: "0.62"))],
-            "/imports": [(.ok, "[]")],
+            "/api/server": [(.ok, Fixtures.server)],
+            "/api/imports/summary": [(.ok, F.summary(running: 1, review: 3, failed: 1, fraction: "0.62"))],
+            "/api/imports": [(.ok, "[]")],
         ])
         let store = await store(server)
         store.refresh()
@@ -201,11 +201,11 @@ struct ImportStoreTests {
 
     @Test func aJobThatFinishesOrNeedsReviewShowsAToastAndReloadsTheLibrary() async throws {
         let server = sequenced([
-            "/server": [(.ok, Fixtures.server)],
-            "/imports/summary": [
+            "/api/server": [(.ok, Fixtures.server)],
+            "/api/imports/summary": [
                 (.ok, F.summary(running: 2)), (.ok, F.summary(running: 1)), (.ok, F.summary(review: 1)),
             ],
-            "/imports": [
+            "/api/imports": [
                 (.ok, "[\(F.job("j1", state: "running")), \(F.job("j2", state: "queued"))]"),
                 (.ok, "[\(F.job("j1", state: "done", created: F.created)), \(F.job("j2", state: "running"))]"),
                 (
@@ -229,9 +229,9 @@ struct ImportStoreTests {
 
     @Test func theFirstLoadIsNoChange() async throws {
         let server = sequenced([
-            "/server": [(.ok, Fixtures.server)],
-            "/imports/summary": [(.ok, F.summary(review: 1))],
-            "/imports": [(.ok, "[\(F.job("j1", state: "needs_review"))]")],
+            "/api/server": [(.ok, Fixtures.server)],
+            "/api/imports/summary": [(.ok, F.summary(review: 1))],
+            "/api/imports": [(.ok, "[\(F.job("j1", state: "needs_review"))]")],
         ])
         let store = await store(server)
         store.refresh()
@@ -243,9 +243,9 @@ struct ImportStoreTests {
     /// Jobs needing attention (`attention=true`) are listed apart from, and above, the others.
     @Test func jobsNeedingAttentionAreLoadedApart() async throws {
         let server = sequenced([
-            "/server": [(.ok, Fixtures.server)],
-            "/imports/summary": [(.ok, F.summary(review: 1))],
-            "/imports": [
+            "/api/server": [(.ok, Fixtures.server)],
+            "/api/imports/summary": [(.ok, F.summary(review: 1))],
+            "/api/imports": [
                 (
                     .ok,
                     "[\(F.job("j1", state: "queued")), \(F.job("j2", state: "needs_review", actions: ["review"])), \(F.job("j3", state: "failed"))]"
@@ -259,24 +259,24 @@ struct ImportStoreTests {
         #expect(store.otherJobs.map(\.id) == ["j1"])
         #expect(store.jobs.map(\.id) == ["j2", "j3", "j1"])
         #expect(store.firstToReview?.id == "j2")
-        let queries = server.requests.map(\.target).filter { $0.hasPrefix("/imports?") }
+        let queries = server.requests.map(\.target).filter { $0.hasPrefix("/api/imports?") }
         #expect(queries.contains { $0.contains("attention=true") })
         #expect(queries.contains { $0.contains("attention=false") && $0.contains("state=") })
     }
 
     @Test func retryDismissAndCancelCallTheirEndpoints() async throws {
         let server = sequenced([
-            "/server": [(.ok, Fixtures.server)],
-            "/imports/summary": [(.ok, F.summary(failed: 1))],
-            "/imports": [
+            "/api/server": [(.ok, Fixtures.server)],
+            "/api/imports/summary": [(.ok, F.summary(failed: 1))],
+            "/api/imports": [
                 (
                     .ok,
                     "[\(F.job("j1", state: "failed", actions: ["retry", "dismiss"])), \(F.job("j2", state: "queued", actions: ["cancel"]))]"
                 )
             ],
-            "POST /imports/j1/retry": [(.ok, F.read("j1", state: "queued", actions: ["cancel"]))],
-            "POST /imports/j1/dismiss": [(.conflict, #"{"detail": "a queued job cannot be dismissed"}"#)],
-            "POST /imports/j2/cancel": [(.ok, F.read("j2", state: "dismissed"))],
+            "POST /api/imports/j1/retry": [(.ok, F.read("j1", state: "queued", actions: ["cancel"]))],
+            "POST /api/imports/j1/dismiss": [(.conflict, #"{"detail": "a queued job cannot be dismissed"}"#)],
+            "POST /api/imports/j2/cancel": [(.ok, F.read("j2", state: "dismissed"))],
         ])
         let store = await store(server)
         store.refresh()
@@ -289,7 +289,7 @@ struct ImportStoreTests {
         store.stop()
         await store.perform(.cancel, on: "j2")
         #expect(store.job(id: "j2") == nil)
-        #expect(server.count("* /imports/j2/cancel") == 1)
+        #expect(server.count("* /api/imports/j2/cancel") == 1)
         store.stop()
     }
 
@@ -311,8 +311,8 @@ struct ImportStoreTests {
 struct ImportDraftTests {
     @Test func aPastedLinkIsClassifiedByTheServerAndStarted() async throws {
         let server = sequenced([
-            "/server": [(.ok, Fixtures.server)],
-            "/links/classify": [
+            "/api/server": [(.ok, Fixtures.server)],
+            "/api/links/classify": [
                 (
                     .ok,
                     #"{"link_kind": "bandcamp_album", "source_kind": "bandcamp", "import_kind": "bandcamp", "url": "https://x.bandcamp.com/album/y"}"#
@@ -322,7 +322,7 @@ struct ImportDraftTests {
                     #"{"link_kind": "spotify", "source_kind": "spotify", "import_kind": null, "url": "https://open.spotify.com/album/1"}"#
                 ),
             ],
-            "POST /imports": [(.created, F.read("j9", state: "queued"))],
+            "POST /api/imports": [(.created, F.read("j9", state: "queued"))],
         ])
         let draft = ImportDraft(connection: await stubConnection(server), debounce: .zero)
         draft.update("https://x.bandcamp.com/album/y")
@@ -403,8 +403,8 @@ struct ImportDraftTests {
 struct ReviewModelTests {
     private func model(_ proposal: String = F.radioProposal) async throws -> ReviewModel {
         let server = sequenced([
-            "/server": [(.ok, Fixtures.server)],
-            "/imports/j1": [(.ok, F.read("j1", state: "needs_review", proposal: proposal, actions: ["review"]))],
+            "/api/server": [(.ok, Fixtures.server)],
+            "/api/imports/j1": [(.ok, F.read("j1", state: "needs_review", proposal: proposal, actions: ["review"]))],
         ])
         let model = ReviewModel(jobID: "j1", connection: await stubConnection(server))
         await model.load()
@@ -494,9 +494,9 @@ struct ReviewModelTests {
 
     @Test func confirmSendsTheOpenQuestionsAndChangedAnswers() async throws {
         let server = sequenced([
-            "/server": [(.ok, Fixtures.server)],
-            "/imports/j1": [(.ok, F.read("j1", state: "needs_review", proposal: F.radioProposal))],
-            "POST /imports/j1/review": [(.ok, F.read("j1", state: "queued"))],
+            "/api/server": [(.ok, Fixtures.server)],
+            "/api/imports/j1": [(.ok, F.read("j1", state: "needs_review", proposal: F.radioProposal))],
+            "POST /api/imports/j1/review": [(.ok, F.read("j1", state: "queued"))],
         ])
         let model = ReviewModel(jobID: "j1", connection: await stubConnection(server))
         await model.load()
@@ -530,8 +530,8 @@ struct ReviewModelTests {
         let proposal =
             #"{"media": [], "artists": [], "releases": [], "loose_tracks": [], "radio": null, "issues": [\#(F.issue("future_kind:x", kind: "future_kind", subject: "x", type: "medium", choices: ["skip", "future_choice"], message: "Something new happened."))]}"#
         let server = sequenced([
-            "/server": [(.ok, Fixtures.server)],
-            "/imports/j1": [(.ok, F.read("j1", state: "archived", proposal: proposal, actions: ["review"]))],
+            "/api/server": [(.ok, Fixtures.server)],
+            "/api/imports/j1": [(.ok, F.read("j1", state: "archived", proposal: proposal, actions: ["review"]))],
         ])
         let model = ReviewModel(jobID: "j1", connection: await stubConnection(server))
         await model.load()
@@ -549,9 +549,9 @@ struct ReviewModelTests {
     /// queue keeps them for the expanded row.
     @Test func aQueuedJobShowsTheAnswersGiven() async throws {
         let server = sequenced([
-            "/server": [(.ok, Fixtures.server)],
-            "/imports/summary": [(.ok, F.summary())],
-            "/imports": [(.ok, "[\(F.job("j1", state: "queued"))]")],
+            "/api/server": [(.ok, Fixtures.server)],
+            "/api/imports/summary": [(.ok, F.summary())],
+            "/api/imports": [(.ok, "[\(F.job("j1", state: "queued"))]")],
         ])
         let store = ImportStore(connection: await stubConnection(server))
         let read = try JSONDecoder.iso8601Fractional.decode(
@@ -575,14 +575,14 @@ struct ReviewModelTests {
             from: Data(
                 ImportFixtures.read(
                     "j1", state: "needs_review", proposal: withMedium,
-                    streamURLs: #"{"ep#1": "/imports/j1/stream?track_key=ep%231"}"#
+                    streamURLs: #"{"ep#1": "/api/imports/j1/stream?track_key=ep%231"}"#
                 ).utf8))
         let rows = ReviewModel.rows(for: job)
         let first = try #require(rows.first { $0.id == "uncertain_recording:ep#1" })
         #expect(
             first.preview
                 == .init(
-                    streamPath: "/imports/j1/stream?track_key=ep%231", mediaType: "audio/ogg", startMS: 602_000,
+                    streamPath: "/api/imports/j1/stream?track_key=ep%231", mediaType: "audio/ogg", startMS: 602_000,
                     endMS: nil))
 
         let without = try JSONDecoder.iso8601Fractional.decode(
@@ -595,7 +595,7 @@ struct ReviewModelTests {
         let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, retryDelays: [])
         let firstPreview = try #require(first.preview)
         let url = try #require(connection.url(firstPreview.streamPath))
-        #expect(url.absoluteString == "http://ep.test/imports/j1/stream?track_key=ep%231")
+        #expect(url.absoluteString == "http://ep.test/api/imports/j1/stream?track_key=ep%231")
         preview.toggle(try #require(first.preview), rowID: first.id, url: url)
         for _ in 0..<50 where !engine.playing { try await Task.sleep(for: .milliseconds(10)) }
         #expect(engine.playing && engine.loads.first?.seconds == 602 && preview.rowID == first.id)

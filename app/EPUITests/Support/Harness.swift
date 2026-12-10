@@ -30,10 +30,15 @@ enum Harness {
         return apiURL
     }
 
-    /// `GET <path>` on the private backend, decoded as JSON (for assertions the UI alone
+    /// An API path on the private backend: `<path>` under `/api`.
+    private static func endpoint(_ path: String) throws -> URL {
+        try requireAPI().appending(path: "api").appending(path: path)
+    }
+
+    /// `GET /api/<path>` on the private backend, decoded as JSON (for assertions the UI alone
     /// cannot show, e.g. that an edit reached the server).
     static func get(_ path: String) async throws -> Any {
-        let url = try requireAPI().appending(path: path)
+        let url = try endpoint(path)
         let (data, response) = try await URLSession.shared.data(from: url)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else {
@@ -42,21 +47,21 @@ enum Harness {
         return try JSONSerialization.jsonObject(with: data)
     }
 
-    /// `PUT <path>` with a JSON body on the private backend (to change something behind
+    /// `PUT /api/<path>` with a JSON body on the private backend (to change something behind
     /// the app's back, e.g. a note edited elsewhere).
     @discardableResult
     static func put(_ path: String, json: [String: Any]) async throws -> Any {
         try await send("PUT", path, json: json)
     }
 
-    /// `PATCH <path>` with a JSON body (e.g. to put back what a test changed).
+    /// `PATCH /api/<path>` with a JSON body (e.g. to put back what a test changed).
     @discardableResult
     static func patch(_ path: String, json: [String: Any]) async throws -> Any {
         try await send("PATCH", path, json: json)
     }
 
     private static func send(_ method: String, _ path: String, json: [String: Any]) async throws -> Any {
-        var request = URLRequest(url: try requireAPI().appending(path: path))
+        var request = URLRequest(url: try endpoint(path))
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: json)

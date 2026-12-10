@@ -7,7 +7,7 @@ import OpenAPIURLSession
 /// The app-wide API client and whether the server answers.
 ///
 /// Stores get the client from here (`connection.client`). `connect()` asks the server
-/// for `GET /server`; a failure makes the state `.unreachable` until the next attempt.
+/// for `GET /api/server`; a failure makes the state `.unreachable` until the next attempt.
 /// While unreachable it tries again by itself, after 5, 10, 20, then
 /// every 30 seconds; `retryAt` says when, for the banner's countdown.
 @Observable

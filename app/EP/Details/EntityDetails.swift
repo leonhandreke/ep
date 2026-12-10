@@ -4,7 +4,7 @@ import Observation
 
 /// What one detail panel shows for the entity selected at its level: its note,
 /// tags, the notes that link to it and the radio episodes that played it, from
-/// `GET /entity-details` in one request. The Library has three (artist, album, track);
+/// `GET /api/entity-details` in one request. The Library has three (artist, album, track);
 /// the Radio view two (the episode or show, the selected tracklist entry's recording).
 ///
 /// A track's note and tags are its recording's (`ref` is the recording), so they follow

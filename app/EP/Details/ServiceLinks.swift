@@ -1,8 +1,8 @@
 import EPAPI
 import Observation
 
-/// The links of the artist or album a panel shows (`GET /artists/{id}/links`,
-/// `GET /release-groups/{id}/links`), owned by the panel, so the panel adds the LINKS
+/// The links of the artist or album a panel shows (`GET /api/artists/{id}/links`,
+/// `GET /api/release-groups/{id}/links`), owned by the panel, so the panel adds the LINKS
 /// section only when there is something to show (no gap for an entity without links).
 /// The server asks MusicBrainz (cached for a day), so a first load can take a moment:
 /// `showsLoading` turns on after 300 ms.

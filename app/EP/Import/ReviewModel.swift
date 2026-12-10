@@ -59,7 +59,7 @@ final class ReviewModel {
     }
 
     /// Where an incoming track's audio is: its stream (`stream_urls`, a path on the server,
-    /// `GET /imports/{id}/stream?track_key=`) serves its medium's whole file; the track is
+    /// `GET /api/imports/{id}/stream?track_key=`) serves its medium's whole file; the track is
     /// `startMS..<endMS` of it.
     struct Preview: Equatable {
         var streamPath: String
@@ -253,7 +253,7 @@ final class ReviewModel {
 
     var canConfirm: Bool { !answers.isEmpty && !isSubmitting }
 
-    /// Sends the answers (`POST /imports/{id}/review`): the job runs again with them.
+    /// Sends the answers (`POST /api/imports/{id}/review`): the job runs again with them.
     /// Returns the job as it is now, nil when nothing was sent or it failed (`error`).
     func confirm() async -> Components.Schemas.ImportJobRead? {
         let answers = answers

@@ -173,7 +173,7 @@ nonisolated final class StubServer: ClientTransport, @unchecked Sendable {
     }
 }
 
-/// A connection to `transport`, connected (it has read `/server`, if the transport
+/// A connection to `transport`, connected (it has read `/api/server`, if the transport
 /// answers it).
 func stubConnection(_ transport: some ClientTransport) async -> ServerConnection {
     let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: transport)

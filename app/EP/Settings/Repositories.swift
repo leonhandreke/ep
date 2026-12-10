@@ -3,8 +3,8 @@ import Foundation
 import Observation
 
 /// The server's repositories: the named directories its files live in, set
-/// in the server's settings and shown read-only (`GET /repositories`). A scan
-/// (`POST /repositories/{name}/scan`) queues imports of the album folders in one that are
+/// in the server's settings and shown read-only (`GET /api/repositories`). A scan
+/// (`POST /api/repositories/{name}/scan`) queues imports of the album folders in one that are
 /// not imported yet. One store for the app, loaded when Settings shows it.
 @Observable
 final class Repositories {

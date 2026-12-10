@@ -2,7 +2,7 @@ import EPAPI
 import Foundation
 
 /// One thing in the player: a span of one file on the server (`stream_url`,
-/// `GET /sources/{id}/stream`).
+/// `GET /api/sources/{id}/stream`).
 ///
 /// A track from its own file is the whole file. A single-file album is one item for all
 /// its tracks (consecutive ranges of one file): the scrubber covers the file, each track

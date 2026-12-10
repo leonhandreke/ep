@@ -29,7 +29,7 @@ final class StubEngine: PlaybackEngine {
     }
     func stop() { playing = false }
 
-    /// The file ID in the last stream URL (`/sources/{id}/stream`).
+    /// The file ID in the last stream URL (`/api/sources/{id}/stream`).
     var loadedFile: String? { loads.last.map { $0.url.deletingLastPathComponent().lastPathComponent } }
 }
 
@@ -40,7 +40,7 @@ nonisolated enum PlayerFixtures {
     static func playback(
         file: String, start: Int = 0, end: Int? = nil, duration: Int? = 4000, mediaType: String = "audio/flac"
     ) -> String {
-        #"{"source_id": "s-\#(file)-\#(start)", "file_source_id": "\#(file)", "start_ms": \#(start), "end_ms": \#(end.map(String.init) ?? "null"), "file_duration_ms": \#(duration.map(String.init) ?? "null"), "media_type": "\#(mediaType)", "codec": null, "stream_url": "/sources/\#(file)/stream"}"#
+        #"{"source_id": "s-\#(file)-\#(start)", "file_source_id": "\#(file)", "start_ms": \#(start), "end_ms": \#(end.map(String.init) ?? "null"), "file_duration_ms": \#(duration.map(String.init) ?? "null"), "media_type": "\#(mediaType)", "codec": null, "stream_url": "/api/sources/\#(file)/stream"}"#
     }
 
     static func playability(_ state: String, playback: String? = nil, episode: String? = nil, link: String? = nil)
@@ -100,7 +100,7 @@ nonisolated enum PlayerFixtures {
          "playback": \(playback(file: "ep1", start: 0, end: nil, duration: 60000, mediaType: "audio/ogg")), "duration_ms": 60000,
          "tracks": [\(episodeTrack(1, start: 5000, end: 15000)), \(episodeTrack(2, start: 15000, end: 25000, estimated: true)),
                     \(episodeTrack(3, start: 30000, end: nil, recording: false)), \(episodeTrack(4, start: nil, end: nil))],
-         "image_url": "/covers/radio-episode/ep1", "link": "l"}
+         "image_url": "/api/covers/radio-episode/ep1", "link": "l"}
         """
 }
 
@@ -127,7 +127,7 @@ nonisolated enum PlaylistFixtures {
         {"track": \(P.episodeTrack(1, start: 5000, end: 15000)),
          "episode": {"id": "ep1", \(F.stamp), "show_id": "show1", "slug": "s", "name": "Homage to the night shift",
            "description": "", "broadcast_at": null, "location": null, "url": "https://nts", "source_id": "epfile",
-           "image_url": "/covers/radio-episode/ep1", "link": "l"},
+           "image_url": "/api/covers/radio-episode/ep1", "link": "l"},
          "show": {"id": "show1", \(F.stamp), "station": "nts", "slug": "lnt", "name": "Late Night Tapes",
            "description": "", "image_url": null, "link": "l"}}
         """
@@ -163,7 +163,7 @@ private func makePlayer(routes: [String: String] = [:]) -> (Player, StubEngine) 
 private func rows(_ tracks: [String]) async throws -> [TrackRow] {
     let client = Client.ep(
         serverURL: URL(string: "http://ep.test")!,
-        transport: StubServer(["/release-groups/x/tracks": "[\(tracks.joined(separator: ","))]"]))
+        transport: StubServer(["/api/release-groups/x/tracks": "[\(tracks.joined(separator: ","))]"]))
     let list = try await client.listReleaseGroupTracks(path: .init(id: "x"), query: .init()).ok.body.json
     return list.map { TrackRow(track: $0, albumCreditID: "c-a1") }
 }
@@ -188,7 +188,7 @@ struct PlayerTests {
 
         player.play(.track(album[0], in: album, album: nil))
         await settle()
-        #expect(engine.loads.first?.url.absoluteString == "http://ep.test/sources/f1/stream")
+        #expect(engine.loads.first?.url.absoluteString == "http://ep.test/api/sources/f1/stream")
         #expect(player.isPlaying && engine.playing)
         #expect(player.title == "Hunter")
         // Missing file and link only are left out; the excerpt is queued.
@@ -216,7 +216,7 @@ struct PlayerTests {
     }
 
     @Test func aRadioExcerptPlaysItsRangeOnTheEpisodesScrubber() async throws {
-        let (player, engine) = makePlayer(routes: ["/radio/episodes/ep1": P.episode])
+        let (player, engine) = makePlayer(routes: ["/api/radio/episodes/ep1": P.episode])
         let album = try await rows(P.album)
 
         player.play(.track(album[4], in: album, album: nil))
@@ -239,7 +239,7 @@ struct PlayerTests {
     }
 
     @Test func aPlaylistQueuesItsItemsAndARadioItemPlaysOnlyItsPart() async throws {
-        let (player, engine) = makePlayer(routes: ["/radio/episodes/ep1": P.episode])
+        let (player, engine) = makePlayer(routes: ["/api/radio/episodes/ep1": P.episode])
         let client = Client.ep(
             serverURL: URL(string: "http://ep.test")!, transport: StubTransport(json: PlaylistFixtures.playlist))
         let playlist = try await client.getPlaylist(path: .init(id: "p1")).ok.body.json
@@ -334,8 +334,8 @@ struct PlayerTests {
 
     @Test func playAlbumLoadsItsTracks() async throws {
         let (player, engine) = makePlayer(routes: [
-            "/release-groups/g1": LibraryFixtures.releaseGroupDetail("g1", "Homogenic", artist: "a1"),
-            "/release-groups/g1/tracks": "[\(P.album.joined(separator: ","))]",
+            "/api/release-groups/g1": LibraryFixtures.releaseGroupDetail("g1", "Homogenic", artist: "a1"),
+            "/api/release-groups/g1/tracks": "[\(P.album.joined(separator: ","))]",
         ])
         player.play(.album("g1"))
         for _ in 0..<100 where engine.loads.isEmpty { await Task.yield() }
@@ -365,7 +365,7 @@ struct EpisodePlaybackTests {
         player.playEpisode(try await episode(), from: "e2")
         await settle()
 
-        #expect(engine.loads.last?.url.absoluteString == "http://ep.test/sources/ep1/stream")
+        #expect(engine.loads.last?.url.absoluteString == "http://ep.test/api/sources/ep1/stream")
         #expect(engine.loads.last?.seconds == 15)
         #expect(engine.loads.last?.mediaType == "audio/ogg")  // the engine's choice
         let item = try #require(player.current)
@@ -426,7 +426,7 @@ struct EpisodePlaybackTests {
             PlayItem.Entry(id: "c", startMS: 10000, endMS: nil, title: "C", artist: "", number: 3),
         ]
         let item = PlayItem(
-            kind: .singleFile(album: "X", trackCount: 3), title: "X", subtitle: "", streamPath: "/sources/f/stream",
+            kind: .singleFile(album: "X", trackCount: 3), title: "X", subtitle: "", streamPath: "/api/sources/f/stream",
             mediaType: "audio/flac", durationMS: 12000, startMS: 0, endMS: 9000, playFromMS: 0, entries: entries)
         #expect(item.entry(at: 3999)?.id == "a")
         #expect(item.entry(at: 4000)?.id == "b")
@@ -461,7 +461,7 @@ struct TrackDragTests {
     }
 
     @Test func whatPlaysIsTheTrackTheEntryOrNothingBetweenEntries() async throws {
-        let (player, engine) = makePlayer(routes: ["/radio/episodes/ep1": P.episode])
+        let (player, engine) = makePlayer(routes: ["/api/radio/episodes/ep1": P.episode])
         #expect(player.playlistItem == nil)
 
         // An album track; a radio excerpt of a Library track is that track.

@@ -13,7 +13,7 @@
 #        --out DIR                where to write the PNGs (default build/ui-test/shots)
 #   uitest shot --list            the scenario names
 #   uitest test [FILTER…]         run the flow tests (Class or Class/testMethod)
-#   uitest api PATH               GET a path on the private backend, e.g. `uitest api server`
+#   uitest api PATH               GET an API path (under /api) on the private backend, e.g. `uitest api server`
 #
 # shot and test start the backend if needed, build for testing (incremental), reset the
 # backend if an earlier run may have changed it, then run without building.
@@ -46,7 +46,7 @@ die() {
 now() { perl -MTime::HiRes=time -e 'printf "%.1f", time'; }
 elapsed() { perl -e "printf '%.1f', $(now) - $1"; }
 psql_() { docker exec "$CONTAINER" psql -q -v ON_ERROR_STOP=1 -U ep -d postgres -c "$1" >/dev/null; }
-api_ok() { curl -fsS -m 2 -o /dev/null "$API_URL/server" 2>/dev/null; }
+api_ok() { curl -fsS -m 2 -o /dev/null "$API_URL/api/server" 2>/dev/null; }
 api_pid() { cat "$STATE/api.pid" 2>/dev/null || true; }
 empty_api_pid() { cat "$STATE/empty-api.pid" 2>/dev/null || true; }
 
@@ -111,7 +111,7 @@ print(repositories_json(demo_settings(Path(sys.argv[1]), Path(sys.argv[2]))))' "
         echo $! >"$pidfile"
     )
     for _ in {1..150}; do
-        curl -fsS -m 2 -o /dev/null "http://127.0.0.1:$port/server" 2>/dev/null && return 0
+        curl -fsS -m 2 -o /dev/null "http://127.0.0.1:$port/api/server" 2>/dev/null && return 0
         kill -0 "$(cat "$pidfile")" 2>/dev/null || break
         sleep 0.1
     done
@@ -188,7 +188,7 @@ cmd_status() {
 cmd_api() {
     [[ $# -eq 1 ]] || die "usage: uitest api PATH"
     is_up || die "not up (run: uitest up)"
-    curl -fsS "$API_URL/${1#/}"
+    curl -fsS "$API_URL/api/${1#/}"
     echo
 }
 

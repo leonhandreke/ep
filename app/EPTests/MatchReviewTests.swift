@@ -26,8 +26,8 @@ private typealias M = MatchReviewFixtures
 @Suite(.timeLimit(.minutes(1)))
 struct MatchReviewModelTests {
     private func model(_ server: StubServer) async -> MatchReviewModel {
-        server.on("/server", json: Fixtures.server)
-        server.on("/match-review", json: M.queue)
+        server.on("/api/server", json: Fixtures.server)
+        server.on("/api/match-review", json: M.queue)
         let model = MatchReviewModel(connection: await stubConnection(server))
         await model.load()
         return model
@@ -45,7 +45,7 @@ struct MatchReviewModelTests {
 
     @Test func returnAcceptsTheChosenCandidateAndMovesOn() async throws {
         let server = StubServer()
-        server.on("POST /match-review/:id", json: M.entry("t1", candidates: []))
+        server.on("POST /api/match-review/:id", json: M.entry("t1", candidates: []))
         let model = await model(server)
         var decisions: [Components.Schemas.MatchReviewAction] = []
         model.onDecision = { decisions.append($0) }
@@ -53,7 +53,7 @@ struct MatchReviewModelTests {
         #expect(model.press("a"))  // the recording only
         await model.accept()
 
-        let sent = try #require(server.requests("POST /match-review/:id").last?.json)
+        let sent = try #require(server.requests("POST /api/match-review/:id").last?.json)
         #expect(sent["action"] as? String == "accept")
         #expect(sent["candidate_id"] as? String == "c2")
         #expect(sent["album"] as? Bool == false)
@@ -63,10 +63,10 @@ struct MatchReviewModelTests {
 
     @Test func noneOfTheseRejectsThemAll() async throws {
         let server = StubServer()
-        server.on("POST /match-review/:id", json: M.entry("t1", candidates: []))
+        server.on("POST /api/match-review/:id", json: M.entry("t1", candidates: []))
         let model = await model(server)
         await model.reject()
-        let request = try #require(server.requests("POST /match-review/:id").last)
+        let request = try #require(server.requests("POST /api/match-review/:id").last)
         #expect(request.params["id"] == "t1" && request.json?["action"] as? String == "reject")
         #expect(model.entries.count == 1)
     }
@@ -75,10 +75,10 @@ struct MatchReviewModelTests {
         let server = StubServer()
         let searched = M.entry(
             "t1", candidates: [M.candidate("c9", "Green Light", reason: "searched"), M.candidate("c1", "Green Light")])
-        server.on("POST /match-review/:id", json: searched)
+        server.on("POST /api/match-review/:id", json: searched)
         let model = await model(server)
         await model.search("  area green light ")
-        let sent = try #require(server.requests("POST /match-review/:id").last?.json)
+        let sent = try #require(server.requests("POST /api/match-review/:id").last?.json)
         #expect(sent["action"] as? String == "search" && sent["query"] as? String == "area green light")
         let entry = try #require(model.selected)
         #expect(entry.candidates.map(\.id) == ["c9", "c1"] && model.choice(for: entry)?.id == "c9")
@@ -88,7 +88,7 @@ struct MatchReviewModelTests {
     @Test func aConflictKeepsTheEntryAndSaysWhy() async throws {
         let server = StubServer()
         server.on(
-            "POST /match-review/:id", json: #"{"detail": "album 'Blue' not added: conflict"}"#, status: .conflict)
+            "POST /api/match-review/:id", json: #"{"detail": "album 'Blue' not added: conflict"}"#, status: .conflict)
         let model = await model(server)
         await model.accept()
         #expect(model.entries.count == 2 && model.error == "album 'Blue' not added: conflict")
@@ -97,8 +97,9 @@ struct MatchReviewModelTests {
     /// A reason a newer server adds (the other-pressing work) decodes.
     @Test func anUnknownReasonDecodes() async throws {
         let server = StubServer()
-        server.on("/server", json: Fixtures.server)
-        server.on("/match-review", json: "[\(M.entry("t1", candidates: [M.candidate("c1", "X", reason: "new_kind")]))]")
+        server.on("/api/server", json: Fixtures.server)
+        server.on(
+            "/api/match-review", json: "[\(M.entry("t1", candidates: [M.candidate("c1", "X", reason: "new_kind")]))]")
         let model = MatchReviewModel(connection: await stubConnection(server))
         await model.load()
         #expect(model.selected?.candidates.first?.reason.known == nil)

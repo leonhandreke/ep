@@ -27,11 +27,11 @@ nonisolated enum SearchFixtures {
 
 private typealias S = SearchFixtures
 
-/// A server whose `/search` answers per query text, and with `tagged` without one.
+/// A server whose `/api/search` answers per query text, and with `tagged` without one.
 nonisolated func searchServer(
     delay: [String: Double] = [:], tagged: String = "[]", results: @escaping @Sendable (String) -> String
 ) -> StubServer {
-    StubServer(["/server": Fixtures.server]).on("/search") { request in
+    StubServer(["/api/server": Fixtures.server]).on("/api/search") { request in
         guard let q = request.query("q") else { return .json(tagged) }
         if let seconds = delay[q] { Thread.sleep(forTimeInterval: seconds) }
         return .json(results(q))
@@ -67,7 +67,7 @@ struct SearchStoreTests {
         store.update("bj")
         store.update("bjo")
         await store.settle()
-        let searches = server.requests.filter { $0.path.hasPrefix("/search") }
+        let searches = server.requests.filter { $0.path.hasPrefix("/api/search") }
         #expect(searches.count == 1)
         #expect(searches.first?.target.contains("q=bjo") == true)
     }
@@ -97,7 +97,7 @@ struct SearchStoreTests {
         // Nothing typed: everything with the tag, grouped, no top hit.
         #expect(store.groups.map(\.kind) == [.albums, .artists])
         let path = try #require(server.requests.last?.target)
-        #expect(path.hasPrefix("/search?") && path.contains("tag_id=t1") && !path.contains("q="))
+        #expect(path.hasPrefix("/api/search?") && path.contains("tag_id=t1") && !path.contains("q="))
 
         store.update("homo")
         await store.settle()
@@ -111,7 +111,7 @@ struct SearchStoreTests {
 
     @Test func aTagsListIsReadPageByPage() async throws {
         let all = (0..<250).map { S.hit("artist", "a\($0)", "Artist \($0)") }
-        let server = StubServer(["/server": Fixtures.server]).on("/search") { request in
+        let server = StubServer(["/api/server": Fixtures.server]).on("/api/search") { request in
             func number(_ name: String) -> Int { request.query(name).flatMap(Int.init) ?? 0 }
             let page = all.dropFirst(number("offset")).prefix(number("limit"))
             return .json("[" + page.joined(separator: ",") + "]", total: all.count)
@@ -123,7 +123,7 @@ struct SearchStoreTests {
         await store.settle()
         #expect(store.hits.count == 250)
         #expect(store.hits.last?.title == "Artist 249")
-        let searches = server.requests.filter { $0.path.hasPrefix("/search") }
+        let searches = server.requests.filter { $0.path.hasPrefix("/api/search") }
         #expect(searches.count == 3 && searches.allSatisfy { $0.target.contains("limit=100") })
     }
 }
@@ -135,8 +135,8 @@ struct SearchPlayTests {
     /// the queue, the current item going on.
     @Test func playNextPlaysWhenIdleAndOtherwiseQueuesInFront() async throws {
         let routes = [
-            "/release-groups/g1": LibraryFixtures.releaseGroupDetail("g1", "Homogenic", artist: "a1"),
-            "/release-groups/g1/tracks": "[\(PlayerFixtures.album.joined(separator: ","))]",
+            "/api/release-groups/g1": LibraryFixtures.releaseGroupDetail("g1", "Homogenic", artist: "a1"),
+            "/api/release-groups/g1/tracks": "[\(PlayerFixtures.album.joined(separator: ","))]",
         ]
         let connection = ServerConnection(serverURL: URL(string: "http://ep.test")!, transport: StubServer(routes))
         let player = Player(connection: connection, engine: StubEngine(), tickInterval: .seconds(3600))

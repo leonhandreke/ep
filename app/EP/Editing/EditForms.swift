@@ -270,7 +270,7 @@ struct TrackEditRow: Identifiable, Equatable {
 }
 
 enum TrackOrder {
-    /// Every track's place for `PUT /release-groups/{id}/track-order`: numbered 1… per
+    /// Every track's place for `PUT /api/release-groups/{id}/track-order`: numbered 1… per
     /// disc in the order shown. `ids` maps new rows to the tracks created for them.
     static func places(_ rows: [TrackEditRow], ids: [String: String] = [:]) -> [Components.Schemas.TrackPlace] {
         var next: [Int: Int] = [:]

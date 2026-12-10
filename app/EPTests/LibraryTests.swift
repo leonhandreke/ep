@@ -7,15 +7,15 @@ import Testing
 @testable import EP
 
 /// A paged list of artists: `names` in order, answered a page (`limit`/`offset` of the
-/// request) at a time; `/artists/position` from `position` (path query → JSON).
+/// request) at a time; `/api/artists/position` from `position` (path query → JSON).
 nonisolated func pagedArtists(_ names: [String], position: [String: String] = [:]) -> StubServer {
     StubServer()
-        .on("/artists/position") { request in
+        .on("/api/artists/position") { request in
             let key = URLComponents(string: request.target)?.query ?? ""
             guard let json = position.first(where: { key.contains($0.key) })?.value else { return .notFound }
             return .json(json)
         }
-        .on("/artists") { request in
+        .on("/api/artists") { request in
             let offset = Int(request.query("offset") ?? "0")!, limit = Int(request.query("limit") ?? "100")!
             let page = names.enumerated().dropFirst(offset).prefix(limit).map { LibraryFixtures.artist("a\($0)", $1) }
             return .json("[\(page.joined(separator: ","))]", total: names.count)
@@ -92,7 +92,7 @@ private func queries(_ server: StubServer, path: String) -> [String] {
 @Suite(.timeLimit(.minutes(1)))
 struct ArtistListTests {
     @Test func filterIsDebouncedAndOnlyTheLastQueryRuns() async throws {
-        let server = StubServer(["/artists": "[\(F.artist("a1", "Björk"))]"])
+        let server = StubServer(["/api/artists": "[\(F.artist("a1", "Björk"))]"])
         let list = ArtistList(connection: connection(server), debounce: .milliseconds(50))
 
         list.setFilter("b")
@@ -100,7 +100,7 @@ struct ArtistListTests {
         list.setFilter("bjo")
         await list.pendingLoad?.value
 
-        let sent = queries(server, path: "/artists")
+        let sent = queries(server, path: "/api/artists")
         #expect(sent.count == 1)
         #expect(sent.first?.contains("q=bjo") == true)
         #expect(list.artist(at: 0)?.name == "Björk")
@@ -121,11 +121,11 @@ struct ArtistListTests {
         await list.pendingLoad?.value
         #expect(list.artist(at: 4)?.name == "E")
         #expect(list.artist(at: 2) == nil)  // only the page that was needed
-        #expect(queries(server, path: "/artists").count == 2)
+        #expect(queries(server, path: "/api/artists").count == 2)
     }
 
     @Test func aFailedReloadKeepsWhatIsShown() async throws {
-        let server = StubServer(["/artists": "[\(F.artist("a1", "Björk"))]"])
+        let server = StubServer(["/api/artists": "[\(F.artist("a1", "Björk"))]"])
         let list = ArtistList(connection: connection(server))
         list.reload()
         await list.pendingLoad?.value
@@ -161,7 +161,7 @@ struct ArtistListTests {
         #expect(await list.reveal("a1") == 1)  // loaded: no request
         #expect(await list.reveal("a4") == 4)
         #expect(list.artist(at: 4)?.id == "a4")
-        let lookups = queries(server, path: "/artists/position")
+        let lookups = queries(server, path: "/api/artists/position")
         #expect(lookups.count == 1)
         // The same list as shown: filter and radio-only toggle.
         #expect(lookups.first?.contains("q=x") == true && lookups.first?.contains("include_radio_only=true") == true)
@@ -185,11 +185,11 @@ struct PagingTests {
 @Suite(.timeLimit(.minutes(1)))
 struct LibraryBrowserTests {
     static let routes: [String: String] = [
-        "/artists/a1": F.artistDetail("a1", "Björk"),
-        "/artists/a1/release-groups": "[\(F.artistReleaseGroup("g1", "Homogenic", artist: "a1"))]",
-        "/release-groups/g1": F.releaseGroupDetail("g1", "Homogenic", artist: "a1"),
-        "/release-groups/g1/tracks": "[\(F.track("t1", "Jóga", releaseGroup: "g1", artist: "a1"))]",
-        "/tracks/t1": F.track("t1", "Jóga", releaseGroup: "g1", artist: "a1"),
+        "/api/artists/a1": F.artistDetail("a1", "Björk"),
+        "/api/artists/a1/release-groups": "[\(F.artistReleaseGroup("g1", "Homogenic", artist: "a1"))]",
+        "/api/release-groups/g1": F.releaseGroupDetail("g1", "Homogenic", artist: "a1"),
+        "/api/release-groups/g1/tracks": "[\(F.track("t1", "Jóga", releaseGroup: "g1", artist: "a1"))]",
+        "/api/tracks/t1": F.track("t1", "Jóga", releaseGroup: "g1", artist: "a1"),
     ]
 
     @Test func selectionLoadsLeftToRight() async throws {
@@ -220,9 +220,9 @@ struct LibraryBrowserTests {
     @Test func aFeaturedArtistListsTheAlbumsItAppearsOn() async throws {
         let server = StubServer(
             Self.routes.merging([
-                "/artists/a2": F.artistDetail("a2", "Rhye", releaseGroups: 0, appearances: 1),
-                "/artists/a2/release-groups": "[]",
-                "/artists/a2/appearances": "[\(F.artistReleaseGroup("g1", "Homogenic", artist: "a1"))]",
+                "/api/artists/a2": F.artistDetail("a2", "Rhye", releaseGroups: 0, appearances: 1),
+                "/api/artists/a2/release-groups": "[]",
+                "/api/artists/a2/appearances": "[\(F.artistReleaseGroup("g1", "Homogenic", artist: "a1"))]",
             ]) { $1 }
         )
         let browser = LibraryBrowser(connection: connection(server))
@@ -239,21 +239,22 @@ struct LibraryBrowserTests {
         browser.select(artist: "a1")
         await browser.settle()
         #expect(browser.appearances.isEmpty)
-        #expect(queries(server, path: "/artists/a1/appearances").isEmpty)
+        #expect(queries(server, path: "/api/artists/a1/appearances").isEmpty)
     }
 
     @Test func aRadioOnlyArtistListsItsRadioOnlyAlbumsAppearancesAndLooseTracks() async throws {
         let loose = PlaylistFixtures.playableRecording("r9", "Heard once", playability: F.playability("radio_excerpt"))
         let server = StubServer(
             Self.routes.merging([
-                "/artists/a3": F.artistDetail(
+                "/api/artists/a3": F.artistDetail(
                     "a3", "Floating Points", releaseGroups: 0, radioOnlyReleaseGroups: 1, radioOnlyLoose: 1,
                     radioOnlyAppearances: 1, radioOnly: true
                 ),
-                "/artists/a3/release-groups":
+                "/api/artists/a3/release-groups":
                     "[\(F.artistReleaseGroup("g3", "Promises", artist: "a3", radioOnly: true))]",
-                "/artists/a3/appearances": "[\(F.artistReleaseGroup("g4", "Elaenia", artist: "a1", radioOnly: true))]",
-                "/artists/a3/recordings": "[\(loose)]",
+                "/api/artists/a3/appearances":
+                    "[\(F.artistReleaseGroup("g4", "Elaenia", artist: "a1", radioOnly: true))]",
+                "/api/artists/a3/recordings": "[\(loose)]",
             ]) { $1 }
         )
         let browser = LibraryBrowser(connection: connection(server))
@@ -270,7 +271,7 @@ struct LibraryBrowserTests {
 
         // Whatever the artists column's radio-only toggle says: the artist's lists always
         // include the radio-only ones.
-        for path in ["/artists/a3/release-groups", "/artists/a3/appearances", "/artists/a3/recordings"] {
+        for path in ["/api/artists/a3/release-groups", "/api/artists/a3/appearances", "/api/artists/a3/recordings"] {
             #expect(queries(server, path: path).allSatisfy { $0.contains("include_radio_only=true") })
             #expect(!queries(server, path: path).isEmpty)
         }
@@ -370,8 +371,8 @@ struct LibraryBrowserTests {
               "playability": \(F.playability("link_only", link: "soundcloud")), "tracks": []}
             """
         var routes = Self.routes
-        routes["/recordings/r1"] = onAlbum
-        routes["/recordings/r2"] = loose
+        routes["/api/recordings/r1"] = onAlbum
+        routes["/api/recordings/r2"] = loose
         let browser = LibraryBrowser(connection: connection(StubServer(routes)))
 
         #expect(
@@ -390,7 +391,7 @@ struct LibraryBrowserTests {
     }
 
     @Test func aFailedNavigationLeavesTheLocationAndReportsUnreachable() async throws {
-        let server = StubServer(["/server": Fixtures.server])
+        let server = StubServer(["/api/server": Fixtures.server])
         server.fallback = { _ in throw URLError(.cannotConnectToHost) }
         let connection = connection(server)
         await connection.connect()

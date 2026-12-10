@@ -4092,7 +4092,7 @@ extension Components {
             public var sourceId: Swift.String
             /// - Remark: Generated from `#/components/schemas/PlaybackRead/start_ms`.
             public var startMs: Swift.Int
-            /// Path of the file's audio (``GET /sources/{file_source_id}/stream``).
+            /// Path of the file's audio (``GET /api/sources/{file_source_id}/stream``).
             ///
             /// - Remark: Generated from `#/components/schemas/PlaybackRead/stream_url`.
             public var streamUrl: Swift.String
@@ -4106,7 +4106,7 @@ extension Components {
             ///   - mediaType:
             ///   - sourceId:
             ///   - startMs:
-            ///   - streamUrl: Path of the file's audio (``GET /sources/{file_source_id}/stream``).
+            ///   - streamUrl: Path of the file's audio (``GET /api/sources/{file_source_id}/stream``).
             public init(
                 codec: Swift.String? = nil,
                 endMs: Swift.Int? = nil,
@@ -6596,22 +6596,28 @@ extension Components {
         public struct ServerRead: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/ServerRead/counts`.
             public var counts: Components.Schemas.LibraryCountsRead
+            /// - Remark: Generated from `#/components/schemas/ServerRead/sharing`.
+            public var sharing: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/ServerRead/version`.
             public var version: Swift.String
             /// Creates a new `ServerRead`.
             ///
             /// - Parameters:
             ///   - counts:
+            ///   - sharing:
             ///   - version:
             public init(
                 counts: Components.Schemas.LibraryCountsRead,
+                sharing: Swift.Bool,
                 version: Swift.String
             ) {
                 self.counts = counts
+                self.sharing = sharing
                 self.version = version
             }
             public enum CodingKeys: String, CodingKey {
                 case counts
+                case sharing
                 case version
             }
         }
@@ -6644,6 +6650,154 @@ extension Components {
                 case label
                 case service
                 case url
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ShareKind`.
+        @frozen public enum ShareKind: String, Codable, Hashable, Sendable, CaseIterable {
+            case album = "album"
+            case track = "track"
+            case playlist = "playlist"
+        }
+        /// - Remark: Generated from `#/components/schemas/ShareLinkRead`.
+        public struct ShareLinkRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ShareLinkRead/url`.
+            public var url: Swift.String
+            /// Creates a new `ShareLinkRead`.
+            ///
+            /// - Parameters:
+            ///   - url:
+            public init(url: Swift.String) {
+                self.url = url
+            }
+            public enum CodingKeys: String, CodingKey {
+                case url
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ShareRead`.
+        public struct ShareRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ShareRead/artist`.
+            public var artist: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ShareRead/cover_url`.
+            public var coverUrl: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ShareRead/date`.
+            public var date: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ShareRead/download_url`.
+            public var downloadUrl: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ShareRead/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ShareRead/kind`.
+            public var kind: Components.Schemas.ShareKind
+            /// - Remark: Generated from `#/components/schemas/ShareRead/length_ms`.
+            public var lengthMs: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ShareRead/title`.
+            public var title: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ShareRead/tracks`.
+            public var tracks: [Components.Schemas.ShareTrackRead]
+            /// Creates a new `ShareRead`.
+            ///
+            /// - Parameters:
+            ///   - artist:
+            ///   - coverUrl:
+            ///   - date:
+            ///   - downloadUrl:
+            ///   - id:
+            ///   - kind:
+            ///   - lengthMs:
+            ///   - title:
+            ///   - tracks:
+            public init(
+                artist: Swift.String? = nil,
+                coverUrl: Swift.String? = nil,
+                date: Swift.String? = nil,
+                downloadUrl: Swift.String? = nil,
+                id: Swift.String,
+                kind: Components.Schemas.ShareKind,
+                lengthMs: Swift.Int? = nil,
+                title: Swift.String,
+                tracks: [Components.Schemas.ShareTrackRead]
+            ) {
+                self.artist = artist
+                self.coverUrl = coverUrl
+                self.date = date
+                self.downloadUrl = downloadUrl
+                self.id = id
+                self.kind = kind
+                self.lengthMs = lengthMs
+                self.title = title
+                self.tracks = tracks
+            }
+            public enum CodingKeys: String, CodingKey {
+                case artist
+                case coverUrl = "cover_url"
+                case date
+                case downloadUrl = "download_url"
+                case id
+                case kind
+                case lengthMs = "length_ms"
+                case title
+                case tracks
+            }
+        }
+        /// A track of a share. The URLs are paths on this server; null where there is
+        /// nothing (no file here to play, no image).
+        ///
+        /// - Remark: Generated from `#/components/schemas/ShareTrackRead`.
+        public struct ShareTrackRead: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ShareTrackRead/album`.
+            public var album: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ShareTrackRead/artist`.
+            public var artist: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ShareTrackRead/cover_url`.
+            public var coverUrl: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ShareTrackRead/download_url`.
+            public var downloadUrl: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ShareTrackRead/length_ms`.
+            public var lengthMs: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ShareTrackRead/number`.
+            public var number: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ShareTrackRead/stream_url`.
+            public var streamUrl: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ShareTrackRead/title`.
+            public var title: Swift.String
+            /// Creates a new `ShareTrackRead`.
+            ///
+            /// - Parameters:
+            ///   - album:
+            ///   - artist:
+            ///   - coverUrl:
+            ///   - downloadUrl:
+            ///   - lengthMs:
+            ///   - number:
+            ///   - streamUrl:
+            ///   - title:
+            public init(
+                album: Swift.String? = nil,
+                artist: Swift.String,
+                coverUrl: Swift.String? = nil,
+                downloadUrl: Swift.String? = nil,
+                lengthMs: Swift.Int? = nil,
+                number: Swift.String,
+                streamUrl: Swift.String? = nil,
+                title: Swift.String
+            ) {
+                self.album = album
+                self.artist = artist
+                self.coverUrl = coverUrl
+                self.downloadUrl = downloadUrl
+                self.lengthMs = lengthMs
+                self.number = number
+                self.streamUrl = streamUrl
+                self.title = title
+            }
+            public enum CodingKeys: String, CodingKey {
+                case album
+                case artist
+                case coverUrl = "cover_url"
+                case downloadUrl = "download_url"
+                case lengthMs = "length_ms"
+                case number
+                case streamUrl = "stream_url"
+                case title
             }
         }
         /// Not imported: the user chose to skip it, or nothing imported refers to it.

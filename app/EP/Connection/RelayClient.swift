@@ -8,10 +8,10 @@ import Synchronization
 /// server's relay (`server/ep/relay.py`, `EP_RELAY`). Its import jobs are "Waiting for
 /// Proxy" until a client like this one is connected.
 ///
-/// While the server is reachable and its relay is on (`GET /relay`), the app holds the
-/// control WebSocket `/relay/control` open. For each `{"open": id, "host", "port"}` it
+/// While the server is reachable and its relay is on (`GET /api/relay`), the app holds the
+/// control WebSocket `/api/relay/control` open. For each `{"open": id, "host", "port"}` it
 /// dials the host (ports 80 and 443, no private or local addresses) and opens
-/// `/relay/streams/<id>`, then copies bytes both ways until either side closes; a host it
+/// `/api/relay/streams/<id>`, then copies bytes both ways until either side closes; a host it
 /// cannot reach is answered with `{"failed": id, "error"}`. The bytes are TLS between the
 /// server's programs and the site: the app sees host names only.
 ///
@@ -88,7 +88,7 @@ final class RelayClient {
 
     /// One control session, until it ends: why it ended.
     private func serve(base: URL) async -> String {
-        guard let url = Self.webSocketURL(base, path: "/relay/control", name: Self.clientName) else {
+        guard let url = Self.webSocketURL(base, path: "/api/relay/control", name: Self.clientName) else {
             return String(localized: "Not a server address: \(base.hostAndPort)")
         }
         let control = session.webSocketTask(with: Self.webSocketRequest(url))
@@ -130,7 +130,7 @@ final class RelayClient {
     }
 
     private func relay(_ open: OpenRequest, base: URL, control: URLSessionWebSocketTask) {
-        guard let url = Self.webSocketURL(base, path: "/relay/streams/\(open.id)") else { return }
+        guard let url = Self.webSocketURL(base, path: "/api/relay/streams/\(open.id)") else { return }
         relayed += 1
         let session = session
         streams[open.id] = Task { [weak self] in

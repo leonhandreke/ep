@@ -2,7 +2,7 @@ import EPAPI
 import SwiftUI
 
 /// Settings: one pane. Server address with its connection status, the server's
-/// version and library counts (`GET /server`), whether this Mac is the server's proxy for
+/// version and library counts (`GET /api/server`), whether this Mac is the server's proxy for
 /// Bandcamp and YouTube (`RelayClient`), and the server's repositories (read-only, set in
 /// the server's settings), each with Scan.
 struct SettingsView: View {

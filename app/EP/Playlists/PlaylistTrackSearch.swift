@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 /// The playlist's "Add…": searches MusicBrainz for tracks by free text (title, artist or
-/// album, `GET /musicbrainz/tracks`) and adds the chosen ones to the playlist, each with
+/// album, `GET /api/musicbrainz/tracks`) and adds the chosen ones to the playlist, each with
 /// its whole album as metadata (`PlaylistStore.addFromMusicBrainz`). Searches run on
 /// Return, not per keystroke: MusicBrainz allows one request a second. Adds run one after
 /// another (two tracks of one album must not add the album twice at once); each hit has

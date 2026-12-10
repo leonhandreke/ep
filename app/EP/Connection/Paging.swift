@@ -87,7 +87,7 @@ struct LoadedAlbum {
 }
 
 extension Client {
-    /// A release group and all its tracks (`GET /release-groups/{id}` alongside its
+    /// A release group and all its tracks (`GET /api/release-groups/{id}` alongside its
     /// track pages).
     nonisolated func loadAlbum(_ id: String) async throws -> LoadedAlbum {
         async let detail = getReleaseGroup(path: .init(id: id)).ok.body.json

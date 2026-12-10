@@ -144,12 +144,14 @@ struct AlbumEditorTests {
         let reordered =
             "[\(E.track("t2", "Where Is the Line", position: 1)), \(E.track("t1", "Pleasure Is All Mine", position: 2))]"
         let server = StubServer([
-            "/server": (.ok, Fixtures.server),
-            "/release-groups/g1": (.ok, E.group),
-            "/release-groups/g1/tracks": (.ok, tracks),
-            "PATCH /release-groups/g1": (.ok, LibraryFixtures.releaseGroup("g1", "Medúlla!", artist: "a1")),
-            "PATCH /recordings/r-t2": (.ok, LibraryFixtures.recording("r-t2", "Where Is the Line", credit: E.credit)),
-            "PUT /release-groups/g1/track-order": (.ok, reordered),
+            "/api/server": (.ok, Fixtures.server),
+            "/api/release-groups/g1": (.ok, E.group),
+            "/api/release-groups/g1/tracks": (.ok, tracks),
+            "PATCH /api/release-groups/g1": (.ok, LibraryFixtures.releaseGroup("g1", "Medúlla!", artist: "a1")),
+            "PATCH /api/recordings/r-t2": (
+                .ok, LibraryFixtures.recording("r-t2", "Where Is the Line", credit: E.credit)
+            ),
+            "PUT /api/release-groups/g1/track-order": (.ok, reordered),
         ])
         let editor = AlbumEditor(id: "g1", connection: await stubConnection(server))
         await editor.load()
@@ -165,7 +167,7 @@ struct AlbumEditorTests {
         let sent = server.requests.filter { $0.method != .get }
         #expect(
             sent.map { "\($0.method.rawValue) \($0.target)" } == [
-                "PATCH /release-groups/g1", "PATCH /recordings/r-t2", "PUT /release-groups/g1/track-order",
+                "PATCH /api/release-groups/g1", "PATCH /api/recordings/r-t2", "PUT /api/release-groups/g1/track-order",
             ])
         let bodies = try sent.map { try JSONSerialization.jsonObject(with: #require($0.body)) as? NSDictionary }
         try #require(bodies.count == 3)
@@ -187,10 +189,10 @@ struct AlbumEditorTests {
 
     @Test func aRefusedSaveSaysSoAndKeepsTheEdit() async throws {
         let server = StubServer([
-            "/server": (.ok, Fixtures.server),
-            "/release-groups/g1": (.ok, E.group),
-            "/release-groups/g1/tracks": (.ok, "[]"),
-            "PATCH /release-groups/g1": (.conflict, #"{"detail": "conflict"}"#),
+            "/api/server": (.ok, Fixtures.server),
+            "/api/release-groups/g1": (.ok, E.group),
+            "/api/release-groups/g1/tracks": (.ok, "[]"),
+            "PATCH /api/release-groups/g1": (.conflict, #"{"detail": "conflict"}"#),
         ])
         let editor = AlbumEditor(id: "g1", connection: await stubConnection(server))
         await editor.load()
@@ -205,8 +207,8 @@ struct AlbumEditorTests {
 struct CreatorTests {
     @Test func aRecordingByHandIsCreditedAndLinkable() async throws {
         let server = StubServer([
-            "/server": (.ok, Fixtures.server),
-            "POST /recordings": (
+            "/api/server": (.ok, Fixtures.server),
+            "POST /api/recordings": (
                 .created,
                 LibraryFixtures.recording(
                     "r9", "Hour Logic", credit: LibraryFixtures.credit("c9", "Laurel Halo", artists: ["a9"]))

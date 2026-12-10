@@ -18,16 +18,16 @@ nonisolated final class PlaylistServer: @unchecked Sendable {
         var items: [(id: String, title: String)] = []
     }
 
-    let stub = StubServer(["/server": Fixtures.server])
+    let stub = StubServer(["/api/server": Fixtures.server])
     private let state: Mutex<(playlists: [Playlist], next: Int)>
     private let refusal = Mutex<HTTPResponse.Status?>(nil)
 
     init(_ playlists: [Playlist] = []) {
         state = Mutex((playlists, 0))
-        route("/playlists") { server, request in
+        route("/api/playlists") { server, request in
             .json(server.list(containing: request.query("recording_id")))
         }
-        route("POST /playlists") { server, request in
+        route("POST /api/playlists") { server, request in
             let name = request.json?["name"] as? String ?? ""
             let playlist = server.state.withLock { state in
                 state.next += 1
@@ -37,17 +37,17 @@ nonisolated final class PlaylistServer: @unchecked Sendable {
             }
             return .json(Self.summary(playlist), status: .created)
         }
-        route("/playlists/:id") { server, request in
+        route("/api/playlists/:id") { server, request in
             server.change(request) { _ in .ok }
         }
-        route("PATCH /playlists/:id") { server, request in
+        route("PATCH /api/playlists/:id") { server, request in
             let name = request.json?["name"] as? String ?? ""
             return server.change(request, summary: true) { playlist in
                 playlist.name = name
                 return .ok
             }
         }
-        route("DELETE /playlists/:id") { server, request in
+        route("DELETE /api/playlists/:id") { server, request in
             let id = request.params["id"]
             let removed = server.state.withLock { state in
                 let before = state.playlists.count
@@ -56,7 +56,7 @@ nonisolated final class PlaylistServer: @unchecked Sendable {
             }
             return removed == 0 ? .notFound : Self.Response(status: .noContent, json: nil)
         }
-        route("POST /playlists/:id/items") { server, request in
+        route("POST /api/playlists/:id/items") { server, request in
             let body = request.json ?? [:]
             let title = ["track_id", "recording_id", "episode_track_id"].lazy.compactMap { body[$0] as? String }.first
             let position = body["position"] as? Int
@@ -70,7 +70,7 @@ nonisolated final class PlaylistServer: @unchecked Sendable {
                 return .ok
             }
         }
-        route("DELETE /playlists/:id/items") { server, request in
+        route("DELETE /api/playlists/:id/items") { server, request in
             let ids = Set(request.query.filter { $0.name == "item_id" }.compactMap(\.value))
             return server.change(request) { playlist in
                 guard !ids.isEmpty, ids.isSubset(of: playlist.items.map(\.id)) else { return .notFound }
@@ -78,7 +78,7 @@ nonisolated final class PlaylistServer: @unchecked Sendable {
                 return .ok
             }
         }
-        route("PUT /playlists/:id/items/order") { server, request in
+        route("PUT /api/playlists/:id/items/order") { server, request in
             let order = request.json?["item_ids"] as? [String] ?? []
             return server.change(request) { playlist in
                 guard order.sorted() == playlist.items.map(\.id).sorted() else { return .unprocessableContent }
@@ -264,7 +264,7 @@ struct PlaylistStoreTests {
         #expect(created.name == "Morning" && created.itemCount == 0)
         #expect(store.playlists.map(\.name) == ["ambient", "Morning", "Night drive"])
         #expect(store.revision == revision + 1 && store.error == nil)
-        #expect(server.stub.requests("POST /playlists").last?.json == ["name": "Morning"])
+        #expect(server.stub.requests("POST /api/playlists").last?.json == ["name": "Morning"])
         #expect(server.playlists.contains { $0.id == created.id })
     }
 
@@ -300,7 +300,7 @@ struct PlaylistStoreTests {
         let server = playlistServer()
         let connection = await stubConnection(server.stub)
         let store = PlaylistStore(connection: connection)
-        server.stub.on("POST /playlists") { _ in throw URLError(.cannotConnectToHost) }
+        server.stub.on("POST /api/playlists") { _ in throw URLError(.cannotConnectToHost) }
         #expect(await store.create(name: "Morning") == nil)
         #expect(store.error == String(localized: "Couldn’t create the playlist."))
         #expect(!connection.isConnected)
@@ -316,7 +316,7 @@ struct PlaylistStoreTests {
         #expect(store.playlists.map(\.name) == ["Afternoon", "ambient"])
         #expect(store.details["p1"]?.name == "Afternoon")
         #expect(store.details["p1"]?.items.count == 3)
-        #expect(server.stub.requests("PATCH /playlists/:id").last?.json == ["name": "Afternoon"])
+        #expect(server.stub.requests("PATCH /api/playlists/:id").last?.json == ["name": "Afternoon"])
     }
 
     @Test func deletingTakesItOutOfTheListAndForgetsItsItems() async throws {
@@ -340,12 +340,14 @@ struct PlaylistStoreTests {
         #expect(store.details["p1"]?.items.map(\.title) == ["Hunter", "Jóga", "Cocoon", "t9"])
         #expect(store.playlists.first { $0.id == "p1" }?.itemCount == 4)
         #expect(store.revision == revision + 1)
-        #expect(server.stub.requests("POST /playlists/:id/items").last?.json == ["track_id": "t9"])
+        #expect(server.stub.requests("POST /api/playlists/:id/items").last?.json == ["track_id": "t9"])
 
         await store.add(.init(episodeTrackId: "et1", position: 0), to: "p1")
         #expect(store.details["p1"]?.items.first?.title == "et1")
         #expect(
-            server.stub.requests("POST /playlists/:id/items").last?.json == ["episode_track_id": "et1", "position": 0])
+            server.stub.requests("POST /api/playlists/:id/items").last?.json == [
+                "episode_track_id": "et1", "position": 0,
+            ])
     }
 
     @Test func newPlaylistWithAnItemMakesItThenAdds() async throws {
@@ -356,14 +358,14 @@ struct PlaylistStoreTests {
         let created = try #require(store.playlists.first { $0.name == "Morning" })
         #expect(created.itemCount == 1)
         #expect(store.details[created.id]?.items.map(\.title) == ["r5"])
-        #expect(server.stub.requests("POST /playlists/:id/items").first?.params["id"] == created.id)
+        #expect(server.stub.requests("POST /api/playlists/:id/items").first?.params["id"] == created.id)
 
         await store.create(name: "Empty", adding: nil)
         #expect(store.playlists.first { $0.name == "Empty" }?.itemCount == 0)
-        #expect(server.stub.count("POST /playlists/:id/items") == 1)
+        #expect(server.stub.count("POST /api/playlists/:id/items") == 1)
 
         // The playlist is made; the item cannot go in.
-        server.stub.on("POST /playlists/:id/items", json: #"{"detail": "no"}"#, status: .conflict)
+        server.stub.on("POST /api/playlists/:id/items", json: #"{"detail": "no"}"#, status: .conflict)
         await store.create(name: "Third", adding: .init(recordingId: "r5"))
         #expect(store.playlists.contains { $0.name == "Third" })
         #expect(store.error == String(localized: "Couldn’t add to the playlist."))
@@ -378,7 +380,7 @@ struct PlaylistStoreTests {
         await store.remove(["i1", "i3"], from: "p1")
         #expect(store.details["p1"]?.items.map(\.id) == ["i2"])
         #expect(store.playlists.first { $0.id == "p1" }?.itemCount == 1)
-        let sent = try #require(server.stub.requests("DELETE /playlists/:id/items").last)
+        let sent = try #require(server.stub.requests("DELETE /api/playlists/:id/items").last)
         #expect(sent.query.filter { $0.name == "item_id" }.map(\.value) == ["i1", "i3"])
 
         // One not in the playlist: nothing is removed.
@@ -407,7 +409,7 @@ struct PlaylistStoreTests {
         await store.move(in: "p1", from: [0], to: 3)
         #expect(store.details["p1"]?.items.map(\.id) == ["i2", "i3", "i1"])
         #expect(
-            server.stub.requests("PUT /playlists/:id/items/order").last?.json == ["item_ids": ["i2", "i3", "i1"]])
+            server.stub.requests("PUT /api/playlists/:id/items/order").last?.json == ["item_ids": ["i2", "i3", "i1"]])
         #expect(server.playlists.first?.items.map(\.id) == ["i2", "i3", "i1"])
         #expect(store.error == nil)
     }
@@ -417,13 +419,13 @@ struct PlaylistStoreTests {
         let store = await loadedStore(server)
         store.load("p1")
         await store.settle()
-        server.stub.on("PUT /playlists/:id/items/order", json: #"{"detail": "changed"}"#, status: .conflict)
+        server.stub.on("PUT /api/playlists/:id/items/order", json: #"{"detail": "changed"}"#, status: .conflict)
 
         await store.move(in: "p1", from: [2], to: 0)
         #expect(store.error == String(localized: "Couldn’t reorder the playlist."))
         await store.settle()
         #expect(store.details["p1"]?.items.map(\.id) == ["i1", "i2", "i3"])
-        #expect(server.stub.count("/playlists/:id") == 2)  // read again
+        #expect(server.stub.count("/api/playlists/:id") == 2)  // read again
     }
 
     /// Unreachable: the reload cannot help, the order from before the move comes back.
@@ -433,8 +435,8 @@ struct PlaylistStoreTests {
         let store = PlaylistStore(connection: connection)
         store.load("p1")
         await store.settle()
-        server.stub.on("PUT /playlists/:id/items/order") { _ in throw URLError(.cannotConnectToHost) }
-        server.stub.on("/playlists/:id") { _ in throw URLError(.cannotConnectToHost) }
+        server.stub.on("PUT /api/playlists/:id/items/order") { _ in throw URLError(.cannotConnectToHost) }
+        server.stub.on("/api/playlists/:id") { _ in throw URLError(.cannotConnectToHost) }
 
         await store.move(in: "p1", from: [2], to: 0)
         #expect(store.error == String(localized: "Couldn’t reorder the playlist."))
@@ -463,10 +465,10 @@ struct PlaylistStoreTests {
 
         let found = try #require(await store.playlists(containing: "r1"))
         #expect(found.map(\.id) == ["p2"] && found.first?.matchingItemIds == ["i7", "i8"])
-        #expect(server.stub.requests("/playlists").last?.query("recording_id") == "r1")
+        #expect(server.stub.requests("/api/playlists").last?.query("recording_id") == "r1")
         #expect(store.playlists.isEmpty)  // the list is not touched
 
-        server.stub.on("/playlists") { _ in throw URLError(.cannotConnectToHost) }
+        server.stub.on("/api/playlists") { _ in throw URLError(.cannotConnectToHost) }
         #expect(await store.playlists(containing: "r1") == nil)
         #expect(!connection.isConnected)
     }
@@ -503,10 +505,10 @@ struct PlaylistBrowserTests {
         #expect(f.browser.playlist?.items.map(\.id) == ["i1", "i2", "i3"])
 
         // The same again: no entry, no load.
-        let loads = f.server.stub.count("/playlists/:id")
+        let loads = f.server.stub.count("/api/playlists/:id")
         f.browser.select(playlist: "p1")
         await f.store.settle()
-        #expect(f.server.stub.count("/playlists/:id") == loads)
+        #expect(f.server.stub.count("/api/playlists/:id") == loads)
     }
 
     @Test func selectionsAreRecordedAndBackShowsTheLastPlaylistAgain() async throws {
@@ -521,7 +523,7 @@ struct PlaylistBrowserTests {
         #expect(f.browser.location.playlistID == "p1")
         await f.store.settle()
         #expect(f.browser.playlist?.id == "p1")
-        #expect(f.server.stub.count("/playlists/:id") == 3)  // p1 is read again
+        #expect(f.server.stub.count("/api/playlists/:id") == 3)  // p1 is read again
         f.navigation.goForward()
         #expect(f.browser.location.playlistID == "p2")
     }

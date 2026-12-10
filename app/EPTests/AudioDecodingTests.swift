@@ -4,7 +4,7 @@ import Testing
 
 @testable import EP
 
-/// Serves files from memory with HTTP Range, like `GET /sources/{id}/stream`, and counts
+/// Serves files from memory with HTTP Range, like `GET /api/sources/{id}/stream`, and counts
 /// requests.
 nonisolated final class RangeFileServer: URLProtocol, @unchecked Sendable {
     private static let lock = NSLock()

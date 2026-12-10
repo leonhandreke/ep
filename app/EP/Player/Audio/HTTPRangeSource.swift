@@ -1,7 +1,7 @@
 import Foundation
 
 /// Random access to a file on the server through HTTP Range requests
-/// (`GET /sources/{id}/stream`), for decoders that read like from a file: libopusfile's
+/// (`GET /api/sources/{id}/stream`), for decoders that read like from a file: libopusfile's
 /// and libvorbisfile's callbacks (`RangeCursor`) and the WebM demuxer.
 ///
 /// Reads are synchronous and block the calling thread (the decoding queue, never the main

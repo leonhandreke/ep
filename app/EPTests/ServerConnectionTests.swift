@@ -20,7 +20,7 @@ struct ServerConnectionTests {
         }
         #expect(server.version == "0.1.0")
         #expect(server.counts.artists == 12)
-        #expect(transport.requests.first?.request.path == "/server")
+        #expect(transport.requests.first?.request.path == "/api/server")
     }
 
     @Test func isUnreachableWhenTheRequestFailsAndRecoversOnRetry() async throws {

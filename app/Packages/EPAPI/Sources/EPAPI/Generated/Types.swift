@@ -22,13 +22,13 @@ public protocol APIProtocol: Sendable {
     /// (index-backed; for ranked fuzzy matching use ``/search``). Where an artist or a typed
     /// name is in this list: ``GET /artists/position``.
     ///
-    /// - Remark: HTTP `GET /artists`.
-    /// - Remark: Generated from `#/paths//artists/get(list_artists)`.
+    /// - Remark: HTTP `GET /api/artists`.
+    /// - Remark: Generated from `#/paths//api/artists/get(list_artists)`.
     func listArtists(_ input: Operations.ListArtists.Input) async throws -> Operations.ListArtists.Output
     /// Create Artist
     ///
-    /// - Remark: HTTP `POST /artists`.
-    /// - Remark: Generated from `#/paths//artists/post(create_artist)`.
+    /// - Remark: HTTP `POST /api/artists`.
+    /// - Remark: Generated from `#/paths//api/artists/post(create_artist)`.
     func createArtist(_ input: Operations.CreateArtist.Input) async throws -> Operations.CreateArtist.Output
     /// Get Artist
     ///
@@ -37,20 +37,20 @@ public protocol APIProtocol: Sendable {
     /// (``ep.radio``); radio episodes that played them; and whether the artist is known
     /// only from radio.
     ///
-    /// - Remark: HTTP `GET /artists/{id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/get(get_artist)`.
+    /// - Remark: HTTP `GET /api/artists/{id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/get(get_artist)`.
     func getArtist(_ input: Operations.GetArtist.Input) async throws -> Operations.GetArtist.Output
     /// Update Artist
     ///
-    /// - Remark: HTTP `PATCH /artists/{id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/patch(update_artist)`.
+    /// - Remark: HTTP `PATCH /api/artists/{id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/patch(update_artist)`.
     func updateArtist(_ input: Operations.UpdateArtist.Input) async throws -> Operations.UpdateArtist.Output
     /// Delete Artist
     ///
     /// Delete an artist that is not credited on anything.
     ///
-    /// - Remark: HTTP `DELETE /artists/{id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/delete(delete_artist)`.
+    /// - Remark: HTTP `DELETE /api/artists/{id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/delete(delete_artist)`.
     func deleteArtist(_ input: Operations.DeleteArtist.Input) async throws -> Operations.DeleteArtist.Output
     /// List Artist Appearances
     ///
@@ -58,23 +58,23 @@ public protocol APIProtocol: Sendable {
     /// recording credits the artist ("Bonobo feat. Rhye" on Bonobo's album), oldest first.
     /// Radio-only ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/appearances`.
-    /// - Remark: Generated from `#/paths//artists/{id}/appearances/get(list_artist_appearances)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/appearances`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/appearances/get(list_artist_appearances)`.
     func listArtistAppearances(_ input: Operations.ListArtistAppearances.Input) async throws -> Operations.ListArtistAppearances.Output
     /// List Artist External Ids
     ///
-    /// - Remark: HTTP `GET /artists/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//artists/{id}/external-ids/get(list_artist_external_ids)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/get(list_artist_external_ids)`.
     func listArtistExternalIds(_ input: Operations.ListArtistExternalIds.Input) async throws -> Operations.ListArtistExternalIds.Output
     /// Add Artist External Id
     ///
-    /// - Remark: HTTP `POST /artists/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//artists/{id}/external-ids/post(add_artist_external_id)`.
+    /// - Remark: HTTP `POST /api/artists/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/post(add_artist_external_id)`.
     func addArtistExternalId(_ input: Operations.AddArtistExternalId.Input) async throws -> Operations.AddArtistExternalId.Output
     /// Remove Artist External Id
     ///
-    /// - Remark: HTTP `DELETE /artists/{id}/external-ids/{external_id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)`.
+    /// - Remark: HTTP `DELETE /api/artists/{id}/external-ids/{external_id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)`.
     func removeArtistExternalId(_ input: Operations.RemoveArtistExternalId.Input) async throws -> Operations.RemoveArtistExternalId.Output
     /// List Artist Links
     ///
@@ -83,15 +83,15 @@ public protocol APIProtocol: Sendable {
     /// order, at most one of each. Empty for an artist without MBID. 502 if MusicBrainz
     /// cannot be asked; without Wikipedia if only Wikidata cannot.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/links`.
-    /// - Remark: Generated from `#/paths//artists/{id}/links/get(list_artist_links)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/links`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/links/get(list_artist_links)`.
     func listArtistLinks(_ input: Operations.ListArtistLinks.Input) async throws -> Operations.ListArtistLinks.Output
     /// List Artist Radio Appearances
     ///
     /// The radio episodes that played recordings credited to this artist, newest first.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/radio-appearances`.
-    /// - Remark: Generated from `#/paths//artists/{id}/radio-appearances/get(list_artist_radio_appearances)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/radio-appearances`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/radio-appearances/get(list_artist_radio_appearances)`.
     func listArtistRadioAppearances(_ input: Operations.ListArtistRadioAppearances.Input) async throws -> Operations.ListArtistRadioAppearances.Output
     /// List Artist Recordings
     ///
@@ -102,16 +102,16 @@ public protocol APIProtocol: Sendable {
     /// from radio tracklists (``ep.radio``) are left out unless ``include_radio_only``.
     /// Each with how it plays.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/recordings`.
-    /// - Remark: Generated from `#/paths//artists/{id}/recordings/get(list_artist_recordings)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/recordings`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/recordings/get(list_artist_recordings)`.
     func listArtistRecordings(_ input: Operations.ListArtistRecordings.Input) async throws -> Operations.ListArtistRecordings.Output
     /// List Artist Release Groups
     ///
     /// Release groups whose artist credit includes this artist, oldest first. Radio-only
     /// ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/release-groups`.
-    /// - Remark: Generated from `#/paths//artists/{id}/release-groups/get(list_artist_release_groups)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/release-groups`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/release-groups/get(list_artist_release_groups)`.
     func listArtistReleaseGroups(_ input: Operations.ListArtistReleaseGroups.Input) async throws -> Operations.ListArtistReleaseGroups.Output
     /// Get Artist Position
     ///
@@ -121,8 +121,8 @@ public protocol APIProtocol: Sendable {
     /// artist that sorts at or after it, as type-to-select does: "bjo" finds "Björk";
     /// past the end of the list: ``offset`` is the number of artists and ``id`` null).
     ///
-    /// - Remark: HTTP `GET /artists/position`.
-    /// - Remark: Generated from `#/paths//artists/position/get(get_artist_position)`.
+    /// - Remark: HTTP `GET /api/artists/position`.
+    /// - Remark: Generated from `#/paths//api/artists/position/get(get_artist_position)`.
     func getArtistPosition(_ input: Operations.GetArtistPosition.Input) async throws -> Operations.GetArtistPosition.Output
     /// List Backlinks
     ///
@@ -130,22 +130,22 @@ public protocol APIProtocol: Sendable {
     /// not a backlink of its release group), most recently edited first, each with the
     /// entity it belongs to and the line around each link.
     ///
-    /// - Remark: HTTP `GET /backlinks/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//backlinks/{type}/{id}/get(list_backlinks)`.
+    /// - Remark: HTTP `GET /api/backlinks/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/backlinks/{type}/{id}/get(list_backlinks)`.
     func listBacklinks(_ input: Operations.ListBacklinks.Input) async throws -> Operations.ListBacklinks.Output
     /// Get Radio Episode Image
     ///
     /// A radio episode's image (from the station); cached as covers are.
     ///
-    /// - Remark: HTTP `GET /covers/radio-episode/{id}`.
-    /// - Remark: Generated from `#/paths//covers/radio-episode/{id}/get(get_radio_episode_image)`.
+    /// - Remark: HTTP `GET /api/covers/radio-episode/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/radio-episode/{id}/get(get_radio_episode_image)`.
     func getRadioEpisodeImage(_ input: Operations.GetRadioEpisodeImage.Input) async throws -> Operations.GetRadioEpisodeImage.Output
     /// Get Radio Show Image
     ///
     /// A radio show's image (from the station); cached as covers are.
     ///
-    /// - Remark: HTTP `GET /covers/radio-show/{id}`.
-    /// - Remark: Generated from `#/paths//covers/radio-show/{id}/get(get_radio_show_image)`.
+    /// - Remark: HTTP `GET /api/covers/radio-show/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/radio-show/{id}/get(get_radio_show_image)`.
     func getRadioShowImage(_ input: Operations.GetRadioShowImage.Input) async throws -> Operations.GetRadioShowImage.Output
     /// Get Recording Cover
     ///
@@ -157,16 +157,16 @@ public protocol APIProtocol: Sendable {
     /// A recording on a release group has the release group's cover (``cover_url``), and
     /// none here (404).
     ///
-    /// - Remark: HTTP `GET /covers/recording/{id}`.
-    /// - Remark: Generated from `#/paths//covers/recording/{id}/get(get_recording_cover)`.
+    /// - Remark: HTTP `GET /api/covers/recording/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/recording/{id}/get(get_recording_cover)`.
     func getRecordingCover(_ input: Operations.GetRecordingCover.Input) async throws -> Operations.GetRecordingCover.Output
     /// Get Release Group Cover
     ///
     /// A release group's cover. Cached for good when ``v`` is the current version
     /// (the URL in ``cover_url``), otherwise revalidated by ETag.
     ///
-    /// - Remark: HTTP `GET /covers/release-group/{id}`.
-    /// - Remark: Generated from `#/paths//covers/release-group/{id}/get(get_release_group_cover)`.
+    /// - Remark: HTTP `GET /api/covers/release-group/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/get(get_release_group_cover)`.
     func getReleaseGroupCover(_ input: Operations.GetReleaseGroupCover.Input) async throws -> Operations.GetReleaseGroupCover.Output
     /// Set Release Group Cover
     ///
@@ -175,13 +175,13 @@ public protocol APIProtocol: Sendable {
     ///
     /// Stored in the managed repository (``_covers/``).
     ///
-    /// - Remark: HTTP `PUT /covers/release-group/{id}`.
-    /// - Remark: Generated from `#/paths//covers/release-group/{id}/put(set_release_group_cover)`.
+    /// - Remark: HTTP `PUT /api/covers/release-group/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/put(set_release_group_cover)`.
     func setReleaseGroupCover(_ input: Operations.SetReleaseGroupCover.Input) async throws -> Operations.SetReleaseGroupCover.Output
     /// Delete Release Group Cover
     ///
-    /// - Remark: HTTP `DELETE /covers/release-group/{id}`.
-    /// - Remark: Generated from `#/paths//covers/release-group/{id}/delete(delete_release_group_cover)`.
+    /// - Remark: HTTP `DELETE /api/covers/release-group/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/delete(delete_release_group_cover)`.
     func deleteReleaseGroupCover(_ input: Operations.DeleteReleaseGroupCover.Input) async throws -> Operations.DeleteReleaseGroupCover.Output
     /// Get Entity Details
     ///
@@ -190,37 +190,37 @@ public protocol APIProtocol: Sendable {
     /// its tags, the notes linking to it and, for a recording, an artist or a release
     /// group, the radio episodes that played it (or something of theirs).
     ///
-    /// - Remark: HTTP `GET /entity-details/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//entity-details/{type}/{id}/get(get_entity_details)`.
+    /// - Remark: HTTP `GET /api/entity-details/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/entity-details/{type}/{id}/get(get_entity_details)`.
     func getEntityDetails(_ input: Operations.GetEntityDetails.Input) async throws -> Operations.GetEntityDetails.Output
     /// List Entity Tags
     ///
     /// The tags of an entity (``id``: its MBID or internal ID), by name, with how many
     /// entities have each.
     ///
-    /// - Remark: HTTP `GET /entity-tags/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/get(list_entity_tags)`.
+    /// - Remark: HTTP `GET /api/entity-tags/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/get(list_entity_tags)`.
     func listEntityTags(_ input: Operations.ListEntityTags.Input) async throws -> Operations.ListEntityTags.Output
     /// Add Entity Tag
     ///
     /// Add a tag by name (an existing tag, ignoring case, or a new one); nothing
     /// changes if the entity has it. Returns the entity's tags.
     ///
-    /// - Remark: HTTP `POST /entity-tags/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/post(add_entity_tag)`.
+    /// - Remark: HTTP `POST /api/entity-tags/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/post(add_entity_tag)`.
     func addEntityTag(_ input: Operations.AddEntityTag.Input) async throws -> Operations.AddEntityTag.Output
     /// Remove Entity Tag
     ///
     /// Remove a tag from an entity (the tag stays, even if nothing has it any more).
     /// Returns the entity's tags, as adding one does.
     ///
-    /// - Remark: HTTP `DELETE /entity-tags/{type}/{id}/{tag_id}`.
-    /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)`.
+    /// - Remark: HTTP `DELETE /api/entity-tags/{type}/{id}/{tag_id}`.
+    /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)`.
     func removeEntityTag(_ input: Operations.RemoveEntityTag.Input) async throws -> Operations.RemoveEntityTag.Output
     /// Get Health
     ///
-    /// - Remark: HTTP `GET /health`.
-    /// - Remark: Generated from `#/paths//health/get(get_health)`.
+    /// - Remark: HTTP `GET /api/health`.
+    /// - Remark: Generated from `#/paths//api/health/get(get_health)`.
     func getHealth(_ input: Operations.GetHealth.Input) async throws -> Operations.GetHealth.Output
     /// List Import Jobs
     ///
@@ -229,8 +229,8 @@ public protocol APIProtocol: Sendable {
     /// without them: ``attention=false``. Each with what it imports (title, cover, counts),
     /// its progress, what it is stuck on and the job a queued one waits for.
     ///
-    /// - Remark: HTTP `GET /imports`.
-    /// - Remark: Generated from `#/paths//imports/get(list_import_jobs)`.
+    /// - Remark: HTTP `GET /api/imports`.
+    /// - Remark: Generated from `#/paths//api/imports/get(list_import_jobs)`.
     func listImportJobs(_ input: Operations.ListImportJobs.Input) async throws -> Operations.ListImportJobs.Output
     /// Create Import Job
     ///
@@ -243,15 +243,15 @@ public protocol APIProtocol: Sendable {
     /// has one); downloaded into the
     /// managed repository. URLs are stored canonical (tracking parameters dropped).
     ///
-    /// - Remark: HTTP `POST /imports`.
-    /// - Remark: Generated from `#/paths//imports/post(create_import_job)`.
+    /// - Remark: HTTP `POST /api/imports`.
+    /// - Remark: Generated from `#/paths//api/imports/post(create_import_job)`.
     func createImportJob(_ input: Operations.CreateImportJob.Input) async throws -> Operations.CreateImportJob.Output
     /// Get Import Job
     ///
     /// State, progress, log and proposal (with its issues) of a job.
     ///
-    /// - Remark: HTTP `GET /imports/{id}`.
-    /// - Remark: Generated from `#/paths//imports/{id}/get(get_import_job)`.
+    /// - Remark: HTTP `GET /api/imports/{id}`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/get(get_import_job)`.
     func getImportJob(_ input: Operations.GetImportJob.Input) async throws -> Operations.GetImportJob.Output
     /// Cancel Import Job
     ///
@@ -260,8 +260,8 @@ public protocol APIProtocol: Sendable {
     /// killed); what it fetched is deleted and nothing is imported. A job already writing
     /// to the library (``applying``) finishes: 409.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/cancel`.
-    /// - Remark: Generated from `#/paths//imports/{id}/cancel/post(cancel_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/cancel`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/cancel/post(cancel_import_job)`.
     func cancelImportJob(_ input: Operations.CancelImportJob.Input) async throws -> Operations.CancelImportJob.Output
     /// Dismiss Import Job
     ///
@@ -269,8 +269,8 @@ public protocol APIProtocol: Sendable {
     /// imported, and its downloads are deleted; the watcher does not queue the folder again
     /// until it changes.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/dismiss`.
-    /// - Remark: Generated from `#/paths//imports/{id}/dismiss/post(dismiss_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/dismiss`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/dismiss/post(dismiss_import_job)`.
     func dismissImportJob(_ input: Operations.DismissImportJob.Input) async throws -> Operations.DismissImportJob.Output
     /// Retry Import Job
     ///
@@ -278,8 +278,8 @@ public protocol APIProtocol: Sendable {
     /// answers: failed downloads and reads are tried again (``ImportCountsRead.failed``).
     /// A done job creates nothing new: files already imported are left out.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/retry`.
-    /// - Remark: Generated from `#/paths//imports/{id}/retry/post(retry_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/retry`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/retry/post(retry_import_job)`.
     func retryImportJob(_ input: Operations.RetryImportJob.Input) async throws -> Operations.RetryImportJob.Output
     /// Review Import Job
     ///
@@ -290,8 +290,8 @@ public protocol APIProtocol: Sendable {
     /// stored answer and simply runs again. 422 for an unknown issue or a choice that does
     /// not fit; 409 unless the job is ``needs_review`` or ``failed``.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/review`.
-    /// - Remark: Generated from `#/paths//imports/{id}/review/post(review_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/review`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/review/post(review_import_job)`.
     func reviewImportJob(_ input: Operations.ReviewImportJob.Input) async throws -> Operations.ReviewImportJob.Output
     /// Stream Import Track
     ///
@@ -299,8 +299,8 @@ public protocol APIProtocol: Sendable {
     /// review: the whole file of its medium, with HTTP Range; play the track's
     /// ``start_ms``..``end_ms``. 409 while the medium is not downloaded (or has no audio).
     ///
-    /// - Remark: HTTP `GET /imports/{id}/stream`.
-    /// - Remark: Generated from `#/paths//imports/{id}/stream/get(stream_import_track)`.
+    /// - Remark: HTTP `GET /api/imports/{id}/stream`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/stream/get(stream_import_track)`.
     func streamImportTrack(_ input: Operations.StreamImportTrack.Input) async throws -> Operations.StreamImportTrack.Output
     /// Get Imports Summary
     ///
@@ -309,8 +309,8 @@ public protocol APIProtocol: Sendable {
     /// reload ``GET /imports`` when ``changed_at`` moves. Also how many radio entries have
     /// MusicBrainz candidates to review (``GET /match-review``).
     ///
-    /// - Remark: HTTP `GET /imports/summary`.
-    /// - Remark: Generated from `#/paths//imports/summary/get(get_imports_summary)`.
+    /// - Remark: HTTP `GET /api/imports/summary`.
+    /// - Remark: Generated from `#/paths//api/imports/summary/get(get_imports_summary)`.
     func getImportsSummary(_ input: Operations.GetImportsSummary.Input) async throws -> Operations.GetImportsSummary.Output
     /// Classify Link
     ///
@@ -319,23 +319,23 @@ public protocol APIProtocol: Sendable {
     /// it would be stored as, the import that takes it (null: not importable) and its
     /// canonical form. All fields null for a URL EP does not know.
     ///
-    /// - Remark: HTTP `GET /links/classify`.
-    /// - Remark: Generated from `#/paths//links/classify/get(classify_link)`.
+    /// - Remark: HTTP `GET /api/links/classify`.
+    /// - Remark: Generated from `#/paths//api/links/classify/get(classify_link)`.
     func classifyLink(_ input: Operations.ClassifyLink.Input) async throws -> Operations.ClassifyLink.Output
     /// List Match Review
     ///
     /// Radio entries with MusicBrainz candidates to review, newest episode first.
     ///
-    /// - Remark: HTTP `GET /match-review`.
-    /// - Remark: Generated from `#/paths//match-review/get(list_match_review)`.
+    /// - Remark: HTTP `GET /api/match-review`.
+    /// - Remark: Generated from `#/paths//api/match-review/get(list_match_review)`.
     func listMatchReview(_ input: Operations.ListMatchReview.Input) async throws -> Operations.ListMatchReview.Output
     /// Review Match
     ///
     /// Accept a candidate, reject them all, or search MusicBrainz for more (see the
     /// module docstring); returns the entry with its open candidates.
     ///
-    /// - Remark: HTTP `POST /match-review/{episode_track_id}`.
-    /// - Remark: Generated from `#/paths//match-review/{episode_track_id}/post(review_match)`.
+    /// - Remark: HTTP `POST /api/match-review/{episode_track_id}`.
+    /// - Remark: Generated from `#/paths//api/match-review/{episode_track_id}/post(review_match)`.
     func reviewMatch(_ input: Operations.ReviewMatch.Input) async throws -> Operations.ReviewMatch.Output
     /// Import From Musicbrainz
     ///
@@ -351,8 +351,8 @@ public protocol APIProtocol: Sendable {
     /// not answering: no cover). A recording becomes a standalone recording (no track) with
     /// its artists and ISRCs.
     ///
-    /// - Remark: HTTP `POST /musicbrainz/import`.
-    /// - Remark: Generated from `#/paths//musicbrainz/import/post(import_from_musicbrainz)`.
+    /// - Remark: HTTP `POST /api/musicbrainz/import`.
+    /// - Remark: Generated from `#/paths//api/musicbrainz/import/post(import_from_musicbrainz)`.
     func importFromMusicbrainz(_ input: Operations.ImportFromMusicbrainz.Input) async throws -> Operations.ImportFromMusicbrainz.Output
     /// Search Musicbrainz
     ///
@@ -363,8 +363,8 @@ public protocol APIProtocol: Sendable {
     /// group's cover, type, country and track count; every hit with what the library has
     /// with its MBID (``library_id``).
     ///
-    /// - Remark: HTTP `GET /musicbrainz/search`.
-    /// - Remark: Generated from `#/paths//musicbrainz/search/get(search_musicbrainz)`.
+    /// - Remark: HTTP `GET /api/musicbrainz/search`.
+    /// - Remark: Generated from `#/paths//api/musicbrainz/search/get(search_musicbrainz)`.
     func searchMusicbrainz(_ input: Operations.SearchMusicbrainz.Input) async throws -> Operations.SearchMusicbrainz.Output
     /// Search Musicbrainz Tracks
     ///
@@ -383,8 +383,8 @@ public protocol APIProtocol: Sendable {
     /// and what the library has: the recording, and the release group imported from that
     /// release. Text without words (only punctuation) finds nothing.
     ///
-    /// - Remark: HTTP `GET /musicbrainz/tracks`.
-    /// - Remark: Generated from `#/paths//musicbrainz/tracks/get(search_musicbrainz_tracks)`.
+    /// - Remark: HTTP `GET /api/musicbrainz/tracks`.
+    /// - Remark: Generated from `#/paths//api/musicbrainz/tracks/get(search_musicbrainz_tracks)`.
     func searchMusicbrainzTracks(_ input: Operations.SearchMusicbrainzTracks.Input) async throws -> Operations.SearchMusicbrainzTracks.Output
     /// Get Note
     ///
@@ -393,8 +393,8 @@ public protocol APIProtocol: Sendable {
     /// range in the body and the entity they point at (null: broken), so the editor can
     /// show them without further requests.
     ///
-    /// - Remark: HTTP `GET /notes/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//notes/{type}/{id}/get(get_note)`.
+    /// - Remark: HTTP `GET /api/notes/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/get(get_note)`.
     func getNote(_ input: Operations.GetNote.Input) async throws -> Operations.GetNote.Output
     /// Save Note
     ///
@@ -403,8 +403,8 @@ public protocol APIProtocol: Sendable {
     /// differs from the current one), nothing is saved and the answer is a 409 with the
     /// current note. Links are parsed and resolved again on every save.
     ///
-    /// - Remark: HTTP `PUT /notes/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//notes/{type}/{id}/put(save_note)`.
+    /// - Remark: HTTP `PUT /api/notes/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/put(save_note)`.
     func saveNote(_ input: Operations.SaveNote.Input) async throws -> Operations.SaveNote.Output
     /// Search Notes
     ///
@@ -413,8 +413,8 @@ public protocol APIProtocol: Sendable {
     /// a snippet. Case- and accent-insensitive, no stemming (notes mix languages); links
     /// count as their display text. ``types`` (repeatable) limits the entity types.
     ///
-    /// - Remark: HTTP `GET /notes/search`.
-    /// - Remark: Generated from `#/paths//notes/search/get(search_notes)`.
+    /// - Remark: HTTP `GET /api/notes/search`.
+    /// - Remark: Generated from `#/paths//api/notes/search/get(search_notes)`.
     func searchNotes(_ input: Operations.SearchNotes.Input) async throws -> Operations.SearchNotes.Output
     /// List Playlists
     ///
@@ -423,32 +423,32 @@ public protocol APIProtocol: Sendable {
     /// not as a radio episode track matched to it) or the radio episode track, each with
     /// the ids of the items that are it (``matching_item_ids``).
     ///
-    /// - Remark: HTTP `GET /playlists`.
-    /// - Remark: Generated from `#/paths//playlists/get(list_playlists)`.
+    /// - Remark: HTTP `GET /api/playlists`.
+    /// - Remark: Generated from `#/paths//api/playlists/get(list_playlists)`.
     func listPlaylists(_ input: Operations.ListPlaylists.Input) async throws -> Operations.ListPlaylists.Output
     /// Create Playlist
     ///
-    /// - Remark: HTTP `POST /playlists`.
-    /// - Remark: Generated from `#/paths//playlists/post(create_playlist)`.
+    /// - Remark: HTTP `POST /api/playlists`.
+    /// - Remark: Generated from `#/paths//api/playlists/post(create_playlist)`.
     func createPlaylist(_ input: Operations.CreatePlaylist.Input) async throws -> Operations.CreatePlaylist.Output
     /// Get Playlist
     ///
     /// A playlist with its items in order, each with what it shows and how it plays.
     ///
-    /// - Remark: HTTP `GET /playlists/{id}`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/get(get_playlist)`.
+    /// - Remark: HTTP `GET /api/playlists/{id}`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/get(get_playlist)`.
     func getPlaylist(_ input: Operations.GetPlaylist.Input) async throws -> Operations.GetPlaylist.Output
     /// Update Playlist
     ///
-    /// - Remark: HTTP `PATCH /playlists/{id}`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/patch(update_playlist)`.
+    /// - Remark: HTTP `PATCH /api/playlists/{id}`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/patch(update_playlist)`.
     func updatePlaylist(_ input: Operations.UpdatePlaylist.Input) async throws -> Operations.UpdatePlaylist.Output
     /// Delete Playlist
     ///
     /// Delete a playlist and its items (not what they point at).
     ///
-    /// - Remark: HTTP `DELETE /playlists/{id}`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/delete(delete_playlist)`.
+    /// - Remark: HTTP `DELETE /api/playlists/{id}`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/delete(delete_playlist)`.
     func deletePlaylist(_ input: Operations.DeletePlaylist.Input) async throws -> Operations.DeletePlaylist.Output
     /// Add Playlist Item
     ///
@@ -458,16 +458,16 @@ public protocol APIProtocol: Sendable {
     /// too and does not play (``playback`` null), as a library item without a source. 422
     /// for an unknown recording, track or episode track, or a track of another recording.
     ///
-    /// - Remark: HTTP `POST /playlists/{id}/items`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)`.
+    /// - Remark: HTTP `POST /api/playlists/{id}/items`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/post(add_playlist_item)`.
     func addPlaylistItem(_ input: Operations.AddPlaylistItem.Input) async throws -> Operations.AddPlaylistItem.Output
     /// Remove Playlist Items
     ///
     /// Remove items (``item_id`` repeated, at least one; duplicates are fine), all or
     /// none: 404 if any is not an item of this playlist.
     ///
-    /// - Remark: HTTP `DELETE /playlists/{id}/items`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/delete(remove_playlist_items)`.
+    /// - Remark: HTTP `DELETE /api/playlists/{id}/items`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/delete(remove_playlist_items)`.
     func removePlaylistItems(_ input: Operations.RemovePlaylistItems.Input) async throws -> Operations.RemovePlaylistItems.Output
     /// Add Playlist Item From Musicbrainz
     ///
@@ -482,16 +482,16 @@ public protocol APIProtocol: Sendable {
     /// MusicBrainz has no such release or the recording is not on it; 502 if MusicBrainz
     /// fails.
     ///
-    /// - Remark: HTTP `POST /playlists/{id}/items/musicbrainz`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)`.
+    /// - Remark: HTTP `POST /api/playlists/{id}/items/musicbrainz`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)`.
     func addPlaylistItemFromMusicbrainz(_ input: Operations.AddPlaylistItemFromMusicbrainz.Input) async throws -> Operations.AddPlaylistItemFromMusicbrainz.Output
     /// Set Playlist Item Order
     ///
     /// Put the items in a new order (e.g. after dragging rows): ``item_ids`` lists every
     /// item of the playlist once (else 422).
     ///
-    /// - Remark: HTTP `PUT /playlists/{id}/items/order`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/order/put(set_playlist_item_order)`.
+    /// - Remark: HTTP `PUT /api/playlists/{id}/items/order`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/order/put(set_playlist_item_order)`.
     func setPlaylistItemOrder(_ input: Operations.SetPlaylistItemOrder.Input) async throws -> Operations.SetPlaylistItemOrder.Output
     /// Update Radio Episode Track
     ///
@@ -505,8 +505,8 @@ public protocol APIProtocol: Sendable {
     /// previous recording is deleted if it was only known from radio and no episode track
     /// plays it any more. Errors as for the POST; nothing is changed then.
     ///
-    /// - Remark: HTTP `PATCH /radio/episode-tracks/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)`.
+    /// - Remark: HTTP `PATCH /api/radio/episode-tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/patch(update_radio_episode_track)`.
     func updateRadioEpisodeTrack(_ input: Operations.UpdateRadioEpisodeTrack.Input) async throws -> Operations.UpdateRadioEpisodeTrack.Output
     /// Delete Radio Episode Track
     ///
@@ -515,20 +515,20 @@ public protocol APIProtocol: Sendable {
     /// playlists keep it); the later tracks move up. An entry of the station's tracklist
     /// comes back with the next import of the episode.
     ///
-    /// - Remark: HTTP `DELETE /radio/episode-tracks/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/delete(delete_radio_episode_track)`.
+    /// - Remark: HTTP `DELETE /api/radio/episode-tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/delete(delete_radio_episode_track)`.
     func deleteRadioEpisodeTrack(_ input: Operations.DeleteRadioEpisodeTrack.Input) async throws -> Operations.DeleteRadioEpisodeTrack.Output
     /// Get Radio Episode
     ///
     /// An episode with its show and its tracklist, in order.
     ///
-    /// - Remark: HTTP `GET /radio/episodes/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/get(get_radio_episode)`.
+    /// - Remark: HTTP `GET /api/radio/episodes/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/get(get_radio_episode)`.
     func getRadioEpisode(_ input: Operations.GetRadioEpisode.Input) async throws -> Operations.GetRadioEpisode.Output
     /// Update Radio Episode
     ///
-    /// - Remark: HTTP `PATCH /radio/episodes/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/patch(update_radio_episode)`.
+    /// - Remark: HTTP `PATCH /api/radio/episodes/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/patch(update_radio_episode)`.
     func updateRadioEpisode(_ input: Operations.UpdateRadioEpisode.Input) async throws -> Operations.UpdateRadioEpisode.Output
     /// Delete Radio Episode
     ///
@@ -537,8 +537,8 @@ public protocol APIProtocol: Sendable {
     /// the library otherwise keep everything but their slice. The audio file stays unless
     /// ``delete_audio`` (only a file EP downloaded into the managed library is deleted).
     ///
-    /// - Remark: HTTP `DELETE /radio/episodes/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/delete(delete_radio_episode)`.
+    /// - Remark: HTTP `DELETE /api/radio/episodes/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/delete(delete_radio_episode)`.
     func deleteRadioEpisode(_ input: Operations.DeleteRadioEpisode.Input) async throws -> Operations.DeleteRadioEpisode.Output
     /// Create Radio Episode Track
     ///
@@ -550,46 +550,46 @@ public protocol APIProtocol: Sendable {
     /// release, 409 if the release conflicts with the library, 502 if MusicBrainz cannot
     /// be asked; nothing is created then). Imports of the episode again keep it.
     ///
-    /// - Remark: HTTP `POST /radio/episodes/{id}/tracks`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/tracks/post(create_radio_episode_track)`.
+    /// - Remark: HTTP `POST /api/radio/episodes/{id}/tracks`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/tracks/post(create_radio_episode_track)`.
     func createRadioEpisodeTrack(_ input: Operations.CreateRadioEpisodeTrack.Input) async throws -> Operations.CreateRadioEpisodeTrack.Output
     /// List Radio Shows
     ///
     /// Radio shows, by name.
     ///
-    /// - Remark: HTTP `GET /radio/shows`.
-    /// - Remark: Generated from `#/paths//radio/shows/get(list_radio_shows)`.
+    /// - Remark: HTTP `GET /api/radio/shows`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/get(list_radio_shows)`.
     func listRadioShows(_ input: Operations.ListRadioShows.Input) async throws -> Operations.ListRadioShows.Output
     /// Get Radio Show
     ///
     /// A show with its number of episodes.
     ///
-    /// - Remark: HTTP `GET /radio/shows/{id}`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/get(get_radio_show)`.
+    /// - Remark: HTTP `GET /api/radio/shows/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/get(get_radio_show)`.
     func getRadioShow(_ input: Operations.GetRadioShow.Input) async throws -> Operations.GetRadioShow.Output
     /// Update Radio Show
     ///
-    /// - Remark: HTTP `PATCH /radio/shows/{id}`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/patch(update_radio_show)`.
+    /// - Remark: HTTP `PATCH /api/radio/shows/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/patch(update_radio_show)`.
     func updateRadioShow(_ input: Operations.UpdateRadioShow.Input) async throws -> Operations.UpdateRadioShow.Output
     /// Delete Radio Show
     ///
     /// Delete a show with its episodes (see ``DELETE /radio/episodes/{id}``).
     ///
-    /// - Remark: HTTP `DELETE /radio/shows/{id}`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/delete(delete_radio_show)`.
+    /// - Remark: HTTP `DELETE /api/radio/shows/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/delete(delete_radio_show)`.
     func deleteRadioShow(_ input: Operations.DeleteRadioShow.Input) async throws -> Operations.DeleteRadioShow.Output
     /// List Radio Show Episodes
     ///
     /// A show's episodes, newest first.
     ///
-    /// - Remark: HTTP `GET /radio/shows/{id}/episodes`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/episodes/get(list_radio_show_episodes)`.
+    /// - Remark: HTTP `GET /api/radio/shows/{id}/episodes`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/episodes/get(list_radio_show_episodes)`.
     func listRadioShowEpisodes(_ input: Operations.ListRadioShowEpisodes.Input) async throws -> Operations.ListRadioShowEpisodes.Output
     /// Create Recording
     ///
-    /// - Remark: HTTP `POST /recordings`.
-    /// - Remark: Generated from `#/paths//recordings/post(create_recording)`.
+    /// - Remark: HTTP `POST /api/recordings`.
+    /// - Remark: Generated from `#/paths//api/recordings/post(create_recording)`.
     func createRecording(_ input: Operations.CreateRecording.Input) async throws -> Operations.CreateRecording.Output
     /// Get Recording
     ///
@@ -597,37 +597,37 @@ public protocol APIProtocol: Sendable {
     ///
     /// Tracks by release group (oldest first, as on an artist), then disc and position.
     ///
-    /// - Remark: HTTP `GET /recordings/{id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/get(get_recording)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/get(get_recording)`.
     func getRecording(_ input: Operations.GetRecording.Input) async throws -> Operations.GetRecording.Output
     /// Update Recording
     ///
     /// Change a recording (its preferred source: ``PUT /recordings/{id}/preferred-source``).
     ///
-    /// - Remark: HTTP `PATCH /recordings/{id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/patch(update_recording)`.
+    /// - Remark: HTTP `PATCH /api/recordings/{id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/patch(update_recording)`.
     func updateRecording(_ input: Operations.UpdateRecording.Input) async throws -> Operations.UpdateRecording.Output
     /// Delete Recording
     ///
     /// Delete a recording that is not a track of any release group and has no sources.
     ///
-    /// - Remark: HTTP `DELETE /recordings/{id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/delete(delete_recording)`.
+    /// - Remark: HTTP `DELETE /api/recordings/{id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/delete(delete_recording)`.
     func deleteRecording(_ input: Operations.DeleteRecording.Input) async throws -> Operations.DeleteRecording.Output
     /// List Recording External Ids
     ///
-    /// - Remark: HTTP `GET /recordings/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/get(list_recording_external_ids)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/get(list_recording_external_ids)`.
     func listRecordingExternalIds(_ input: Operations.ListRecordingExternalIds.Input) async throws -> Operations.ListRecordingExternalIds.Output
     /// Add Recording External Id
     ///
-    /// - Remark: HTTP `POST /recordings/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/post(add_recording_external_id)`.
+    /// - Remark: HTTP `POST /api/recordings/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/post(add_recording_external_id)`.
     func addRecordingExternalId(_ input: Operations.AddRecordingExternalId.Input) async throws -> Operations.AddRecordingExternalId.Output
     /// Remove Recording External Id
     ///
-    /// - Remark: HTTP `DELETE /recordings/{id}/external-ids/{external_id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)`.
+    /// - Remark: HTTP `DELETE /api/recordings/{id}/external-ids/{external_id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)`.
     func removeRecordingExternalId(_ input: Operations.RemoveRecordingExternalId.Input) async throws -> Operations.RemoveRecordingExternalId.Output
     /// Merge Recording
     ///
@@ -637,8 +637,8 @@ public protocol APIProtocol: Sendable {
     /// deleted (``ep.recordings``). 409 if they are the same recording or MusicBrainz
     /// recordings with different MBIDs. Returns the recording merged into.
     ///
-    /// - Remark: HTTP `POST /recordings/{id}/merge-into/{other_id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/merge-into/{other_id}/post(merge_recording)`.
+    /// - Remark: HTTP `POST /api/recordings/{id}/merge-into/{other_id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/merge-into/{other_id}/post(merge_recording)`.
     func mergeRecording(_ input: Operations.MergeRecording.Input) async throws -> Operations.MergeRecording.Output
     /// Set Preferred Source
     ///
@@ -646,15 +646,15 @@ public protocol APIProtocol: Sendable {
     /// default choice (``source_id`` null): the oldest library source whose file is there,
     /// else the oldest radio excerpt. Returns the recording's sources.
     ///
-    /// - Remark: HTTP `PUT /recordings/{id}/preferred-source`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/preferred-source/put(set_preferred_source)`.
+    /// - Remark: HTTP `PUT /api/recordings/{id}/preferred-source`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/preferred-source/put(set_preferred_source)`.
     func setPreferredSource(_ input: Operations.SetPreferredSource.Input) async throws -> Operations.SetPreferredSource.Output
     /// List Recording Radio Appearances
     ///
     /// The radio episodes that played this recording, newest first, with the time.
     ///
-    /// - Remark: HTTP `GET /recordings/{id}/radio-appearances`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/radio-appearances/get(list_recording_radio_appearances)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}/radio-appearances`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/radio-appearances/get(list_recording_radio_appearances)`.
     func listRecordingRadioAppearances(_ input: Operations.ListRecordingRadioAppearances.Input) async throws -> Operations.ListRecordingRadioAppearances.Output
     /// List Recording Sources
     ///
@@ -668,16 +668,16 @@ public protocol APIProtocol: Sendable {
     /// ``PATCH /recordings/{id}/sources/{source_id}``,
     /// ``PUT /recordings/{id}/preferred-source``) answer with it.
     ///
-    /// - Remark: HTTP `GET /recordings/{id}/sources`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/sources/get(list_recording_sources)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}/sources`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/get(list_recording_sources)`.
     func listRecordingSources(_ input: Operations.ListRecordingSources.Input) async throws -> Operations.ListRecordingSources.Output
     /// Add Recording Source
     ///
     /// Add a source to this recording (as ``POST /sources``: a file, a slice, a link).
     /// Returns the recording's sources.
     ///
-    /// - Remark: HTTP `POST /recordings/{id}/sources`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/sources/post(add_recording_source)`.
+    /// - Remark: HTTP `POST /api/recordings/{id}/sources`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/post(add_recording_source)`.
     func addRecordingSource(_ input: Operations.AddRecordingSource.Input) async throws -> Operations.AddRecordingSource.Output
     /// Update Recording Source
     ///
@@ -685,8 +685,8 @@ public protocol APIProtocol: Sendable {
     /// its sources, or a source one derives from (an album or episode file shared with
     /// other recordings). Returns the recording's sources.
     ///
-    /// - Remark: HTTP `PATCH /recordings/{id}/sources/{source_id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/sources/{source_id}/patch(update_recording_source)`.
+    /// - Remark: HTTP `PATCH /api/recordings/{id}/sources/{source_id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/{source_id}/patch(update_recording_source)`.
     func updateRecordingSource(_ input: Operations.UpdateRecordingSource.Input) async throws -> Operations.UpdateRecordingSource.Output
     /// Get Relay
     ///
@@ -694,13 +694,13 @@ public protocol APIProtocol: Sendable {
     /// (``EP_RELAY``), and the clients connected for it. A client connects
     /// (``/relay/control``) only when ``enabled``.
     ///
-    /// - Remark: HTTP `GET /relay`.
-    /// - Remark: Generated from `#/paths//relay/get(get_relay)`.
+    /// - Remark: HTTP `GET /api/relay`.
+    /// - Remark: Generated from `#/paths//api/relay/get(get_relay)`.
     func getRelay(_ input: Operations.GetRelay.Input) async throws -> Operations.GetRelay.Output
     /// Create Release Group
     ///
-    /// - Remark: HTTP `POST /release-groups`.
-    /// - Remark: Generated from `#/paths//release-groups/post(create_release_group)`.
+    /// - Remark: HTTP `POST /api/release-groups`.
+    /// - Remark: Generated from `#/paths//api/release-groups/post(create_release_group)`.
     func createReleaseGroup(_ input: Operations.CreateReleaseGroup.Input) async throws -> Operations.CreateReleaseGroup.Output
     /// Get Release Group
     ///
@@ -708,35 +708,35 @@ public protocol APIProtocol: Sendable {
     /// length, how many are in each play state, and the kinds of link the link-only ones
     /// have; and whether it is known only from radio (``ep.radio``).
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/get(get_release_group)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/get(get_release_group)`.
     func getReleaseGroup(_ input: Operations.GetReleaseGroup.Input) async throws -> Operations.GetReleaseGroup.Output
     /// Update Release Group
     ///
-    /// - Remark: HTTP `PATCH /release-groups/{id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/patch(update_release_group)`.
+    /// - Remark: HTTP `PATCH /api/release-groups/{id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/patch(update_release_group)`.
     func updateReleaseGroup(_ input: Operations.UpdateReleaseGroup.Input) async throws -> Operations.UpdateReleaseGroup.Output
     /// Delete Release Group
     ///
     /// Delete a release group, its tracks and its cover. The recordings stay.
     ///
-    /// - Remark: HTTP `DELETE /release-groups/{id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/delete(delete_release_group)`.
+    /// - Remark: HTTP `DELETE /api/release-groups/{id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/delete(delete_release_group)`.
     func deleteReleaseGroup(_ input: Operations.DeleteReleaseGroup.Input) async throws -> Operations.DeleteReleaseGroup.Output
     /// List Release Group External Ids
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/get(list_release_group_external_ids)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/get(list_release_group_external_ids)`.
     func listReleaseGroupExternalIds(_ input: Operations.ListReleaseGroupExternalIds.Input) async throws -> Operations.ListReleaseGroupExternalIds.Output
     /// Add Release Group External Id
     ///
-    /// - Remark: HTTP `POST /release-groups/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/post(add_release_group_external_id)`.
+    /// - Remark: HTTP `POST /api/release-groups/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/post(add_release_group_external_id)`.
     func addReleaseGroupExternalId(_ input: Operations.AddReleaseGroupExternalId.Input) async throws -> Operations.AddReleaseGroupExternalId.Output
     /// Remove Release Group External Id
     ///
-    /// - Remark: HTTP `DELETE /release-groups/{id}/external-ids/{external_id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)`.
+    /// - Remark: HTTP `DELETE /api/release-groups/{id}/external-ids/{external_id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)`.
     func removeReleaseGroupExternalId(_ input: Operations.RemoveReleaseGroupExternalId.Input) async throws -> Operations.RemoveReleaseGroupExternalId.Output
     /// List Release Group Links
     ///
@@ -746,8 +746,8 @@ public protocol APIProtocol: Sendable {
     /// order, at most one of each. Empty for a release group without MBID. 502 if
     /// MusicBrainz cannot be asked; without Wikipedia if only Wikidata cannot.
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}/links`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/links/get(list_release_group_links)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}/links`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/links/get(list_release_group_links)`.
     func listReleaseGroupLinks(_ input: Operations.ListReleaseGroupLinks.Input) async throws -> Operations.ListReleaseGroupLinks.Output
     /// Set Release Group Track Order
     ///
@@ -755,28 +755,28 @@ public protocol APIProtocol: Sendable {
     /// Lists every track of the release group once; two tracks at one place are a 422.
     /// Returns the tracks in their new order.
     ///
-    /// - Remark: HTTP `PUT /release-groups/{id}/track-order`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/track-order/put(set_release_group_track_order)`.
+    /// - Remark: HTTP `PUT /api/release-groups/{id}/track-order`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/track-order/put(set_release_group_track_order)`.
     func setReleaseGroupTrackOrder(_ input: Operations.SetReleaseGroupTrackOrder.Input) async throws -> Operations.SetReleaseGroupTrackOrder.Output
     /// List Release Group Tracks
     ///
     /// Tracks in disc and position order, each with its recording and how to play it.
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}/tracks`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/tracks/get(list_release_group_tracks)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}/tracks`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/tracks/get(list_release_group_tracks)`.
     func listReleaseGroupTracks(_ input: Operations.ListReleaseGroupTracks.Input) async throws -> Operations.ListReleaseGroupTracks.Output
     /// List Repositories
     ///
     /// The configured repositories by name, with their status (importing, idle) and when
     /// they last queued an import.
     ///
-    /// - Remark: HTTP `GET /repositories`.
-    /// - Remark: Generated from `#/paths//repositories/get(list_repositories)`.
+    /// - Remark: HTTP `GET /api/repositories`.
+    /// - Remark: Generated from `#/paths//api/repositories/get(list_repositories)`.
     func listRepositories(_ input: Operations.ListRepositories.Input) async throws -> Operations.ListRepositories.Output
     /// Get Repository
     ///
-    /// - Remark: HTTP `GET /repositories/{name}`.
-    /// - Remark: Generated from `#/paths//repositories/{name}/get(get_repository)`.
+    /// - Remark: HTTP `GET /api/repositories/{name}`.
+    /// - Remark: Generated from `#/paths//api/repositories/{name}/get(get_repository)`.
     func getRepository(_ input: Operations.GetRepository.Input) async throws -> Operations.GetRepository.Output
     /// Scan Repository
     ///
@@ -786,8 +786,8 @@ public protocol APIProtocol: Sendable {
     /// repository that is not watched). Folders changed within the settle period are left
     /// to the watcher. Returns the queued jobs.
     ///
-    /// - Remark: HTTP `POST /repositories/{name}/scan`.
-    /// - Remark: Generated from `#/paths//repositories/{name}/scan/post(scan_repository)`.
+    /// - Remark: HTTP `POST /api/repositories/{name}/scan`.
+    /// - Remark: Generated from `#/paths//api/repositories/{name}/scan/post(scan_repository)`.
     func scanRepository(_ input: Operations.ScanRepository.Input) async throws -> Operations.ScanRepository.Output
     /// Resolve Entity
     ///
@@ -796,8 +796,8 @@ public protocol APIProtocol: Sendable {
     /// A release group is also found by the MBID of its release. Radio shows and episodes
     /// have internal IDs only.
     ///
-    /// - Remark: HTTP `GET /resolve/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//resolve/{type}/{id}/get(resolve_entity)`.
+    /// - Remark: HTTP `GET /api/resolve/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/resolve/{type}/{id}/get(resolve_entity)`.
     func resolveEntity(_ input: Operations.ResolveEntity.Input) async throws -> Operations.ResolveEntity.Output
     /// Search Library
     ///
@@ -823,18 +823,62 @@ public protocol APIProtocol: Sendable {
     /// carries the link to write for it (``link``: ``[[type:uuid|Title]]``, the UUID being
     /// the MBID if there is one, else the id).
     ///
-    /// - Remark: HTTP `GET /search`.
-    /// - Remark: Generated from `#/paths//search/get(search_library)`.
+    /// - Remark: HTTP `GET /api/search`.
+    /// - Remark: Generated from `#/paths//api/search/get(search_library)`.
     func searchLibrary(_ input: Operations.SearchLibrary.Input) async throws -> Operations.SearchLibrary.Output
     /// Get Server
     ///
     /// The server's version, how much the library holds (artists shown by default and
     /// those known only from radio, release groups, recordings, tracks, radio shows and
-    /// episodes; one query).
+    /// episodes; one query), and whether share links can be made (``sharing``).
     ///
-    /// - Remark: HTTP `GET /server`.
-    /// - Remark: Generated from `#/paths//server/get(get_server)`.
+    /// - Remark: HTTP `GET /api/server`.
+    /// - Remark: Generated from `#/paths//api/server/get(get_server)`.
     func getServer(_ input: Operations.GetServer.Input) async throws -> Operations.GetServer.Output
+    /// Get Share Link
+    ///
+    /// The public link to an album (release group), a track (recording) or a playlist:
+    /// a page anyone with it can open, play and download from (``ep.api.share``).
+    ///
+    /// - Remark: HTTP `GET /api/share-links/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//api/share-links/{kind}/{id}/get(get_share_link)`.
+    func getShareLink(_ input: Operations.GetShareLink.Input) async throws -> Operations.GetShareLink.Output
+    /// Get Share
+    ///
+    /// What a share shows: an album's tracks, a track, or a playlist's items.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/get(get_share)`.
+    func getShare(_ input: Operations.GetShare.Input) async throws -> Operations.GetShare.Output
+    /// Get Share Cover
+    ///
+    /// The share's image (an album's cover, a track's); none for a playlist.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/cover`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/cover/get(get_share_cover)`.
+    func getShareCover(_ input: Operations.GetShareCover.Input) async throws -> Operations.GetShareCover.Output
+    /// Download Share
+    ///
+    /// A track's audio, or an album's or playlist's tracks that play as a ZIP archive
+    /// (a folder named after it, a file per track: number, artist, title), as attachments.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/download`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/download/get(download_share)`.
+    func downloadShare(_ input: Operations.DownloadShare.Input) async throws -> Operations.DownloadShare.Output
+    /// Get Share Track Audio
+    ///
+    /// A track's audio: a whole file with HTTP Range, a cut of a file streamed.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/tracks/{n}/audio`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/audio/get(get_share_track_audio)`.
+    func getShareTrackAudio(_ input: Operations.GetShareTrackAudio.Input) async throws -> Operations.GetShareTrackAudio.Output
+    /// Get Share Track Cover
+    ///
+    /// A track's image: its album's cover, its file's picture, its radio episode's.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/tracks/{n}/cover`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/cover/get(get_share_track_cover)`.
+    func getShareTrackCover(_ input: Operations.GetShareTrackCover.Input) async throws -> Operations.GetShareTrackCover.Output
     /// Create Source
     ///
     /// Create a source of any kind: a file (must exist), a slice of a source, a remote link.
@@ -845,13 +889,13 @@ public protocol APIProtocol: Sendable {
     /// repository. Its codec,
     /// duration, size and stream facts are read from the file.
     ///
-    /// - Remark: HTTP `POST /sources`.
-    /// - Remark: Generated from `#/paths//sources/post(create_source)`.
+    /// - Remark: HTTP `POST /api/sources`.
+    /// - Remark: Generated from `#/paths//api/sources/post(create_source)`.
     func createSource(_ input: Operations.CreateSource.Input) async throws -> Operations.CreateSource.Output
     /// Get Source
     ///
-    /// - Remark: HTTP `GET /sources/{id}`.
-    /// - Remark: Generated from `#/paths//sources/{id}/get(get_source)`.
+    /// - Remark: HTTP `GET /api/sources/{id}`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/get(get_source)`.
     func getSource(_ input: Operations.GetSource.Input) async throws -> Operations.GetSource.Output
     /// Update Source
     ///
@@ -860,16 +904,16 @@ public protocol APIProtocol: Sendable {
     /// /recordings/{id}/sources/{id}`` does the same and answers with the recording's
     /// sources.)
     ///
-    /// - Remark: HTTP `PATCH /sources/{id}`.
-    /// - Remark: Generated from `#/paths//sources/{id}/patch(update_source)`.
+    /// - Remark: HTTP `PATCH /api/sources/{id}`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/patch(update_source)`.
     func updateSource(_ input: Operations.UpdateSource.Input) async throws -> Operations.UpdateSource.Output
     /// Delete Source
     ///
     /// Delete a source with no derived sources. Never deletes the file on disk (only the
     /// copy of the picture in it that EP stored, ``cover_uri``).
     ///
-    /// - Remark: HTTP `DELETE /sources/{id}`.
-    /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)`.
+    /// - Remark: HTTP `DELETE /api/sources/{id}`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/delete(delete_source)`.
     func deleteSource(_ input: Operations.DeleteSource.Input) async throws -> Operations.DeleteSource.Output
     /// Move Source
     ///
@@ -887,8 +931,8 @@ public protocol APIProtocol: Sendable {
     /// file there, nothing in the catalogue to place it by, several release groups and none
     /// named, or the target exists (on disk or as a source): it is never replaced.
     ///
-    /// - Remark: HTTP `POST /sources/{id}/move`.
-    /// - Remark: Generated from `#/paths//sources/{id}/move/post(move_source)`.
+    /// - Remark: HTTP `POST /api/sources/{id}/move`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/move/post(move_source)`.
     func moveSource(_ input: Operations.MoveSource.Input) async throws -> Operations.MoveSource.Output
     /// Stream Source
     ///
@@ -899,21 +943,21 @@ public protocol APIProtocol: Sendable {
     /// that is not there, or in a repository that is not configured, a 404, and one that
     /// leads out of its repository (a symlink) a 403.
     ///
-    /// - Remark: HTTP `GET /sources/{id}/stream`.
-    /// - Remark: Generated from `#/paths//sources/{id}/stream/get(stream_source)`.
+    /// - Remark: HTTP `GET /api/sources/{id}/stream`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/stream/get(stream_source)`.
     func streamSource(_ input: Operations.StreamSource.Input) async throws -> Operations.StreamSource.Output
     /// List Tags
     ///
     /// Tags with how many entities have each, by name or (``sort=count``) most used
     /// first. ``prefix`` (ignoring case) narrows them, for autocomplete.
     ///
-    /// - Remark: HTTP `GET /tags`.
-    /// - Remark: Generated from `#/paths//tags/get(list_tags)`.
+    /// - Remark: HTTP `GET /api/tags`.
+    /// - Remark: Generated from `#/paths//api/tags/get(list_tags)`.
     func listTags(_ input: Operations.ListTags.Input) async throws -> Operations.ListTags.Output
     /// Get Tag
     ///
-    /// - Remark: HTTP `GET /tags/{id}`.
-    /// - Remark: Generated from `#/paths//tags/{id}/get(get_tag)`.
+    /// - Remark: HTTP `GET /api/tags/{id}`.
+    /// - Remark: Generated from `#/paths//api/tags/{id}/get(get_tag)`.
     func getTag(_ input: Operations.GetTag.Input) async throws -> Operations.GetTag.Output
     /// Update Tag
     ///
@@ -921,15 +965,15 @@ public protocol APIProtocol: Sendable {
     /// merged into it (its entities get that tag, now spelt as given) and deleted: the
     /// answer is the other tag.
     ///
-    /// - Remark: HTTP `PATCH /tags/{id}`.
-    /// - Remark: Generated from `#/paths//tags/{id}/patch(update_tag)`.
+    /// - Remark: HTTP `PATCH /api/tags/{id}`.
+    /// - Remark: Generated from `#/paths//api/tags/{id}/patch(update_tag)`.
     func updateTag(_ input: Operations.UpdateTag.Input) async throws -> Operations.UpdateTag.Output
     /// Delete Tag
     ///
     /// Delete a tag and remove it from every entity.
     ///
-    /// - Remark: HTTP `DELETE /tags/{id}`.
-    /// - Remark: Generated from `#/paths//tags/{id}/delete(delete_tag)`.
+    /// - Remark: HTTP `DELETE /api/tags/{id}`.
+    /// - Remark: Generated from `#/paths//api/tags/{id}/delete(delete_tag)`.
     func deleteTag(_ input: Operations.DeleteTag.Input) async throws -> Operations.DeleteTag.Output
     /// Create Track
     ///
@@ -937,23 +981,23 @@ public protocol APIProtocol: Sendable {
     /// it (credited like the release group unless a credit is given). Without a
     /// position it goes after the last track of its disc.
     ///
-    /// - Remark: HTTP `POST /tracks`.
-    /// - Remark: Generated from `#/paths//tracks/post(create_track)`.
+    /// - Remark: HTTP `POST /api/tracks`.
+    /// - Remark: Generated from `#/paths//api/tracks/post(create_track)`.
     func createTrack(_ input: Operations.CreateTrack.Input) async throws -> Operations.CreateTrack.Output
     /// Get Track
     ///
-    /// - Remark: HTTP `GET /tracks/{id}`.
-    /// - Remark: Generated from `#/paths//tracks/{id}/get(get_track)`.
+    /// - Remark: HTTP `GET /api/tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/tracks/{id}/get(get_track)`.
     func getTrack(_ input: Operations.GetTrack.Input) async throws -> Operations.GetTrack.Output
     /// Update Track
     ///
-    /// - Remark: HTTP `PATCH /tracks/{id}`.
-    /// - Remark: Generated from `#/paths//tracks/{id}/patch(update_track)`.
+    /// - Remark: HTTP `PATCH /api/tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/tracks/{id}/patch(update_track)`.
     func updateTrack(_ input: Operations.UpdateTrack.Input) async throws -> Operations.UpdateTrack.Output
     /// Delete Track
     ///
-    /// - Remark: HTTP `DELETE /tracks/{id}`.
-    /// - Remark: Generated from `#/paths//tracks/{id}/delete(delete_track)`.
+    /// - Remark: HTTP `DELETE /api/tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/tracks/{id}/delete(delete_track)`.
     func deleteTrack(_ input: Operations.DeleteTrack.Input) async throws -> Operations.DeleteTrack.Output
 }
 
@@ -971,8 +1015,8 @@ extension APIProtocol {
     /// (index-backed; for ranked fuzzy matching use ``/search``). Where an artist or a typed
     /// name is in this list: ``GET /artists/position``.
     ///
-    /// - Remark: HTTP `GET /artists`.
-    /// - Remark: Generated from `#/paths//artists/get(list_artists)`.
+    /// - Remark: HTTP `GET /api/artists`.
+    /// - Remark: Generated from `#/paths//api/artists/get(list_artists)`.
     public func listArtists(
         query: Operations.ListArtists.Input.Query = .init(),
         headers: Operations.ListArtists.Input.Headers = .init()
@@ -984,8 +1028,8 @@ extension APIProtocol {
     }
     /// Create Artist
     ///
-    /// - Remark: HTTP `POST /artists`.
-    /// - Remark: Generated from `#/paths//artists/post(create_artist)`.
+    /// - Remark: HTTP `POST /api/artists`.
+    /// - Remark: Generated from `#/paths//api/artists/post(create_artist)`.
     public func createArtist(
         headers: Operations.CreateArtist.Input.Headers = .init(),
         body: Operations.CreateArtist.Input.Body
@@ -1002,8 +1046,8 @@ extension APIProtocol {
     /// (``ep.radio``); radio episodes that played them; and whether the artist is known
     /// only from radio.
     ///
-    /// - Remark: HTTP `GET /artists/{id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/get(get_artist)`.
+    /// - Remark: HTTP `GET /api/artists/{id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/get(get_artist)`.
     public func getArtist(
         path: Operations.GetArtist.Input.Path,
         headers: Operations.GetArtist.Input.Headers = .init()
@@ -1015,8 +1059,8 @@ extension APIProtocol {
     }
     /// Update Artist
     ///
-    /// - Remark: HTTP `PATCH /artists/{id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/patch(update_artist)`.
+    /// - Remark: HTTP `PATCH /api/artists/{id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/patch(update_artist)`.
     public func updateArtist(
         path: Operations.UpdateArtist.Input.Path,
         headers: Operations.UpdateArtist.Input.Headers = .init(),
@@ -1032,8 +1076,8 @@ extension APIProtocol {
     ///
     /// Delete an artist that is not credited on anything.
     ///
-    /// - Remark: HTTP `DELETE /artists/{id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/delete(delete_artist)`.
+    /// - Remark: HTTP `DELETE /api/artists/{id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/delete(delete_artist)`.
     public func deleteArtist(
         path: Operations.DeleteArtist.Input.Path,
         headers: Operations.DeleteArtist.Input.Headers = .init()
@@ -1049,8 +1093,8 @@ extension APIProtocol {
     /// recording credits the artist ("Bonobo feat. Rhye" on Bonobo's album), oldest first.
     /// Radio-only ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/appearances`.
-    /// - Remark: Generated from `#/paths//artists/{id}/appearances/get(list_artist_appearances)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/appearances`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/appearances/get(list_artist_appearances)`.
     public func listArtistAppearances(
         path: Operations.ListArtistAppearances.Input.Path,
         query: Operations.ListArtistAppearances.Input.Query = .init(),
@@ -1064,8 +1108,8 @@ extension APIProtocol {
     }
     /// List Artist External Ids
     ///
-    /// - Remark: HTTP `GET /artists/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//artists/{id}/external-ids/get(list_artist_external_ids)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/get(list_artist_external_ids)`.
     public func listArtistExternalIds(
         path: Operations.ListArtistExternalIds.Input.Path,
         headers: Operations.ListArtistExternalIds.Input.Headers = .init()
@@ -1077,8 +1121,8 @@ extension APIProtocol {
     }
     /// Add Artist External Id
     ///
-    /// - Remark: HTTP `POST /artists/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//artists/{id}/external-ids/post(add_artist_external_id)`.
+    /// - Remark: HTTP `POST /api/artists/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/post(add_artist_external_id)`.
     public func addArtistExternalId(
         path: Operations.AddArtistExternalId.Input.Path,
         headers: Operations.AddArtistExternalId.Input.Headers = .init(),
@@ -1092,8 +1136,8 @@ extension APIProtocol {
     }
     /// Remove Artist External Id
     ///
-    /// - Remark: HTTP `DELETE /artists/{id}/external-ids/{external_id}`.
-    /// - Remark: Generated from `#/paths//artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)`.
+    /// - Remark: HTTP `DELETE /api/artists/{id}/external-ids/{external_id}`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/external-ids/{external_id}/delete(remove_artist_external_id)`.
     public func removeArtistExternalId(
         path: Operations.RemoveArtistExternalId.Input.Path,
         headers: Operations.RemoveArtistExternalId.Input.Headers = .init()
@@ -1110,8 +1154,8 @@ extension APIProtocol {
     /// order, at most one of each. Empty for an artist without MBID. 502 if MusicBrainz
     /// cannot be asked; without Wikipedia if only Wikidata cannot.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/links`.
-    /// - Remark: Generated from `#/paths//artists/{id}/links/get(list_artist_links)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/links`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/links/get(list_artist_links)`.
     public func listArtistLinks(
         path: Operations.ListArtistLinks.Input.Path,
         headers: Operations.ListArtistLinks.Input.Headers = .init()
@@ -1125,8 +1169,8 @@ extension APIProtocol {
     ///
     /// The radio episodes that played recordings credited to this artist, newest first.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/radio-appearances`.
-    /// - Remark: Generated from `#/paths//artists/{id}/radio-appearances/get(list_artist_radio_appearances)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/radio-appearances`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/radio-appearances/get(list_artist_radio_appearances)`.
     public func listArtistRadioAppearances(
         path: Operations.ListArtistRadioAppearances.Input.Path,
         headers: Operations.ListArtistRadioAppearances.Input.Headers = .init()
@@ -1145,8 +1189,8 @@ extension APIProtocol {
     /// from radio tracklists (``ep.radio``) are left out unless ``include_radio_only``.
     /// Each with how it plays.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/recordings`.
-    /// - Remark: Generated from `#/paths//artists/{id}/recordings/get(list_artist_recordings)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/recordings`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/recordings/get(list_artist_recordings)`.
     public func listArtistRecordings(
         path: Operations.ListArtistRecordings.Input.Path,
         query: Operations.ListArtistRecordings.Input.Query = .init(),
@@ -1163,8 +1207,8 @@ extension APIProtocol {
     /// Release groups whose artist credit includes this artist, oldest first. Radio-only
     /// ones (``ep.radio``) are left out unless ``include_radio_only``.
     ///
-    /// - Remark: HTTP `GET /artists/{id}/release-groups`.
-    /// - Remark: Generated from `#/paths//artists/{id}/release-groups/get(list_artist_release_groups)`.
+    /// - Remark: HTTP `GET /api/artists/{id}/release-groups`.
+    /// - Remark: Generated from `#/paths//api/artists/{id}/release-groups/get(list_artist_release_groups)`.
     public func listArtistReleaseGroups(
         path: Operations.ListArtistReleaseGroups.Input.Path,
         query: Operations.ListArtistReleaseGroups.Input.Query = .init(),
@@ -1184,8 +1228,8 @@ extension APIProtocol {
     /// artist that sorts at or after it, as type-to-select does: "bjo" finds "Björk";
     /// past the end of the list: ``offset`` is the number of artists and ``id`` null).
     ///
-    /// - Remark: HTTP `GET /artists/position`.
-    /// - Remark: Generated from `#/paths//artists/position/get(get_artist_position)`.
+    /// - Remark: HTTP `GET /api/artists/position`.
+    /// - Remark: Generated from `#/paths//api/artists/position/get(get_artist_position)`.
     public func getArtistPosition(
         query: Operations.GetArtistPosition.Input.Query = .init(),
         headers: Operations.GetArtistPosition.Input.Headers = .init()
@@ -1201,8 +1245,8 @@ extension APIProtocol {
     /// not a backlink of its release group), most recently edited first, each with the
     /// entity it belongs to and the line around each link.
     ///
-    /// - Remark: HTTP `GET /backlinks/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//backlinks/{type}/{id}/get(list_backlinks)`.
+    /// - Remark: HTTP `GET /api/backlinks/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/backlinks/{type}/{id}/get(list_backlinks)`.
     public func listBacklinks(
         path: Operations.ListBacklinks.Input.Path,
         headers: Operations.ListBacklinks.Input.Headers = .init()
@@ -1216,8 +1260,8 @@ extension APIProtocol {
     ///
     /// A radio episode's image (from the station); cached as covers are.
     ///
-    /// - Remark: HTTP `GET /covers/radio-episode/{id}`.
-    /// - Remark: Generated from `#/paths//covers/radio-episode/{id}/get(get_radio_episode_image)`.
+    /// - Remark: HTTP `GET /api/covers/radio-episode/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/radio-episode/{id}/get(get_radio_episode_image)`.
     public func getRadioEpisodeImage(
         path: Operations.GetRadioEpisodeImage.Input.Path,
         query: Operations.GetRadioEpisodeImage.Input.Query = .init(),
@@ -1233,8 +1277,8 @@ extension APIProtocol {
     ///
     /// A radio show's image (from the station); cached as covers are.
     ///
-    /// - Remark: HTTP `GET /covers/radio-show/{id}`.
-    /// - Remark: Generated from `#/paths//covers/radio-show/{id}/get(get_radio_show_image)`.
+    /// - Remark: HTTP `GET /api/covers/radio-show/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/radio-show/{id}/get(get_radio_show_image)`.
     public func getRadioShowImage(
         path: Operations.GetRadioShowImage.Input.Path,
         query: Operations.GetRadioShowImage.Input.Query = .init(),
@@ -1256,8 +1300,8 @@ extension APIProtocol {
     /// A recording on a release group has the release group's cover (``cover_url``), and
     /// none here (404).
     ///
-    /// - Remark: HTTP `GET /covers/recording/{id}`.
-    /// - Remark: Generated from `#/paths//covers/recording/{id}/get(get_recording_cover)`.
+    /// - Remark: HTTP `GET /api/covers/recording/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/recording/{id}/get(get_recording_cover)`.
     public func getRecordingCover(
         path: Operations.GetRecordingCover.Input.Path,
         query: Operations.GetRecordingCover.Input.Query = .init(),
@@ -1274,8 +1318,8 @@ extension APIProtocol {
     /// A release group's cover. Cached for good when ``v`` is the current version
     /// (the URL in ``cover_url``), otherwise revalidated by ETag.
     ///
-    /// - Remark: HTTP `GET /covers/release-group/{id}`.
-    /// - Remark: Generated from `#/paths//covers/release-group/{id}/get(get_release_group_cover)`.
+    /// - Remark: HTTP `GET /api/covers/release-group/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/get(get_release_group_cover)`.
     public func getReleaseGroupCover(
         path: Operations.GetReleaseGroupCover.Input.Path,
         query: Operations.GetReleaseGroupCover.Input.Query = .init(),
@@ -1294,8 +1338,8 @@ extension APIProtocol {
     ///
     /// Stored in the managed repository (``_covers/``).
     ///
-    /// - Remark: HTTP `PUT /covers/release-group/{id}`.
-    /// - Remark: Generated from `#/paths//covers/release-group/{id}/put(set_release_group_cover)`.
+    /// - Remark: HTTP `PUT /api/covers/release-group/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/put(set_release_group_cover)`.
     public func setReleaseGroupCover(
         path: Operations.SetReleaseGroupCover.Input.Path,
         headers: Operations.SetReleaseGroupCover.Input.Headers = .init(),
@@ -1309,8 +1353,8 @@ extension APIProtocol {
     }
     /// Delete Release Group Cover
     ///
-    /// - Remark: HTTP `DELETE /covers/release-group/{id}`.
-    /// - Remark: Generated from `#/paths//covers/release-group/{id}/delete(delete_release_group_cover)`.
+    /// - Remark: HTTP `DELETE /api/covers/release-group/{id}`.
+    /// - Remark: Generated from `#/paths//api/covers/release-group/{id}/delete(delete_release_group_cover)`.
     public func deleteReleaseGroupCover(
         path: Operations.DeleteReleaseGroupCover.Input.Path,
         headers: Operations.DeleteReleaseGroupCover.Input.Headers = .init()
@@ -1327,8 +1371,8 @@ extension APIProtocol {
     /// its tags, the notes linking to it and, for a recording, an artist or a release
     /// group, the radio episodes that played it (or something of theirs).
     ///
-    /// - Remark: HTTP `GET /entity-details/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//entity-details/{type}/{id}/get(get_entity_details)`.
+    /// - Remark: HTTP `GET /api/entity-details/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/entity-details/{type}/{id}/get(get_entity_details)`.
     public func getEntityDetails(
         path: Operations.GetEntityDetails.Input.Path,
         headers: Operations.GetEntityDetails.Input.Headers = .init()
@@ -1343,8 +1387,8 @@ extension APIProtocol {
     /// The tags of an entity (``id``: its MBID or internal ID), by name, with how many
     /// entities have each.
     ///
-    /// - Remark: HTTP `GET /entity-tags/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/get(list_entity_tags)`.
+    /// - Remark: HTTP `GET /api/entity-tags/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/get(list_entity_tags)`.
     public func listEntityTags(
         path: Operations.ListEntityTags.Input.Path,
         headers: Operations.ListEntityTags.Input.Headers = .init()
@@ -1359,8 +1403,8 @@ extension APIProtocol {
     /// Add a tag by name (an existing tag, ignoring case, or a new one); nothing
     /// changes if the entity has it. Returns the entity's tags.
     ///
-    /// - Remark: HTTP `POST /entity-tags/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/post(add_entity_tag)`.
+    /// - Remark: HTTP `POST /api/entity-tags/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/post(add_entity_tag)`.
     public func addEntityTag(
         path: Operations.AddEntityTag.Input.Path,
         headers: Operations.AddEntityTag.Input.Headers = .init(),
@@ -1377,8 +1421,8 @@ extension APIProtocol {
     /// Remove a tag from an entity (the tag stays, even if nothing has it any more).
     /// Returns the entity's tags, as adding one does.
     ///
-    /// - Remark: HTTP `DELETE /entity-tags/{type}/{id}/{tag_id}`.
-    /// - Remark: Generated from `#/paths//entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)`.
+    /// - Remark: HTTP `DELETE /api/entity-tags/{type}/{id}/{tag_id}`.
+    /// - Remark: Generated from `#/paths//api/entity-tags/{type}/{id}/{tag_id}/delete(remove_entity_tag)`.
     public func removeEntityTag(
         path: Operations.RemoveEntityTag.Input.Path,
         headers: Operations.RemoveEntityTag.Input.Headers = .init()
@@ -1390,8 +1434,8 @@ extension APIProtocol {
     }
     /// Get Health
     ///
-    /// - Remark: HTTP `GET /health`.
-    /// - Remark: Generated from `#/paths//health/get(get_health)`.
+    /// - Remark: HTTP `GET /api/health`.
+    /// - Remark: Generated from `#/paths//api/health/get(get_health)`.
     public func getHealth(headers: Operations.GetHealth.Input.Headers = .init()) async throws -> Operations.GetHealth.Output {
         try await getHealth(Operations.GetHealth.Input(headers: headers))
     }
@@ -1402,8 +1446,8 @@ extension APIProtocol {
     /// without them: ``attention=false``. Each with what it imports (title, cover, counts),
     /// its progress, what it is stuck on and the job a queued one waits for.
     ///
-    /// - Remark: HTTP `GET /imports`.
-    /// - Remark: Generated from `#/paths//imports/get(list_import_jobs)`.
+    /// - Remark: HTTP `GET /api/imports`.
+    /// - Remark: Generated from `#/paths//api/imports/get(list_import_jobs)`.
     public func listImportJobs(
         query: Operations.ListImportJobs.Input.Query = .init(),
         headers: Operations.ListImportJobs.Input.Headers = .init()
@@ -1424,8 +1468,8 @@ extension APIProtocol {
     /// has one); downloaded into the
     /// managed repository. URLs are stored canonical (tracking parameters dropped).
     ///
-    /// - Remark: HTTP `POST /imports`.
-    /// - Remark: Generated from `#/paths//imports/post(create_import_job)`.
+    /// - Remark: HTTP `POST /api/imports`.
+    /// - Remark: Generated from `#/paths//api/imports/post(create_import_job)`.
     public func createImportJob(
         headers: Operations.CreateImportJob.Input.Headers = .init(),
         body: Operations.CreateImportJob.Input.Body
@@ -1439,8 +1483,8 @@ extension APIProtocol {
     ///
     /// State, progress, log and proposal (with its issues) of a job.
     ///
-    /// - Remark: HTTP `GET /imports/{id}`.
-    /// - Remark: Generated from `#/paths//imports/{id}/get(get_import_job)`.
+    /// - Remark: HTTP `GET /api/imports/{id}`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/get(get_import_job)`.
     public func getImportJob(
         path: Operations.GetImportJob.Input.Path,
         headers: Operations.GetImportJob.Input.Headers = .init()
@@ -1457,8 +1501,8 @@ extension APIProtocol {
     /// killed); what it fetched is deleted and nothing is imported. A job already writing
     /// to the library (``applying``) finishes: 409.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/cancel`.
-    /// - Remark: Generated from `#/paths//imports/{id}/cancel/post(cancel_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/cancel`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/cancel/post(cancel_import_job)`.
     public func cancelImportJob(
         path: Operations.CancelImportJob.Input.Path,
         headers: Operations.CancelImportJob.Input.Headers = .init()
@@ -1474,8 +1518,8 @@ extension APIProtocol {
     /// imported, and its downloads are deleted; the watcher does not queue the folder again
     /// until it changes.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/dismiss`.
-    /// - Remark: Generated from `#/paths//imports/{id}/dismiss/post(dismiss_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/dismiss`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/dismiss/post(dismiss_import_job)`.
     public func dismissImportJob(
         path: Operations.DismissImportJob.Input.Path,
         headers: Operations.DismissImportJob.Input.Headers = .init()
@@ -1491,8 +1535,8 @@ extension APIProtocol {
     /// answers: failed downloads and reads are tried again (``ImportCountsRead.failed``).
     /// A done job creates nothing new: files already imported are left out.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/retry`.
-    /// - Remark: Generated from `#/paths//imports/{id}/retry/post(retry_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/retry`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/retry/post(retry_import_job)`.
     public func retryImportJob(
         path: Operations.RetryImportJob.Input.Path,
         headers: Operations.RetryImportJob.Input.Headers = .init()
@@ -1511,8 +1555,8 @@ extension APIProtocol {
     /// stored answer and simply runs again. 422 for an unknown issue or a choice that does
     /// not fit; 409 unless the job is ``needs_review`` or ``failed``.
     ///
-    /// - Remark: HTTP `POST /imports/{id}/review`.
-    /// - Remark: Generated from `#/paths//imports/{id}/review/post(review_import_job)`.
+    /// - Remark: HTTP `POST /api/imports/{id}/review`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/review/post(review_import_job)`.
     public func reviewImportJob(
         path: Operations.ReviewImportJob.Input.Path,
         headers: Operations.ReviewImportJob.Input.Headers = .init(),
@@ -1530,8 +1574,8 @@ extension APIProtocol {
     /// review: the whole file of its medium, with HTTP Range; play the track's
     /// ``start_ms``..``end_ms``. 409 while the medium is not downloaded (or has no audio).
     ///
-    /// - Remark: HTTP `GET /imports/{id}/stream`.
-    /// - Remark: Generated from `#/paths//imports/{id}/stream/get(stream_import_track)`.
+    /// - Remark: HTTP `GET /api/imports/{id}/stream`.
+    /// - Remark: Generated from `#/paths//api/imports/{id}/stream/get(stream_import_track)`.
     public func streamImportTrack(
         path: Operations.StreamImportTrack.Input.Path,
         query: Operations.StreamImportTrack.Input.Query,
@@ -1550,8 +1594,8 @@ extension APIProtocol {
     /// reload ``GET /imports`` when ``changed_at`` moves. Also how many radio entries have
     /// MusicBrainz candidates to review (``GET /match-review``).
     ///
-    /// - Remark: HTTP `GET /imports/summary`.
-    /// - Remark: Generated from `#/paths//imports/summary/get(get_imports_summary)`.
+    /// - Remark: HTTP `GET /api/imports/summary`.
+    /// - Remark: Generated from `#/paths//api/imports/summary/get(get_imports_summary)`.
     public func getImportsSummary(headers: Operations.GetImportsSummary.Input.Headers = .init()) async throws -> Operations.GetImportsSummary.Output {
         try await getImportsSummary(Operations.GetImportsSummary.Input(headers: headers))
     }
@@ -1562,8 +1606,8 @@ extension APIProtocol {
     /// it would be stored as, the import that takes it (null: not importable) and its
     /// canonical form. All fields null for a URL EP does not know.
     ///
-    /// - Remark: HTTP `GET /links/classify`.
-    /// - Remark: Generated from `#/paths//links/classify/get(classify_link)`.
+    /// - Remark: HTTP `GET /api/links/classify`.
+    /// - Remark: Generated from `#/paths//api/links/classify/get(classify_link)`.
     public func classifyLink(
         query: Operations.ClassifyLink.Input.Query,
         headers: Operations.ClassifyLink.Input.Headers = .init()
@@ -1577,8 +1621,8 @@ extension APIProtocol {
     ///
     /// Radio entries with MusicBrainz candidates to review, newest episode first.
     ///
-    /// - Remark: HTTP `GET /match-review`.
-    /// - Remark: Generated from `#/paths//match-review/get(list_match_review)`.
+    /// - Remark: HTTP `GET /api/match-review`.
+    /// - Remark: Generated from `#/paths//api/match-review/get(list_match_review)`.
     public func listMatchReview(
         query: Operations.ListMatchReview.Input.Query = .init(),
         headers: Operations.ListMatchReview.Input.Headers = .init()
@@ -1593,8 +1637,8 @@ extension APIProtocol {
     /// Accept a candidate, reject them all, or search MusicBrainz for more (see the
     /// module docstring); returns the entry with its open candidates.
     ///
-    /// - Remark: HTTP `POST /match-review/{episode_track_id}`.
-    /// - Remark: Generated from `#/paths//match-review/{episode_track_id}/post(review_match)`.
+    /// - Remark: HTTP `POST /api/match-review/{episode_track_id}`.
+    /// - Remark: Generated from `#/paths//api/match-review/{episode_track_id}/post(review_match)`.
     public func reviewMatch(
         path: Operations.ReviewMatch.Input.Path,
         headers: Operations.ReviewMatch.Input.Headers = .init(),
@@ -1620,8 +1664,8 @@ extension APIProtocol {
     /// not answering: no cover). A recording becomes a standalone recording (no track) with
     /// its artists and ISRCs.
     ///
-    /// - Remark: HTTP `POST /musicbrainz/import`.
-    /// - Remark: Generated from `#/paths//musicbrainz/import/post(import_from_musicbrainz)`.
+    /// - Remark: HTTP `POST /api/musicbrainz/import`.
+    /// - Remark: Generated from `#/paths//api/musicbrainz/import/post(import_from_musicbrainz)`.
     public func importFromMusicbrainz(
         headers: Operations.ImportFromMusicbrainz.Input.Headers = .init(),
         body: Operations.ImportFromMusicbrainz.Input.Body
@@ -1640,8 +1684,8 @@ extension APIProtocol {
     /// group's cover, type, country and track count; every hit with what the library has
     /// with its MBID (``library_id``).
     ///
-    /// - Remark: HTTP `GET /musicbrainz/search`.
-    /// - Remark: Generated from `#/paths//musicbrainz/search/get(search_musicbrainz)`.
+    /// - Remark: HTTP `GET /api/musicbrainz/search`.
+    /// - Remark: Generated from `#/paths//api/musicbrainz/search/get(search_musicbrainz)`.
     public func searchMusicbrainz(
         query: Operations.SearchMusicbrainz.Input.Query,
         headers: Operations.SearchMusicbrainz.Input.Headers = .init()
@@ -1668,8 +1712,8 @@ extension APIProtocol {
     /// and what the library has: the recording, and the release group imported from that
     /// release. Text without words (only punctuation) finds nothing.
     ///
-    /// - Remark: HTTP `GET /musicbrainz/tracks`.
-    /// - Remark: Generated from `#/paths//musicbrainz/tracks/get(search_musicbrainz_tracks)`.
+    /// - Remark: HTTP `GET /api/musicbrainz/tracks`.
+    /// - Remark: Generated from `#/paths//api/musicbrainz/tracks/get(search_musicbrainz_tracks)`.
     public func searchMusicbrainzTracks(
         query: Operations.SearchMusicbrainzTracks.Input.Query,
         headers: Operations.SearchMusicbrainzTracks.Input.Headers = .init()
@@ -1686,8 +1730,8 @@ extension APIProtocol {
     /// range in the body and the entity they point at (null: broken), so the editor can
     /// show them without further requests.
     ///
-    /// - Remark: HTTP `GET /notes/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//notes/{type}/{id}/get(get_note)`.
+    /// - Remark: HTTP `GET /api/notes/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/get(get_note)`.
     public func getNote(
         path: Operations.GetNote.Input.Path,
         headers: Operations.GetNote.Input.Headers = .init()
@@ -1704,8 +1748,8 @@ extension APIProtocol {
     /// differs from the current one), nothing is saved and the answer is a 409 with the
     /// current note. Links are parsed and resolved again on every save.
     ///
-    /// - Remark: HTTP `PUT /notes/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//notes/{type}/{id}/put(save_note)`.
+    /// - Remark: HTTP `PUT /api/notes/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/notes/{type}/{id}/put(save_note)`.
     public func saveNote(
         path: Operations.SaveNote.Input.Path,
         headers: Operations.SaveNote.Input.Headers = .init(),
@@ -1724,8 +1768,8 @@ extension APIProtocol {
     /// a snippet. Case- and accent-insensitive, no stemming (notes mix languages); links
     /// count as their display text. ``types`` (repeatable) limits the entity types.
     ///
-    /// - Remark: HTTP `GET /notes/search`.
-    /// - Remark: Generated from `#/paths//notes/search/get(search_notes)`.
+    /// - Remark: HTTP `GET /api/notes/search`.
+    /// - Remark: Generated from `#/paths//api/notes/search/get(search_notes)`.
     public func searchNotes(
         query: Operations.SearchNotes.Input.Query,
         headers: Operations.SearchNotes.Input.Headers = .init()
@@ -1742,8 +1786,8 @@ extension APIProtocol {
     /// not as a radio episode track matched to it) or the radio episode track, each with
     /// the ids of the items that are it (``matching_item_ids``).
     ///
-    /// - Remark: HTTP `GET /playlists`.
-    /// - Remark: Generated from `#/paths//playlists/get(list_playlists)`.
+    /// - Remark: HTTP `GET /api/playlists`.
+    /// - Remark: Generated from `#/paths//api/playlists/get(list_playlists)`.
     public func listPlaylists(
         query: Operations.ListPlaylists.Input.Query = .init(),
         headers: Operations.ListPlaylists.Input.Headers = .init()
@@ -1755,8 +1799,8 @@ extension APIProtocol {
     }
     /// Create Playlist
     ///
-    /// - Remark: HTTP `POST /playlists`.
-    /// - Remark: Generated from `#/paths//playlists/post(create_playlist)`.
+    /// - Remark: HTTP `POST /api/playlists`.
+    /// - Remark: Generated from `#/paths//api/playlists/post(create_playlist)`.
     public func createPlaylist(
         headers: Operations.CreatePlaylist.Input.Headers = .init(),
         body: Operations.CreatePlaylist.Input.Body
@@ -1770,8 +1814,8 @@ extension APIProtocol {
     ///
     /// A playlist with its items in order, each with what it shows and how it plays.
     ///
-    /// - Remark: HTTP `GET /playlists/{id}`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/get(get_playlist)`.
+    /// - Remark: HTTP `GET /api/playlists/{id}`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/get(get_playlist)`.
     public func getPlaylist(
         path: Operations.GetPlaylist.Input.Path,
         headers: Operations.GetPlaylist.Input.Headers = .init()
@@ -1783,8 +1827,8 @@ extension APIProtocol {
     }
     /// Update Playlist
     ///
-    /// - Remark: HTTP `PATCH /playlists/{id}`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/patch(update_playlist)`.
+    /// - Remark: HTTP `PATCH /api/playlists/{id}`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/patch(update_playlist)`.
     public func updatePlaylist(
         path: Operations.UpdatePlaylist.Input.Path,
         headers: Operations.UpdatePlaylist.Input.Headers = .init(),
@@ -1800,8 +1844,8 @@ extension APIProtocol {
     ///
     /// Delete a playlist and its items (not what they point at).
     ///
-    /// - Remark: HTTP `DELETE /playlists/{id}`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/delete(delete_playlist)`.
+    /// - Remark: HTTP `DELETE /api/playlists/{id}`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/delete(delete_playlist)`.
     public func deletePlaylist(
         path: Operations.DeletePlaylist.Input.Path,
         headers: Operations.DeletePlaylist.Input.Headers = .init()
@@ -1819,8 +1863,8 @@ extension APIProtocol {
     /// too and does not play (``playback`` null), as a library item without a source. 422
     /// for an unknown recording, track or episode track, or a track of another recording.
     ///
-    /// - Remark: HTTP `POST /playlists/{id}/items`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/post(add_playlist_item)`.
+    /// - Remark: HTTP `POST /api/playlists/{id}/items`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/post(add_playlist_item)`.
     public func addPlaylistItem(
         path: Operations.AddPlaylistItem.Input.Path,
         headers: Operations.AddPlaylistItem.Input.Headers = .init(),
@@ -1837,8 +1881,8 @@ extension APIProtocol {
     /// Remove items (``item_id`` repeated, at least one; duplicates are fine), all or
     /// none: 404 if any is not an item of this playlist.
     ///
-    /// - Remark: HTTP `DELETE /playlists/{id}/items`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/delete(remove_playlist_items)`.
+    /// - Remark: HTTP `DELETE /api/playlists/{id}/items`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/delete(remove_playlist_items)`.
     public func removePlaylistItems(
         path: Operations.RemovePlaylistItems.Input.Path,
         query: Operations.RemovePlaylistItems.Input.Query,
@@ -1863,8 +1907,8 @@ extension APIProtocol {
     /// MusicBrainz has no such release or the recording is not on it; 502 if MusicBrainz
     /// fails.
     ///
-    /// - Remark: HTTP `POST /playlists/{id}/items/musicbrainz`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)`.
+    /// - Remark: HTTP `POST /api/playlists/{id}/items/musicbrainz`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/musicbrainz/post(add_playlist_item_from_musicbrainz)`.
     public func addPlaylistItemFromMusicbrainz(
         path: Operations.AddPlaylistItemFromMusicbrainz.Input.Path,
         headers: Operations.AddPlaylistItemFromMusicbrainz.Input.Headers = .init(),
@@ -1881,8 +1925,8 @@ extension APIProtocol {
     /// Put the items in a new order (e.g. after dragging rows): ``item_ids`` lists every
     /// item of the playlist once (else 422).
     ///
-    /// - Remark: HTTP `PUT /playlists/{id}/items/order`.
-    /// - Remark: Generated from `#/paths//playlists/{id}/items/order/put(set_playlist_item_order)`.
+    /// - Remark: HTTP `PUT /api/playlists/{id}/items/order`.
+    /// - Remark: Generated from `#/paths//api/playlists/{id}/items/order/put(set_playlist_item_order)`.
     public func setPlaylistItemOrder(
         path: Operations.SetPlaylistItemOrder.Input.Path,
         headers: Operations.SetPlaylistItemOrder.Input.Headers = .init(),
@@ -1906,8 +1950,8 @@ extension APIProtocol {
     /// previous recording is deleted if it was only known from radio and no episode track
     /// plays it any more. Errors as for the POST; nothing is changed then.
     ///
-    /// - Remark: HTTP `PATCH /radio/episode-tracks/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/patch(update_radio_episode_track)`.
+    /// - Remark: HTTP `PATCH /api/radio/episode-tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/patch(update_radio_episode_track)`.
     public func updateRadioEpisodeTrack(
         path: Operations.UpdateRadioEpisodeTrack.Input.Path,
         headers: Operations.UpdateRadioEpisodeTrack.Input.Headers = .init(),
@@ -1926,8 +1970,8 @@ extension APIProtocol {
     /// playlists keep it); the later tracks move up. An entry of the station's tracklist
     /// comes back with the next import of the episode.
     ///
-    /// - Remark: HTTP `DELETE /radio/episode-tracks/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episode-tracks/{id}/delete(delete_radio_episode_track)`.
+    /// - Remark: HTTP `DELETE /api/radio/episode-tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episode-tracks/{id}/delete(delete_radio_episode_track)`.
     public func deleteRadioEpisodeTrack(
         path: Operations.DeleteRadioEpisodeTrack.Input.Path,
         headers: Operations.DeleteRadioEpisodeTrack.Input.Headers = .init()
@@ -1941,8 +1985,8 @@ extension APIProtocol {
     ///
     /// An episode with its show and its tracklist, in order.
     ///
-    /// - Remark: HTTP `GET /radio/episodes/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/get(get_radio_episode)`.
+    /// - Remark: HTTP `GET /api/radio/episodes/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/get(get_radio_episode)`.
     public func getRadioEpisode(
         path: Operations.GetRadioEpisode.Input.Path,
         headers: Operations.GetRadioEpisode.Input.Headers = .init()
@@ -1954,8 +1998,8 @@ extension APIProtocol {
     }
     /// Update Radio Episode
     ///
-    /// - Remark: HTTP `PATCH /radio/episodes/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/patch(update_radio_episode)`.
+    /// - Remark: HTTP `PATCH /api/radio/episodes/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/patch(update_radio_episode)`.
     public func updateRadioEpisode(
         path: Operations.UpdateRadioEpisode.Input.Path,
         headers: Operations.UpdateRadioEpisode.Input.Headers = .init(),
@@ -1974,8 +2018,8 @@ extension APIProtocol {
     /// the library otherwise keep everything but their slice. The audio file stays unless
     /// ``delete_audio`` (only a file EP downloaded into the managed library is deleted).
     ///
-    /// - Remark: HTTP `DELETE /radio/episodes/{id}`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/delete(delete_radio_episode)`.
+    /// - Remark: HTTP `DELETE /api/radio/episodes/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/delete(delete_radio_episode)`.
     public func deleteRadioEpisode(
         path: Operations.DeleteRadioEpisode.Input.Path,
         query: Operations.DeleteRadioEpisode.Input.Query = .init(),
@@ -1997,8 +2041,8 @@ extension APIProtocol {
     /// release, 409 if the release conflicts with the library, 502 if MusicBrainz cannot
     /// be asked; nothing is created then). Imports of the episode again keep it.
     ///
-    /// - Remark: HTTP `POST /radio/episodes/{id}/tracks`.
-    /// - Remark: Generated from `#/paths//radio/episodes/{id}/tracks/post(create_radio_episode_track)`.
+    /// - Remark: HTTP `POST /api/radio/episodes/{id}/tracks`.
+    /// - Remark: Generated from `#/paths//api/radio/episodes/{id}/tracks/post(create_radio_episode_track)`.
     public func createRadioEpisodeTrack(
         path: Operations.CreateRadioEpisodeTrack.Input.Path,
         headers: Operations.CreateRadioEpisodeTrack.Input.Headers = .init(),
@@ -2014,8 +2058,8 @@ extension APIProtocol {
     ///
     /// Radio shows, by name.
     ///
-    /// - Remark: HTTP `GET /radio/shows`.
-    /// - Remark: Generated from `#/paths//radio/shows/get(list_radio_shows)`.
+    /// - Remark: HTTP `GET /api/radio/shows`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/get(list_radio_shows)`.
     public func listRadioShows(
         query: Operations.ListRadioShows.Input.Query = .init(),
         headers: Operations.ListRadioShows.Input.Headers = .init()
@@ -2029,8 +2073,8 @@ extension APIProtocol {
     ///
     /// A show with its number of episodes.
     ///
-    /// - Remark: HTTP `GET /radio/shows/{id}`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/get(get_radio_show)`.
+    /// - Remark: HTTP `GET /api/radio/shows/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/get(get_radio_show)`.
     public func getRadioShow(
         path: Operations.GetRadioShow.Input.Path,
         headers: Operations.GetRadioShow.Input.Headers = .init()
@@ -2042,8 +2086,8 @@ extension APIProtocol {
     }
     /// Update Radio Show
     ///
-    /// - Remark: HTTP `PATCH /radio/shows/{id}`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/patch(update_radio_show)`.
+    /// - Remark: HTTP `PATCH /api/radio/shows/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/patch(update_radio_show)`.
     public func updateRadioShow(
         path: Operations.UpdateRadioShow.Input.Path,
         headers: Operations.UpdateRadioShow.Input.Headers = .init(),
@@ -2059,8 +2103,8 @@ extension APIProtocol {
     ///
     /// Delete a show with its episodes (see ``DELETE /radio/episodes/{id}``).
     ///
-    /// - Remark: HTTP `DELETE /radio/shows/{id}`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/delete(delete_radio_show)`.
+    /// - Remark: HTTP `DELETE /api/radio/shows/{id}`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/delete(delete_radio_show)`.
     public func deleteRadioShow(
         path: Operations.DeleteRadioShow.Input.Path,
         query: Operations.DeleteRadioShow.Input.Query = .init(),
@@ -2076,8 +2120,8 @@ extension APIProtocol {
     ///
     /// A show's episodes, newest first.
     ///
-    /// - Remark: HTTP `GET /radio/shows/{id}/episodes`.
-    /// - Remark: Generated from `#/paths//radio/shows/{id}/episodes/get(list_radio_show_episodes)`.
+    /// - Remark: HTTP `GET /api/radio/shows/{id}/episodes`.
+    /// - Remark: Generated from `#/paths//api/radio/shows/{id}/episodes/get(list_radio_show_episodes)`.
     public func listRadioShowEpisodes(
         path: Operations.ListRadioShowEpisodes.Input.Path,
         query: Operations.ListRadioShowEpisodes.Input.Query = .init(),
@@ -2091,8 +2135,8 @@ extension APIProtocol {
     }
     /// Create Recording
     ///
-    /// - Remark: HTTP `POST /recordings`.
-    /// - Remark: Generated from `#/paths//recordings/post(create_recording)`.
+    /// - Remark: HTTP `POST /api/recordings`.
+    /// - Remark: Generated from `#/paths//api/recordings/post(create_recording)`.
     public func createRecording(
         headers: Operations.CreateRecording.Input.Headers = .init(),
         body: Operations.CreateRecording.Input.Body
@@ -2108,8 +2152,8 @@ extension APIProtocol {
     ///
     /// Tracks by release group (oldest first, as on an artist), then disc and position.
     ///
-    /// - Remark: HTTP `GET /recordings/{id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/get(get_recording)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/get(get_recording)`.
     public func getRecording(
         path: Operations.GetRecording.Input.Path,
         headers: Operations.GetRecording.Input.Headers = .init()
@@ -2123,8 +2167,8 @@ extension APIProtocol {
     ///
     /// Change a recording (its preferred source: ``PUT /recordings/{id}/preferred-source``).
     ///
-    /// - Remark: HTTP `PATCH /recordings/{id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/patch(update_recording)`.
+    /// - Remark: HTTP `PATCH /api/recordings/{id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/patch(update_recording)`.
     public func updateRecording(
         path: Operations.UpdateRecording.Input.Path,
         headers: Operations.UpdateRecording.Input.Headers = .init(),
@@ -2140,8 +2184,8 @@ extension APIProtocol {
     ///
     /// Delete a recording that is not a track of any release group and has no sources.
     ///
-    /// - Remark: HTTP `DELETE /recordings/{id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/delete(delete_recording)`.
+    /// - Remark: HTTP `DELETE /api/recordings/{id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/delete(delete_recording)`.
     public func deleteRecording(
         path: Operations.DeleteRecording.Input.Path,
         headers: Operations.DeleteRecording.Input.Headers = .init()
@@ -2153,8 +2197,8 @@ extension APIProtocol {
     }
     /// List Recording External Ids
     ///
-    /// - Remark: HTTP `GET /recordings/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/get(list_recording_external_ids)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/get(list_recording_external_ids)`.
     public func listRecordingExternalIds(
         path: Operations.ListRecordingExternalIds.Input.Path,
         headers: Operations.ListRecordingExternalIds.Input.Headers = .init()
@@ -2166,8 +2210,8 @@ extension APIProtocol {
     }
     /// Add Recording External Id
     ///
-    /// - Remark: HTTP `POST /recordings/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/post(add_recording_external_id)`.
+    /// - Remark: HTTP `POST /api/recordings/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/post(add_recording_external_id)`.
     public func addRecordingExternalId(
         path: Operations.AddRecordingExternalId.Input.Path,
         headers: Operations.AddRecordingExternalId.Input.Headers = .init(),
@@ -2181,8 +2225,8 @@ extension APIProtocol {
     }
     /// Remove Recording External Id
     ///
-    /// - Remark: HTTP `DELETE /recordings/{id}/external-ids/{external_id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)`.
+    /// - Remark: HTTP `DELETE /api/recordings/{id}/external-ids/{external_id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/external-ids/{external_id}/delete(remove_recording_external_id)`.
     public func removeRecordingExternalId(
         path: Operations.RemoveRecordingExternalId.Input.Path,
         headers: Operations.RemoveRecordingExternalId.Input.Headers = .init()
@@ -2200,8 +2244,8 @@ extension APIProtocol {
     /// deleted (``ep.recordings``). 409 if they are the same recording or MusicBrainz
     /// recordings with different MBIDs. Returns the recording merged into.
     ///
-    /// - Remark: HTTP `POST /recordings/{id}/merge-into/{other_id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/merge-into/{other_id}/post(merge_recording)`.
+    /// - Remark: HTTP `POST /api/recordings/{id}/merge-into/{other_id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/merge-into/{other_id}/post(merge_recording)`.
     public func mergeRecording(
         path: Operations.MergeRecording.Input.Path,
         headers: Operations.MergeRecording.Input.Headers = .init()
@@ -2217,8 +2261,8 @@ extension APIProtocol {
     /// default choice (``source_id`` null): the oldest library source whose file is there,
     /// else the oldest radio excerpt. Returns the recording's sources.
     ///
-    /// - Remark: HTTP `PUT /recordings/{id}/preferred-source`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/preferred-source/put(set_preferred_source)`.
+    /// - Remark: HTTP `PUT /api/recordings/{id}/preferred-source`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/preferred-source/put(set_preferred_source)`.
     public func setPreferredSource(
         path: Operations.SetPreferredSource.Input.Path,
         headers: Operations.SetPreferredSource.Input.Headers = .init(),
@@ -2234,8 +2278,8 @@ extension APIProtocol {
     ///
     /// The radio episodes that played this recording, newest first, with the time.
     ///
-    /// - Remark: HTTP `GET /recordings/{id}/radio-appearances`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/radio-appearances/get(list_recording_radio_appearances)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}/radio-appearances`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/radio-appearances/get(list_recording_radio_appearances)`.
     public func listRecordingRadioAppearances(
         path: Operations.ListRecordingRadioAppearances.Input.Path,
         headers: Operations.ListRecordingRadioAppearances.Input.Headers = .init()
@@ -2257,8 +2301,8 @@ extension APIProtocol {
     /// ``PATCH /recordings/{id}/sources/{source_id}``,
     /// ``PUT /recordings/{id}/preferred-source``) answer with it.
     ///
-    /// - Remark: HTTP `GET /recordings/{id}/sources`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/sources/get(list_recording_sources)`.
+    /// - Remark: HTTP `GET /api/recordings/{id}/sources`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/get(list_recording_sources)`.
     public func listRecordingSources(
         path: Operations.ListRecordingSources.Input.Path,
         headers: Operations.ListRecordingSources.Input.Headers = .init()
@@ -2273,8 +2317,8 @@ extension APIProtocol {
     /// Add a source to this recording (as ``POST /sources``: a file, a slice, a link).
     /// Returns the recording's sources.
     ///
-    /// - Remark: HTTP `POST /recordings/{id}/sources`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/sources/post(add_recording_source)`.
+    /// - Remark: HTTP `POST /api/recordings/{id}/sources`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/post(add_recording_source)`.
     public func addRecordingSource(
         path: Operations.AddRecordingSource.Input.Path,
         headers: Operations.AddRecordingSource.Input.Headers = .init(),
@@ -2292,8 +2336,8 @@ extension APIProtocol {
     /// its sources, or a source one derives from (an album or episode file shared with
     /// other recordings). Returns the recording's sources.
     ///
-    /// - Remark: HTTP `PATCH /recordings/{id}/sources/{source_id}`.
-    /// - Remark: Generated from `#/paths//recordings/{id}/sources/{source_id}/patch(update_recording_source)`.
+    /// - Remark: HTTP `PATCH /api/recordings/{id}/sources/{source_id}`.
+    /// - Remark: Generated from `#/paths//api/recordings/{id}/sources/{source_id}/patch(update_recording_source)`.
     public func updateRecordingSource(
         path: Operations.UpdateRecordingSource.Input.Path,
         headers: Operations.UpdateRecordingSource.Input.Headers = .init(),
@@ -2311,15 +2355,15 @@ extension APIProtocol {
     /// (``EP_RELAY``), and the clients connected for it. A client connects
     /// (``/relay/control``) only when ``enabled``.
     ///
-    /// - Remark: HTTP `GET /relay`.
-    /// - Remark: Generated from `#/paths//relay/get(get_relay)`.
+    /// - Remark: HTTP `GET /api/relay`.
+    /// - Remark: Generated from `#/paths//api/relay/get(get_relay)`.
     public func getRelay(headers: Operations.GetRelay.Input.Headers = .init()) async throws -> Operations.GetRelay.Output {
         try await getRelay(Operations.GetRelay.Input(headers: headers))
     }
     /// Create Release Group
     ///
-    /// - Remark: HTTP `POST /release-groups`.
-    /// - Remark: Generated from `#/paths//release-groups/post(create_release_group)`.
+    /// - Remark: HTTP `POST /api/release-groups`.
+    /// - Remark: Generated from `#/paths//api/release-groups/post(create_release_group)`.
     public func createReleaseGroup(
         headers: Operations.CreateReleaseGroup.Input.Headers = .init(),
         body: Operations.CreateReleaseGroup.Input.Body
@@ -2335,8 +2379,8 @@ extension APIProtocol {
     /// length, how many are in each play state, and the kinds of link the link-only ones
     /// have; and whether it is known only from radio (``ep.radio``).
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/get(get_release_group)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/get(get_release_group)`.
     public func getReleaseGroup(
         path: Operations.GetReleaseGroup.Input.Path,
         headers: Operations.GetReleaseGroup.Input.Headers = .init()
@@ -2348,8 +2392,8 @@ extension APIProtocol {
     }
     /// Update Release Group
     ///
-    /// - Remark: HTTP `PATCH /release-groups/{id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/patch(update_release_group)`.
+    /// - Remark: HTTP `PATCH /api/release-groups/{id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/patch(update_release_group)`.
     public func updateReleaseGroup(
         path: Operations.UpdateReleaseGroup.Input.Path,
         headers: Operations.UpdateReleaseGroup.Input.Headers = .init(),
@@ -2365,8 +2409,8 @@ extension APIProtocol {
     ///
     /// Delete a release group, its tracks and its cover. The recordings stay.
     ///
-    /// - Remark: HTTP `DELETE /release-groups/{id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/delete(delete_release_group)`.
+    /// - Remark: HTTP `DELETE /api/release-groups/{id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/delete(delete_release_group)`.
     public func deleteReleaseGroup(
         path: Operations.DeleteReleaseGroup.Input.Path,
         headers: Operations.DeleteReleaseGroup.Input.Headers = .init()
@@ -2378,8 +2422,8 @@ extension APIProtocol {
     }
     /// List Release Group External Ids
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/get(list_release_group_external_ids)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/get(list_release_group_external_ids)`.
     public func listReleaseGroupExternalIds(
         path: Operations.ListReleaseGroupExternalIds.Input.Path,
         headers: Operations.ListReleaseGroupExternalIds.Input.Headers = .init()
@@ -2391,8 +2435,8 @@ extension APIProtocol {
     }
     /// Add Release Group External Id
     ///
-    /// - Remark: HTTP `POST /release-groups/{id}/external-ids`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/post(add_release_group_external_id)`.
+    /// - Remark: HTTP `POST /api/release-groups/{id}/external-ids`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/post(add_release_group_external_id)`.
     public func addReleaseGroupExternalId(
         path: Operations.AddReleaseGroupExternalId.Input.Path,
         headers: Operations.AddReleaseGroupExternalId.Input.Headers = .init(),
@@ -2406,8 +2450,8 @@ extension APIProtocol {
     }
     /// Remove Release Group External Id
     ///
-    /// - Remark: HTTP `DELETE /release-groups/{id}/external-ids/{external_id}`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)`.
+    /// - Remark: HTTP `DELETE /api/release-groups/{id}/external-ids/{external_id}`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/external-ids/{external_id}/delete(remove_release_group_external_id)`.
     public func removeReleaseGroupExternalId(
         path: Operations.RemoveReleaseGroupExternalId.Input.Path,
         headers: Operations.RemoveReleaseGroupExternalId.Input.Headers = .init()
@@ -2425,8 +2469,8 @@ extension APIProtocol {
     /// order, at most one of each. Empty for a release group without MBID. 502 if
     /// MusicBrainz cannot be asked; without Wikipedia if only Wikidata cannot.
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}/links`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/links/get(list_release_group_links)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}/links`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/links/get(list_release_group_links)`.
     public func listReleaseGroupLinks(
         path: Operations.ListReleaseGroupLinks.Input.Path,
         headers: Operations.ListReleaseGroupLinks.Input.Headers = .init()
@@ -2442,8 +2486,8 @@ extension APIProtocol {
     /// Lists every track of the release group once; two tracks at one place are a 422.
     /// Returns the tracks in their new order.
     ///
-    /// - Remark: HTTP `PUT /release-groups/{id}/track-order`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/track-order/put(set_release_group_track_order)`.
+    /// - Remark: HTTP `PUT /api/release-groups/{id}/track-order`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/track-order/put(set_release_group_track_order)`.
     public func setReleaseGroupTrackOrder(
         path: Operations.SetReleaseGroupTrackOrder.Input.Path,
         headers: Operations.SetReleaseGroupTrackOrder.Input.Headers = .init(),
@@ -2459,8 +2503,8 @@ extension APIProtocol {
     ///
     /// Tracks in disc and position order, each with its recording and how to play it.
     ///
-    /// - Remark: HTTP `GET /release-groups/{id}/tracks`.
-    /// - Remark: Generated from `#/paths//release-groups/{id}/tracks/get(list_release_group_tracks)`.
+    /// - Remark: HTTP `GET /api/release-groups/{id}/tracks`.
+    /// - Remark: Generated from `#/paths//api/release-groups/{id}/tracks/get(list_release_group_tracks)`.
     public func listReleaseGroupTracks(
         path: Operations.ListReleaseGroupTracks.Input.Path,
         query: Operations.ListReleaseGroupTracks.Input.Query = .init(),
@@ -2477,15 +2521,15 @@ extension APIProtocol {
     /// The configured repositories by name, with their status (importing, idle) and when
     /// they last queued an import.
     ///
-    /// - Remark: HTTP `GET /repositories`.
-    /// - Remark: Generated from `#/paths//repositories/get(list_repositories)`.
+    /// - Remark: HTTP `GET /api/repositories`.
+    /// - Remark: Generated from `#/paths//api/repositories/get(list_repositories)`.
     public func listRepositories(headers: Operations.ListRepositories.Input.Headers = .init()) async throws -> Operations.ListRepositories.Output {
         try await listRepositories(Operations.ListRepositories.Input(headers: headers))
     }
     /// Get Repository
     ///
-    /// - Remark: HTTP `GET /repositories/{name}`.
-    /// - Remark: Generated from `#/paths//repositories/{name}/get(get_repository)`.
+    /// - Remark: HTTP `GET /api/repositories/{name}`.
+    /// - Remark: Generated from `#/paths//api/repositories/{name}/get(get_repository)`.
     public func getRepository(
         path: Operations.GetRepository.Input.Path,
         headers: Operations.GetRepository.Input.Headers = .init()
@@ -2503,8 +2547,8 @@ extension APIProtocol {
     /// repository that is not watched). Folders changed within the settle period are left
     /// to the watcher. Returns the queued jobs.
     ///
-    /// - Remark: HTTP `POST /repositories/{name}/scan`.
-    /// - Remark: Generated from `#/paths//repositories/{name}/scan/post(scan_repository)`.
+    /// - Remark: HTTP `POST /api/repositories/{name}/scan`.
+    /// - Remark: Generated from `#/paths//api/repositories/{name}/scan/post(scan_repository)`.
     public func scanRepository(
         path: Operations.ScanRepository.Input.Path,
         headers: Operations.ScanRepository.Input.Headers = .init(),
@@ -2523,8 +2567,8 @@ extension APIProtocol {
     /// A release group is also found by the MBID of its release. Radio shows and episodes
     /// have internal IDs only.
     ///
-    /// - Remark: HTTP `GET /resolve/{type}/{id}`.
-    /// - Remark: Generated from `#/paths//resolve/{type}/{id}/get(resolve_entity)`.
+    /// - Remark: HTTP `GET /api/resolve/{type}/{id}`.
+    /// - Remark: Generated from `#/paths//api/resolve/{type}/{id}/get(resolve_entity)`.
     public func resolveEntity(
         path: Operations.ResolveEntity.Input.Path,
         headers: Operations.ResolveEntity.Input.Headers = .init()
@@ -2558,8 +2602,8 @@ extension APIProtocol {
     /// carries the link to write for it (``link``: ``[[type:uuid|Title]]``, the UUID being
     /// the MBID if there is one, else the id).
     ///
-    /// - Remark: HTTP `GET /search`.
-    /// - Remark: Generated from `#/paths//search/get(search_library)`.
+    /// - Remark: HTTP `GET /api/search`.
+    /// - Remark: Generated from `#/paths//api/search/get(search_library)`.
     public func searchLibrary(
         query: Operations.SearchLibrary.Input.Query = .init(),
         headers: Operations.SearchLibrary.Input.Headers = .init()
@@ -2573,12 +2617,110 @@ extension APIProtocol {
     ///
     /// The server's version, how much the library holds (artists shown by default and
     /// those known only from radio, release groups, recordings, tracks, radio shows and
-    /// episodes; one query).
+    /// episodes; one query), and whether share links can be made (``sharing``).
     ///
-    /// - Remark: HTTP `GET /server`.
-    /// - Remark: Generated from `#/paths//server/get(get_server)`.
+    /// - Remark: HTTP `GET /api/server`.
+    /// - Remark: Generated from `#/paths//api/server/get(get_server)`.
     public func getServer(headers: Operations.GetServer.Input.Headers = .init()) async throws -> Operations.GetServer.Output {
         try await getServer(Operations.GetServer.Input(headers: headers))
+    }
+    /// Get Share Link
+    ///
+    /// The public link to an album (release group), a track (recording) or a playlist:
+    /// a page anyone with it can open, play and download from (``ep.api.share``).
+    ///
+    /// - Remark: HTTP `GET /api/share-links/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//api/share-links/{kind}/{id}/get(get_share_link)`.
+    public func getShareLink(
+        path: Operations.GetShareLink.Input.Path,
+        headers: Operations.GetShareLink.Input.Headers = .init()
+    ) async throws -> Operations.GetShareLink.Output {
+        try await getShareLink(Operations.GetShareLink.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Get Share
+    ///
+    /// What a share shows: an album's tracks, a track, or a playlist's items.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/get(get_share)`.
+    public func getShare(
+        path: Operations.GetShare.Input.Path,
+        headers: Operations.GetShare.Input.Headers = .init()
+    ) async throws -> Operations.GetShare.Output {
+        try await getShare(Operations.GetShare.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Get Share Cover
+    ///
+    /// The share's image (an album's cover, a track's); none for a playlist.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/cover`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/cover/get(get_share_cover)`.
+    public func getShareCover(
+        path: Operations.GetShareCover.Input.Path,
+        query: Operations.GetShareCover.Input.Query = .init(),
+        headers: Operations.GetShareCover.Input.Headers = .init()
+    ) async throws -> Operations.GetShareCover.Output {
+        try await getShareCover(Operations.GetShareCover.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Download Share
+    ///
+    /// A track's audio, or an album's or playlist's tracks that play as a ZIP archive
+    /// (a folder named after it, a file per track: number, artist, title), as attachments.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/download`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/download/get(download_share)`.
+    public func downloadShare(
+        path: Operations.DownloadShare.Input.Path,
+        headers: Operations.DownloadShare.Input.Headers = .init()
+    ) async throws -> Operations.DownloadShare.Output {
+        try await downloadShare(Operations.DownloadShare.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Get Share Track Audio
+    ///
+    /// A track's audio: a whole file with HTTP Range, a cut of a file streamed.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/tracks/{n}/audio`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/audio/get(get_share_track_audio)`.
+    public func getShareTrackAudio(
+        path: Operations.GetShareTrackAudio.Input.Path,
+        query: Operations.GetShareTrackAudio.Input.Query = .init(),
+        headers: Operations.GetShareTrackAudio.Input.Headers = .init()
+    ) async throws -> Operations.GetShareTrackAudio.Output {
+        try await getShareTrackAudio(Operations.GetShareTrackAudio.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Get Share Track Cover
+    ///
+    /// A track's image: its album's cover, its file's picture, its radio episode's.
+    ///
+    /// - Remark: HTTP `GET /api/share/{kind}/{id}/tracks/{n}/cover`.
+    /// - Remark: Generated from `#/paths//api/share/{kind}/{id}/tracks/{n}/cover/get(get_share_track_cover)`.
+    public func getShareTrackCover(
+        path: Operations.GetShareTrackCover.Input.Path,
+        query: Operations.GetShareTrackCover.Input.Query = .init(),
+        headers: Operations.GetShareTrackCover.Input.Headers = .init()
+    ) async throws -> Operations.GetShareTrackCover.Output {
+        try await getShareTrackCover(Operations.GetShareTrackCover.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
     }
     /// Create Source
     ///
@@ -2590,8 +2732,8 @@ extension APIProtocol {
     /// repository. Its codec,
     /// duration, size and stream facts are read from the file.
     ///
-    /// - Remark: HTTP `POST /sources`.
-    /// - Remark: Generated from `#/paths//sources/post(create_source)`.
+    /// - Remark: HTTP `POST /api/sources`.
+    /// - Remark: Generated from `#/paths//api/sources/post(create_source)`.
     public func createSource(
         headers: Operations.CreateSource.Input.Headers = .init(),
         body: Operations.CreateSource.Input.Body
@@ -2603,8 +2745,8 @@ extension APIProtocol {
     }
     /// Get Source
     ///
-    /// - Remark: HTTP `GET /sources/{id}`.
-    /// - Remark: Generated from `#/paths//sources/{id}/get(get_source)`.
+    /// - Remark: HTTP `GET /api/sources/{id}`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/get(get_source)`.
     public func getSource(
         path: Operations.GetSource.Input.Path,
         headers: Operations.GetSource.Input.Headers = .init()
@@ -2621,8 +2763,8 @@ extension APIProtocol {
     /// /recordings/{id}/sources/{id}`` does the same and answers with the recording's
     /// sources.)
     ///
-    /// - Remark: HTTP `PATCH /sources/{id}`.
-    /// - Remark: Generated from `#/paths//sources/{id}/patch(update_source)`.
+    /// - Remark: HTTP `PATCH /api/sources/{id}`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/patch(update_source)`.
     public func updateSource(
         path: Operations.UpdateSource.Input.Path,
         headers: Operations.UpdateSource.Input.Headers = .init(),
@@ -2639,8 +2781,8 @@ extension APIProtocol {
     /// Delete a source with no derived sources. Never deletes the file on disk (only the
     /// copy of the picture in it that EP stored, ``cover_uri``).
     ///
-    /// - Remark: HTTP `DELETE /sources/{id}`.
-    /// - Remark: Generated from `#/paths//sources/{id}/delete(delete_source)`.
+    /// - Remark: HTTP `DELETE /api/sources/{id}`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/delete(delete_source)`.
     public func deleteSource(
         path: Operations.DeleteSource.Input.Path,
         headers: Operations.DeleteSource.Input.Headers = .init()
@@ -2666,8 +2808,8 @@ extension APIProtocol {
     /// file there, nothing in the catalogue to place it by, several release groups and none
     /// named, or the target exists (on disk or as a source): it is never replaced.
     ///
-    /// - Remark: HTTP `POST /sources/{id}/move`.
-    /// - Remark: Generated from `#/paths//sources/{id}/move/post(move_source)`.
+    /// - Remark: HTTP `POST /api/sources/{id}/move`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/move/post(move_source)`.
     public func moveSource(
         path: Operations.MoveSource.Input.Path,
         query: Operations.MoveSource.Input.Query = .init(),
@@ -2688,8 +2830,8 @@ extension APIProtocol {
     /// that is not there, or in a repository that is not configured, a 404, and one that
     /// leads out of its repository (a symlink) a 403.
     ///
-    /// - Remark: HTTP `GET /sources/{id}/stream`.
-    /// - Remark: Generated from `#/paths//sources/{id}/stream/get(stream_source)`.
+    /// - Remark: HTTP `GET /api/sources/{id}/stream`.
+    /// - Remark: Generated from `#/paths//api/sources/{id}/stream/get(stream_source)`.
     public func streamSource(
         path: Operations.StreamSource.Input.Path,
         headers: Operations.StreamSource.Input.Headers = .init()
@@ -2704,8 +2846,8 @@ extension APIProtocol {
     /// Tags with how many entities have each, by name or (``sort=count``) most used
     /// first. ``prefix`` (ignoring case) narrows them, for autocomplete.
     ///
-    /// - Remark: HTTP `GET /tags`.
-    /// - Remark: Generated from `#/paths//tags/get(list_tags)`.
+    /// - Remark: HTTP `GET /api/tags`.
+    /// - Remark: Generated from `#/paths//api/tags/get(list_tags)`.
     public func listTags(
         query: Operations.ListTags.Input.Query = .init(),
         headers: Operations.ListTags.Input.Headers = .init()
@@ -2717,8 +2859,8 @@ extension APIProtocol {
     }
     /// Get Tag
     ///
-    /// - Remark: HTTP `GET /tags/{id}`.
-    /// - Remark: Generated from `#/paths//tags/{id}/get(get_tag)`.
+    /// - Remark: HTTP `GET /api/tags/{id}`.
+    /// - Remark: Generated from `#/paths//api/tags/{id}/get(get_tag)`.
     public func getTag(
         path: Operations.GetTag.Input.Path,
         headers: Operations.GetTag.Input.Headers = .init()
@@ -2734,8 +2876,8 @@ extension APIProtocol {
     /// merged into it (its entities get that tag, now spelt as given) and deleted: the
     /// answer is the other tag.
     ///
-    /// - Remark: HTTP `PATCH /tags/{id}`.
-    /// - Remark: Generated from `#/paths//tags/{id}/patch(update_tag)`.
+    /// - Remark: HTTP `PATCH /api/tags/{id}`.
+    /// - Remark: Generated from `#/paths//api/tags/{id}/patch(update_tag)`.
     public func updateTag(
         path: Operations.UpdateTag.Input.Path,
         headers: Operations.UpdateTag.Input.Headers = .init(),
@@ -2751,8 +2893,8 @@ extension APIProtocol {
     ///
     /// Delete a tag and remove it from every entity.
     ///
-    /// - Remark: HTTP `DELETE /tags/{id}`.
-    /// - Remark: Generated from `#/paths//tags/{id}/delete(delete_tag)`.
+    /// - Remark: HTTP `DELETE /api/tags/{id}`.
+    /// - Remark: Generated from `#/paths//api/tags/{id}/delete(delete_tag)`.
     public func deleteTag(
         path: Operations.DeleteTag.Input.Path,
         headers: Operations.DeleteTag.Input.Headers = .init()
@@ -2768,8 +2910,8 @@ extension APIProtocol {
     /// it (credited like the release group unless a credit is given). Without a
     /// position it goes after the last track of its disc.
     ///
-    /// - Remark: HTTP `POST /tracks`.
-    /// - Remark: Generated from `#/paths//tracks/post(create_track)`.
+    /// - Remark: HTTP `POST /api/tracks`.
+    /// - Remark: Generated from `#/paths//api/tracks/post(create_track)`.
     public func createTrack(
         headers: Operations.CreateTrack.Input.Headers = .init(),
         body: Operations.CreateTrack.Input.Body
@@ -2781,8 +2923,8 @@ extension APIProtocol {
     }
     /// Get Track
     ///
-    /// - Remark: HTTP `GET /tracks/{id}`.
-    /// - Remark: Generated from `#/paths//tracks/{id}/get(get_track)`.
+    /// - Remark: HTTP `GET /api/tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/tracks/{id}/get(get_track)`.
     public func getTrack(
         path: Operations.GetTrack.Input.Path,
         headers: Operations.GetTrack.Input.Headers = .init()
@@ -2794,8 +2936,8 @@ extension APIProtocol {
     }
     /// Update Track
     ///
-    /// - Remark: HTTP `PATCH /tracks/{id}`.
-    /// - Remark: Generated from `#/paths//tracks/{id}/patch(update_track)`.
+    /// - Remark: HTTP `PATCH /api/tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/tracks/{id}/patch(update_track)`.
     public func updateTrack(
         path: Operations.UpdateTrack.Input.Path,
         headers: Operations.UpdateTrack.Input.Headers = .init(),
@@ -2809,8 +2951,8 @@ extension APIProtocol {
     }
     /// Delete Track
     ///
-    /// - Remark: HTTP `DELETE /tracks/{id}`.
-    /// - Remark: Generated from `#/paths//tracks/{id}/delete(delete_track)`.
+    /// - Remark: HTTP `DELETE /api/tracks/{id}`.
+    /// - Remark: Generated from `#/paths//api/tracks/{id}/delete(delete_track)`.
     public func deleteTrack(
         path: Operations.DeleteTrack.Input.Path,
         headers: Operations.DeleteTrack.Input.Headers = .init()

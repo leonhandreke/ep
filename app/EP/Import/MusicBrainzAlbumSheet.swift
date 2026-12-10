@@ -2,9 +2,9 @@ import EPAPI
 import SwiftUI
 
 /// File ▸ Add Album from MusicBrainz… (and the import sheet's button): searches MusicBrainz
-/// releases (`GET /musicbrainz/search?type=release`) and adds the chosen one to the
+/// releases (`GET /api/musicbrainz/search?type=release`) and adds the chosen one to the
 /// library as metadata only — its release group, tracks and recordings with its cover, no
-/// audio (`POST /musicbrainz/import`). Searches run on Return (MusicBrainz allows one
+/// audio (`POST /api/musicbrainz/import`). Searches run on Return (MusicBrainz allows one
 /// request a second). An album the library has from this release is shown instead.
 struct MusicBrainzAlbumSheet: View {
     /// The album added.

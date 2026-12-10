@@ -2,7 +2,7 @@ import EPAPI
 import Foundation
 import Observation
 
-/// What the search palette shows for what is typed: library hits from `GET /search`
+/// What the search palette shows for what is typed: library hits from `GET /api/search`
 /// (typo-tolerant on the server), grouped as TOP HIT, TRACKS, ALBUMS, ARTISTS, RADIO,
 /// optionally only entities with one tag (a tag click). With a tag and
 /// nothing typed, everything with the tag (the same call without `q`). Answers to an

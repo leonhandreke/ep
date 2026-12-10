@@ -3,7 +3,7 @@ import Foundation
 import Observation
 
 /// The import queue for the whole app: the toolbar button's state from
-/// `GET /imports/summary`, the job list, logs, the job actions, and the toast when a job
+/// `GET /api/imports/summary`, the job list, logs, the job actions, and the toast when a job
 /// finishes or needs review.
 ///
 /// No push from the server: the summary is polled only while a job is queued or running,
@@ -308,7 +308,7 @@ final class ImportStore {
         refresh()
     }
 
-    /// Whether a job is listed among those needing attention (as `GET /imports?attention=true`).
+    /// Whether a job is listed among those needing attention (as `GET /api/imports?attention=true`).
     static func needsAttention(_ state: Components.Schemas.JobState) -> Bool {
         state == .needsReview || state == .failed
     }

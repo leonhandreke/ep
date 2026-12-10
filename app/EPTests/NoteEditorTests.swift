@@ -133,9 +133,9 @@ struct LinkQueryTests {
     }
 }
 
-/// A connected server whose `/search` answers `json`.
+/// A connected server whose `/api/search` answers `json`.
 private func searching(_ json: String) async -> (ServerConnection, StubServer) {
-    let server = StubServer(["/server": Fixtures.server, "/search": json])
+    let server = StubServer(["/api/server": Fixtures.server, "/api/search": json])
     return (await stubConnection(server), server)
 }
 
@@ -187,14 +187,14 @@ struct LinkAutocompleteTests {
     }
 }
 
-/// A `PUT /notes` stub: answers each save from `answers` in turn and records the bodies.
+/// A `PUT /api/notes` stub: answers each save from `answers` in turn and records the bodies.
 /// Answers a note's saves in turn (then 500), and keeps what they sent.
 nonisolated private final class NoteServer: @unchecked Sendable {
-    let stub = StubServer(["/server": Fixtures.server])
+    let stub = StubServer(["/api/server": Fixtures.server])
 
     init(_ answers: [(HTTPResponse.Status, String)]) {
         let answers = Mutex(answers)
-        stub.on("PUT /notes/:type/:id") { _ in
+        stub.on("PUT /api/notes/:type/:id") { _ in
             answers.withLock { answers in
                 guard !answers.isEmpty else { return .json("{}", status: .internalServerError) }
                 let (status, json) = answers.removeFirst()
@@ -203,7 +203,7 @@ nonisolated private final class NoteServer: @unchecked Sendable {
         }
     }
 
-    private var saved: [NSDictionary] { stub.requests("PUT /notes/:type/:id").compactMap(\.json) }
+    private var saved: [NSDictionary] { stub.requests("PUT /api/notes/:type/:id").compactMap(\.json) }
     var savedBodies: [String] { saved.compactMap { $0["body"] as? String } }
     var savedBases: [String?] { saved.map { $0["base_updated_at"] as? String } }
 }
@@ -291,7 +291,7 @@ struct NoteDocumentTests {
     }
 
     @Test func aSaveThatCannotReachTheServerKeepsTheEdit() async throws {
-        let server = StubServer(["/server": Fixtures.server])
+        let server = StubServer(["/api/server": Fixtures.server])
         server.fallback = { _ in throw URLError(.cannotConnectToHost) }
         let connection = await stubConnection(server)
         let note = try JSONDecoder.ep.decode(

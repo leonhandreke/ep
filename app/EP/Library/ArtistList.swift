@@ -5,10 +5,10 @@ import Observation
 /// The artists column: artists by sort name, filtered on the server as you type,
 /// with or without the radio-only ones, loaded a page at a time.
 ///
-/// `GET /artists` pages by offset and reports the whole list's length (`X-Total-Count`),
+/// `GET /api/artists` pages by offset and reports the whole list's length (`X-Total-Count`),
 /// so the list has `total` rows from the first answer on and loads the page of a row
 /// when the row appears. Type-to-select and `reveal(_:)` (navigate-to) ask the server
-/// where a row is (`GET /artists/position`, same filter) and load just that page. A new
+/// where a row is (`GET /api/artists/position`, same filter) and load just that page. A new
 /// filter or toggle starts again from the first page. Every load carries a generation,
 /// so an answer to a stale query never lands.
 @Observable

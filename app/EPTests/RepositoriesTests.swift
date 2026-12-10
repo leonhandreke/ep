@@ -21,7 +21,7 @@ struct RepositoriesTests {
     }
 
     @Test func listsTheRepositoriesWithWhatEachIs() async throws {
-        let server = StubServer(["/server": (.ok, Fixtures.server), "/repositories": (.ok, Self.repositories)])
+        let server = StubServer(["/api/server": (.ok, Fixtures.server), "/api/repositories": (.ok, Self.repositories)])
         let repositories = Repositories(connection: await stubConnection(server))
         await repositories.load()
         try #require(repositories.isLoaded && repositories.repositories.count == 2)
@@ -33,9 +33,9 @@ struct RepositoriesTests {
     }
 
     @Test func aScanSaysHowManyImportsItQueued() async throws {
-        let server = StubServer(["/server": (.ok, Fixtures.server), "/repositories": (.ok, Self.repositories)])
+        let server = StubServer(["/api/server": (.ok, Fixtures.server), "/api/repositories": (.ok, Self.repositories)])
         server.on(
-            "POST /repositories/library/scan",
+            "POST /api/repositories/library/scan",
             replies: [(.ok, "[\(Self.job("j1")), \(Self.job("j2"))]"), (.ok, "[]"), (.notFound, #"{"detail": "x"}"#)])
         let repositories = Repositories(connection: await stubConnection(server))
         var queued = 0

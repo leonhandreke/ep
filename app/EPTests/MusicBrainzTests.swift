@@ -52,11 +52,12 @@ private typealias M = MusicBrainzFixtures
 struct MusicBrainzAlbumTests {
     @Test func searchesReleasesAndAddsTheChosenOne() async throws {
         let stub = StubServer([
-            "/server": Fixtures.server, "/musicbrainz/search": M.releaseHits, "POST /musicbrainz/import": M.entity,
+            "/api/server": Fixtures.server, "/api/musicbrainz/search": M.releaseHits,
+            "POST /api/musicbrainz/import": M.entity,
         ])
         let search = MusicBrainzSearch(query: " promises ", type: .release, connection: await stubConnection(stub))
         await search.search()
-        let asked = try #require(stub.requests("/musicbrainz/search").last)
+        let asked = try #require(stub.requests("/api/musicbrainz/search").last)
         #expect(asked.query("type") == "release" && asked.query("q") == "promises")
         #expect(search.hits.count == 2)
         let first = search.hits[0]
@@ -68,21 +69,21 @@ struct MusicBrainzAlbumTests {
         let created = try #require(await search.add(first))
         #expect(created.ref == EntityRef(type: .releaseGroup, id: "g9"))
         #expect(
-            stub.requests("POST /musicbrainz/import").last?.json == ["type": "release", "mbid": M.releaseMBID])
+            stub.requests("POST /api/musicbrainz/import").last?.json == ["type": "release", "mbid": M.releaseMBID])
         #expect(search.error == nil)
     }
 
     @Test func anAlbumFromAnotherReleaseSaysSo() async throws {
         let stub = StubServer([
-            "/server": (.ok, Fixtures.server), "/musicbrainz/search": (.ok, M.releaseHits),
-            "POST /musicbrainz/import": (.conflict, #"{"detail": "release group … is already imported"}"#),
+            "/api/server": (.ok, Fixtures.server), "/api/musicbrainz/search": (.ok, M.releaseHits),
+            "POST /api/musicbrainz/import": (.conflict, #"{"detail": "release group … is already imported"}"#),
         ])
         let search = MusicBrainzSearch(query: "promises", type: .release, connection: await stubConnection(stub))
         await search.search()
         #expect(await search.add(search.hits[0]) == nil)
         #expect(search.error == String(localized: "The library has this album from another release already."))
 
-        stub.on("POST /musicbrainz/import", json: #"{"detail": "down"}"#, status: .badGateway)
+        stub.on("POST /api/musicbrainz/import", json: #"{"detail": "down"}"#, status: .badGateway)
         #expect(await search.add(search.hits[0]) == nil)
         #expect(search.error == String(localized: "MusicBrainz isn’t answering. Try again in a moment."))
     }
@@ -109,8 +110,8 @@ struct PlaylistTrackSearchTests {
     /// adds them (the item's title is the recording MBID).
     private func setUp() async -> (PlaylistServer, PlaylistStore, PlaylistTrackSearch) {
         let server = PlaylistServer([.init(id: "p1", name: "Night drive", items: [("i1", "Hunter")])])
-        server.stub.on("/musicbrainz/tracks", json: M.trackHits)
-        server.stub.on("POST /playlists/:id/items/musicbrainz") { [weak server] request in
+        server.stub.on("/api/musicbrainz/tracks", json: M.trackHits)
+        server.stub.on("POST /api/playlists/:id/items/musicbrainz") { [weak server] request in
             guard let server else { return .notFound }
             let recording = request.json?["recording_mbid"] as? String ?? ""
             server.edit { $0[0].items.append(("i-mb", recording)) }
@@ -127,11 +128,11 @@ struct PlaylistTrackSearchTests {
         let (server, _, search) = await setUp()
         search.query = "   "
         await search.search()
-        #expect(server.stub.count("/musicbrainz/tracks") == 0)
+        #expect(server.stub.count("/api/musicbrainz/tracks") == 0)
 
         search.query = "movement 1 pharoah sanders "
         await search.search()
-        #expect(server.stub.requests("/musicbrainz/tracks").last?.query("q") == "movement 1 pharoah sanders")
+        #expect(server.stub.requests("/api/musicbrainz/tracks").last?.query("q") == "movement 1 pharoah sanders")
         #expect(search.searched == "movement 1 pharoah sanders")
         #expect(search.hits.map(\.title) == ["Movement 1", "Movement 1 (live)", "Movement 2"])
         #expect(search.hits[0].release?.details == "Promises · 2021 · Album")
@@ -149,7 +150,7 @@ struct PlaylistTrackSearchTests {
 
         #expect(await search.add(hit))
         #expect(search.states[hit.mbid] == .added)
-        let sent = try #require(server.stub.requests("POST /playlists/:id/items/musicbrainz").last)
+        let sent = try #require(server.stub.requests("POST /api/playlists/:id/items/musicbrainz").last)
         #expect(sent.params["id"] == "p1")
         #expect(sent.json == ["recording_mbid": M.recordingMBID, "release_mbid": M.releaseMBID])
         #expect(store.details["p1"]?.items.map(\.title) == ["Hunter", M.recordingMBID])
@@ -166,7 +167,7 @@ struct PlaylistTrackSearchTests {
         #expect(!search.canAdd(loose))
         #expect(await search.add(loose) == false)
         #expect(search.states[loose.mbid] == nil)
-        #expect(server.stub.count("POST /playlists/:id/items/musicbrainz") == 0)
+        #expect(server.stub.count("POST /api/playlists/:id/items/musicbrainz") == 0)
     }
 
     /// Two tracks of one album must not add it twice at once: the second waits; the same
@@ -179,7 +180,7 @@ struct PlaylistTrackSearchTests {
         // The server holds the first add until the test lets it go.
         let gate = DispatchSemaphore(value: 0)
         let held = Mutex(true)
-        server.stub.on("POST /playlists/:id/items/musicbrainz") { [weak server] request in
+        server.stub.on("POST /api/playlists/:id/items/musicbrainz") { [weak server] request in
             if held.withLock({ $0 }) { gate.wait() }
             guard let server else { return .notFound }
             let recording = request.json?["recording_mbid"] as? String ?? ""
@@ -193,13 +194,13 @@ struct PlaylistTrackSearchTests {
         #expect(await search.add(first) == false)
         let waiting = Task { await search.add(second) }
         while search.states[second.mbid] != .waiting { await Task.yield() }
-        #expect(server.stub.count("POST /playlists/:id/items/musicbrainz") == 1)
+        #expect(server.stub.count("POST /api/playlists/:id/items/musicbrainz") == 1)
 
         held.withLock { $0 = false }
         gate.signal()
         let added = (await adding.value, await waiting.value)
         #expect(added == (true, true))
-        let sent = server.stub.requests("POST /playlists/:id/items/musicbrainz")
+        let sent = server.stub.requests("POST /api/playlists/:id/items/musicbrainz")
         #expect(sent.compactMap { $0.json?["recording_mbid"] as? String } == [M.recordingMBID, M.secondMBID])
         #expect(store.details["p1"]?.items.map(\.title) == ["Hunter", M.recordingMBID, M.secondMBID])
     }
@@ -209,7 +210,7 @@ struct PlaylistTrackSearchTests {
         search.query = "movement 1"
         await search.search()
         let hit = search.hits[0]
-        server.stub.on("POST /playlists/:id/items/musicbrainz", json: #"{"detail": "conflict"}"#, status: .conflict)
+        server.stub.on("POST /api/playlists/:id/items/musicbrainz", json: #"{"detail": "conflict"}"#, status: .conflict)
         #expect(await search.add(hit) == false)
         #expect(
             search.states[hit.mbid]
@@ -217,7 +218,7 @@ struct PlaylistTrackSearchTests {
         #expect(store.error == nil)
         #expect(search.canAdd(hit))  // Retry
 
-        server.stub.on("POST /playlists/:id/items/musicbrainz", json: #"{"detail": "down"}"#, status: .badGateway)
+        server.stub.on("POST /api/playlists/:id/items/musicbrainz", json: #"{"detail": "down"}"#, status: .badGateway)
         #expect(await search.add(hit) == false)
         #expect(
             search.states[hit.mbid] == .failed(String(localized: "MusicBrainz isn’t answering. Try again in a moment."))
@@ -228,7 +229,7 @@ struct PlaylistTrackSearchTests {
         let (server, _, search) = await setUp()
         search.query = "movement 1"
         await search.search()
-        server.stub.on("/musicbrainz/tracks", json: #"{"detail": "down"}"#, status: .badGateway)
+        server.stub.on("/api/musicbrainz/tracks", json: #"{"detail": "down"}"#, status: .badGateway)
         await search.search()
         #expect(search.hits.isEmpty)
         #expect(search.error == String(localized: "MusicBrainz isn’t answering. Try again in a moment."))

@@ -22,7 +22,7 @@ nonisolated enum RadioFixtures {
     }
 
     static let playback =
-        #"{"source_id": "f1", "file_source_id": "f1", "start_ms": 0, "end_ms": null, "file_duration_ms": 60000, "media_type": "audio/ogg", "codec": "opus", "stream_url": "/sources/f1/stream"}"#
+        #"{"source_id": "f1", "file_source_id": "f1", "start_ms": 0, "end_ms": null, "file_duration_ms": 60000, "media_type": "audio/ogg", "codec": "opus", "stream_url": "/api/sources/f1/stream"}"#
 
     static func episodeTrack(
         _ id: String, position: Int, start: Int?, recording: String? = nil, state: String = "not_matched",
@@ -45,11 +45,11 @@ nonisolated enum RadioFixtures {
 
     static var routes: [String: (HTTPResponse.Status, String)] {
         [
-            "/server": (.ok, Fixtures.server),
-            "/radio/shows": (.ok, "[\(show("s1", "Late Night Tapes"))]"),
-            "/radio/shows/s1": (.ok, showDetail("s1", "Late Night Tapes", episodes: 1)),
-            "/radio/shows/s1/episodes": (.ok, "[\(episode("e1", "Homage to the night shift", show: "s1"))]"),
-            "/radio/episodes/e1": (
+            "/api/server": (.ok, Fixtures.server),
+            "/api/radio/shows": (.ok, "[\(show("s1", "Late Night Tapes"))]"),
+            "/api/radio/shows/s1": (.ok, showDetail("s1", "Late Night Tapes", episodes: 1)),
+            "/api/radio/shows/s1/episodes": (.ok, "[\(episode("e1", "Homage to the night shift", show: "s1"))]"),
+            "/api/radio/episodes/e1": (
                 .ok,
                 episodeDetail(
                     "e1", show: "s1",
@@ -123,12 +123,12 @@ struct RadioBrowserTests {
 
     @Test func repointingSendsTheRecordingAndUnmatchingSendsAnExplicitNull() async throws {
         var routes = R.routes
-        routes["PATCH /radio/episode-tracks/t2"] = (.ok, R.episodeTrack("t2", position: 2, start: 15000))
+        routes["PATCH /api/radio/episode-tracks/t2"] = (.ok, R.episodeTrack("t2", position: 2, start: 15000))
         let server = StubServer(routes)
         let radio = RadioBrowser(connection: await stubConnection(server))
         radio.navigate(to: OpenTarget(entity: EntityRef(type: .radioEpisode, id: "e1")))
         await radio.settle()
-        let loads = server.requests.filter { $0.target == "/radio/episodes/e1" }.count
+        let loads = server.requests.filter { $0.target == "/api/radio/episodes/e1" }.count
 
         radio.repoint(track: "t2", to: "r9")
         await radio.settle()
@@ -139,7 +139,7 @@ struct RadioBrowserTests {
         let bodies = try patches.map { try JSONSerialization.jsonObject(with: #require($0.body)) as? NSDictionary }
         #expect(bodies == [["recording_id": "r9"], ["recording_id": NSNull()]])
         // The tracklist is read again after each change.
-        #expect(server.requests.filter { $0.target == "/radio/episodes/e1" }.count == loads + 2)
+        #expect(server.requests.filter { $0.target == "/api/radio/episodes/e1" }.count == loads + 2)
         #expect(radio.trackError == nil)
     }
 
