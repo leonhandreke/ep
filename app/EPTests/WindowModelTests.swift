@@ -1,5 +1,7 @@
+import AppKit
 import EPAPI
 import Foundation
+import HTTPTypes
 import Testing
 
 @testable import EP
@@ -64,5 +66,46 @@ struct WindowModelTests {
         window.answer(prompt, name: nil)
         #expect(window.playlistNamePrompt == nil)
         #expect(server.requests.count == before)
+    }
+
+    /// `GET /api/server` with sharing on or off.
+    private static func server(sharing: Bool) -> String {
+        Fixtures.server.replacingOccurrences(of: #""sharing": false"#, with: #""sharing": \#(sharing)"#)
+    }
+
+    @Test func copyPublicLinkCopiesTheLinkTheServerMakes() async throws {
+        let server = StubServer([
+            "/api/server": Self.server(sharing: true),
+            "/api/share-links/album/g1": #"{"url": "https://ep.example/share/album/g1"}"#,
+        ])
+        let window = makeWindow(await stubConnection(server))
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        window.pasteboard = pasteboard
+        #expect(window.canShare)
+
+        await window.copyPublicLink(.album, id: "g1")
+        #expect(server.count("/api/share-links/album/g1") == 1)
+        #expect(pasteboard.string(forType: .string) == "https://ep.example/share/album/g1")
+    }
+
+    @Test func sharingTurnedOffOnTheServerTakesCopyPublicLinkAway() async throws {
+        let server = StubServer()
+            .on("/api/server", replies: [(.ok, Self.server(sharing: true)), (.ok, Self.server(sharing: false))])
+            .on("/api/share-links/track/r1", json: #"{"detail": "sharing is off"}"#, status: .conflict)
+        let window = makeWindow(await stubConnection(server))
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        window.pasteboard = pasteboard
+        #expect(window.canShare)
+
+        await window.copyPublicLink(.track, id: "r1")
+        #expect(!window.canShare)  // the server was asked again
+        #expect(pasteboard.string(forType: .string) == nil)
+    }
+
+    @Test func withoutSharingThereIsNoPublicLink() async {
+        let window = makeWindow(await stubConnection(StubServer(["/api/server": Fixtures.server])))
+        #expect(!window.canShare)
     }
 }

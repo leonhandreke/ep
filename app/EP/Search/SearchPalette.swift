@@ -160,6 +160,7 @@ struct SearchPalette: View {
             Text("⌘↩ play")
             Text("⌥↩ play next")
             Text("⌘C copy link")
+            if window?.canShare == true { Text("⇧⌘C copy public link") }
             Spacer(minLength: 0)
             Text("Matches ignore accents and small typos")
         }
@@ -172,13 +173,15 @@ struct SearchPalette: View {
         .accessibilityHidden(true)
     }
 
-    /// ⌘↩ and ⌘C as key equivalents of the window, ahead of the Edit menu's Copy.
+    /// ⌘↩, ⌘C and ⇧⌘C as key equivalents of the window, ahead of the Edit menu's Copy.
     private var shortcuts: some View {
         ZStack {
             Button("Play") { if let hit = store.selected { play(hit, next: false) } }
                 .keyboardShortcut(.return, modifiers: .command)
             Button("Copy Link") { if let hit = store.selected { copy(hit) } }
                 .keyboardShortcut("c", modifiers: .command)
+            Button("Copy Public Link") { if let hit = store.selected { copyPublicLink(hit) } }
+                .keyboardShortcut("c", modifiers: [.command, .shift])
         }
         .opacity(0)
         .frame(width: 0, height: 0)
@@ -218,6 +221,13 @@ struct SearchPalette: View {
     private func copy(_ hit: EntitySummary) {
         copyNoteLink(hit.link)
         close()
+    }
+
+    /// An album's or a track's public link (none for artists and radio: a beep).
+    private func copyPublicLink(_ hit: EntitySummary) {
+        guard let window, window.canShare, let kind = hit.ref.shareKind else { return NSSound.beep() }
+        close()
+        Task { await window.copyPublicLink(kind, id: hit.ref.id) }
     }
 }
 

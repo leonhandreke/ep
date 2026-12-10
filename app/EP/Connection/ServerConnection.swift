@@ -52,6 +52,12 @@ final class ServerConnection {
         if case .connected = state { true } else { false }
     }
 
+    /// Whether the server makes public share links (`ServerRead.sharing`: its public
+    /// address is set); "Copy Public Link" shows only then.
+    var sharing: Bool {
+        if case .connected(let server) = state { server.sharing } else { false }
+    }
+
     /// Unreachable, or trying again after a failure: the window shows the banner and
     /// dims what it last loaded.
     var isOffline: Bool { !isConnected && failures > 0 }

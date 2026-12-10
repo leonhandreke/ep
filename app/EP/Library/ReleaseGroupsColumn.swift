@@ -112,6 +112,9 @@ struct ReleaseGroupsColumn: View {
                 {
                     Button("Edit…") { window?.present(WindowSheet(kind: .edit(.releaseGroup(group.id)))) }
                     Button("Copy Link") { copyNoteLink(group.link) }
+                    if let window, window.canShare {
+                        Button("Copy Public Link") { Task { await window.copyPublicLink(.album, id: group.id) } }
+                    }
                 }
             }
             .focusedValue(

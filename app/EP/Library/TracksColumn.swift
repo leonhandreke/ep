@@ -142,6 +142,9 @@ struct TracksColumn: View {
                     AddToPlaylistMenu(item: .init(row: row))
                     Divider()
                     Button("Copy Link") { copyNoteLink(row.link) }
+                    if let window, window.canShare {
+                        Button("Copy Public Link") { Task { await window.copyPublicLink(.track, id: row.recordingID) } }
+                    }
                 }
             } primaryAction: { ids in
                 if let row = ids.first.flatMap(row(id:)) {

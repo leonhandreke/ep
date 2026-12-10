@@ -115,6 +115,10 @@ private struct PlaylistsColumn: View {
                     window?.askPlaylistName(PlaylistNamePrompt(purpose: .rename(id: playlist.id), name: playlist.name))
                 }
                 Button("Delete…") { deleting = playlist }
+                if let window, window.canShare {
+                    Divider()
+                    Button("Copy Public Link") { Task { await window.copyPublicLink(.playlist, id: playlist.id) } }
+                }
             }
         } primaryAction: { ids in
             if let id = ids.first { play(id) }
@@ -278,6 +282,10 @@ private struct PlaylistItemsColumn: View {
                 }
                 Divider()
                 Button("Remove from Playlist") { remove(item.id, from: playlist) }
+                if let window, window.canShare, let recording = Self.recordingID(of: item) {
+                    Divider()
+                    Button("Copy Public Link") { Task { await window.copyPublicLink(.track, id: recording) } }
+                }
             }
         } primaryAction: { ids in
             if let id = ids.first { browser.play(from: id) }
@@ -291,6 +299,12 @@ private struct PlaylistItemsColumn: View {
     private func remove(_ itemID: String, from playlist: Components.Schemas.PlaylistDetail) {
         if browser.location.itemID == itemID { browser.select(item: nil) }
         Task { await store.remove([itemID], from: playlist.id) }
+    }
+
+    /// The recording an item's public link shares: a library item's, or the one an episode
+    /// track is matched to (none for an unmatched radio entry).
+    static func recordingID(of item: Components.Schemas.PlaylistItemRead) -> String? {
+        item.recording?.id ?? item.episodeTrack?.track.recording?.id
     }
 
     /// Where an item is shown: an episode track in its episode, a library item in the Library.

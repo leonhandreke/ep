@@ -1,3 +1,4 @@
+import AppKit
 import EPAPI
 import Observation
 import SwiftUI
@@ -40,6 +41,8 @@ final class WindowModel {
     /// Opens another main window (⌥⌘-click); set by `MainWindow`, which has it from the
     /// environment.
     @ObservationIgnored var openWindow: OpenWindowAction?
+    /// Where "Copy Public Link" puts the link (the general pasteboard; tests use their own).
+    @ObservationIgnored var pasteboard = NSPasteboard.general
 
     @ObservationIgnored private let connection: ServerConnection
     @ObservationIgnored private let player: Player
@@ -221,6 +224,35 @@ final class WindowModel {
         case .rename(let id):
             Task { await store.rename(id, to: name) }
         }
+    }
+
+    // MARK: - Sharing
+
+    /// Whether "Copy Public Link" is offered: the server makes share links.
+    var canShare: Bool { connection.sharing }
+
+    /// "Copy Public Link": asks the server for the public link to an album (release group),
+    /// a track (recording) or a playlist and puts it on the pasteboard. The server builds
+    /// the link; the app never does. A failure beeps: unreachable, the banner shows; sharing
+    /// turned off (409), the server is asked again and the item goes; an entity gone (404),
+    /// the window reloads.
+    func copyPublicLink(_ kind: Components.Schemas.ShareKind, id: String) async {
+        do {
+            switch try await connection.client.getShareLink(path: .init(kind: kind, id: id)) {
+            case .ok(let ok):
+                let url = try ok.body.json.url
+                pasteboard.clearContents()
+                pasteboard.setString(url, forType: .string)
+                return
+            case .conflict: await connection.refresh()
+            case .notFound: reload()
+            default: break
+            }
+        } catch {
+            if ServerConnection.isCancellation(error) { return }
+            connection.reportFailure(error)
+        }
+        NSSound.beep()
     }
 
     // MARK: - Sheets

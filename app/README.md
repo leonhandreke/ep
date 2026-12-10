@@ -286,6 +286,12 @@ sheet's `import.matchReview`. Containers a test needs to find (columns,
   The player's title (and ⌘L) shows an episode played from the Radio view there, at the
   entry playing, and anything else in the Library. Playing goes
   through `LibraryBrowser.play(_:)` (`onPlay`, wired to the player by `WindowModel`).
+- **Sharing**: "Copy Public Link" (the context menus of an album, a track, a playlist
+  and a playlist item with a recording; ⇧⌘C in the search palette on an album or track)
+  copies the link `GET /api/share-links/{kind}/{id}` returns
+  (`WindowModel.copyPublicLink`); the app never builds share links. It is offered only
+  while the server's `ServerRead.sharing` is true (`ServerConnection.sharing`). A failure
+  beeps; a 409 (sharing turned off) asks the server again, so the item goes.
 - **Imports**: `ImportStore` polls `GET /api/imports/summary` only while a job is queued or
   running (and once on connect, window activation and after a start, review or action),
   reloads `GET /api/imports` when the summary changes, toasts a job that reached done, failed
