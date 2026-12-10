@@ -10,10 +10,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlmodel import Session
 
 from ep.main import app
 from ep.settings import Settings, get_settings
-from tests.helpers import make_recording, make_track, post
+from tests.helpers import make_recording, make_track, post, radio_episode
 
 PNG = (Path(__file__).parent / "fixtures" / "cover.png").read_bytes()
 AUTH = ("leon", "pw")
@@ -178,3 +179,31 @@ def test_no_share_links_without_a_public_url(client: TestClient, library: dict[s
     response = client.get(f"/api/share-links/track/{library['ruth']['id']}")
     assert response.status_code == 409
     assert "EP_PUBLIC_URL" in response.json()["detail"]
+
+
+def test_radio_excerpts_play(client: TestClient, session: Session, library: dict[str, Any]) -> None:
+    """A recording heard only on the radio plays its excerpt; a playlist's radio entries
+    (matched or not) play their slices."""
+    heard = make_recording(client, library["cocteau"], "Heard Once")
+    [matched, unmatched] = radio_episode(
+        session,
+        library["album_file"]["uri"],
+        [
+            ("Cocteau Twins", "Heard Once", uuid.UUID(heard["id"]), 0, 1000),
+            ("Somebody", "Untitled", None, 1000, 2000),
+        ],
+    )
+    share = client.get(f"/api/share/track/{heard['id']}").json()
+    [track] = share["tracks"]
+    assert track["stream_url"] is not None
+    cut = client.get(track["stream_url"])
+    assert cut.status_code == 200 and cut.content.startswith(b"OggS")
+
+    playlist = post(client, "/api/playlists", {"name": "Radio"})
+    for entry in (matched, unmatched):
+        post(client, f"/api/playlists/{playlist['id']}/items", {"episode_track_id": str(entry.id)})
+    share = client.get(f"/api/share/playlist/{playlist['id']}").json()
+    assert [t["album"] for t in share["tracks"]] == ["Episode night", "Episode night"]
+    for track in share["tracks"]:
+        cut = client.get(track["stream_url"])
+        assert cut.status_code == 200 and cut.content.startswith(b"OggS")
