@@ -33,4 +33,15 @@ final class ImportFlowTests: EPUITestCase {
         let arca = try XCTUnwrap(issues.first { $0["id"] as? String == "uncertain_artist:Arca" })
         XCTAssertEqual((arca["answer"] as? [String: Any])?["choice"] as? String, "create_new")
     }
+
+    /// Later (Escape) leaves the review for the import sheet it was opened from.
+    func testLaterGoesBackToTheImportSheet() throws {
+        let app = try launchConnected()
+        app.typeKey("i", modifierFlags: [.command, .shift])
+        waitFor(app.element("import.job.\(Seed.turiyaJob).review")).click()
+        waitFor(app.element("review.sheet"))
+        app.typeKey(.escape, modifierFlags: [])
+        waitForAbsence(app.element("review.sheet"))
+        waitFor(app.element("import.sheet"))
+    }
 }

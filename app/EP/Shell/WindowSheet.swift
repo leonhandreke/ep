@@ -19,7 +19,7 @@ struct WindowSheet: Identifiable {
         /// takes the keyboard unless the sheet was opened for its jobs (⇧⌘I).
         case importer(link: String?, focusLink: Bool = true)
         /// The review sheet of an import job; `fromImporter`: opened from the import sheet,
-        /// which Confirm goes back to.
+        /// which Confirm and Later go back to.
         case review(jobID: String, fromImporter: Bool = false)
         /// The radio entries whose MusicBrainz candidates wait for a decision.
         case matchReview

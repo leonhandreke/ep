@@ -9,8 +9,8 @@ struct ReviewSheet: View {
     let jobID: String
     /// After Confirm: the job runs again.
     let confirmed: (Components.Schemas.ImportJobRead) -> Void
-    /// After Confirm, where the review was opened from (the import sheet, which replaces
-    /// this one); without it the sheet closes.
+    /// After Confirm or Later, where the review was opened from (the import sheet, which
+    /// replaces this one); without it the sheet closes.
     var back: (() -> Void)?
 
     @Environment(ServerConnection.self) private var connection
@@ -173,7 +173,7 @@ struct ReviewSheet: View {
             }
             Spacer(minLength: 8)
             if model?.isSubmitting == true { ProgressView().controlSize(.small) }
-            Button("Later") { dismiss() }
+            Button("Later", action: leave)
                 // Escape closes the library search first, not the sheet.
                 .keyboardShortcut(searching ? nil : .cancelAction)
                 .accessibilityIdentifier("review.later")
@@ -199,7 +199,11 @@ struct ReviewSheet: View {
         Task {
             guard let job = await model.confirm() else { return }
             confirmed(job)
-            if let back { back() } else { dismiss() }
+            leave()
         }
+    }
+
+    private func leave() {
+        if let back { back() } else { dismiss() }
     }
 }
