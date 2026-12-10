@@ -1,5 +1,4 @@
-/* Bauhaus, lean: paper and ink, geometric type, muted pastels only for what is
-   playing and what is under the pointer. */
+/* Bauhaus, lean: paper and ink only, geometric type. */
 
 :root {
   --paper: #f2efe8;
@@ -7,9 +6,6 @@
   --ink: #161616;
   --ink-soft: #57544f;
   --ink-faint: #a29d94;
-  --red: #d48a78;
-  --yellow: #e6cc84;
-  --blue: #8ea7c2;
   --rule: 3px;
   --font: "Jost Variable", "Futura", "Avenir Next", "Century Gothic", system-ui, sans-serif;
 }
@@ -214,8 +210,7 @@ main {
 }
 
 .action.primary:hover {
-  background: var(--red);
-  border-color: var(--red);
+  background: transparent;
   color: var(--ink);
 }
 
@@ -223,7 +218,7 @@ main {
 .play:focus-visible,
 .big-play:focus-visible,
 .progress:focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
@@ -250,13 +245,16 @@ main {
 }
 
 .play:hover:not(:disabled) {
-  background: var(--yellow);
+  background: var(--paper-deep);
 }
 
 .play.playing,
 .play.playing:hover {
-  background: var(--red);
-  border-color: var(--red);
+  background: var(--ink);
+}
+
+.play.playing svg {
+  fill: var(--paper);
 }
 
 .play:disabled {
@@ -308,10 +306,6 @@ main {
 .progress.thick .rail,
 .progress.thick .fill {
   height: 10px;
-}
-
-.progress.thick .fill {
-  background: var(--red);
 }
 
 /* An album or a playlist */
@@ -447,15 +441,11 @@ main {
 }
 
 .track.active {
-  background: linear-gradient(to right, var(--yellow) 0 6px, transparent 6px);
+  background: linear-gradient(to right, var(--ink) 0 4px, transparent 4px);
 }
 
 .track.active .number {
   color: var(--ink);
-}
-
-.track.active .progress .fill {
-  background: var(--red);
 }
 
 .track.unplayable .title,
@@ -491,7 +481,7 @@ main {
   height: 112px;
   border-radius: 50%;
   border: var(--rule) solid var(--ink);
-  background: var(--red);
+  background: var(--ink);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -502,7 +492,7 @@ main {
 .big-play svg {
   width: 44px;
   height: 44px;
-  fill: var(--ink);
+  fill: var(--paper);
 }
 
 .big-play:hover {
@@ -510,7 +500,11 @@ main {
 }
 
 .big-play.playing {
-  background: var(--yellow);
+  background: var(--paper);
+}
+
+.big-play.playing svg {
+  fill: var(--ink);
 }
 
 .details h1 {
