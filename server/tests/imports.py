@@ -95,19 +95,19 @@ def run_queued(
 
 def post_import(client: TestClient, path: Path) -> dict[str, Any]:
     """Import a folder (a path in one of the test's repositories)."""
-    response = client.post("/imports", json={"kind": "folder", "input": file_uri(client, path)})
+    response = client.post("/api/imports", json={"kind": "folder", "input": file_uri(client, path)})
     assert response.status_code == 201, response.text
     return response.json()
 
 
 def get_job(client: TestClient, job_id: str) -> dict[str, Any]:
-    response = client.get(f"/imports/{job_id}")
+    response = client.get(f"/api/imports/{job_id}")
     assert response.status_code == 200, response.text
     return response.json()
 
 
 def review(client: TestClient, job_id: str, *answers: dict[str, Any]) -> dict[str, Any]:
-    response = client.post(f"/imports/{job_id}/review", json={"answers": list(answers)})
+    response = client.post(f"/api/imports/{job_id}/review", json={"answers": list(answers)})
     assert response.status_code == 200, response.text
     return response.json()
 
@@ -126,7 +126,7 @@ def count(session: Session, model: type[SQLModel]) -> int:
 
 
 def start(client: TestClient, url: str = NTS_EPISODE + "?utm_source=x") -> dict[str, Any]:
-    response = client.post("/imports", json={"kind": "nts", "input": url})
+    response = client.post("/api/imports", json={"kind": "nts", "input": url})
     assert response.status_code == 201, response.text
     job = response.json()
     assert job["input"] == NTS_EPISODE

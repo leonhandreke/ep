@@ -9,7 +9,8 @@ from fastapi.routing import APIRoute
 from sqlalchemy.exc import DataError, IntegrityError
 from sqlmodel import Session
 
-from ep.api import router
+from ep import API_PREFIX
+from ep.api import health, router
 from ep.api.errors import data_error_handler, integrity_error_handler
 from ep.auth import BasicAuth
 from ep.relay import RELAY
@@ -110,5 +111,7 @@ app = FastAPI(title="EP", generate_unique_id_function=operation_id, lifespan=lif
 app.add_middleware(BasicAuth)
 app.add_exception_handler(IntegrityError, integrity_error_handler)
 app.add_exception_handler(DataError, data_error_handler)
-app.include_router(router)
+app.include_router(router, prefix=API_PREFIX)
+# Container health checks keep their path.
+app.include_router(health.router, include_in_schema=False)
 app.include_router(subsonic_router)

@@ -307,9 +307,9 @@ def _shedding_musicbrainz(failures: int | None) -> tuple[MusicBrainz, NoWaitLimi
 @pytest.mark.parametrize(
     ("path", "params"),
     [
-        ("/musicbrainz/search", {"type": "artist", "q": "bjork"}),
-        ("/musicbrainz/search", {"type": "recording", "q": "movement"}),
-        ("/musicbrainz/tracks", {"q": "movement 1 pharoah sanders"}),
+        ("/api/musicbrainz/search", {"type": "artist", "q": "bjork"}),
+        ("/api/musicbrainz/search", {"type": "recording", "q": "movement"}),
+        ("/api/musicbrainz/tracks", {"q": "movement 1 pharoah sanders"}),
     ],
 )
 def test_searches_ride_out_a_busy_musicbrainz(
@@ -337,17 +337,19 @@ def test_searches_ride_out_a_busy_musicbrainz(
 
 def test_import_endpoint(client: TestClient, mb: MockMusicBrainz) -> None:
     response = client.post(
-        "/musicbrainz/import", json={"type": "release", "mbid": PROMISES_RELEASE}
+        "/api/musicbrainz/import", json={"type": "release", "mbid": PROMISES_RELEASE}
     )
     assert response.status_code == 200, response.text
     body = response.json()
     assert (body["type"], body["mbid"]) == ("release_group", PROMISES_RELEASE_GROUP)
     assert body["link"] == f"[[release_group:{PROMISES_RELEASE_GROUP}|{body['title']}]]"
-    assert client.get(f"/release-groups/{body['id']}").json()["release_mbid"] == PROMISES_RELEASE
-    tracks = client.get(f"/release-groups/{body['id']}/tracks").json()
+    assert (
+        client.get(f"/api/release-groups/{body['id']}").json()["release_mbid"] == PROMISES_RELEASE
+    )
+    tracks = client.get(f"/api/release-groups/{body['id']}/tracks").json()
     assert len(tracks) == 9
     recording = tracks[0]["recording"]
-    external_ids = client.get(f"/recordings/{recording['id']}/external-ids").json()
+    external_ids = client.get(f"/api/recordings/{recording['id']}/external-ids").json()
     assert [(e["scheme"], e["value"]) for e in external_ids] == [("isrc", MOVEMENT_1_ISRC)]
     # The Cover Art Archive has no cover (the mock's 404): none.
     caa = [str(r.url) for r in mb.requests if r.url.host == "coverartarchive.org"]
@@ -361,7 +363,7 @@ def test_import_endpoint(client: TestClient, mb: MockMusicBrainz) -> None:
     group_cover = cover_art_url("release-group", uuid.UUID(PROMISES_RELEASE_GROUP))
     mb.covers[group_cover] = png_bytes()
     body = client.post(
-        "/musicbrainz/import", json={"type": "release", "mbid": PROMISES_RELEASE}
+        "/api/musicbrainz/import", json={"type": "release", "mbid": PROMISES_RELEASE}
     ).json()
     assert body["cover_url"]
     assert client.get(body["cover_url"]).content == png_bytes()
@@ -369,7 +371,7 @@ def test_import_endpoint(client: TestClient, mb: MockMusicBrainz) -> None:
 
 def test_import_endpoint_errors(client: TestClient, mb: MockMusicBrainz) -> None:
     response = client.post(
-        "/musicbrainz/import", json={"type": "release", "mbid": str(uuid.uuid4())}
+        "/api/musicbrainz/import", json={"type": "release", "mbid": str(uuid.uuid4())}
     )
     assert response.status_code == 404
     artist = make_artist(client)
@@ -380,7 +382,7 @@ def test_import_endpoint_errors(client: TestClient, mb: MockMusicBrainz) -> None
         release_mbid=str(uuid.uuid4()),
     )
     response = client.post(
-        "/musicbrainz/import", json={"type": "release", "mbid": PROMISES_RELEASE}
+        "/api/musicbrainz/import", json={"type": "release", "mbid": PROMISES_RELEASE}
     )
     assert response.status_code == 409
     assert "already imported" in response.json()["detail"]
@@ -390,7 +392,9 @@ def test_import_endpoint_conflicting_release_mbid(client: TestClient, mb: MockMu
     # Another release group (of another MusicBrainz release group) claims this release.
     artist = make_artist(client)
     make_release_group(client, artist, mbid=str(uuid.uuid4()), release_mbid=BIG_FUN_RELEASE)
-    response = client.post("/musicbrainz/import", json={"type": "release", "mbid": BIG_FUN_RELEASE})
+    response = client.post(
+        "/api/musicbrainz/import", json={"type": "release", "mbid": BIG_FUN_RELEASE}
+    )
     assert response.status_code == 409
     assert "already imported" in response.json()["detail"]
 
@@ -400,14 +404,16 @@ def test_import_endpoint_attaches_release_group_without_mbid(
 ) -> None:
     # A release group made by hand for this release: it gains the release group's MBID.
     local = make_release_group(client, make_artist(client), release_mbid=BIG_FUN_RELEASE)
-    response = client.post("/musicbrainz/import", json={"type": "release", "mbid": BIG_FUN_RELEASE})
+    response = client.post(
+        "/api/musicbrainz/import", json={"type": "release", "mbid": BIG_FUN_RELEASE}
+    )
     assert response.status_code == 200, response.text
     assert response.json()["id"] == local["id"]
     assert response.json()["mbid"] is not None
 
 
 def test_musicbrainz_search_endpoint(client: TestClient, mb: MockMusicBrainz) -> None:
-    response = client.get("/musicbrainz/search", params={"type": "artist", "q": "bjork"})
+    response = client.get("/api/musicbrainz/search", params={"type": "artist", "q": "bjork"})
     assert response.status_code == 200
     assert response.json()[0] == {
         "type": "artist",
@@ -424,7 +430,7 @@ def test_musicbrainz_search_endpoint(client: TestClient, mb: MockMusicBrainz) ->
         "listener_count": None,
         "library_id": None,
     }
-    releases = client.get("/musicbrainz/search", params={"type": "release", "q": "promises"})
+    releases = client.get("/api/musicbrainz/search", params={"type": "release", "q": "promises"})
     assert mb.requests[-1].url.params["limit"] == "100"
     # Most listened to first (ListenBrainz), not by MusicBrainz's relevance (the single
     # 100, the others 96).
@@ -441,12 +447,14 @@ def test_musicbrainz_search_endpoint(client: TestClient, mb: MockMusicBrainz) ->
     assert (hit["release_type"], hit["track_count"], hit["library_id"]) == ("Album", 2, None)
     # The library has a release group from the release: the hit says so.
     album = make_release_group(client, make_artist(client), release_mbid=hit["mbid"])
-    releases = client.get("/musicbrainz/search", params={"type": "release", "q": "promises"})
+    releases = client.get("/api/musicbrainz/search", params={"type": "release", "q": "promises"})
     assert releases.json()[2]["library_id"] == album["id"]
-    recordings = client.get("/musicbrainz/search", params={"type": "recording", "q": "movement"})
+    recordings = client.get(
+        "/api/musicbrainz/search", params={"type": "recording", "q": "movement"}
+    )
     assert recordings.json()[0]["title"] == "Movement 1"
     # Plain text: query syntax is escaped.
-    client.get("/musicbrainz/search", params={"type": "artist", "q": "AC/DC"})
+    client.get("/api/musicbrainz/search", params={"type": "artist", "q": "AC/DC"})
     assert mb.requests[-1].url.params["query"] == r"AC\/DC"
 
 
@@ -463,7 +471,7 @@ def test_track_search(client: TestClient, mb: MockMusicBrainz) -> None:
     to add it from (a studio album, else the oldest official release), its cover, and
     what the library has."""
     # A dash between artist and title is no word.
-    response = client.get("/musicbrainz/tracks", params={"q": "movement 1 - pharoah sanders"})
+    response = client.get("/api/musicbrainz/tracks", params={"q": "movement 1 - pharoah sanders"})
     assert response.status_code == 200, response.text
     assert mb.requests[-1].url.params["query"] == (
         '(recording:"movement" OR artist:"movement" OR release:"movement") AND '
@@ -498,9 +506,9 @@ def test_track_search(client: TestClient, mb: MockMusicBrainz) -> None:
 
     # The library has "Promises" from another release: that one is the release to add.
     imported = client.post(
-        "/musicbrainz/import", json={"type": "release", "mbid": PROMISES_RELEASE}
+        "/api/musicbrainz/import", json={"type": "release", "mbid": PROMISES_RELEASE}
     ).json()
-    response = client.get("/musicbrainz/tracks", params={"q": "movement 1 pharoah sanders"})
+    response = client.get("/api/musicbrainz/tracks", params={"q": "movement 1 pharoah sanders"})
     hit = next(hit for hit in response.json() if hit["mbid"] == MOVEMENT_1)
     assert hit["release"]["mbid"] == PROMISES_RELEASE
     assert hit["release"]["library_release_group_id"] == imported["id"]
@@ -508,7 +516,7 @@ def test_track_search(client: TestClient, mb: MockMusicBrainz) -> None:
 
     # Nothing to search for: no hits, no request.
     sent = len(mb.requests)
-    assert client.get("/musicbrainz/tracks", params={"q": " \u2013 "}).json() == []
+    assert client.get("/api/musicbrainz/tracks", params={"q": " \u2013 "}).json() == []
     assert len(mb.requests) == sent
 
 
@@ -518,7 +526,7 @@ def test_track_search_ranks_by_listeners(
     """Most listeners first (ListenBrainz), then MusicBrainz's relevance; ListenBrainz
     down: most releases first. The 100 best matches are ranked, ``limit`` returned."""
     params = {"q": "movement 1 pharoah sanders"}
-    hits = client.get("/musicbrainz/tracks", params=params).json()
+    hits = client.get("/api/musicbrainz/tracks", params=params).json()
     assert mb.requests[-1].url.params["limit"] == "100"
     [asked] = [
         json.loads(request.content)["recording_mbids"]
@@ -533,11 +541,11 @@ def test_track_search_ranks_by_listeners(
         (KASSA_OVERALL_PROMISES, 0),
         (PROMISES_MOVEMENT_1_OTHER, 0),
     ]
-    hits = client.get("/musicbrainz/tracks", params={**params, "limit": 2}).json()
+    hits = client.get("/api/musicbrainz/tracks", params={**params, "limit": 2}).json()
     assert [hit["mbid"] for hit in hits] == [MOVEMENT_1, MOVEMENT_1_DJ_MIX_HIT]
 
     lb.down = True
-    hits = client.get("/musicbrainz/tracks", params=params).json()
+    hits = client.get("/api/musicbrainz/tracks", params=params).json()
     # On 11 releases, then each on one by relevance; no listener counts.
     assert [(hit["mbid"], hit["listener_count"]) for hit in hits] == [
         (MOVEMENT_1, None),
@@ -554,11 +562,11 @@ def release_lookups(mb: MockMusicBrainz) -> int:
 def test_add_playlist_item_from_musicbrainz(client: TestClient, mb: MockMusicBrainz) -> None:
     """The whole release is added (with its cover), the item is its track; added again,
     MusicBrainz is not asked."""
-    playlist = post(client, "/playlists", {"name": "Night"})
+    playlist = post(client, "/api/playlists", {"name": "Night"})
     group_cover = cover_art_url("release-group", uuid.UUID(PROMISES_RELEASE_GROUP))
     mb.covers[group_cover] = png_bytes()
     body = {"recording_mbid": MOVEMENT_1, "release_mbid": PROMISES_RELEASE}
-    response = client.post(f"/playlists/{playlist['id']}/items/musicbrainz", json=body)
+    response = client.post(f"/api/playlists/{playlist['id']}/items/musicbrainz", json=body)
     assert response.status_code == 201, response.text
     [item] = response.json()["items"]
     assert item["kind"] == "recording"
@@ -567,13 +575,13 @@ def test_add_playlist_item_from_musicbrainz(client: TestClient, mb: MockMusicBra
     assert item["playback"] is None  # metadata only
     album = item["release_group"]
     assert album["mbid"] == PROMISES_RELEASE_GROUP and album["cover_url"]
-    tracks = client.get(f"/release-groups/{album['id']}/tracks").json()
+    tracks = client.get(f"/api/release-groups/{album['id']}/tracks").json()
     assert len(tracks) == 9
     assert item["track_id"] == tracks[0]["id"]
 
     lookups = release_lookups(mb)
     response = client.post(
-        f"/playlists/{playlist['id']}/items/musicbrainz", json={**body, "position": 0}
+        f"/api/playlists/{playlist['id']}/items/musicbrainz", json={**body, "position": 0}
     )
     assert response.status_code == 201, response.text
     assert [i["track_id"] for i in response.json()["items"]] == [item["track_id"]] * 2
@@ -583,10 +591,13 @@ def test_add_playlist_item_from_musicbrainz(client: TestClient, mb: MockMusicBra
 def test_add_playlist_item_from_musicbrainz_errors(
     client: TestClient, session: Session, mb: MockMusicBrainz
 ) -> None:
-    playlist = post(client, "/playlists", {"name": "Night"})
-    url = f"/playlists/{playlist['id']}/items/musicbrainz"
+    playlist = post(client, "/api/playlists", {"name": "Night"})
+    url = f"/api/playlists/{playlist['id']}/items/musicbrainz"
     body = {"recording_mbid": MOVEMENT_1, "release_mbid": PROMISES_RELEASE}
-    assert client.post(f"/playlists/{uuid.uuid4()}/items/musicbrainz", json=body).status_code == 404
+    assert (
+        client.post(f"/api/playlists/{uuid.uuid4()}/items/musicbrainz", json=body).status_code
+        == 404
+    )
     response = client.post(url, json={**body, "release_mbid": str(uuid.uuid4())})
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["body", "release_mbid"]
@@ -749,15 +760,17 @@ def test_import_endpoint_names_artist_by_latin_alias(
 ) -> None:
     """An artist import looks the artist up with its aliases (one request); the artist
     is found by its original name in the list filter and in search."""
-    response = client.post("/musicbrainz/import", json={"type": "artist", "mbid": SHINICHI_ATOBE})
+    response = client.post(
+        "/api/musicbrainz/import", json={"type": "artist", "mbid": SHINICHI_ATOBE}
+    )
     assert response.status_code == 200, response.text
     assert response.json()["title"] == "Shinichi Atobe"
     assert [r.url.params.get("inc") for r in mb.requests] == ["aliases"]
-    artist = client.get(f"/artists/{response.json()['id']}").json()
+    artist = client.get(f"/api/artists/{response.json()['id']}").json()
     assert (artist["name"], artist["original_name"]) == ("Shinichi Atobe", "跡部進一")
     make_release_group(client, artist)  # listed: credited on a release group
     for q in "跡部", "atobe":
-        listed = client.get("/artists", params={"q": q}).json()
+        listed = client.get("/api/artists", params={"q": q}).json()
         assert [a["name"] for a in listed] == ["Shinichi Atobe"], q
-    hits = client.get("/search", params={"q": "跡部進一", "types": "artist"}).json()
+    hits = client.get("/api/search", params={"q": "跡部進一", "types": "artist"}).json()
     assert [hit["title"] for hit in hits] == ["Shinichi Atobe"]

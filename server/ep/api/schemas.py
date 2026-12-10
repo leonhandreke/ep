@@ -26,7 +26,7 @@ from pydantic import (
     model_validator,
 )
 
-from ep import covers
+from ep import API_PREFIX, covers
 from ep.importers.proposal import Choice, IssueKind, LogEntry, Proposal
 from ep.models import (
     ArtistType,
@@ -390,8 +390,8 @@ class PlaybackRead(BaseModel):
     @computed_field
     @property
     def stream_url(self) -> str:
-        """Path of the file's audio (``GET /sources/{file_source_id}/stream``)."""
-        return f"/sources/{self.file_source_id}/stream"
+        """Path of the file's audio (``GET /api/sources/{file_source_id}/stream``)."""
+        return f"{API_PREFIX}/sources/{self.file_source_id}/stream"
 
 
 class LinkRead(BaseModel):

@@ -362,16 +362,16 @@ def _loose_then_album(
         select(Recording).where(Recording.mbid == uuid.UUID(AREA_GREEN_LIGHT))
     ).one()
     session.commit()
-    night = post(client, "/playlists", {"name": "Night"})
-    post(client, f"/playlists/{night['id']}/items", {"recording_id": str(loose.id)})
+    night = post(client, "/api/playlists", {"name": "Night"})
+    post(client, f"/api/playlists/{night['id']}/items", {"recording_id": str(loose.id)})
     area = album.artist_credit.names[0].artist_id
-    client.put(f"/notes/artist/{area}", json={"body": f"[[recording:{loose.id}|that one]]"})
+    client.put(f"/api/notes/artist/{area}", json={"body": f"[[recording:{loose.id}|that one]]"})
     if files:
         for n, recording in enumerate((loose, album)):
             uri = f"https://www.youtube.com/watch?v={n}"
             post(
                 client,
-                "/sources",
+                "/api/sources",
                 {"kind": "youtube", "uri": uri, "recording_id": str(recording.id)},
             )
 
@@ -399,10 +399,10 @@ def test_loose_duplicate_is_merged(
     assert entry.recording_id == album.id
     assert entry.source is not None and entry.source.recording_id == album.id
     assert session.get(Recording, loose.id) is None
-    [night] = client.get("/playlists").json()
-    items = client.get(f"/playlists/{night['id']}").json()["items"]
+    [night] = client.get("/api/playlists").json()
+    items = client.get(f"/api/playlists/{night['id']}").json()["items"]
     assert [item["recording"]["id"] for item in items] == [str(album.id)]
-    [backlink] = client.get(f"/backlinks/recording/{album.id}").json()
+    [backlink] = client.get(f"/api/backlinks/recording/{album.id}").json()
     assert backlink["source"]["id"] == str(album.artist_credit.names[0].artist_id)
     assert entry.musicbrainz_lookup is MusicBrainzLookup.album
     assert not entry.candidates
@@ -448,7 +448,7 @@ def _tantric_songs_in_library(
         uri = "https://www.youtube.com/watch?v=t"
         post(
             client,
-            "/sources",
+            "/api/sources",
             {"kind": "youtube", "uri": uri, "recording_id": str(first[0].recording_id)},
         )
     elif change == "edited":

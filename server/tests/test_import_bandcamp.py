@@ -66,7 +66,7 @@ def run_bandcamp(
 
 
 def post_url(client: TestClient, kind: str, url: str) -> dict[str, Any]:
-    response = client.post("/imports", json={"kind": kind, "input": url})
+    response = client.post("/api/imports", json={"kind": kind, "input": url})
     assert response.status_code == 201, response.text
     return response.json()
 
@@ -115,14 +115,14 @@ def test_label_page_album_not_in_musicbrainz(
     assert not (settings.library_dir / ".downloads" / job["id"]).exists()
 
     # Bandcamp's tags are tags of the new release group.
-    tags_path = f"/entity-tags/release_group/{release_group.id}"
+    tags_path = f"/api/entity-tags/release_group/{release_group.id}"
     tags = client.get(tags_path).json()
     assert {tag["name"] for tag in tags} == set(release["tags"])
     folk = next(tag for tag in tags if tag["name"] == "experimental folk")
     assert client.delete(f"{tags_path}/{folk['id']}").status_code == 200
 
     # Again: nothing new, nothing downloaded again, the removed tag stays removed.
-    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    assert client.post(f"/api/imports/{job['id']}/retry").status_code == 200
     run_bandcamp()
     assert len(ytdlp.downloads) == 5
     assert count(session, Source) == 10
@@ -205,7 +205,9 @@ def test_album_found_by_its_url_with_a_loose_recording_to_review(
     assert release_group.release_mbid == uuid.UUID(PROMISES_RELEASE)
     assert count(session, Recording) == 9
     # Tags: MusicBrainz's genres and Bandcamp's tags.
-    tags = {t["name"] for t in client.get(f"/entity-tags/release_group/{release_group.id}").json()}
+    tags = {
+        t["name"] for t in client.get(f"/api/entity-tags/release_group/{release_group.id}").json()
+    }
     bandcamp_tags = get_job(client, job["id"])["proposal"]["releases"][0]["tags"]
     assert bandcamp_tags
     assert {"jazz", "third stream"} <= tags
@@ -239,7 +241,7 @@ def test_failed_track_download_does_not_lose_the_rest(
 
     # Retried: the failed one is downloaded and added to the same release group.
     ytdlp.failing_downloads.clear()
-    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    assert client.post(f"/api/imports/{job['id']}/retry").status_code == 200
     assert run_bandcamp() == {uuid.UUID(job["id"]): JobState.done}
     assert len(ytdlp.downloads) == 6  # 5, then the retried one
     assert count(session, ReleaseGroup) == 1

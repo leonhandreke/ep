@@ -238,7 +238,7 @@ def test_entry_answer_and_manual_edits_survive_reimport(
     target = library["limbos"][0]
     entry = tracks[3]
     response = client.patch(
-        f"/radio/episode-tracks/{entry.id}",
+        f"/api/radio/episode-tracks/{entry.id}",
         json={"recording_id": target["id"], "start_ms": 450000, "end_ms": 800000},
     )
     assert response.status_code == 200, response.text
@@ -259,10 +259,10 @@ def test_entry_answer_and_manual_edits_survive_reimport(
     )
     assert count(session, RadioEpisodeTrack) == ENTRIES
     # Un-matched by hand.
-    response = client.patch(f"/radio/episode-tracks/{entry.id}", json={"recording_id": None})
+    response = client.patch(f"/api/radio/episode-tracks/{entry.id}", json={"recording_id": None})
     assert response.status_code == 200
     assert response.json()["recording"] is None
-    response = client.patch(f"/radio/episode-tracks/{entry.id}", json={"end_ms": 1})
+    response = client.patch(f"/api/radio/episode-tracks/{entry.id}", json={"end_ms": 1})
     assert response.status_code == 422
     assert response.json()["detail"] == [
         {
@@ -277,7 +277,7 @@ def test_entry_answer_and_manual_edits_survive_reimport(
     untimed = episode_tracks(session)[5]
     untimed.source_id = None  # as a track the station gave no time
     session.commit()
-    response = client.patch(f"/radio/episode-tracks/{untimed.id}", json={"end_ms": 1000})
+    response = client.patch(f"/api/radio/episode-tracks/{untimed.id}", json={"end_ms": 1000})
     assert response.status_code == 422
     assert response.json()["detail"] == [
         {
@@ -306,7 +306,7 @@ def test_fetch_failures_are_issues(
     assert issue["kind"] == "unexpected_response"
     assert "embeds: Field required" in issue["message"]
     responses[NTS_EPISODE_API] = httpx2.Response(404, content=b"not found")
-    client.post(f"/imports/{job['id']}/retry")
+    client.post(f"/api/imports/{job['id']}/retry")
     run_nts()
     [issue] = get_job(client, job["id"])["proposal"]["issues"]
     assert issue["kind"] == "metadata_not_found"
@@ -398,7 +398,7 @@ def test_entries_get_their_musicbrainz_albums(
     first = next(t for t in promises.tracks if (t.disc, t.position) == (1, 1))
     assert first.recording_id == movement.id
     assert promises.cover_uri is not None
-    detail = client.get(f"/release-groups/{promises.id}").json()
+    detail = client.get(f"/api/release-groups/{promises.id}").json()
     assert detail["radio_only"] is True and detail["cover_url"]
     # The other entries stay loose: no other release group was added.
     assert count(session, ReleaseGroup) == 2  # and the library's Cocteau Twins album
@@ -437,13 +437,13 @@ def test_entries_get_their_musicbrainz_albums(
 
     # The album's artist is radio-only; its albums column has the album, marked.
     artist = session.exec(select(Artist).where(Artist.mbid == uuid.UUID(FLOATING_POINTS))).one()
-    assert client.get(f"/artists/{artist.id}").json()["radio_only"] is True
-    url = f"/artists/{artist.id}/release-groups?include_radio_only=true"
+    assert client.get(f"/api/artists/{artist.id}").json()["radio_only"] is True
+    url = f"/api/artists/{artist.id}/release-groups?include_radio_only=true"
     assert [(rg["id"], rg["radio_only"]) for rg in client.get(url).json()] == [
         (str(promises.id), True)
     ]
     # The tracklist shows the album's cover for the entry.
-    episode = client.get(f"/radio/episodes/{tracks[3].episode_id}").json()
+    episode = client.get(f"/api/radio/episodes/{tracks[3].episode_id}").json()
     assert episode["tracks"][2]["cover_url"] == detail["cover_url"]
     assert episode["tracks"][2]["musicbrainz_lookup"] == "album"
     assert episode["tracks"][2]["musicbrainz_lookup_detail"].startswith("by MBID: Movement 1")
@@ -568,7 +568,7 @@ def test_episode_imports_without_albums_when_musicbrainz_fails(
     }
 
     musicbrainz.down = False
-    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    assert client.post(f"/api/imports/{job['id']}/retry").status_code == 200
     run_queued(session, job_queue, settings, musicbrainz, importers)
     job = get_job(client, job["id"])
     assert not [i for i in job["proposal"]["issues"] if i["kind"] == "fetch_failed"]
@@ -1045,7 +1045,7 @@ def test_fingerprints_on_retry(
     assert green_lights.musicbrainz_lookup is MusicBrainzLookup.no_hits
 
     settings.acoustid_api_key = "test-key"
-    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    assert client.post(f"/api/imports/{job['id']}/retry").status_code == 200
     run_queued(session, job_queue, settings, importers=importers)
     job = get_job(client, job["id"])
     assert job["state"] == "needs_review", job["log"]  # Limbo, as before

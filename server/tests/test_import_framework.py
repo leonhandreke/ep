@@ -190,14 +190,14 @@ def test_confident_job_applies_directly(
     assert proposal["releases"][0]["target"]["kind"] == "new"
 
     release_group = session.exec(select(ReleaseGroup)).one()
-    tracks = client.get(f"/release-groups/{release_group.id}/tracks").json()
+    tracks = client.get(f"/api/release-groups/{release_group.id}/tracks").json()
     assert [(t["position"], t["recording"]["title"]) for t in tracks] == [
         (1, "Sinnerman"),
         (2, "Feeling Good"),
     ]
     assert all(t["playability"]["state"] == "file" for t in tracks)
     feeling_good = tracks[1]["recording"]["id"]
-    ids = client.get(f"/recordings/{feeling_good}/external-ids").json()
+    ids = client.get(f"/api/recordings/{feeling_good}/external-ids").json()
     assert [(i["scheme"], i["value"]) for i in ids] == [("isrc", "USPR36500001")]
     source = session.exec(select(Source).where(col(Source.uri).endswith("album.flac"))).one()
     assert (source.managed, source.sha256, source.meta) == (
@@ -255,7 +255,7 @@ def test_review_answers_are_validated(
     make_artist(client, disambiguation="a")
     make_artist(client, disambiguation="b")
     run_fake()
-    path = f"/imports/{job.id}/review"
+    path = f"/api/imports/{job.id}/review"
     cases = [
         ({"issue_id": "nope", "choice": "create_new"}, ["body", "answers", 0, "issue_id"]),
         ({"issue_id": "uncertain_artist:nina", "choice": "skip"}, ["body", "answers", 0]),
@@ -274,9 +274,11 @@ def test_review_answers_are_validated(
         assert response.status_code == 422, answer
         assert response.json()["detail"][0]["loc"] == loc
     assert client.post(path, json={"answers": []}).status_code == 422
-    assert client.post(f"/imports/{uuid.uuid4()}/review", json={"answers": []}).status_code == 422
+    assert (
+        client.post(f"/api/imports/{uuid.uuid4()}/review", json={"answers": []}).status_code == 422
+    )
     missing = {"answers": [{"issue_id": "x", "choice": "skip"}]}
-    assert client.post(f"/imports/{uuid.uuid4()}/review", json=missing).status_code == 404
+    assert client.post(f"/api/imports/{uuid.uuid4()}/review", json=missing).status_code == 404
 
     review(client, str(job.id), {"issue_id": "uncertain_artist:nina", "choice": "create_new"})
     response = client.post(path, json={"answers": [{"issue_id": "x", "choice": "skip"}]})
@@ -339,7 +341,7 @@ def test_download_is_reused_after_a_failed_apply(
     assert count(session, Source) == 0
 
     fake.fail_apply = False
-    client.post(f"/imports/{job.id}/retry")
+    client.post(f"/api/imports/{job.id}/retry")
     assert run_fake() == {job.id: JobState.done}
     assert fake.downloads == 1
     assert (library_dir / "Nina Simone" / "Pastel Blues" / "02 Feeling Good.mp3").is_file()
@@ -351,7 +353,7 @@ def test_download_is_reused_after_a_failed_apply(
 
     # Run again: the origin is a source already, so nothing is downloaded or created.
     sources = count(session, Source)
-    client.post(f"/imports/{job.id}/retry")
+    client.post(f"/api/imports/{job.id}/retry")
     assert run_fake() == {job.id: JobState.done}
     assert (fake.downloads, count(session, Source)) == (1, sources)
     assert session.exec(select(ReleaseGroup)).one().cover_uri is not None
@@ -364,7 +366,7 @@ def test_dismiss_deletes_downloads(
     assert run_fake() == {job.id: JobState.needs_review}
     work = job_work_dir(library_dir, job.id)
     assert work.exists()
-    assert client.post(f"/imports/{job.id}/dismiss").status_code == 200
+    assert client.post(f"/api/imports/{job.id}/dismiss").status_code == 200
     assert not work.exists()
 
 
@@ -376,27 +378,27 @@ def test_failed_job_stays_in_inbox_until_dismissed(
     read = get_job(client, str(job.id))
     assert (read["error"], read["actions"]) == ("the page is gone", ["retry", "dismiss"])
     assert read["log"][-1]["level"] == "error"
-    inbox = client.get("/imports", params={"state": ["needs_review", "failed"]}).json()
+    inbox = client.get("/api/imports", params={"state": ["needs_review", "failed"]}).json()
     assert [j["id"] for j in inbox] == [str(job.id)]
-    assert [j["id"] for j in client.get("/imports", params={"attention": True}).json()] == [
+    assert [j["id"] for j in client.get("/api/imports", params={"attention": True}).json()] == [
         str(job.id)
     ]
-    assert client.get("/imports", params={"attention": False}).json() == []
+    assert client.get("/api/imports", params={"attention": False}).json() == []
 
     fake.fail = None
-    assert client.post(f"/imports/{job.id}/retry").json()["state"] == "queued"
+    assert client.post(f"/api/imports/{job.id}/retry").json()["state"] == "queued"
     assert run_fake() == {job.id: JobState.done}
     assert get_job(client, str(job.id))["error"] is None
 
-    other = client.post("/imports", json={"kind": "folder", "input": "/nope"})
+    other = client.post("/api/imports", json={"kind": "folder", "input": "/nope"})
     assert other.status_code == 422
     fake.fail = ImportFailed("again")
-    client.post(f"/imports/{job.id}/retry")
+    client.post(f"/api/imports/{job.id}/retry")
     run_fake()
-    assert client.post(f"/imports/{job.id}/dismiss").json()["state"] == "dismissed"
-    assert client.post(f"/imports/{job.id}/dismiss").status_code == 409
-    assert client.post(f"/imports/{job.id}/retry").status_code == 409
-    assert client.get("/imports", params={"state": "failed"}).json() == []
+    assert client.post(f"/api/imports/{job.id}/dismiss").json()["state"] == "dismissed"
+    assert client.post(f"/api/imports/{job.id}/dismiss").status_code == 409
+    assert client.post(f"/api/imports/{job.id}/retry").status_code == 409
+    assert client.get("/api/imports", params={"state": "failed"}).json() == []
 
 
 def test_error_while_applying_rolls_back(
@@ -417,7 +419,7 @@ def test_retrying_a_done_job_creates_nothing_new(
 ) -> None:
     run_fake()
     counts = [count(session, m) for m in (Artist, ReleaseGroup, Recording, Source)]
-    client.post(f"/imports/{job.id}/retry")
+    client.post(f"/api/imports/{job.id}/retry")
     assert run_fake() == {job.id: JobState.done}
     assert [count(session, m) for m in (Artist, ReleaseGroup, Recording, Source)] == counts
     # The second run matched everything it had created the first time.
@@ -428,8 +430,8 @@ def test_retrying_a_done_job_creates_nothing_new(
 def test_only_queued_jobs_run(
     client: TestClient, job: ImportJob, run_fake: Any, fake: FakeImporter
 ) -> None:
-    assert client.post(f"/imports/{job.id}/dismiss").status_code == 409  # cancel it instead
-    assert client.post(f"/imports/{job.id}/cancel").json()["state"] == "dismissed"
+    assert client.post(f"/api/imports/{job.id}/dismiss").status_code == 409  # cancel it instead
+    assert client.post(f"/api/imports/{job.id}/cancel").json()["state"] == "dismissed"
     assert run_fake() == {job.id: None}
     assert fake.builds == 0
 
@@ -439,7 +441,7 @@ def test_list_import_jobs(
 ) -> None:
     second = create_import(session, ImportKind.youtube, "https://example.com/second")
     session.commit()
-    listed = client.get("/imports").json()
+    listed = client.get("/api/imports").json()
     assert [j["id"] for j in listed] == [str(second.id), str(job.id)]
     assert listed[0]["progress"] == {
         "stage": None,
@@ -451,10 +453,10 @@ def test_list_import_jobs(
     # Waiting behind the first one; actions: cancel.
     assert (listed[0]["waiting_for"], listed[1]["waiting_for"]) == (str(job.id), None)
     assert listed[0]["actions"] == ["cancel"]
-    assert client.get("/imports", params={"kind": "folder"}).json() == []
-    assert client.get("/imports", params={"state": "done"}).json() == []
+    assert client.get("/api/imports", params={"kind": "folder"}).json() == []
+    assert client.get("/api/imports", params={"state": "done"}).json() == []
     run_fake()
-    assert len(client.get("/imports", params={"state": "done"}).json()) == 2
+    assert len(client.get("/api/imports", params={"state": "done"}).json()) == 2
 
 
 def test_list_import_jobs_by_attention(
@@ -476,7 +478,7 @@ def test_list_import_jobs_by_attention(
     review, done, queued = jobs["review"], jobs["done"], jobs["queued"]
 
     def ids(**params: Any) -> list[str]:
-        response = client.get("/imports", params=params)
+        response = client.get("/api/imports", params=params)
         assert response.status_code == 200
         return [j["id"] for j in response.json()]
 
@@ -484,7 +486,7 @@ def test_list_import_jobs_by_attention(
     assert ids(attention=False) == [str(queued.id), str(done.id)]
     assert ids(attention=True, state="failed") == [str(job.id)]
     assert ids(attention=False, state=["failed", "done"]) == [str(done.id)]
-    paged = client.get("/imports", params={"attention": True, "limit": 1, "offset": 1})
+    paged = client.get("/api/imports", params={"attention": True, "limit": 1, "offset": 1})
     assert ([j["id"] for j in paged.json()], paged.headers["x-total-count"]) == ([str(job.id)], "2")
     assert sorted(ids()) == sorted(ids(attention=True) + ids(attention=False))
 
@@ -499,7 +501,7 @@ def test_stale_answer_is_ignored_and_asked_again(
     run_fake()
     answer = {"issue_id": "uncertain_artist:nina", "choice": "pick_candidate"}
     review(client, str(job.id), {**answer, "candidate_id": gone["id"]})
-    assert client.delete(f"/artists/{gone['id']}").status_code == 204
+    assert client.delete(f"/api/artists/{gone['id']}").status_code == 204
     make_artist(client, disambiguation="c")
     assert run_fake() == {job.id: JobState.needs_review}
     read = get_job(client, str(job.id))

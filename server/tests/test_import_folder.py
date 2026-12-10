@@ -171,7 +171,7 @@ def test_folder_with_musicbrainz_ids(
         "Promises",
     )
     assert rg.artist_credit.name == PROMISES_ARTIST
-    tracks = client.get(f"/release-groups/{rg.id}/tracks").json()
+    tracks = client.get(f"/api/release-groups/{rg.id}/tracks").json()
     assert [t["recording"]["title"] for t in tracks] == [t.recording.title for t in PROMISES_TRACKS]
     assert all(t["playability"]["playback"]["start_ms"] == 0 for t in tracks)
     sources = session.exec(select(Source).order_by(Source.uri)).all()
@@ -183,7 +183,7 @@ def test_folder_with_musicbrainz_ids(
     isrcs = session.exec(select(ExternalId.value).where(ExternalId.scheme == "isrc")).all()
     assert "USLB12010001" in isrcs
     # A track's source panel: the file's facts and the import that added it.
-    [listed] = client.get(f"/recordings/{tracks[0]['recording']['id']}/sources").json()
+    [listed] = client.get(f"/api/recordings/{tracks[0]['recording']['id']}/sources").json()
     file = listed["file"]
     assert (file["codec"], file["media_type"], file["exists"]) == ("flac", "audio/flac", True)
     assert file["size"] == local_path(file["uri"], settings).stat().st_size
@@ -346,7 +346,7 @@ def test_reimport_links_album_to_musicbrainz(
     recordings = {r.id for r in session.exec(select(Recording)).all()}
     artists = count(session, Artist)
 
-    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    assert client.post(f"/api/imports/{job['id']}/retry").status_code == 200
     assert run() == {uuid.UUID(job["id"]): JobState.done}
     session.expire_all()
     rg = release_group(session)
@@ -641,7 +641,7 @@ def test_folder_cover_not_in_cover_art_archive(
 
     requests.clear()
     group_cover = True
-    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    assert client.post(f"/api/imports/{job['id']}/retry").status_code == 200
     run_queued(session, job_queue, settings, importers=importers)
     assert requests == [release_url, group_url]
     rg = release_group(session)
@@ -660,7 +660,7 @@ def test_reimport_adds_missing_cover(
     assert release_group(session).cover_uri is None
 
     shutil.copy(cover_png, album / "Sine Waves.png")
-    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    assert client.post(f"/api/imports/{job['id']}/retry").status_code == 200
     assert run() == {uuid.UUID(job["id"]): JobState.done}
     rg = release_group(session)
     session.refresh(rg)
@@ -673,7 +673,7 @@ def test_reimport_adds_missing_cover(
     cover_uri = rg.cover_uri
     (album / "Sine Waves.png").unlink()
     shutil.copy(cover_png, album / "cover.png")
-    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    assert client.post(f"/api/imports/{job['id']}/retry").status_code == 200
     run()
     session.refresh(rg)
     assert rg.cover_uri == cover_uri
@@ -702,7 +702,7 @@ def test_reimport_adds_cover_from_cover_art_archive(
 
     requests: list[str] = []
     importers = {**TEST_IMPORTERS, ImportKind.folder: FolderImporter(web_transport(requests))}
-    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    assert client.post(f"/api/imports/{job['id']}/retry").status_code == 200
     assert run_queued(session, job_queue, settings, importers=importers) == {
         uuid.UUID(job["id"]): JobState.done
     }
@@ -730,7 +730,7 @@ def test_reimport_adds_cover_to_cue_sheet_album(
     assert rg.title == "Live at the Lab" and rg.cover_uri is None
 
     shutil.copy(cover_png, album / "The Oscillators - Live.png")
-    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    assert client.post(f"/api/imports/{job['id']}/retry").status_code == 200
     assert run() == {uuid.UUID(job["id"]): JobState.done}
     session.refresh(rg)
     cover_uri = release_group(session).cover_uri
@@ -751,7 +751,7 @@ def test_folder_not_in_musicbrainz(
         "The Oscillators",
     )
     assert rg.cover_uri and local_path(rg.cover_uri, settings).is_relative_to(settings.library_dir)
-    tracks = client.get(f"/release-groups/{rg.id}/tracks").json()
+    tracks = client.get(f"/api/release-groups/{rg.id}/tracks").json()
     assert [(t["position"], t["recording"]["title"]) for t in tracks] == [
         (1, "Sine One"),
         (2, "Square Wave"),
@@ -759,7 +759,7 @@ def test_folder_not_in_musicbrainz(
     ]
     # MP3 padding depends on the encoder version.
     assert tracks[0]["recording"]["length_ms"] == pytest.approx(2000, abs=250)
-    ids = client.get(f"/recordings/{tracks[0]['recording']['id']}/external-ids").json()
+    ids = client.get(f"/api/recordings/{tracks[0]['recording']['id']}/external-ids").json()
     assert [(i["scheme"], i["value"]) for i in ids] == [("isrc", "GBAAA1900001")]
     log = [entry["message"] for entry in get_job(client, job["id"])["log"]]
     assert (
@@ -826,7 +826,7 @@ def test_cue_sheet_album(
     )
     [file] = session.exec(select(Source).where(Source.kind == SourceKind.file)).all()
     assert file.recording_id is None and file.uri == uri(album / "live.flac")
-    tracks = client.get(f"/release-groups/{rg.id}/tracks").json()
+    tracks = client.get(f"/api/release-groups/{rg.id}/tracks").json()
     played = [
         (
             t["recording"]["title"],
@@ -845,7 +845,7 @@ def test_cue_sheet_album(
     slices = session.exec(select(Source).where(Source.kind == SourceKind.slice)).all()
     assert {s.parent_id for s in slices} == {file.id}
     # Streaming a slice serves the whole file.
-    stream = client.get(f"/sources/{tracks[1]['playability']['playback']['source_id']}/stream")
+    stream = client.get(f"/api/sources/{tracks[1]['playability']['playback']['source_id']}/stream")
     assert stream.status_code == 200
     assert stream.content == (album / "live.flac").read_bytes()
 
@@ -874,7 +874,7 @@ def test_cue_sheet_per_disc_folder(
         "Radigue, Eliane",
     )
     assert rg.cover_uri and digest(local_path(rg.cover_uri, settings)) == digest(cover_png)
-    tracks = client.get(f"/release-groups/{rg.id}/tracks").json()
+    tracks = client.get(f"/api/release-groups/{rg.id}/tracks").json()
     assert [(t["disc"], t["position"], t["recording"]["title"]) for t in tracks] == [
         (1, 1, "adnos i"),
         (2, 1, "adnos ii"),
@@ -968,7 +968,7 @@ def test_release_conflict(
     )
     vinyl = make_recording(client, artist, "Promises: Movement 1")
     track = {"release_group_id": existing["id"], "recording_id": vinyl["id"], "position": 1}
-    post(client, "/tracks", track)
+    post(client, "/api/tracks", track)
     promises_tagged(music / "Promises", cover_png)
     job = post_import(client, music / "Promises")
     assert run() == {uuid.UUID(job["id"]): JobState.needs_review}
@@ -985,7 +985,7 @@ def test_release_conflict(
     # Track 1 takes the recording at position 1; the others look like it ("Movement 2"),
     # but it is taken: they are new.
     assert run() == {uuid.UUID(job["id"]): JobState.done}
-    tracks = client.get(f"/release-groups/{existing['id']}/tracks").json()
+    tracks = client.get(f"/api/release-groups/{existing['id']}/tracks").json()
     assert len(tracks) == 9
     assert tracks[0]["recording"]["id"] == vinyl["id"]  # the track at that position
     assert count(session, ReleaseGroup) == 1
@@ -1118,7 +1118,7 @@ def test_no_fingerprints_without_a_key(
 
 def test_import_input_is_validated(client: TestClient, music: Path, tmp_path: Path) -> None:
     def create(body: dict[str, Any]) -> Any:
-        return client.post("/imports", json=body)
+        return client.post("/api/imports", json=body)
 
     for body, msg in [
         ({"kind": "folder", "input": str(music)}, f"not an ep:// URI: {music}"),
@@ -1239,6 +1239,6 @@ def test_musicbrainz_artist_named_by_its_latin_alias(
     )
     [release_group] = session.exec(select(ReleaseGroup)).all()
     assert release_group.artist_credit.name.startswith("Shinichi Atobe, ")
-    log = client.get(f"/imports/{job['id']}").json()["log"]
+    log = client.get(f"/api/imports/{job['id']}").json()["log"]
     assert any("'跡部進一' is named 'Shinichi Atobe'" in entry["message"] for entry in log)
     assert count(session, Artist) == 3

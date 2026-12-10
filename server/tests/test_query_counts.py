@@ -58,16 +58,16 @@ def build_library(client: TestClient, audio_file: Path, size: int) -> dict[str, 
         return credit(nina, other, join=f" & {position} ")
 
     album = make_release_group(client, nina, artist_credit=duo(0))
-    link = post(client, "/sources", {"kind": "youtube", "uri": f"https://youtu.be/{size}"})
+    link = post(client, "/api/sources", {"kind": "youtube", "uri": f"https://youtu.be/{size}"})
     file = post(
         client,
-        "/sources",
+        "/api/sources",
         {"kind": "file", "uri": file_uri(client, audio_file), "parent_id": link["id"]},
     )
     singles, recording = [], {}
     for position in range(1, size + 1):
         recording = post(
-            client, "/recordings", {"title": f"Song {position}", "artist_credit": duo(position)}
+            client, "/api/recordings", {"title": f"Song {position}", "artist_credit": duo(position)}
         )
         make_track(client, album, recording, position)
         host = make_artist(client, f"Host {position}")
@@ -75,7 +75,7 @@ def build_library(client: TestClient, audio_file: Path, size: int) -> dict[str, 
         for _ in range(2):
             post(
                 client,
-                "/sources",
+                "/api/sources",
                 {
                     "kind": "slice",
                     "parent_id": file["id"],
@@ -96,26 +96,26 @@ def build_library(client: TestClient, audio_file: Path, size: int) -> dict[str, 
 # Paged lists (``PageDep``) count their rows for ``X-Total-Count``: one statement more.
 CASES: list[tuple[str, Callable[[dict[str, str]], str], int]] = [
     # release group, total, tracks + recordings + credits, credit names, sources + ancestors
-    ("release_group_tracks", lambda ids: f"/release-groups/{ids['release_group']}/tracks", 5),
+    ("release_group_tracks", lambda ids: f"/api/release-groups/{ids['release_group']}/tracks", 5),
     # artist, total, release groups + credits, credit names
-    ("artist_release_groups", lambda ids: f"/artists/{ids['artist']}/release-groups", 4),
-    ("artist_appearances", lambda ids: f"/artists/{ids['artist']}/appearances", 4),
+    ("artist_release_groups", lambda ids: f"/api/artists/{ids['artist']}/release-groups", 4),
+    ("artist_appearances", lambda ids: f"/api/artists/{ids['artist']}/appearances", 4),
     # ... and sources + ancestors (playability), release groups of the recordings (covers)
-    ("artist_recordings", lambda ids: f"/artists/{ids['artist']}/recordings", 6),
+    ("artist_recordings", lambda ids: f"/api/artists/{ids['artist']}/recordings", 6),
     # artist, its counts (one statement)
-    ("artist_detail", lambda ids: f"/artists/{ids['artist']}", 2),
+    ("artist_detail", lambda ids: f"/api/artists/{ids['artist']}", 2),
     # recording + credit + tracks + release groups + their credits, names for each
     # credit, sources + ancestors, release groups with a cover (its cover)
-    ("recording_detail", lambda ids: f"/recordings/{ids['recording']}", 5),
+    ("recording_detail", lambda ids: f"/api/recordings/{ids['recording']}", 5),
     # release group + credit + names, tracks + recordings, sources + ancestors
-    ("release_group_detail", lambda ids: f"/release-groups/{ids['release_group']}", 4),
+    ("release_group_detail", lambda ids: f"/api/release-groups/{ids['release_group']}", 4),
     # recording, sources + ancestors (twice: the list, and what plays), the imports
     # that added them
-    ("recording_sources", lambda ids: f"/recordings/{ids['recording']}/sources", 4),
+    ("recording_sources", lambda ids: f"/api/recordings/{ids['recording']}/sources", 4),
     # threshold + normalised query, then per type: by name/title, as "artist title";
     # episode tracks that played hits (tracks of release group hits, episode tracks), release
     # groups of recording hits, track counts, artist counts (release groups, loose)
-    ("search", lambda ids: "/search?q=nina%20song", 14),
+    ("search", lambda ids: "/api/search?q=nina%20song", 14),
 ]
 
 
@@ -163,7 +163,7 @@ def test_import_lists_query_count(client: TestClient, session: Session, settings
             job.proposal = {"issues": [], "releases": []}
             job.repository = "music"
         session.commit()
-        for list_path in ("/imports", "/repositories"):
+        for list_path in ("/api/imports", "/api/repositories"):
             with count_selects(session) as statements:
                 response = client.get(list_path)
             assert response.status_code == 200
@@ -181,7 +181,7 @@ def build_notes(client: TestClient, size: int) -> dict[str, str]:
     for n in range(size):
         artist = make_artist(client, f"Artist {size} {n}")
         album = make_release_group(client, artist, f"Album {size} {n}")
-        song = post(client, "/recordings", {"title": f"S {n}", "artist_credit": credit(artist)})
+        song = post(client, "/api/recordings", {"title": f"S {n}", "artist_credit": credit(artist)})
         make_track(client, album, song)
         for type, entity in ("artist", artist), ("release_group", album), ("recording", song):
             body = (
@@ -189,10 +189,10 @@ def build_notes(client: TestClient, size: int) -> dict[str, str]:
                 f"and [[recording:{song['id']}]] [[artist:{target['id']}]]"
             )
             response = client.put(
-                f"/notes/{type}/{entity['id']}", json={"body": body, "base_updated_at": None}
+                f"/api/notes/{type}/{entity['id']}", json={"body": body, "base_updated_at": None}
             )
             assert response.status_code == 200, response.text
-            response = client.post(f"/entity-tags/{type}/{entity['id']}", json={"name": tag})
+            response = client.post(f"/api/entity-tags/{type}/{entity['id']}", json={"name": tag})
             tag_id = response.json()[0]["id"]
         last = song
     return {"target": target["id"], "word": word, "tag": tag_id, "recording": last["id"]}
@@ -201,20 +201,20 @@ def build_notes(client: TestClient, size: int) -> dict[str, str]:
 NOTE_CASES: list[tuple[str, Callable[[dict[str, str]], str], int]] = [
     # target; links + notes; owners per type (3); their covers; other link targets
     # without display text, per type (2)
-    ("backlinks", lambda ids: f"/backlinks/artist/{ids['target']}", 8),
+    ("backlinks", lambda ids: f"/api/backlinks/artist/{ids['target']}", 8),
     # entity; note; its links; link targets per type (3); covers
-    ("note", lambda ids: f"/notes/recording/{ids['recording']}", 7),
+    ("note", lambda ids: f"/api/notes/recording/{ids['recording']}", 7),
     # total; notes; owners per type (3); covers (paged lists: one more for the total)
-    ("note_search", lambda ids: f"/notes/search?q={ids['word']}", 6),
-    ("tags", lambda ids: "/tags", 2),
+    ("note_search", lambda ids: f"/api/notes/search?q={ids['word']}", 6),
+    ("tags", lambda ids: "/api/tags", 2),
     # everything with the tag: per type (5) a count and, if the page reaches it, the
     # rows (so at most 10); albums of recordings; track counts; artist counts (2)
-    ("tag_search", lambda ids: f"/search?tag_id={ids['tag']}&include_radio_only=true", 12),
+    ("tag_search", lambda ids: f"/api/search?tag_id={ids['tag']}&include_radio_only=true", 12),
     # entity; tags with counts
-    ("entity_tags", lambda ids: f"/entity-tags/artist/{ids['target']}", 2),
+    ("entity_tags", lambda ids: f"/api/entity-tags/artist/{ids['target']}", 2),
     # entity; note (none: no links); tags; backlinks (as above, less the entity);
     # radio appearances
-    ("entity_details", lambda ids: f"/entity-details/artist/{ids['target']}", 11),
+    ("entity_details", lambda ids: f"/api/entity-details/artist/{ids['target']}", 11),
 ]
 
 
@@ -230,19 +230,19 @@ def build_playlist(
     ``size`` episodes, in ``size`` shows), and ``size`` recordings without an album."""
     nina = make_artist(client, f"Nina {size}")
     album = make_release_group(client, nina, f"Album {size}")
-    file = post(client, "/sources", {"kind": "file", "uri": f"ep://audio/{audio_file}"})
-    playlist = post(client, "/playlists", {"name": f"Playlist {size}"})
+    file = post(client, "/api/sources", {"kind": "file", "uri": f"ep://audio/{audio_file}"})
+    playlist = post(client, "/api/playlists", {"name": f"Playlist {size}"})
     items: list[dict[str, Any]] = []
     for n in range(size):
         artist = make_artist(client, f"Artist {size} {n}")
-        song = post(client, "/recordings", {"title": f"S {n}", "artist_credit": credit(artist)})
+        song = post(client, "/api/recordings", {"title": f"S {n}", "artist_credit": credit(artist)})
         track = make_track(client, album, song, n + 1)
         post(
             client,
-            "/sources",
+            "/api/sources",
             {"kind": "slice", "parent_id": file["id"], "start_ms": 0, "recording_id": song["id"]},
         )
-        loose = post(client, "/recordings", {"title": f"L {n}", "artist_credit": credit(nina)})
+        loose = post(client, "/api/recordings", {"title": f"L {n}", "artist_credit": credit(nina)})
         matched, unmatched = radio_episode(
             session,
             "ep://audio/album.flac",
@@ -256,7 +256,7 @@ def build_playlist(
             {"episode_track_id": str(unmatched.id)},
         ]
     for body in items:
-        post(client, f"/playlists/{playlist['id']}/items", body)
+        post(client, f"/api/playlists/{playlist['id']}/items", body)
     return {"playlist": playlist["id"], "recording": song["id"]}
 
 
@@ -265,8 +265,8 @@ PLAYLIST_CASES: list[tuple[str, Callable[[dict[str, str]], str], int]] = [
     # episode tracks + slices + episodes + shows + matched recordings + credits; credit names
     # (3 paths); sources + ancestors; the recordings' albums (covers); the files of the
     # recordings on none (their covers)
-    ("playlist", lambda ids: f"/playlists/{ids['playlist']}", 8),
-    ("playlists", lambda ids: f"/playlists?recording_id={ids['recording']}", 1),
+    ("playlist", lambda ids: f"/api/playlists/{ids['playlist']}", 8),
+    ("playlists", lambda ids: f"/api/playlists?recording_id={ids['recording']}", 1),
 ]
 
 
@@ -285,7 +285,9 @@ def test_match_review_query_count(client: TestClient, session: Session) -> None:
     for size in (1, 5):
         artist = make_artist(client, f"Queue {size}")
         for n in range(size):
-            song = post(client, "/recordings", {"title": f"Q {n}", "artist_credit": credit(artist)})
+            song = post(
+                client, "/api/recordings", {"title": f"Q {n}", "artist_credit": credit(artist)}
+            )
             matched, unmatched = radio_episode(
                 session,
                 "ep://audio/album.flac",
@@ -305,7 +307,7 @@ def test_match_review_query_count(client: TestClient, session: Session) -> None:
                     )
         session.commit()
         with count_selects(session) as statements:
-            response = client.get("/match-review")
+            response = client.get("/api/match-review")
         assert response.status_code == 200
         counts.append(len(statements))
     assert counts == [5, 5]

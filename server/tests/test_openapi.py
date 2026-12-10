@@ -54,7 +54,7 @@ def test_operation_ids_are_endpoint_names(client: TestClient) -> None:
 
 def test_note_conflict_is_documented(client: TestClient) -> None:
     schema = client.get("/openapi.json").json()
-    responses = schema["paths"]["/notes/{type}/{id}"]["put"]["responses"]
+    responses = schema["paths"]["/api/notes/{type}/{id}"]["put"]["responses"]
     conflict = responses["409"]["content"]["application/json"]["schema"]
     assert conflict == {"$ref": "#/components/schemas/NoteConflictRead"}
     assert responses["200"]["content"]["application/json"]["schema"] == {
@@ -76,10 +76,10 @@ def test_patch_schemas_do_not_make_required_fields_nullable(client: TestClient) 
 def test_error_responses_are_documented(client: TestClient) -> None:
     schema = client.get("/openapi.json").json()
     error = {"$ref": "#/components/schemas/ErrorRead"}
-    update = schema["paths"]["/release-groups/{id}"]["patch"]["responses"]
+    update = schema["paths"]["/api/release-groups/{id}"]["patch"]["responses"]
     assert update["404"]["content"]["application/json"]["schema"] == error
     assert update["409"]["content"]["application/json"]["schema"] == error
-    assert "404" not in schema["paths"]["/artists"]["get"]["responses"]
+    assert "404" not in schema["paths"]["/api/artists"]["get"]["responses"]
 
 
 def test_paged_lists_document_their_total(client: TestClient) -> None:
@@ -90,7 +90,7 @@ def test_paged_lists_document_their_total(client: TestClient) -> None:
         for method, operation in operations.items()
         if any(p["name"] == "offset" for p in operation.get("parameters", []))
     ]
-    assert ("/artists/{id}/release-groups", "get") in paged
+    assert ("/api/artists/{id}/release-groups", "get") in paged
     for path, method in paged:
         headers = schema["paths"][path][method]["responses"]["200"].get("headers", {})
         assert headers.get("X-Total-Count", {}).get("required") is True, path
@@ -98,7 +98,7 @@ def test_paged_lists_document_their_total(client: TestClient) -> None:
 
 def test_stream_is_documented_as_audio(client: TestClient) -> None:
     schema = client.get("/openapi.json").json()
-    responses = schema["paths"]["/sources/{id}/stream"]["get"]["responses"]
+    responses = schema["paths"]["/api/sources/{id}/stream"]["get"]["responses"]
     assert set(responses["200"]["content"]) == {"audio/*"}
     assert set(responses["206"]["content"]) == {"audio/*"}
     assert {"403", "404", "409"} <= set(responses)
@@ -195,7 +195,7 @@ def test_no_generated_names_or_inline_bodies(client: TestClient) -> None:
             for media_type, content in operation.get("requestBody", {}).get("content", {}).items():
                 if media_type == "application/json":
                     assert "$ref" in content["schema"], (method, path)
-    cover = schema["paths"]["/covers/release-group/{id}"]["put"]["requestBody"]["content"]
+    cover = schema["paths"]["/api/covers/release-group/{id}"]["put"]["requestBody"]["content"]
     assert set(cover) == {"image/jpeg", "image/png", "image/webp"}
 
 

@@ -10,7 +10,7 @@ from tests.helpers import TIMESTAMP
 
 
 def test_repositories(client: TestClient, session: Session, music: Path) -> None:
-    listed = client.get("/repositories").json()
+    listed = client.get("/api/repositories").json()
     assert [(r["name"], r["uri"], r["managed"], r["watched"]) for r in listed] == [
         ("audio", "ep://audio/", False, False),
         ("library", "ep://library/", True, False),
@@ -24,11 +24,11 @@ def test_repositories(client: TestClient, session: Session, music: Path) -> None
     job = create_import(session, ImportKind.folder, "ep://music/Album")
     job.repository = "music"
     session.commit()
-    music_read = client.get("/repositories/music").json()
+    music_read = client.get("/api/repositories/music").json()
     assert music_read["status"] == "importing"
     assert TIMESTAMP.match(music_read["last_import_at"])
     assert TIMESTAMP.match(music_read["baseline_at"])
-    [summary] = client.get("/imports").json()
+    [summary] = client.get("/api/imports").json()
     assert (summary["repository"], summary["input"]) == ("music", "ep://music/Album")
-    assert client.get("/imports/summary").json()["watching"] == 1
-    assert client.get("/repositories/nowhere").status_code == 404
+    assert client.get("/api/imports/summary").json()["watching"] == 1
+    assert client.get("/api/repositories/nowhere").status_code == 404

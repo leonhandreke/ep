@@ -18,7 +18,7 @@ COVER = (Path(__file__).parent / "fixtures" / "cover.png").read_bytes()
 
 
 def search(client: TestClient, q: str, **params: Any) -> list[dict[str, Any]]:
-    response = client.get("/search", params={"q": q, **params})
+    response = client.get("/api/search", params={"q": q, **params})
     assert response.status_code == 200, response.text
     return response.json()
 
@@ -80,7 +80,7 @@ def test_search_across_types_with_subtitles_and_covers(client: TestClient) -> No
     nina = make_artist(client, "Nina Simone")
     pastel = make_release_group(client, nina, "Pastel Blues")
     cover_url = client.put(
-        f"/covers/release-group/{pastel['id']}",
+        f"/api/covers/release-group/{pastel['id']}",
         content=COVER,
         headers={"Content-Type": "image/png"},
     ).json()["cover_url"]
@@ -119,10 +119,10 @@ def test_search_query_is_not_a_pattern(client: TestClient) -> None:
     assert search(client, "%") == []
     assert search(client, "_") == []
     assert search(client, "   ") == []
-    assert client.get("/search", params={"q": ""}).status_code == 422
-    assert client.get("/search", params={"q": "x", "types": "track"}).status_code == 422
+    assert client.get("/api/search", params={"q": ""}).status_code == 422
+    assert client.get("/api/search", params={"q": "x", "types": "track"}).status_code == 422
     # A query, a tag or both.
-    assert client.get("/search").status_code == 422
+    assert client.get("/api/search").status_code == 422
 
 
 def test_everything_with_a_tag(client: TestClient) -> None:
@@ -136,10 +136,10 @@ def test_everything_with_a_tag(client: TestClient) -> None:
         ("recording", songs[1]),
     ]
     for type, entity in tagged:
-        response = client.post(f"/entity-tags/{type}/{entity['id']}", json={"name": "soul"})
+        response = client.post(f"/api/entity-tags/{type}/{entity['id']}", json={"name": "soul"})
         tag = response.json()[0]
     params: dict[str, Any] = {"tag_id": tag["id"]}
-    hits = client.get("/search", params=params).json()
+    hits = client.get("/api/search", params=params).json()
     # By type, then by name ignoring case; no score without a query.
     assert [(h["type"], h["title"]) for h in hits] == [
         ("artist", "Nina Simone"),
@@ -149,14 +149,14 @@ def test_everything_with_a_tag(client: TestClient) -> None:
     ]
     assert {h["score"] for h in hits} == {None}
     assert hits[1]["track_count"] == 0
-    assert titles(client.get("/search", params={**params, "per_type": 1}).json()) == [
+    assert titles(client.get("/api/search", params={**params, "per_type": 1}).json()) == [
         "Nina Simone",
         "Pastel Blues",
         "A Song",
     ]
-    only = client.get("/search", params={**params, "types": "recording", "limit": 1}).json()
+    only = client.get("/api/search", params={**params, "types": "recording", "limit": 1}).json()
     assert titles(only) == ["A Song"]
-    assert client.get("/search", params={"tag_id": str(uuid.uuid4())}).json() == []
+    assert client.get("/api/search", params={"tag_id": str(uuid.uuid4())}).json() == []
 
 
 def test_everything_with_a_tag_is_paged(client: TestClient) -> None:
@@ -169,13 +169,13 @@ def test_everything_with_a_tag_is_paged(client: TestClient) -> None:
         ("release_group", album),
         *(("recording", s) for s in songs),
     ]:
-        tag_id = client.post(f"/entity-tags/{type}/{entity['id']}", json={"name": "soul"}).json()[
-            0
-        ]["id"]
+        tag_id = client.post(
+            f"/api/entity-tags/{type}/{entity['id']}", json={"name": "soul"}
+        ).json()[0]["id"]
     expected = ["Nina Simone", "Pastel Blues", *(f"song {n}" for n in range(5))]
 
     def page(**params: Any) -> tuple[list[str], str]:
-        response = client.get("/search", params={"tag_id": tag_id, **params})
+        response = client.get("/api/search", params={"tag_id": tag_id, **params})
         assert response.status_code == 200
         return titles(response.json()), response.headers["X-Total-Count"]
 
@@ -190,9 +190,9 @@ def test_everything_with_a_tag_is_paged(client: TestClient) -> None:
     assert page(per_type=2, limit=2, offset=3) == (["song 1"], "4")
     assert page(types="recording", limit=2, offset=1) == (["song 1", "song 2"], "5")
     # A ranked search is not paged.
-    ranked = client.get("/search", params={"q": "song", "offset": 1})
+    ranked = client.get("/api/search", params={"q": "song", "offset": 1})
     assert ranked.status_code == 422
-    assert client.get("/search", params={"q": "song"}).headers["X-Total-Count"] == "5"
+    assert client.get("/api/search", params={"q": "song"}).headers["X-Total-Count"] == "5"
 
 
 def test_resolve_by_internal_id_or_mbid(client: TestClient) -> None:
@@ -202,7 +202,7 @@ def test_resolve_by_internal_id_or_mbid(client: TestClient) -> None:
     recording = make_recording(client, nina)
 
     def resolve(type: str, key: str) -> Any:
-        return client.get(f"/resolve/{type}/{key}")
+        return client.get(f"/api/resolve/{type}/{key}")
 
     assert resolve("artist", nina["id"]).json() == {"type": "artist", "id": nina["id"]}
     assert resolve("artist", mbid).json() == {"type": "artist", "id": nina["id"]}
@@ -260,21 +260,23 @@ def test_search_groups_counts_radio_and_tags(
     episode_track = make_episode_track(
         session, make_source(client, "file", uri=str(audio_dir / "song.m4a")), cocoon["id"], 2000
     )
-    hits = client.get("/search", params={"q": "bjork vesp"}).json()
+    hits = client.get("/api/search", params={"q": "bjork vesp"}).json()
     [album] = [h for h in hits if h["type"] == "release_group"]
     assert (album["track_count"], album["release_group_type"]) == (1, "album")
     [episode] = [h for h in hits if h["type"] == "radio_episode"]
     assert episode["radio_match"]["episode_track_id"] == str(episode_track.id)
     assert episode["radio_match"]["recording"]["title"] == "Cocoon"
     assert episode["radio_match"]["start_ms"] == 2000
-    [artist] = client.get("/search", params={"q": "bjork", "types": "artist"}).json()
+    [artist] = client.get("/api/search", params={"q": "bjork", "types": "artist"}).json()
     assert (artist["release_group_count"], artist["loose_recording_count"]) == (1, 1)
-    [track] = client.get("/search", params={"q": "cocoon", "types": "recording"}).json()
+    [track] = client.get("/api/search", params={"q": "cocoon", "types": "recording"}).json()
     assert (track["release_group_title"], track["length_ms"]) == ("Vespertine", 268_000)
 
     # per_type caps each type; tag_id keeps only tagged entities.
-    capped = client.get("/search", params={"q": "bjork", "per_type": 1}).json()
+    capped = client.get("/api/search", params={"q": "bjork", "per_type": 1}).json()
     assert max(sum(h["type"] == t for h in capped) for t in {h["type"] for h in capped}) == 1
-    [tag] = client.post(f"/entity-tags/recording/{cocoon['id']}", json={"name": "strings"}).json()
-    tagged = client.get("/search", params={"q": "bjork cocoon", "tag_id": tag["id"]}).json()
+    [tag] = client.post(
+        f"/api/entity-tags/recording/{cocoon['id']}", json={"name": "strings"}
+    ).json()
+    tagged = client.get("/api/search", params={"q": "bjork cocoon", "tag_id": tag["id"]}).json()
     assert [h["title"] for h in tagged] == ["Cocoon"]

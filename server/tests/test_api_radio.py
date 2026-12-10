@@ -64,26 +64,26 @@ def test_radio_only_filtering_and_playback(
 ) -> None:
     start(client)
     run_nts()
-    names = {a["name"] for a in client.get("/artists").json()}
+    names = {a["name"] for a in client.get("/api/artists").json()}
     assert {"Cocteau Twins", "Mark Kozelek", "YMO"} <= names
     assert "Nigel Peake" not in names
-    everyone = {a["name"] for a in client.get("/artists?include_radio_only=true").json()}
+    everyone = {a["name"] for a in client.get("/api/artists?include_radio_only=true").json()}
     assert "Nigel Peake" in everyone
     peake = session.exec(select(Artist).where(Artist.name == "Nigel Peake")).one()
-    assert client.get(f"/artists/{peake.id}/recordings").json() == []
-    [recording] = client.get(f"/artists/{peake.id}/recordings?include_radio_only=true").json()
+    assert client.get(f"/api/artists/{peake.id}/recordings").json() == []
+    [recording] = client.get(f"/api/artists/{peake.id}/recordings?include_radio_only=true").json()
     assert recording["title"] == "NORTH SIX PARTS"
-    kozelek = client.get(f"/artists/{library['kozelek']['id']}/recordings").json()
+    kozelek = client.get(f"/api/artists/{library['kozelek']['id']}/recordings").json()
     assert [r["title"] for r in kozelek] == ["Ruth Marie"]
     # Search hides radio-only artists and recordings by default.
-    assert not [h for h in client.get("/search?q=nigel peake").json() if h["type"] == "artist"]
-    hits = client.get("/search?q=nigel peake&include_radio_only=true").json()
+    assert not [h for h in client.get("/api/search?q=nigel peake").json() if h["type"] == "artist"]
+    hits = client.get("/api/search?q=nigel peake&include_radio_only=true").json()
     assert any(h["type"] == "artist" and h["title"] == "Nigel Peake" for h in hits)
-    hits = client.get("/search?q=north six parts").json()
+    hits = client.get("/api/search?q=north six parts").json()
     assert not [h for h in hits if h["type"] == "recording"]
     assert any(
         h["type"] == "recording"
-        for h in client.get("/search?q=north six parts&include_radio_only=true").json()
+        for h in client.get("/api/search?q=north six parts&include_radio_only=true").json()
     )
 
     # A radio-only recording that gets a proper file is no longer radio-only, and plays
@@ -92,22 +92,24 @@ def test_radio_only_filtering_and_playback(
     [entry] = [t for t in episode_tracks(session).values() if t.recording_id == peake_id]
     file = post(
         client,
-        "/sources",
+        "/api/sources",
         {"kind": "file", "uri": "ep://audio/song.m4a", "recording_id": str(peake_id)},
     )
     peake = session.get_one(Recording, peake_id)
     playback = playabilities(session, [peake], settings)[peake_id].playback
     assert playback is not None
     assert str(playback.source_id) == file["id"] and playback.source_id != entry.source_id
-    names = {a["name"] for a in client.get("/artists").json()}
+    names = {a["name"] for a in client.get("/api/artists").json()}
     assert "Nigel Peake" in names
     # Evangeline: the album track plays the album file.
-    rg_tracks = client.get(f"/release-groups/{_release_group_of(client, library)}/tracks").json()
+    rg_tracks = client.get(
+        f"/api/release-groups/{_release_group_of(client, library)}/tracks"
+    ).json()
     assert rg_tracks[0]["playability"]["playback"]["source_id"] == library["album_file"]["id"]
 
 
 def _release_group_of(client: TestClient, library: dict[str, Any]) -> str:
-    detail = client.get(f"/recordings/{library['evangeline']['id']}").json()
+    detail = client.get(f"/api/recordings/{library['evangeline']['id']}").json()
     return detail["tracks"][0]["release_group"]["id"]
 
 
@@ -116,16 +118,16 @@ def test_radio_endpoints(
 ) -> None:
     start(client)
     run_nts()
-    [show] = client.get("/radio/shows").json()
+    [show] = client.get("/api/radio/shows").json()
     assert show["name"] == "The Early Bird Show w/ PAM"
-    assert show["image_url"].startswith(f"/covers/radio-show/{show['id']}?v=")
+    assert show["image_url"].startswith(f"/api/covers/radio-show/{show['id']}?v=")
     assert client.get(show["image_url"]).headers["content-type"] == "image/png"
-    assert client.get(f"/radio/shows/{show['id']}").json() == {**show, "episode_count": 1}
-    [episode] = client.get(f"/radio/shows/{show['id']}/episodes").json()
+    assert client.get(f"/api/radio/shows/{show['id']}").json() == {**show, "episode_count": 1}
+    [episode] = client.get(f"/api/radio/shows/{show['id']}/episodes").json()
     assert episode["url"] == NTS_EPISODE and episode["location"] == "Paris"
     assert client.get(episode["image_url"]).status_code == 200
 
-    detail = client.get(f"/radio/episodes/{episode['id']}").json()
+    detail = client.get(f"/api/radio/episodes/{episode['id']}").json()
     assert detail["show"]["id"] == show["id"]
     assert detail["playback"]["file_source_id"] == episode["source_id"]
     assert detail["playback"]["start_ms"] == 0
@@ -142,20 +144,20 @@ def test_radio_endpoints(
     assert ruth["in_library"] is True and ruth["library_playback"]["file_source_id"]
     assert tracks[LIMBO_POSITION - 1]["recording"] is None
     # The slice streams the episode file.
-    stream = client.get(f"/sources/{first['source_id']}/stream", headers={"Range": "bytes=0-9"})
+    stream = client.get(f"/api/sources/{first['source_id']}/stream", headers={"Range": "bytes=0-9"})
     assert stream.status_code == 206
 
     # Appearances.
-    [appearance] = client.get(f"/recordings/{library['ruth']['id']}/radio-appearances").json()
+    [appearance] = client.get(f"/api/recordings/{library['ruth']['id']}/radio-appearances").json()
     assert appearance["episode"]["id"] == episode["id"]
     assert appearance["show"]["id"] == show["id"]
     assert (appearance["position"], appearance["start_ms"]) == (5, 1044000)
-    by_artist = client.get(f"/artists/{library['kozelek']['id']}/radio-appearances").json()
+    by_artist = client.get(f"/api/artists/{library['kozelek']['id']}/radio-appearances").json()
     assert [a["episode_track_id"] for a in by_artist] == [appearance["episode_track_id"]]
-    assert client.get(f"/recordings/{uuid.uuid4()}/radio-appearances").status_code == 404
+    assert client.get(f"/api/recordings/{uuid.uuid4()}/radio-appearances").status_code == 404
 
     # Search and resolve.
-    hits = client.get("/search?q=early bird&types=radio_show&types=radio_episode").json()
+    hits = client.get("/api/search?q=early bird&types=radio_show&types=radio_episode").json()
     assert {(h["type"], h["id"]) for h in hits} == {
         ("radio_show", show["id"]),
         ("radio_episode", episode["id"]),
@@ -167,20 +169,20 @@ def test_radio_endpoints(
     )
     assert episode_hit["cover_url"] == episode["image_url"] and episode_hit["mbid"] is None
     for type, id in ("radio_show", show["id"]), ("radio_episode", episode["id"]):
-        assert client.get(f"/resolve/{type}/{id}").json() == {"type": type, "id": id}
+        assert client.get(f"/api/resolve/{type}/{id}").json() == {"type": type, "id": id}
 
     # Edits.
-    response = client.patch(f"/radio/shows/{show['id']}", json={"description": "Dawn chorus"})
+    response = client.patch(f"/api/radio/shows/{show['id']}", json={"description": "Dawn chorus"})
     assert response.json()["description"] == "Dawn chorus"
     response = client.patch(
-        f"/radio/episodes/{episode['id']}", json={"location": None, "name": "PAM & Alice"}
+        f"/api/radio/episodes/{episode['id']}", json={"location": None, "name": "PAM & Alice"}
     )
     assert (response.json()["location"], response.json()["name"]) == (None, "PAM & Alice")
 
     # Deleting the episode removes what only it knew; library recordings stay.
     recordings, artists = count(session, Recording), count(session, Artist)
     audio = local_path(session.get_one(Source, uuid.UUID(episode["source_id"])).uri or "", settings)
-    response = client.delete(f"/radio/episodes/{episode['id']}?delete_audio=true")
+    response = client.delete(f"/api/radio/episodes/{episode['id']}?delete_audio=true")
     assert response.status_code == 204, response.text
     session.expire_all()
     assert count(session, RadioEpisodeTrack) == 0
@@ -195,7 +197,7 @@ def test_radio_endpoints(
     assert SourceKind.soundcloud not in kinds
     assert not audio.exists()
     assert list((settings.library_dir / "_covers" / "radio-episode").iterdir()) == []
-    assert client.delete(f"/radio/shows/{show['id']}").status_code == 204
+    assert client.delete(f"/api/radio/shows/{show['id']}").status_code == 204
     assert count(session, RadioShow) == 0
 
 
@@ -208,19 +210,19 @@ def test_radio_list_query_counts(
     episode = session.exec(select(RadioEpisode)).one()
     for path, expected in [
         # Paged lists: one more for the total.
-        ("/radio/shows", 2),
-        (f"/radio/shows/{show.id}/episodes", 3),
+        ("/api/radio/shows", 2),
+        (f"/api/radio/shows/{show.id}/episodes", 3),
         # episode + show, tracks + recordings + credits, credit names, sources + ancestors,
         # the recordings' albums (covers), the files of those on none (their covers)
-        (f"/radio/episodes/{episode.id}", 6),
+        (f"/api/radio/episodes/{episode.id}", 6),
         # recording, entries + episodes + shows + recording credits + slices, names,
         # slices + ancestors
-        (f"/recordings/{library['ruth']['id']}/radio-appearances", 4),
-        (f"/artists/{library['kozelek']['id']}/radio-appearances", 4),
-        ("/artists", 2),
+        (f"/api/recordings/{library['ruth']['id']}/radio-appearances", 4),
+        (f"/api/artists/{library['kozelek']['id']}/radio-appearances", 4),
+        ("/api/artists", 2),
         # artist, total, recordings + credits, names, sources + ancestors, albums
         # (covers), the files of those on none (their covers)
-        (f"/artists/{library['kozelek']['id']}/recordings", 7),
+        (f"/api/artists/{library['kozelek']['id']}/recordings", 7),
     ]:
         with count_selects(session) as statements:
             response = client.get(path)
@@ -265,7 +267,7 @@ def test_delete_audio_only_deletes_library_files(tmp_path: Path) -> None:
 
 
 def entity_tags(client: TestClient, type: str, id: object) -> list[str]:
-    response = client.get(f"/entity-tags/{type}/{id}")
+    response = client.get(f"/api/entity-tags/{type}/{id}")
     assert response.status_code == 200, response.text
     return [tag["name"] for tag in response.json()]
 
@@ -292,20 +294,25 @@ def test_annotated_radio_recordings_are_kept(
     noted, tagged, linked, repointed, plain = made.values()
     noted_artist = noted.artist_credit.names[0].artist
     put = {"base_updated_at": None}
-    assert client.put(f"/notes/recording/{noted.id}", json={**put, "body": "!"}).status_code == 200
-    assert client.post(f"/entity-tags/recording/{tagged.id}", json={"name": "x"}).status_code == 200
+    assert (
+        client.put(f"/api/notes/recording/{noted.id}", json={**put, "body": "!"}).status_code == 200
+    )
+    assert (
+        client.post(f"/api/entity-tags/recording/{tagged.id}", json={"name": "x"}).status_code
+        == 200
+    )
     author = library["kozelek"]["id"]
     episode = session.exec(select(RadioEpisode)).one()
     body = f"[[recording:{linked.id}|this]] on [[radio_episode:{episode.id}|the show]]"
-    assert client.put(f"/notes/artist/{author}", json={**put, "body": body}).status_code == 200
-    put_note = client.put(f"/notes/recording/{repointed.id}", json={**put, "body": "keep"})
+    assert client.put(f"/api/notes/artist/{author}", json={**put, "body": body}).status_code == 200
+    put_note = client.put(f"/api/notes/recording/{repointed.id}", json={**put, "body": "keep"})
     assert put_note.status_code == 200
-    episode_note = client.put(f"/notes/radio_episode/{episode.id}", json={**put, "body": "ep"})
+    episode_note = client.put(f"/api/notes/radio_episode/{episode.id}", json={**put, "body": "ep"})
     assert episode_note.status_code == 200
 
     # Re-pointing the entry away from an annotated recording keeps it.
     response = client.patch(
-        f"/radio/episode-tracks/{tracks[positions[3]].id}",
+        f"/api/radio/episode-tracks/{tracks[positions[3]].id}",
         json={"recording_id": library["ruth"]["id"]},
     )
     assert response.status_code == 200, response.text
@@ -323,7 +330,7 @@ def test_annotated_radio_recordings_are_kept(
 
     kept = [recording.id for recording in (noted, tagged, linked, repointed)]
     plain_id = plain.id
-    assert client.delete(f"/radio/episodes/{episode.id}").status_code == 204
+    assert client.delete(f"/api/radio/episodes/{episode.id}").status_code == 204
     session.expire_all()
     assert all(session.get(Recording, id) is not None for id in kept)
     assert session.get(Recording, plain_id) is None
@@ -331,8 +338,8 @@ def test_annotated_radio_recordings_are_kept(
     # Kept recordings are in no tracklist: no longer hidden as radio-only.
     assert radio_only_ids(session, kept) == set()
     # The episode's note went; the link to it is broken, the text stays.
-    assert client.get(f"/notes/recording/{kept[0]}").json()["body"] == "!"
-    note = client.get(f"/notes/artist/{author}").json()
+    assert client.get(f"/api/notes/recording/{kept[0]}").json()["body"] == "!"
+    note = client.get(f"/api/notes/artist/{author}").json()
     assert note["body"] == body
     assert [link["target"] is None for link in note["links"]] == [False, True]
     assert session.exec(select(Note).where(Note.entity_type == "radio_episode")).all() == []
@@ -346,10 +353,10 @@ def test_annotated_artist_of_a_deleted_radio_recording_is_kept(
     entry = episode_tracks(session)[1]
     recording = session.get_one(Recording, entry.recording_id)
     artist = recording.artist_credit.names[0].artist
-    response = client.post(f"/entity-tags/artist/{artist.id}", json={"name": "favourite"})
+    response = client.post(f"/api/entity-tags/artist/{artist.id}", json={"name": "favourite"})
     assert response.status_code == 200
     response = client.patch(
-        f"/radio/episode-tracks/{entry.id}", json={"recording_id": library["ruth"]["id"]}
+        f"/api/radio/episode-tracks/{entry.id}", json={"recording_id": library["ruth"]["id"]}
     )
     assert response.status_code == 200
     session.expire_all()
@@ -376,7 +383,7 @@ def test_episode_track_cover_is_of_the_oldest_album_with_one(
     make_track(client, no_cover, bare)
     covers = {}
     for album, image, media_type in (older, png, "image/png"), (newer, jpeg, "image/jpeg"):
-        url = f"/covers/release-group/{album['id']}"
+        url = f"/api/covers/release-group/{album['id']}"
         response = client.put(url, content=image, headers={"Content-Type": media_type})
         covers[album["id"]] = response.json()["cover_url"]
     [matched, without, unmatched] = radio_episode(
@@ -389,24 +396,24 @@ def test_episode_track_cover_is_of_the_oldest_album_with_one(
         ],
     )
 
-    tracks = client.get(f"/radio/episodes/{matched.episode_id}").json()["tracks"]
+    tracks = client.get(f"/api/radio/episodes/{matched.episode_id}").json()["tracks"]
     assert [t["cover_url"] for t in tracks] == [covers[older["id"]], None, None]
     # Matching the track to the song gives it the cover (the PATCH response too).
     response = client.patch(
-        f"/radio/episode-tracks/{unmatched.id}", json={"recording_id": song["id"]}
+        f"/api/radio/episode-tracks/{unmatched.id}", json={"recording_id": song["id"]}
     )
     assert response.status_code == 200, response.text
     assert response.json()["cover_url"] == covers[older["id"]]
-    response = client.patch(f"/radio/episode-tracks/{without.id}", json={"recording_id": None})
+    response = client.patch(f"/api/radio/episode-tracks/{without.id}", json={"recording_id": None})
     assert response.json()["cover_url"] is None
 
-    playlist = post(client, "/playlists", {"name": "Night"})
+    playlist = post(client, "/api/playlists", {"name": "Night"})
     response = client.post(
-        f"/playlists/{playlist['id']}/items", json={"episode_track_id": str(matched.id)}
+        f"/api/playlists/{playlist['id']}/items", json={"episode_track_id": str(matched.id)}
     )
     [item] = response.json()["items"]
     assert item["episode_track"]["track"]["cover_url"] == covers[older["id"]]
-    detail = client.get(f"/playlists/{playlist['id']}").json()
+    detail = client.get(f"/api/playlists/{playlist['id']}").json()
     assert detail["items"][0]["episode_track"]["track"]["cover_url"] == covers[older["id"]]
 
 
@@ -423,13 +430,13 @@ def mb(client: TestClient) -> Iterator[MockMusicBrainz]:
 
 
 def _add(client: TestClient, episode_id: object, **body: Any) -> dict[str, Any]:
-    response = client.post(f"/radio/episodes/{episode_id}/tracks", json=body)
+    response = client.post(f"/api/radio/episodes/{episode_id}/tracks", json=body)
     assert response.status_code == 201, response.text
     return response.json()
 
 
 def _tracklist(client: TestClient, episode_id: object) -> list[tuple[int, str, bool]]:
-    tracks = client.get(f"/radio/episodes/{episode_id}").json()["tracks"]
+    tracks = client.get(f"/api/radio/episodes/{episode_id}").json()["tracks"]
     return [(t["position"], t["title_text"], t["added_by_hand"]) for t in tracks]
 
 
@@ -522,7 +529,7 @@ def test_tracklist_written_by_hand(
 
     # Errors change nothing.
     count_before = count(session, RadioEpisodeTrack)
-    url = f"/radio/episodes/{eid}/tracks"
+    url = f"/api/radio/episodes/{eid}/tracks"
     text = {"artist_text": "A", "title_text": "B"}
     for body, field in [
         ({**text, "start_ms": 600_000}, "start_ms"),
@@ -543,7 +550,7 @@ def test_tracklist_written_by_hand(
     both = {**text, "recording_id": library["ruth"]["id"], "recording_mbid": MOVEMENT_1}
     assert client.post(url, json=both).status_code == 422
     assert client.post(url, json={**text, "release_mbid": PROMISES_RELEASE}).status_code == 422
-    assert client.post(f"/radio/episodes/{uuid.uuid4()}/tracks", json=text).status_code == 404
+    assert client.post(f"/api/radio/episodes/{uuid.uuid4()}/tracks", json=text).status_code == 404
     session.expire_all()
     assert count(session, RadioEpisodeTrack) == count_before
 
@@ -551,7 +558,7 @@ def test_tracklist_written_by_hand(
     sinnerman = _tracklist(client, eid)[1]
     assert sinnerman == (2, "Sinnerman", False)
     response = client.patch(
-        f"/radio/episode-tracks/{station.id}",
+        f"/api/radio/episode-tracks/{station.id}",
         json={"title_text": "Sinner Man", "position": 4, "recording_mbid": HOSIANNA_MANTRA},
     )
     assert response.status_code == 200, response.text
@@ -568,7 +575,7 @@ def test_tracklist_written_by_hand(
         "Movement 1",
     ]
     response = client.patch(
-        f"/radio/episode-tracks/{talk['id']}",
+        f"/api/radio/episode-tracks/{talk['id']}",
         json={
             "title_text": "Unreleased  Dub",
             "artist_mbids": artists,
@@ -579,10 +586,10 @@ def test_tracklist_written_by_hand(
     body = response.json()
     assert body["recording"]["id"] == dub["recording"]["id"] and body["position"] == 8
     assert (body["start_ms"], body["end_ms"]) == (130_000, 180_000)
-    response = client.patch(f"/radio/episode-tracks/{talk['id']}", json={"end_ms": 700_000})
+    response = client.patch(f"/api/radio/episode-tracks/{talk['id']}", json={"end_ms": 700_000})
     assert response.status_code == 422
     # Un-matched by hand: imports match it again.
-    response = client.patch(f"/radio/episode-tracks/{station.id}", json={"recording_id": None})
+    response = client.patch(f"/api/radio/episode-tracks/{station.id}", json={"recording_id": None})
     assert response.json()["musicbrainz_lookup"] is None
 
     # Deleting: the slice goes, the radio-only recording once no entry plays it; the
@@ -590,7 +597,7 @@ def test_tracklist_written_by_hand(
     titles = [t for _, t, _ in _tracklist(client, eid)]
     for entry in again, talk, dub:
         piece_id = session.get_one(RadioEpisodeTrack, uuid.UUID(entry["id"])).source_id
-        assert client.delete(f"/radio/episode-tracks/{entry['id']}").status_code == 204
+        assert client.delete(f"/api/radio/episode-tracks/{entry['id']}").status_code == 204
         session.expire_all()
         assert piece_id is None or session.get(Source, piece_id) is None
         remaining = session.get(Recording, dub_id) is not None
@@ -602,7 +609,7 @@ def test_tracklist_written_by_hand(
         (i, t, h) for i, (_, t, h) in enumerate(_tracklist(client, eid), 1)
     ]
     assert [t for _, t, _ in _tracklist(client, eid)] == titles
-    assert client.delete(f"/radio/episode-tracks/{talk['id']}").status_code == 404
+    assert client.delete(f"/api/radio/episode-tracks/{talk['id']}").status_code == 404
 
 
 def test_reimport_keeps_entries_written_by_hand(
@@ -637,7 +644,7 @@ def test_reimport_keeps_entries_written_by_hand(
     assert station == before
 
     # Mixcloud without a tracklist: the hand-written one stays as it is.
-    job = client.post("/imports", json={"kind": "mixcloud", "input": MIXCLOUD_NO_TRACKLIST})
+    job = client.post("/api/imports", json={"kind": "mixcloud", "input": MIXCLOUD_NO_TRACKLIST})
     run_mixcloud()
     cloudcast = session.exec(
         select(RadioEpisode).where(RadioEpisode.url == MIXCLOUD_NO_TRACKLIST)
@@ -653,11 +660,11 @@ def test_reimport_keeps_entries_written_by_hand(
     )
     expected = _tracklist(client, cloudcast.id)
     assert expected == [(1, "Flowers", True), (2, "Dub", True)]
-    client.post(f"/imports/{job.json()['id']}/retry")
+    client.post(f"/api/imports/{job.json()['id']}/retry")
     run_mixcloud()
     session.expire_all()
     assert _tracklist(client, cloudcast.id) == expected
-    detail = client.get(f"/radio/episodes/{cloudcast.id}").json()["tracks"]
+    detail = client.get(f"/api/radio/episodes/{cloudcast.id}").json()["tracks"]
     assert [t["id"] for t in detail] == [first["id"], second["id"]]
     assert detail[1]["recording"]["id"] == second["recording"]["id"]
     assert detail[0]["source_id"] == first["source_id"]

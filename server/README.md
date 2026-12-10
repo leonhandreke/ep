@@ -99,6 +99,10 @@ uv run alembic revision --autogenerate -m "add catalogue"
 
 ## API conventions
 
+- The API is served under `/api` (`ep.API_PREFIX`): `GET /api/artists`, ... Paths
+  below and in docstrings leave the prefix out; paths the API gives out (`cover_url`,
+  `stream_url`) include it. Outside it: `/health` (also `/api/health`), the Subsonic API
+  (`/subsonic`) and `/openapi.json`.
 - Module layout (`ep/api/`): one router per resource (`artists`, `recordings`,
   `radio`, `playlists`, ...); routers never import each other. What several share lives
   outside them: `deps` (dependencies, `get_or_404`/`found_or_404`, `get_or_422`, artist
@@ -126,7 +130,7 @@ uv run alembic revision --autogenerate -m "add catalogue"
   `uv run python -m ep.openapi` rewrites it, `--check` tells whether it is current, and
   `tests/test_openapi.py` fails when it is stale. It is generated (about 14,000 lines, left
   out of searches by the root `.ignore`): read a part of it with `jq`
-  (`jq '.paths["/playlists"]' openapi.json`) rather than the whole file. Operation IDs are
+  (`jq '.paths["/api/playlists"]' openapi.json`) rather than the whole file. Operation IDs are
   the endpoint function names (`list_artists`, ...): keep them unique. Request and response bodies are named
   schemas (no generated `Body_...`); uploads are the raw file
   (`PUT /covers/release-group/{id}` with `Content-Type: image/png`, ...).

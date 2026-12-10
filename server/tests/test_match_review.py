@@ -107,15 +107,15 @@ def imported(
 
 
 def _queue(client: TestClient) -> list[dict[str, Any]]:
-    response = client.get("/match-review")
+    response = client.get("/api/match-review")
     assert response.status_code == 200, response.text
     assert response.headers["X-Total-Count"] == str(len(response.json()))
-    assert client.get("/imports/summary").json()["match_review"] == len(response.json())
+    assert client.get("/api/imports/summary").json()["match_review"] == len(response.json())
     return response.json()
 
 
 def _post(client: TestClient, entry: dict[str, Any], body: dict[str, Any]) -> httpx2.Response:
-    return client.post(f"/match-review/{entry['episode_track_id']}", json=body)
+    return client.post(f"/api/match-review/{entry['episode_track_id']}", json=body)
 
 
 def test_queued_entries(client: TestClient, session: Session, imported: Any) -> None:

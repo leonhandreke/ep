@@ -251,7 +251,9 @@ def test_cover_art_and_notes(client: TestClient, lib: dict[str, Any], session: S
     rg = album_id.removeprefix("al-")
     assert "coverArt" not in lib["evangeline_song"]
     assert fail(client, "getCoverArt", id=album_id) == 70
-    client.put(f"/covers/release-group/{rg}", content=PNG, headers={"Content-Type": "image/png"})
+    client.put(
+        f"/api/covers/release-group/{rg}", content=PNG, headers={"Content-Type": "image/png"}
+    )
     song = call(client, "getSong", id=lib["evangeline_song"]["id"])["song"]
     assert song["coverArt"] == album_id
     response = client.get("/subsonic/rest/getCoverArt", params={"id": album_id, "size": 300})
@@ -259,9 +261,11 @@ def test_cover_art_and_notes(client: TestClient, lib: dict[str, Any], session: S
 
     cocteau = lib["cocteau"]["id"]
     link = f"[[artist:{cocteau}|the radio]]"
-    client.put(f"/notes/recording/{lib['evangeline']['id']}", json={"body": f"Heard on {link}."})
-    client.put(f"/notes/artist/{cocteau}", json={"body": "From Grangemouth."})
-    client.put(f"/notes/release_group/{rg}", json={"body": "1993."})
+    client.put(
+        f"/api/notes/recording/{lib['evangeline']['id']}", json={"body": f"Heard on {link}."}
+    )
+    client.put(f"/api/notes/artist/{cocteau}", json={"body": "From Grangemouth."})
+    client.put(f"/api/notes/release_group/{rg}", json={"body": "1993."})
     assert call(client, "getSong", id=song["id"])["song"]["comment"] == "Heard on the radio."
     artist_id = f"ar-{cocteau}"
     info = call(client, "getArtistInfo2", id=artist_id)["artistInfo2"]
@@ -283,7 +287,7 @@ def test_radio_notes_and_cover(client: TestClient, session: Session, settings: A
     episode = entry.episode
     episode.description = "Two hours of tapes."
     session.commit()
-    client.put(f"/notes/radio_episode/{episode.id}", json={"body": "Great."})
+    client.put(f"/api/notes/radio_episode/{episode.id}", json={"body": "Great."})
     notes = call(client, "getAlbumInfo2", id=f"re-{episode.id}")["albumInfo"]["notes"]
     assert notes == "Two hours of tapes.\n\nGreat."
     song = call(client, "getSong", id=f"es-{episode.id}")["song"]
@@ -328,7 +332,7 @@ def test_playlists(client: TestClient, lib: dict[str, Any], session: Session) ->
     assert radio["duration"] == 1
     assert radio["suffix"] == "oga"  # a range of album.flac: cut into Ogg
     # The app sees the same playlist.
-    detail = client.get(f"/playlists/{playlist_id.removeprefix('pl-')}").json()
+    detail = client.get(f"/api/playlists/{playlist_id.removeprefix('pl-')}").json()
     assert [i["kind"] for i in detail["items"]] == ["recording", "episode_track", "recording"]
     assert detail["items"][2]["track_id"] is not None
 
@@ -365,7 +369,7 @@ def test_multi_artist_album(client: TestClient, session: Session) -> None:
     a, b = make_artist(client, "Eno"), make_artist(client, "Cale")
     album = post(
         client,
-        "/release-groups",
+        "/api/release-groups",
         {
             "title": "Wrong Way Up",
             "artist_credit": [{"artist_id": a["id"], "join_phrase": " & "}, {"artist_id": b["id"]}],
@@ -375,7 +379,7 @@ def test_multi_artist_album(client: TestClient, session: Session) -> None:
     make_track(client, album, song, 1)
     post(
         client,
-        "/sources",
+        "/api/sources",
         {"kind": "file", "uri": "ep://audio/song.opus", "recording_id": song["id"]},
     )
     for artist in (a, b):
@@ -393,7 +397,7 @@ def test_radio_only_recordings_in_playlists(
     perry = make_artist(client, "Perry Leopold")
     album = post(
         client,
-        "/release-groups",
+        "/api/release-groups",
         {"title": "Christian Lucifer", "artist_credit": [{"artist_id": perry["id"]}]},
     )
     paranoid = make_recording(client, perry, "The Absurd Paranoid")
@@ -424,8 +428,8 @@ def test_radio_only_recordings_in_playlists(
     assert [a["name"] for a in artists] == ["Late Night Tapes"]
 
     # In a playlist (through the app, as a radio entry): its track is a song.
-    playlist = post(client, "/playlists", {"name": "intense spoken word"})
-    post(client, f"/playlists/{playlist['id']}/items", {"episode_track_id": str(entry.id)})
+    playlist = post(client, "/api/playlists", {"name": "intense spoken word"})
+    post(client, f"/api/playlists/{playlist['id']}/items", {"episode_track_id": str(entry.id)})
     assert synced() == {"Episode night", "The Absurd Paranoid"}
     [song] = call(client, "getPlaylist", id=f"pl-{playlist['id']}")["playlist"]["entry"]
     assert song["id"].startswith("tr-") and song["title"] == "The Absurd Paranoid"
@@ -450,7 +454,7 @@ def test_radio_only_recordings_in_playlists(
         playlistId=f"pl-{playlist['id']}",
         songId=[f"rc-{other['id']}", paranoid_song],
     )
-    items = client.get(f"/playlists/{playlist['id']}").json()["items"]
+    items = client.get(f"/api/playlists/{playlist['id']}").json()["items"]
     assert [(i["kind"], i["title"]) for i in items] == [
         ("recording", "Christian Lucifer"),
         ("episode_track", "The Absurd Paranoid"),

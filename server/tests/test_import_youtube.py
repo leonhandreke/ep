@@ -87,7 +87,7 @@ def run_youtube(
 
 
 def post_video(client: TestClient, url: str) -> dict[str, Any]:
-    response = client.post("/imports", json={"kind": "youtube", "input": url})
+    response = client.post("/api/imports", json={"kind": "youtube", "input": url})
     assert response.status_code == 201, response.text
     return response.json()
 
@@ -170,7 +170,7 @@ def test_single_video_is_a_loose_recording(
     assert (file.parent.kind, file.parent.uri) == (SourceKind.youtube, SINGLE_VIDEO)
 
     # Playable: the stream endpoint serves the file.
-    response = client.get(f"/sources/{file.id}/stream")
+    response = client.get(f"/api/sources/{file.id}/stream")
     assert (
         response.status_code == 200
         and response.content == local_path(file.uri or "", settings).read_bytes()
@@ -480,7 +480,7 @@ def test_chaptered_video_is_a_single_file_album(
     slices = sorted(file.children, key=lambda s: s.start_ms or 0)
     assert [(s.start_ms, s.end_ms) for s in slices[:2]] == [(0, 315000), (315000, 510000)]
     assert slices[-1].end_ms == 3977000
-    response = client.get(f"/tracks/{tracks[1].id}")
+    response = client.get(f"/api/tracks/{tracks[1].id}")
     playability = response.json()["playability"]
     assert (playability["state"], playability["playback"]["start_ms"]) == ("slice", 315000)
 

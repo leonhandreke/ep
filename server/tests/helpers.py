@@ -23,7 +23,7 @@ def post(client: TestClient, path: str, body: dict[str, Any]) -> dict[str, Any]:
 
 
 def make_artist(client: TestClient, name: str = "Nina Simone", **fields: Any) -> dict[str, Any]:
-    return post(client, "/artists", {"name": name, **fields})
+    return post(client, "/api/artists", {"name": name, **fields})
 
 
 def credit(*artists: dict[str, Any], join: str = " & ") -> list[dict[str, Any]]:
@@ -38,14 +38,16 @@ def make_release_group(
     client: TestClient, artist: dict[str, Any], title: str = "Pastel Blues", **fields: Any
 ) -> dict[str, Any]:
     return post(
-        client, "/release-groups", {"title": title, "artist_credit": credit(artist), **fields}
+        client, "/api/release-groups", {"title": title, "artist_credit": credit(artist), **fields}
     )
 
 
 def make_recording(
     client: TestClient, artist: dict[str, Any], title: str = "Sinnerman", **fields: Any
 ) -> dict[str, Any]:
-    return post(client, "/recordings", {"title": title, "artist_credit": credit(artist), **fields})
+    return post(
+        client, "/api/recordings", {"title": title, "artist_credit": credit(artist), **fields}
+    )
 
 
 def make_track(
@@ -57,7 +59,7 @@ def make_track(
 ) -> dict[str, Any]:
     return post(
         client,
-        "/tracks",
+        "/api/tracks",
         {
             "release_group_id": release_group["id"],
             "recording_id": recording["id"],
@@ -125,7 +127,7 @@ def make_source(client: TestClient, kind: str, **fields: Any) -> dict[str, Any]:
     repositories (made its ``ep://`` URI)."""
     if kind == "file" and str(fields.get("uri", "")).startswith("/"):
         fields["uri"] = file_uri(client, fields["uri"])
-    return post(client, "/sources", {"kind": kind, **fields})
+    return post(client, "/api/sources", {"kind": kind, **fields})
 
 
 def file_uri(client: TestClient, path: str | Path) -> str:

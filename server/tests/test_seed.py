@@ -50,22 +50,22 @@ def test_seed_fills_every_state(scratch_url: str, tmp_path: Path) -> None:
 
 
 def check(client: TestClient) -> None:
-    artists = client.get("/artists", params={"include_radio_only": True}).json()
+    artists = client.get("/api/artists", params={"include_radio_only": True}).json()
     names = {artist["name"]: artist for artist in artists}
     assert {"Björk", "Sigur Rós", "Laurel Halo"} <= set(names)
     bjork = names["Björk"]["id"]
-    release_groups = client.get(f"/artists/{bjork}/release-groups").json()
+    release_groups = client.get(f"/api/artists/{bjork}/release-groups").json()
     states = set()
     for release_group in release_groups:
-        tracks = client.get(f"/release-groups/{release_group['id']}/tracks").json()
+        tracks = client.get(f"/api/release-groups/{release_group['id']}/tracks").json()
         states |= {track["playability"]["state"] for track in tracks}
         assert release_group["cover_url"]
-    loose = client.get(f"/artists/{bjork}/recordings", params={"standalone": True}).json()
+    loose = client.get(f"/api/artists/{bjork}/recordings", params={"standalone": True}).json()
     states |= {recording["playability"]["state"] for recording in loose}
     assert states == {"file", "slice", "radio_excerpt", "file_missing", "link_only", "no_source"}
-    [show] = client.get("/radio/shows").json()
-    episodes = client.get(f"/radio/shows/{show['id']}/episodes").json()
-    episode_details = [client.get(f"/radio/episodes/{e['id']}").json() for e in episodes]
+    [show] = client.get("/api/radio/shows").json()
+    episodes = client.get(f"/api/radio/shows/{show['id']}/episodes").json()
+    episode_details = [client.get(f"/api/radio/episodes/{e['id']}").json() for e in episodes]
     entries = [entry for detail in episode_details for entry in detail["tracks"]]
     assert {entry["offset_is_estimate"] for entry in entries} == {True, False}
     assert {entry["state"] for entry in entries} == {"in_library", "excerpt_only", "not_matched"}
@@ -73,8 +73,8 @@ def check(client: TestClient) -> None:
     playbacks = [detail["playback"] for detail in episode_details] + [
         track["playability"]["playback"]
         for artist in artists
-        for release_group in client.get(f"/artists/{artist['id']}/release-groups").json()
-        for track in client.get(f"/release-groups/{release_group['id']}/tracks").json()
+        for release_group in client.get(f"/api/artists/{artist['id']}/release-groups").json()
+        for track in client.get(f"/api/release-groups/{release_group['id']}/tracks").json()
     ]
     playbacks += [recording["playability"]["playback"] for recording in loose]
     assert {(p["media_type"], p["codec"]) for p in playbacks if p} == {
@@ -85,7 +85,7 @@ def check(client: TestClient) -> None:
         ("audio/ogg", "opus"),
         ("audio/webm", "opus"),
     }
-    jobs = client.get("/imports").json()
+    jobs = client.get("/api/imports").json()
     assert {job["state"] for job in jobs} == {
         "queued",
         "running",
@@ -95,17 +95,17 @@ def check(client: TestClient) -> None:
     }
     # A long radio tracklist to review, few entries uncertain.
     long_lists = [
-        client.get(f"/imports/{job['id']}").json()["proposal"]
+        client.get(f"/api/imports/{job['id']}").json()["proposal"]
         for job in jobs
         if job["state"] == "needs_review" and job["kind"] == "nts"
     ]
     assert any(len(p["radio"]["entries"]) >= 30 and 0 < len(p["issues"]) <= 5 for p in long_lists)
-    details = client.get(f"/entity-details/artist/{bjork}").json()
+    details = client.get(f"/api/entity-details/artist/{bjork}").json()
     assert any(link["target"] is None for link in details["note"]["links"])  # a broken link
     assert details["tags"]
-    [playlist] = client.get("/playlists").json()
-    items = client.get(f"/playlists/{playlist['id']}").json()["items"]
+    [playlist] = client.get("/api/playlists").json()
+    items = client.get(f"/api/playlists/{playlist['id']}").json()["items"]
     assert [item["kind"] for item in items] == ["recording", "episode_track", "recording"]
     assert items[0]["release_group"] and all(item["playback"] for item in items)
-    summary = client.get("/server").json()
+    summary = client.get("/api/server").json()
     assert summary["counts"]["radio_only_artists"] == 2

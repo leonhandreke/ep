@@ -125,7 +125,7 @@ def test_imported_and_dismissed_folders_are_left_alone(
 
     other = new_album(watched_library, "Other Album")
     [job] = watcher.rescan(session, later())
-    assert client.post(f"/imports/{job.id}/cancel").status_code == 200
+    assert client.post(f"/api/imports/{job.id}/cancel").status_code == 200
     assert watcher.rescan(session, later()) == []
     # Until the folder changes again.
     write_audio(other / "3.flac", 1, {"title": "Three", "album": "Other Album"})
@@ -175,22 +175,22 @@ def test_explicit_scan_queues_existing_folders(
     old = watched_library / "Old Artist" / "Old Album"
     second = new_album(watched_library)
     response = client.post(
-        "/repositories/music/scan", json={"uri": uri(watched_library / "Old Artist")}
+        "/api/repositories/music/scan", json={"uri": uri(watched_library / "Old Artist")}
     )
     assert response.status_code == 200, response.text
     jobs = response.json()
     assert [(j["input"], j["state"], j["kind"], j["repository"]) for j in jobs] == [
         (uri(old), "queued", "folder", "music")
     ]
-    jobs = client.post("/repositories/music/scan", json={}).json()
+    jobs = client.post("/api/repositories/music/scan", json={}).json()
     assert [j["input"] for j in jobs] == [uri(second)]
-    assert client.post("/repositories/music/scan").json() == []  # no body at all
+    assert client.post("/api/repositories/music/scan").json() == []  # no body at all
     assert queued_inputs(session) == sorted([uri(old), uri(second)])
 
-    outside = client.post("/repositories/music/scan", json={"uri": "ep://audio/"})
+    outside = client.post("/api/repositories/music/scan", json={"uri": "ep://audio/"})
     assert outside.status_code == 422
     assert outside.json()["detail"][0]["msg"] == "not inside the repository"
-    assert client.post("/repositories/nowhere/scan").status_code == 404
+    assert client.post("/api/repositories/nowhere/scan").status_code == 404
 
 
 def test_unwatched_repositories_are_not_scanned(

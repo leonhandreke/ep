@@ -286,20 +286,22 @@ def library(client: TestClient, audio_dir: Path) -> dict[str, Any]:
     make_track(client, album, evangeline, 1)
     post(
         client,
-        f"/recordings/{evangeline['id']}/external-ids",
+        f"/api/recordings/{evangeline['id']}/external-ids",
         {"scheme": "isrc", "value": EVANGELINE_ISRC},
     )
     album_file = post(
         client,
-        "/sources",
+        "/api/sources",
         {"kind": "file", "uri": "ep://audio/album.flac", "recording_id": evangeline["id"]},
     )
     kozelek = make_artist(client, "Mark Kozelek")
     ruth = make_recording(client, kozelek, "Ruth Marie", length_ms=365000)
-    link = post(client, "/sources", {"kind": "youtube", "uri": "https://www.youtube.com/watch?v=r"})
+    link = post(
+        client, "/api/sources", {"kind": "youtube", "uri": "https://www.youtube.com/watch?v=r"}
+    )
     post(
         client,
-        "/sources",
+        "/api/sources",
         {
             "kind": "file",
             "uri": "ep://audio/song.mp3",

@@ -17,9 +17,10 @@ from collections.abc import Callable
 
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from ep import API_PREFIX
 from ep.settings import Settings, get_settings
 
-OPEN_PATHS = ("/health",)
+OPEN_PATHS = ("/health", f"{API_PREFIX}/health")
 OPEN_PREFIXES = ("/subsonic/",)
 
 

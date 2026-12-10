@@ -90,13 +90,13 @@ class SocksCall:
 
 
 def test_relays_a_connection_through_the_client(relay_client: TestClient) -> None:
-    assert relay_client.get("/relay").json() == {"enabled": True, "clients": []}
-    with relay_client.websocket_connect("/relay/control?name=kreuzberg") as control:
-        assert relay_client.get("/relay").json() == {"enabled": True, "clients": ["kreuzberg"]}
+    assert relay_client.get("/api/relay").json() == {"enabled": True, "clients": []}
+    with relay_client.websocket_connect("/api/relay/control?name=kreuzberg") as control:
+        assert relay_client.get("/api/relay").json() == {"enabled": True, "clients": ["kreuzberg"]}
         call = SocksCall("www.youtube.com", 443)
         message = control.receive_json()
         assert (message["host"], message["port"]) == ("www.youtube.com", 443)
-        with relay_client.websocket_connect(f"/relay/streams/{message['open']}") as stream:
+        with relay_client.websocket_connect(f"/api/relay/streams/{message['open']}") as stream:
             sock, reply = call.result()
             assert reply == 0
             sock.sendall(b"ping")
@@ -110,10 +110,10 @@ def test_relays_a_connection_through_the_client(relay_client: TestClient) -> Non
 
 
 def test_a_client_that_disconnects_closes_its_streams(relay_client: TestClient) -> None:
-    with relay_client.websocket_connect("/relay/control") as control:
+    with relay_client.websocket_connect("/api/relay/control") as control:
         call = SocksCall()
         stream_id = control.receive_json()["open"]
-        stream = relay_client.websocket_connect(f"/relay/streams/{stream_id}").__enter__()
+        stream = relay_client.websocket_connect(f"/api/relay/streams/{stream_id}").__enter__()
         sock, reply = call.result()
         assert reply == 0
         pending = SocksCall()
@@ -123,13 +123,13 @@ def test_a_client_that_disconnects_closes_its_streams(relay_client: TestClient) 
     assert sock.recv(1) == b""
     assert pending.result()[1] == 0x04
     assert socks_connect("example.com", 443)[1] == 0x03
-    assert relay_client.get("/relay").json()["clients"] == []
+    assert relay_client.get("/api/relay").json()["clients"] == []
     stream.__exit__(None, None, None)
 
 
 def test_refusals(relay_client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     assert socks_connect("example.com", 443)[1] == 0x03  # no client
-    with relay_client.websocket_connect("/relay/control") as control:
+    with relay_client.websocket_connect("/api/relay/control") as control:
         assert socks_connect("example.com", 22)[1] == 0x02  # not a web port
         call = SocksCall()
         stream_id = control.receive_json()["open"]
@@ -142,17 +142,17 @@ def test_refusals(relay_client: TestClient, monkeypatch: pytest.MonkeyPatch) -> 
         assert call.result()[1] == 0x04
         with (  # closed with 4404 before accepting
             pytest.raises(WebSocketDisconnect) as closed,
-            relay_client.websocket_connect(f"/relay/streams/{stream_id}") as late,
+            relay_client.websocket_connect(f"/api/relay/streams/{stream_id}") as late,
         ):
             late.receive_bytes()
         assert closed.value.code == 4404
 
 
 def test_control_is_refused_without_the_relay(client: TestClient) -> None:
-    assert client.get("/relay").json() == {"enabled": False, "clients": []}
+    assert client.get("/api/relay").json() == {"enabled": False, "clients": []}
     with (
         pytest.raises(WebSocketDisconnect) as closed,
-        client.websocket_connect("/relay/control") as control,
+        client.websocket_connect("/api/relay/control") as control,
     ):
         control.receive_json()
     assert closed.value.code == 4403
@@ -196,7 +196,7 @@ def test_a_job_waits_for_a_client_and_goes_through_it(
     session.commit()
     assert run_youtube() == {job.id: JobState.waiting_for_proxy}
     assert ytdlp.proxies == []  # nothing went out directly
-    summary = client.get("/imports/summary").json()
+    summary = client.get("/api/imports/summary").json()
     assert (summary["waiting_for_proxy"], summary["queued"]) == (1, 0)
     read = get_job(client, str(job.id))
     assert read["log"][-1]["message"] == (
@@ -265,7 +265,7 @@ def test_waiting_jobs_can_be_cancelled_and_are_released_when_the_relay_is_off(
         job.state = JobState.waiting_for_proxy
     session.commit()
     job_queue.jobs.clear()
-    response = client.post(f"/imports/{waiting[0].id}/cancel")
+    response = client.post(f"/api/imports/{waiting[0].id}/cancel")
     assert response.json()["state"] == "dismissed"
     assert recover_interrupted_jobs(session, relay=True) == []
     assert recover_interrupted_jobs(session, relay=False) == [waiting[1].id]

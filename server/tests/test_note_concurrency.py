@@ -55,7 +55,7 @@ def test_concurrent_first_saves(engine: Engine, artist: Artist) -> None:
     def save(body: str) -> None:
         with TestClient(app) as client:
             responses[body] = client.put(
-                f"/notes/artist/{artist.id}", json={"body": body, "base_updated_at": None}
+                f"/api/notes/artist/{artist.id}", json={"body": body, "base_updated_at": None}
             )
 
     app.dependency_overrides[get_session] = request_session

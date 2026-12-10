@@ -5,7 +5,7 @@
     "version": "0.1.0"
   },
   "paths": {
-    "/health": {
+    "/api/health": {
       "get": {
         "tags": [
           "health"
@@ -26,7 +26,7 @@
         }
       }
     },
-    "/server": {
+    "/api/server": {
       "get": {
         "tags": [
           "server"
@@ -48,7 +48,7 @@
         }
       }
     },
-    "/artists": {
+    "/api/artists": {
       "get": {
         "tags": [
           "artists"
@@ -194,7 +194,7 @@
         }
       }
     },
-    "/artists/position": {
+    "/api/artists/position": {
       "get": {
         "tags": [
           "artists"
@@ -299,7 +299,7 @@
         }
       }
     },
-    "/artists/{id}": {
+    "/api/artists/{id}": {
       "get": {
         "tags": [
           "artists"
@@ -479,7 +479,7 @@
         }
       }
     },
-    "/artists/{id}/release-groups": {
+    "/api/artists/{id}/release-groups": {
       "get": {
         "tags": [
           "artists"
@@ -579,7 +579,7 @@
         }
       }
     },
-    "/artists/{id}/appearances": {
+    "/api/artists/{id}/appearances": {
       "get": {
         "tags": [
           "artists"
@@ -679,7 +679,7 @@
         }
       }
     },
-    "/artists/{id}/recordings": {
+    "/api/artists/{id}/recordings": {
       "get": {
         "tags": [
           "artists"
@@ -795,7 +795,7 @@
         }
       }
     },
-    "/artists/{id}/external-ids": {
+    "/api/artists/{id}/external-ids": {
       "get": {
         "tags": [
           "artists"
@@ -923,7 +923,7 @@
         }
       }
     },
-    "/artists/{id}/external-ids/{external_id}": {
+    "/api/artists/{id}/external-ids/{external_id}": {
       "delete": {
         "tags": [
           "artists"
@@ -979,7 +979,7 @@
         }
       }
     },
-    "/artists/{id}/links": {
+    "/api/artists/{id}/links": {
       "get": {
         "tags": [
           "artists"
@@ -1047,7 +1047,7 @@
         }
       }
     },
-    "/release-groups": {
+    "/api/release-groups": {
       "post": {
         "tags": [
           "release groups"
@@ -1098,7 +1098,7 @@
         }
       }
     },
-    "/release-groups/{id}": {
+    "/api/release-groups/{id}": {
       "get": {
         "tags": [
           "release groups"
@@ -1278,7 +1278,7 @@
         }
       }
     },
-    "/release-groups/{id}/tracks": {
+    "/api/release-groups/{id}/tracks": {
       "get": {
         "tags": [
           "release groups"
@@ -1368,7 +1368,7 @@
         }
       }
     },
-    "/release-groups/{id}/track-order": {
+    "/api/release-groups/{id}/track-order": {
       "put": {
         "tags": [
           "release groups"
@@ -1446,7 +1446,7 @@
         }
       }
     },
-    "/release-groups/{id}/external-ids": {
+    "/api/release-groups/{id}/external-ids": {
       "get": {
         "tags": [
           "release groups"
@@ -1574,7 +1574,7 @@
         }
       }
     },
-    "/release-groups/{id}/external-ids/{external_id}": {
+    "/api/release-groups/{id}/external-ids/{external_id}": {
       "delete": {
         "tags": [
           "release groups"
@@ -1630,7 +1630,7 @@
         }
       }
     },
-    "/release-groups/{id}/links": {
+    "/api/release-groups/{id}/links": {
       "get": {
         "tags": [
           "release groups"
@@ -1698,7 +1698,7 @@
         }
       }
     },
-    "/recordings": {
+    "/api/recordings": {
       "post": {
         "tags": [
           "recordings"
@@ -1749,7 +1749,7 @@
         }
       }
     },
-    "/recordings/{id}": {
+    "/api/recordings/{id}": {
       "get": {
         "tags": [
           "recordings"
@@ -1930,7 +1930,7 @@
         }
       }
     },
-    "/recordings/{id}/merge-into/{other_id}": {
+    "/api/recordings/{id}/merge-into/{other_id}": {
       "post": {
         "tags": [
           "recordings"
@@ -2004,7 +2004,7 @@
         }
       }
     },
-    "/recordings/{id}/sources": {
+    "/api/recordings/{id}/sources": {
       "get": {
         "tags": [
           "recordings"
@@ -2138,7 +2138,7 @@
         }
       }
     },
-    "/recordings/{id}/sources/{source_id}": {
+    "/api/recordings/{id}/sources/{source_id}": {
       "patch": {
         "tags": [
           "recordings"
@@ -2226,7 +2226,7 @@
         }
       }
     },
-    "/recordings/{id}/preferred-source": {
+    "/api/recordings/{id}/preferred-source": {
       "put": {
         "tags": [
           "recordings"
@@ -2294,7 +2294,7 @@
         }
       }
     },
-    "/recordings/{id}/external-ids": {
+    "/api/recordings/{id}/external-ids": {
       "get": {
         "tags": [
           "recordings"
@@ -2422,7 +2422,7 @@
         }
       }
     },
-    "/recordings/{id}/external-ids/{external_id}": {
+    "/api/recordings/{id}/external-ids/{external_id}": {
       "delete": {
         "tags": [
           "recordings"
@@ -2478,7 +2478,7 @@
         }
       }
     },
-    "/tracks": {
+    "/api/tracks": {
       "post": {
         "tags": [
           "tracks"
@@ -2530,7 +2530,7 @@
         }
       }
     },
-    "/tracks/{id}": {
+    "/api/tracks/{id}": {
       "get": {
         "tags": [
           "tracks"
@@ -2698,7 +2698,7 @@
         }
       }
     },
-    "/sources": {
+    "/api/sources": {
       "post": {
         "tags": [
           "sources"
@@ -2750,7 +2750,7 @@
         }
       }
     },
-    "/sources/{id}": {
+    "/api/sources/{id}": {
       "get": {
         "tags": [
           "sources"
@@ -2930,7 +2930,7 @@
         }
       }
     },
-    "/sources/{id}/move": {
+    "/api/sources/{id}/move": {
       "post": {
         "tags": [
           "sources"
@@ -3021,7 +3021,7 @@
         }
       }
     },
-    "/sources/{id}/stream": {
+    "/api/sources/{id}/stream": {
       "get": {
         "tags": [
           "sources"
@@ -3097,7 +3097,7 @@
         }
       }
     },
-    "/radio/shows": {
+    "/api/radio/shows": {
       "get": {
         "tags": [
           "radio"
@@ -3167,7 +3167,7 @@
         }
       }
     },
-    "/radio/shows/{id}": {
+    "/api/radio/shows/{id}": {
       "get": {
         "tags": [
           "radio"
@@ -3347,7 +3347,7 @@
         }
       }
     },
-    "/radio/shows/{id}/episodes": {
+    "/api/radio/shows/{id}/episodes": {
       "get": {
         "tags": [
           "radio"
@@ -3437,7 +3437,7 @@
         }
       }
     },
-    "/radio/episodes/{id}": {
+    "/api/radio/episodes/{id}": {
       "get": {
         "tags": [
           "radio"
@@ -3617,7 +3617,7 @@
         }
       }
     },
-    "/radio/episodes/{id}/tracks": {
+    "/api/radio/episodes/{id}/tracks": {
       "post": {
         "tags": [
           "radio"
@@ -3701,7 +3701,7 @@
         }
       }
     },
-    "/radio/episode-tracks/{id}": {
+    "/api/radio/episode-tracks/{id}": {
       "patch": {
         "tags": [
           "radio"
@@ -3830,7 +3830,7 @@
         }
       }
     },
-    "/playlists": {
+    "/api/playlists": {
       "get": {
         "tags": [
           "playlists"
@@ -3941,7 +3941,7 @@
         }
       }
     },
-    "/playlists/{id}": {
+    "/api/playlists/{id}": {
       "get": {
         "tags": [
           "playlists"
@@ -4101,7 +4101,7 @@
         }
       }
     },
-    "/playlists/{id}/items": {
+    "/api/playlists/{id}/items": {
       "post": {
         "tags": [
           "playlists"
@@ -4241,7 +4241,7 @@
         }
       }
     },
-    "/playlists/{id}/items/musicbrainz": {
+    "/api/playlists/{id}/items/musicbrainz": {
       "post": {
         "tags": [
           "playlists"
@@ -4325,7 +4325,7 @@
         }
       }
     },
-    "/playlists/{id}/items/order": {
+    "/api/playlists/{id}/items/order": {
       "put": {
         "tags": [
           "playlists"
@@ -4399,7 +4399,7 @@
         }
       }
     },
-    "/recordings/{id}/radio-appearances": {
+    "/api/recordings/{id}/radio-appearances": {
       "get": {
         "tags": [
           "radio"
@@ -4457,7 +4457,7 @@
         }
       }
     },
-    "/artists/{id}/radio-appearances": {
+    "/api/artists/{id}/radio-appearances": {
       "get": {
         "tags": [
           "radio"
@@ -4515,7 +4515,7 @@
         }
       }
     },
-    "/covers/release-group/{id}": {
+    "/api/covers/release-group/{id}": {
       "get": {
         "tags": [
           "covers"
@@ -4716,7 +4716,7 @@
         }
       }
     },
-    "/covers/radio-show/{id}": {
+    "/api/covers/radio-show/{id}": {
       "get": {
         "tags": [
           "covers"
@@ -4787,7 +4787,7 @@
         }
       }
     },
-    "/covers/radio-episode/{id}": {
+    "/api/covers/radio-episode/{id}": {
       "get": {
         "tags": [
           "covers"
@@ -4858,7 +4858,7 @@
         }
       }
     },
-    "/covers/recording/{id}": {
+    "/api/covers/recording/{id}": {
       "get": {
         "tags": [
           "covers"
@@ -4929,7 +4929,7 @@
         }
       }
     },
-    "/search": {
+    "/api/search": {
       "get": {
         "tags": [
           "search"
@@ -5073,7 +5073,7 @@
         }
       }
     },
-    "/resolve/{type}/{id}": {
+    "/api/resolve/{type}/{id}": {
       "get": {
         "tags": [
           "search"
@@ -5135,7 +5135,7 @@
         }
       }
     },
-    "/notes/search": {
+    "/api/notes/search": {
       "get": {
         "tags": [
           "notes"
@@ -5227,7 +5227,7 @@
         }
       }
     },
-    "/notes/{type}/{id}": {
+    "/api/notes/{type}/{id}": {
       "get": {
         "tags": [
           "notes"
@@ -5369,7 +5369,7 @@
         }
       }
     },
-    "/backlinks/{type}/{id}": {
+    "/api/backlinks/{type}/{id}": {
       "get": {
         "tags": [
           "notes"
@@ -5435,7 +5435,7 @@
         }
       }
     },
-    "/entity-details/{type}/{id}": {
+    "/api/entity-details/{type}/{id}": {
       "get": {
         "tags": [
           "notes"
@@ -5497,7 +5497,7 @@
         }
       }
     },
-    "/tags": {
+    "/api/tags": {
       "get": {
         "tags": [
           "tags"
@@ -5593,7 +5593,7 @@
         }
       }
     },
-    "/tags/{id}": {
+    "/api/tags/{id}": {
       "get": {
         "tags": [
           "tags"
@@ -5763,7 +5763,7 @@
         }
       }
     },
-    "/entity-tags/{type}/{id}": {
+    "/api/entity-tags/{type}/{id}": {
       "get": {
         "tags": [
           "tags"
@@ -5903,7 +5903,7 @@
         }
       }
     },
-    "/entity-tags/{type}/{id}/{tag_id}": {
+    "/api/entity-tags/{type}/{id}/{tag_id}": {
       "delete": {
         "tags": [
           "tags"
@@ -5979,7 +5979,7 @@
         }
       }
     },
-    "/musicbrainz/search": {
+    "/api/musicbrainz/search": {
       "get": {
         "tags": [
           "musicbrainz"
@@ -6057,7 +6057,7 @@
         }
       }
     },
-    "/musicbrainz/tracks": {
+    "/api/musicbrainz/tracks": {
       "get": {
         "tags": [
           "musicbrainz"
@@ -6127,7 +6127,7 @@
         }
       }
     },
-    "/musicbrainz/import": {
+    "/api/musicbrainz/import": {
       "post": {
         "tags": [
           "musicbrainz"
@@ -6199,7 +6199,7 @@
         }
       }
     },
-    "/imports": {
+    "/api/imports": {
       "post": {
         "tags": [
           "imports"
@@ -6362,7 +6362,7 @@
         }
       }
     },
-    "/imports/summary": {
+    "/api/imports/summary": {
       "get": {
         "tags": [
           "imports"
@@ -6384,7 +6384,7 @@
         }
       }
     },
-    "/imports/{id}": {
+    "/api/imports/{id}": {
       "get": {
         "tags": [
           "imports"
@@ -6438,7 +6438,7 @@
         }
       }
     },
-    "/imports/{id}/review": {
+    "/api/imports/{id}/review": {
       "post": {
         "tags": [
           "imports"
@@ -6512,7 +6512,7 @@
         }
       }
     },
-    "/imports/{id}/retry": {
+    "/api/imports/{id}/retry": {
       "post": {
         "tags": [
           "imports"
@@ -6576,7 +6576,7 @@
         }
       }
     },
-    "/imports/{id}/dismiss": {
+    "/api/imports/{id}/dismiss": {
       "post": {
         "tags": [
           "imports"
@@ -6640,7 +6640,7 @@
         }
       }
     },
-    "/imports/{id}/cancel": {
+    "/api/imports/{id}/cancel": {
       "post": {
         "tags": [
           "imports"
@@ -6704,7 +6704,7 @@
         }
       }
     },
-    "/imports/{id}/stream": {
+    "/api/imports/{id}/stream": {
       "get": {
         "tags": [
           "imports"
@@ -6780,7 +6780,7 @@
         }
       }
     },
-    "/match-review": {
+    "/api/match-review": {
       "get": {
         "tags": [
           "match-review"
@@ -6850,7 +6850,7 @@
         }
       }
     },
-    "/match-review/{episode_track_id}": {
+    "/api/match-review/{episode_track_id}": {
       "post": {
         "tags": [
           "match-review"
@@ -6934,7 +6934,7 @@
         }
       }
     },
-    "/links/classify": {
+    "/api/links/classify": {
       "get": {
         "tags": [
           "links"
@@ -6978,7 +6978,7 @@
         }
       }
     },
-    "/repositories": {
+    "/api/repositories": {
       "get": {
         "tags": [
           "repositories"
@@ -7004,7 +7004,7 @@
         }
       }
     },
-    "/repositories/{name}": {
+    "/api/repositories/{name}": {
       "get": {
         "tags": [
           "repositories"
@@ -7056,7 +7056,7 @@
         }
       }
     },
-    "/repositories/{name}/scan": {
+    "/api/repositories/{name}/scan": {
       "post": {
         "tags": [
           "repositories"
@@ -7123,7 +7123,7 @@
         }
       }
     },
-    "/relay": {
+    "/api/relay": {
       "get": {
         "tags": [
           "relay"
@@ -11582,7 +11582,7 @@
           "stream_url": {
             "type": "string",
             "title": "Stream Url",
-            "description": "Path of the file's audio (``GET /sources/{file_source_id}/stream``).",
+            "description": "Path of the file's audio (``GET /api/sources/{file_source_id}/stream``).",
             "readOnly": true
           }
         },

@@ -77,7 +77,7 @@ def links(client: TestClient, path: str) -> list[tuple[str, str, str | None]]:
 
 def test_artist_links(client: TestClient, services: Services) -> None:
     artist = make_artist(client, "Floating Points", mbid=FLOATING_POINTS)
-    path = f"/artists/{artist['id']}/links"
+    path = f"/api/artists/{artist['id']}/links"
     # The four services in order, one each; the homepage, Apple Music, YouTube, Discogs,
     # AllMusic, ... are left out.
     assert links(client, path) == FLOATING_POINTS_LINKS
@@ -97,7 +97,7 @@ def test_release_group_links(client: TestClient, services: Services) -> None:
     )
     # Wikipedia from the release group's Wikidata item, Bandcamp from the release; not
     # the release group's Discogs and AllMusic.
-    assert links(client, f"/release-groups/{album['id']}/links") == [
+    assert links(client, f"/api/release-groups/{album['id']}/links") == [
         (
             "wikipedia",
             "https://en.wikipedia.org/wiki/Promises_(Floating_Points,_Pharoah_Sanders_and_the_"
@@ -115,24 +115,24 @@ def test_release_group_links(client: TestClient, services: Services) -> None:
 
 def test_links_without_mbid_or_unknown(client: TestClient, services: Services) -> None:
     artist = make_artist(client)
-    assert client.get(f"/artists/{artist['id']}/links").json() == []
+    assert client.get(f"/api/artists/{artist['id']}/links").json() == []
     album = make_release_group(client, artist)
-    assert client.get(f"/release-groups/{album['id']}/links").json() == []
-    assert client.get(f"/artists/{uuid.uuid4()}/links").status_code == 404
-    assert client.get(f"/release-groups/{uuid.uuid4()}/links").status_code == 404
+    assert client.get(f"/api/release-groups/{album['id']}/links").json() == []
+    assert client.get(f"/api/artists/{uuid.uuid4()}/links").status_code == 404
+    assert client.get(f"/api/release-groups/{uuid.uuid4()}/links").status_code == 404
     assert services.musicbrainz.requests == []
 
     # An MBID MusicBrainz does not know (any more): only the MusicBrainz link.
     gone = str(uuid.uuid4())
     unknown = make_artist(client, "Gone", mbid=gone)
-    assert links(client, f"/artists/{unknown['id']}/links") == [
+    assert links(client, f"/api/artists/{unknown['id']}/links") == [
         ("musicbrainz", f"https://musicbrainz.org/artist/{gone}", None)
     ]
 
 
 def test_musicbrainz_unreachable(client: TestClient, services: Services) -> None:
     artist = make_artist(client, "Floating Points", mbid=FLOATING_POINTS)
-    path = f"/artists/{artist['id']}/links"
+    path = f"/api/artists/{artist['id']}/links"
     services.musicbrainz_down = True
     response = client.get(path)
     assert response.status_code == 502
@@ -144,7 +144,7 @@ def test_musicbrainz_unreachable(client: TestClient, services: Services) -> None
 
 def test_wikidata_unreachable(client: TestClient, services: Services) -> None:
     artist = make_artist(client, "Floating Points", mbid=FLOATING_POINTS)
-    path = f"/artists/{artist['id']}/links"
+    path = f"/api/artists/{artist['id']}/links"
     services.wikidata_down = True
     assert links(client, path) == FLOATING_POINTS_LINKS[1:]  # all but Wikipedia
     # Not cached: Wikipedia is there once Wikidata is back (MusicBrainz is not asked again).

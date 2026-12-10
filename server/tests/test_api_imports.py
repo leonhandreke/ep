@@ -76,7 +76,7 @@ def test_import_summary_preview_and_queue(
     waiting = create_import(session, ImportKind.folder, "ep://audio/")
     session.commit()
 
-    summary = client.get("/imports/summary").json()
+    summary = client.get("/api/imports/summary").json()
     assert {k: summary[k] for k in ("queued", "running", "needs_review", "failed")} == {
         "queued": 1,
         "running": 1,
@@ -86,7 +86,7 @@ def test_import_summary_preview_and_queue(
     assert summary["running_fraction"] == pytest.approx(1.5 / 4)
     assert TIMESTAMP.match(summary["changed_at"])
 
-    jobs = {j["id"]: j for j in client.get("/imports").json()}
+    jobs = {j["id"]: j for j in client.get("/api/imports").json()}
     job = jobs[str(review.id)]
     assert (job["title"], job["subtitle"], job["link_kind"]) == (
         "Pastel Blues",
@@ -104,25 +104,30 @@ def test_import_summary_preview_and_queue(
     assert TIMESTAMP.match(job["created_at"])
 
     # Preview the incoming track's audio.
-    stream_url = client.get(f"/imports/{review.id}").json()["stream_urls"]["t"]
-    assert stream_url == f"/imports/{review.id}/stream?track_key=t"
+    stream_url = client.get(f"/api/imports/{review.id}").json()["stream_urls"]["t"]
+    assert stream_url == f"/api/imports/{review.id}/stream?track_key=t"
     stream = client.get(stream_url)
     assert stream.status_code == 200
     assert stream.content == (audio_dir / "song.mp3").read_bytes()
-    assert client.get(f"/imports/{review.id}/stream", params={"track_key": "x"}).status_code == 404
+    assert (
+        client.get(f"/api/imports/{review.id}/stream", params={"track_key": "x"}).status_code == 404
+    )
 
     # "Search the library for another": any recording is a valid pick.
     answer = {"issue_id": "uncertain_recording:t", "choice": "pick_candidate"}
     ok = client.post(
-        f"/imports/{review.id}/review", json={"answers": [{**answer, "candidate_id": other["id"]}]}
+        f"/api/imports/{review.id}/review",
+        json={"answers": [{**answer, "candidate_id": other["id"]}]},
     )
     assert ok.status_code == 200, ok.text
     bad = {**answer, "candidate_id": str(uuid.uuid4())}
     session.get_one(ImportJob, review.id).state = JobState.needs_review
     session.commit()
-    assert client.post(f"/imports/{review.id}/review", json={"answers": [bad]}).status_code == 422
+    assert (
+        client.post(f"/api/imports/{review.id}/review", json={"answers": [bad]}).status_code == 422
+    )
 
     # Cancelling: a queued job at once, a running one at its next step.
-    assert client.post(f"/imports/{waiting.id}/cancel").json()["state"] == "dismissed"
-    assert client.post(f"/imports/{running.id}/cancel").json()["state"] == "dismissed"
-    assert client.post(f"/imports/{running.id}/cancel").status_code == 409
+    assert client.post(f"/api/imports/{waiting.id}/cancel").json()["state"] == "dismissed"
+    assert client.post(f"/api/imports/{running.id}/cancel").json()["state"] == "dismissed"
+    assert client.post(f"/api/imports/{running.id}/cancel").status_code == 409

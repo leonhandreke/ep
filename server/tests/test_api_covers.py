@@ -28,7 +28,7 @@ def _ffmpeg(*args: str | Path) -> None:
 def test_upload_get_replace_and_delete_cover(client: TestClient, library_dir: Path) -> None:
     release_group = make_release_group(client, make_artist(client))
     id = release_group["id"]
-    url = f"/covers/release-group/{id}"
+    url = f"/api/covers/release-group/{id}"
     assert release_group["cover_url"] is None
     assert "cover_uri" not in release_group
     assert client.get(url).status_code == 404
@@ -37,7 +37,7 @@ def test_upload_get_replace_and_delete_cover(client: TestClient, library_dir: Pa
     assert response.status_code == 200
     cover_url = response.json()["cover_url"]
     assert cover_url.startswith(f"{url}?v=")
-    assert client.get(f"/release-groups/{id}").json()["cover_url"] == cover_url
+    assert client.get(f"/api/release-groups/{id}").json()["cover_url"] == cover_url
     [stored] = (library_dir / "_covers" / "release-group").iterdir()
     assert stored.read_bytes() == PNG
 
@@ -53,7 +53,7 @@ def test_upload_get_replace_and_delete_cover(client: TestClient, library_dir: Pa
 
     # Replacing the image changes the URL and the ETag, and removes the old file.
     assert client.put(url, content=JPEG, headers={"Content-Type": "image/jpeg"}).status_code == 200
-    replaced = client.get(f"/release-groups/{id}").json()["cover_url"]
+    replaced = client.get(f"/api/release-groups/{id}").json()["cover_url"]
     assert replaced != cover_url
     assert not stored.exists()
     response = client.get(url, headers={"If-None-Match": etag})
@@ -63,18 +63,18 @@ def test_upload_get_replace_and_delete_cover(client: TestClient, library_dir: Pa
 
     assert client.delete(url).status_code == 204
     assert client.get(url).status_code == 404
-    assert client.get(f"/release-groups/{id}").json()["cover_url"] is None
+    assert client.get(f"/api/release-groups/{id}").json()["cover_url"] is None
     assert list((library_dir / "_covers" / "release-group").iterdir()) == []
 
 
 def test_cover_upload_must_be_an_image(client: TestClient) -> None:
     release_group = make_release_group(client, make_artist(client))
-    url = f"/covers/release-group/{release_group['id']}"
+    url = f"/api/covers/release-group/{release_group['id']}"
     response = client.put(url, content=b"not an image", headers={"Content-Type": "image/png"})
     assert response.status_code == 415
     assert (
         client.put(
-            f"/covers/release-group/{uuid.uuid4()}",
+            f"/api/covers/release-group/{uuid.uuid4()}",
             content=PNG,
             headers={"Content-Type": "image/png"},
         ).status_code
@@ -84,9 +84,9 @@ def test_cover_upload_must_be_an_image(client: TestClient) -> None:
 
 def test_deleting_release_group_deletes_its_cover(client: TestClient, library_dir: Path) -> None:
     release_group = make_release_group(client, make_artist(client))
-    url = f"/covers/release-group/{release_group['id']}"
+    url = f"/api/covers/release-group/{release_group['id']}"
     client.put(url, content=PNG, headers={"Content-Type": "image/png"})
-    assert client.delete(f"/release-groups/{release_group['id']}").status_code == 204
+    assert client.delete(f"/api/release-groups/{release_group['id']}").status_code == 204
     assert list((library_dir / "_covers" / "release-group").iterdir()) == []
 
 
@@ -106,10 +106,10 @@ def test_loose_recording_cover_is_the_picture_in_its_file(
     nina = make_artist(client)
     shutil.copy(audio_dir / "song.opus", music / "video.opus")  # a picture, as yt-dlp's
     id = _loose(client, nina, "Video", music / "video.opus")
-    url = f"/covers/recording/{id}"
+    url = f"/api/covers/recording/{id}"
 
     # Not read yet: the URL without a version, revalidated.
-    assert client.get(f"/recordings/{id}").json()["cover_url"] == url
+    assert client.get(f"/api/recordings/{id}").json()["cover_url"] == url
     response = client.get(url)
     assert response.status_code == 200
     assert response.headers["content-type"] == "image/png"
@@ -118,25 +118,25 @@ def test_loose_recording_cover_is_the_picture_in_its_file(
     [stored] = (library_dir / "_covers" / "source").iterdir()
 
     # Read: versioned, cached for good, and the same wherever the recording is shown.
-    cover_url = client.get(f"/recordings/{id}").json()["cover_url"]
+    cover_url = client.get(f"/api/recordings/{id}").json()["cover_url"]
     assert cover_url.startswith(f"{url}?v=")
     assert "immutable" in client.get(cover_url).headers["cache-control"]
-    recordings = client.get(f"/artists/{nina['id']}/recordings").json()
+    recordings = client.get(f"/api/artists/{nina['id']}/recordings").json()
     assert [r["cover_url"] for r in recordings] == [cover_url]
-    [hit] = client.get("/search", params={"q": "video", "types": "recording"}).json()
+    [hit] = client.get("/api/search", params={"q": "video", "types": "recording"}).json()
     assert hit["cover_url"] == cover_url
-    playlist = post(client, "/playlists", {"name": "Videos"})
-    post(client, f"/playlists/{playlist['id']}/items", {"recording_id": id})
-    [item] = client.get(f"/playlists/{playlist['id']}").json()["items"]
+    playlist = post(client, "/api/playlists", {"name": "Videos"})
+    post(client, f"/api/playlists/{playlist['id']}/items", {"recording_id": id})
+    [item] = client.get(f"/api/playlists/{playlist['id']}").json()["items"]
     assert item["recording"]["cover_url"] == cover_url
     assert item["release_group"] is None
 
     # Deleting the source deletes the stored picture (never the file).
-    [source] = client.get(f"/recordings/{id}/sources").json()
-    assert client.delete(f"/sources/{source['source']['id']}").status_code == 204
+    [source] = client.get(f"/api/recordings/{id}/sources").json()
+    assert client.delete(f"/api/sources/{source['source']['id']}").status_code == 204
     assert not stored.exists()
     assert (music / "video.opus").exists()
-    assert client.get(f"/recordings/{id}").json()["cover_url"] is None
+    assert client.get(f"/api/recordings/{id}").json()["cover_url"] is None
     assert client.get(url).status_code == 404
 
 
@@ -153,7 +153,7 @@ def test_loose_recording_cover_jpeg_from_m4a(
         *("-disposition:v", "attached_pic", video),
     )
     id = _loose(client, make_artist(client), "Video", video)
-    response = client.get(f"/covers/recording/{id}")
+    response = client.get(f"/api/covers/recording/{id}")
     assert response.status_code == 200
     assert response.headers["content-type"] == "image/jpeg"
     assert response.content == thumbnail.read_bytes()
@@ -167,17 +167,22 @@ def test_loose_recording_without_a_picture(
     nina = make_artist(client)
     shutil.copy(audio_dir / "song.m4a", music / "plain.m4a")
     plain = _loose(client, nina, "Plain", music / "plain.m4a")
-    assert client.get(f"/recordings/{plain}").json()["cover_url"] == f"/covers/recording/{plain}"
-    assert client.get(f"/covers/recording/{plain}").status_code == 404
-    assert client.get(f"/recordings/{plain}").json()["cover_url"] is None
+    assert (
+        client.get(f"/api/recordings/{plain}").json()["cover_url"]
+        == f"/api/covers/recording/{plain}"
+    )
+    assert client.get(f"/api/covers/recording/{plain}").status_code == 404
+    assert client.get(f"/api/recordings/{plain}").json()["cover_url"] is None
 
     shutil.copy(audio_dir / "song.opus", music / "gone.opus")
     gone = _loose(client, nina, "Gone", music / "gone.opus")
     (music / "gone.opus").rename(music / "away.opus")
-    assert client.get(f"/covers/recording/{gone}").status_code == 404
-    assert client.get(f"/recordings/{gone}").json()["cover_url"] == f"/covers/recording/{gone}"
+    assert client.get(f"/api/covers/recording/{gone}").status_code == 404
+    assert (
+        client.get(f"/api/recordings/{gone}").json()["cover_url"] == f"/api/covers/recording/{gone}"
+    )
     (music / "away.opus").rename(music / "gone.opus")
-    assert client.get(f"/covers/recording/{gone}").status_code == 200
+    assert client.get(f"/api/covers/recording/{gone}").status_code == 200
 
     whole = make_source(client, "file", uri=audio_dir / "song.opus")
     excerpt = make_recording(client, nina, "Excerpt")
@@ -185,11 +190,11 @@ def test_loose_recording_without_a_picture(
     link = make_recording(client, nina, "Link")
     make_source(client, "youtube", uri="https://youtu.be/x", recording_id=link["id"])
     for id in excerpt["id"], link["id"]:
-        assert client.get(f"/recordings/{id}").json()["cover_url"] is None
-        assert client.get(f"/covers/recording/{id}").status_code == 404
+        assert client.get(f"/api/recordings/{id}").json()["cover_url"] is None
+        assert client.get(f"/api/covers/recording/{id}").status_code == 404
     whole_row = session.get(Source, uuid.UUID(whole["id"]))
     assert whole_row is not None and not whole_row.cover_checked
-    assert client.get(f"/covers/recording/{uuid.uuid4()}").status_code == 404
+    assert client.get(f"/api/covers/recording/{uuid.uuid4()}").status_code == 404
 
 
 def test_recording_on_a_release_group_has_its_cover(
@@ -202,13 +207,13 @@ def test_recording_on_a_release_group_has_its_cover(
     make_track(client, album, recording)
     make_source(client, "file", uri=audio_dir / "song.mp3", recording_id=recording["id"])
     id = recording["id"]
-    assert client.get(f"/recordings/{id}").json()["cover_url"] is None
-    assert client.get(f"/covers/recording/{id}").status_code == 404
+    assert client.get(f"/api/recordings/{id}").json()["cover_url"] is None
+    assert client.get(f"/api/covers/recording/{id}").status_code == 404
     assert not (library_dir / "_covers" / "source").exists()
 
-    url = f"/covers/release-group/{album['id']}"
+    url = f"/api/covers/release-group/{album['id']}"
     cover_url = client.put(url, content=PNG, headers={"Content-Type": "image/png"}).json()
-    assert client.get(f"/recordings/{id}").json()["cover_url"] == cover_url["cover_url"]
+    assert client.get(f"/api/recordings/{id}").json()["cover_url"] == cover_url["cover_url"]
 
 
 def test_loose_recording_cover_from_its_preferred_file(
@@ -218,15 +223,15 @@ def test_loose_recording_cover_from_its_preferred_file(
     shutil.copy(audio_dir / "song.mp3", music / "first.mp3")
     shutil.copy(audio_dir / "song.opus", music / "second.opus")
     id = _loose(client, make_artist(client), "Two", music / "first.mp3", music / "second.opus")
-    first, second = [s["source"]["id"] for s in client.get(f"/recordings/{id}/sources").json()]
-    url = f"/covers/recording/{id}"
+    first, second = [s["source"]["id"] for s in client.get(f"/api/recordings/{id}/sources").json()]
+    url = f"/api/covers/recording/{id}"
     assert client.get(url).status_code == 200
     [stored] = (library_dir / "_covers" / "source").iterdir()
     assert stored.name.startswith(first)
-    oldest = client.get(f"/recordings/{id}").json()["cover_url"]
+    oldest = client.get(f"/api/recordings/{id}").json()["cover_url"]
 
-    client.put(f"/recordings/{id}/preferred-source", json={"source_id": second})
-    assert client.get(f"/recordings/{id}").json()["cover_url"] == url  # not read yet
+    client.put(f"/api/recordings/{id}/preferred-source", json={"source_id": second})
+    assert client.get(f"/api/recordings/{id}").json()["cover_url"] == url  # not read yet
     assert client.get(url).status_code == 200
-    preferred = client.get(f"/recordings/{id}").json()["cover_url"]
+    preferred = client.get(f"/api/recordings/{id}").json()["cover_url"]
     assert preferred.startswith(f"{url}?v=") and preferred != oldest

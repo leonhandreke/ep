@@ -25,7 +25,7 @@ from tests.imports import count, episode_tracks, get_job, review
 
 
 def start(client: TestClient, url: str) -> dict[str, Any]:
-    response = client.post("/imports", json={"kind": "mixcloud", "input": url})
+    response = client.post("/api/imports", json={"kind": "mixcloud", "input": url})
     assert response.status_code == 201, response.text
     return response.json()
 
@@ -82,11 +82,11 @@ def test_cloudcast_without_tracklist(
     assert file.parent.uri == MIXCLOUD_NO_TRACKLIST
     assert count(session, RadioEpisodeTrack) == 0 and count(session, Recording) == 0
 
-    detail = client.get(f"/radio/episodes/{episode.id}").json()
+    detail = client.get(f"/api/radio/episodes/{episode.id}").json()
     assert detail["tracks"] == [] and detail["playback"] is not None
 
     # Importing it again updates the episode, nothing more.
-    client.post(f"/imports/{job['id']}/retry")
+    client.post(f"/api/imports/{job['id']}/retry")
     run_mixcloud()
     assert get_job(client, job["id"])["state"] == "done"
     assert (count(session, RadioShow), count(session, RadioEpisode)) == (1, 1)
@@ -141,7 +141,7 @@ def test_cloudcast_with_tracklist(
 
     # Importing it again keeps the entries' recordings and slices.
     before = {p: (t.recording_id, t.source_id) for p, t in tracks.items()}
-    client.post(f"/imports/{job['id']}/retry")
+    client.post(f"/api/imports/{job['id']}/retry")
     run_mixcloud()
     assert get_job(client, job["id"])["state"] == "done"
     session.expire_all()
@@ -166,7 +166,7 @@ def test_fetch_failures_are_issues(
     [issue] = get_job(client, job["id"])["proposal"]["issues"]
     assert issue["kind"] == "unexpected_response" and "Unknown field" in issue["message"]
     responses[asked] = httpx2.Response(200, json={"data": {"cloudcastLookup": None}})
-    client.post(f"/imports/{job['id']}/retry")
+    client.post(f"/api/imports/{job['id']}/retry")
     run_mixcloud()
     [issue] = get_job(client, job["id"])["proposal"]["issues"]
     assert issue["kind"] == "metadata_not_found"
@@ -192,9 +192,9 @@ def test_download_failure_is_an_issue(
 
 def test_only_cloudcast_urls_are_accepted(client: TestClient) -> None:
     for url in ("https://www.mixcloud.com/LeFtOoO/", "https://www.mixcloud.com/discover/jazz/"):
-        response = client.post("/imports", json={"kind": "mixcloud", "input": url})
+        response = client.post("/api/imports", json={"kind": "mixcloud", "input": url})
         assert response.status_code == 422, url
         assert "Mixcloud" in response.text
-    classified = client.get("/links/classify", params={"url": MIXCLOUD_TRACKLIST}).json()
+    classified = client.get("/api/links/classify", params={"url": MIXCLOUD_TRACKLIST}).json()
     assert classified["import_kind"] == "mixcloud"
     assert classified["link_kind"] == "mixcloud_cloudcast"

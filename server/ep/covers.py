@@ -33,6 +33,7 @@ from pathlib import Path
 
 from sqlmodel import Session, col, select
 
+from ep import API_PREFIX
 from ep.metadata.musicbrainz import MBRelease, MusicBrainz, MusicBrainzError
 from ep.models import Recording, ReleaseGroup, Source, SourceKind
 from ep.probe import embedded_cover
@@ -62,8 +63,8 @@ def image_version(uri: str) -> str:
 
 
 def image_url(kind: str, entity_id: uuid.UUID, uri: str | None) -> str | None:
-    """``/covers/<kind>/<id>?v=<version>`` for an entity's image; None without one."""
-    return f"/covers/{kind}/{entity_id}?v={image_version(uri)}" if uri else None
+    """``/api/covers/<kind>/<id>?v=<version>`` for an entity's image; None without one."""
+    return f"{API_PREFIX}/covers/{kind}/{entity_id}?v={image_version(uri)}" if uri else None
 
 
 def cover_file(uri: str, settings: Settings) -> Path | None:
@@ -165,7 +166,7 @@ def recording_cover_url(recording_id: uuid.UUID, file: Source) -> str | None:
     (``recording_files``): versioned once the file was read for a picture, without a
     version before (the first request reads it); None if the file has none."""
     if not file.cover_checked:
-        return f"/covers/recording/{recording_id}"
+        return f"{API_PREFIX}/covers/recording/{recording_id}"
     return image_url("recording", recording_id, file.cover_uri)
 
 

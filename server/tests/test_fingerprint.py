@@ -43,7 +43,7 @@ def test_fingerprint_cuts_the_window(monkeypatch: pytest.MonkeyPatch) -> None:
         return json.dumps({"duration": 0.0, "fingerprint": "AQAA"})
 
     monkeypatch.setattr(fingerprint, "run_pipeline", run)
-    path = Path("/episodes/show.opus")
+    path = Path("/api/episodes/show.opus")
     assert fingerprint.fingerprint(path, Window(130_000, 60_000)) == "AQAA"
     [(cut, calc)] = calls
     assert cut[cut.index("-ss") + 1 :][:2] == ["130.000", "-t"]

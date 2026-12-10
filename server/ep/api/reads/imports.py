@@ -7,6 +7,7 @@ from urllib.parse import urlencode
 
 from sqlmodel import Session, col, select
 
+from ep import API_PREFIX
 from ep.api.entities import entity_reads
 from ep.api.schemas import (
     CreatedCountsRead,
@@ -213,7 +214,7 @@ def job_read(session: Session, settings: Settings, job: ImportJob) -> ImportJobR
         log=[LogEntry.model_validate(entry) for entry in job.log],
         proposal=proposal,
         stream_urls={
-            track.key: f"/imports/{job.id}/stream?{urlencode({'track_key': track.key})}"
+            track.key: f"{API_PREFIX}/imports/{job.id}/stream?{urlencode({'track_key': track.key})}"
             for track in (proposal.all_tracks() if proposal else [])
             if track.medium_key is not None
         },

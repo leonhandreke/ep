@@ -32,7 +32,7 @@ from tests.imports import count, run_queued
 
 
 def move(client: TestClient, source: dict[str, Any], **params: Any) -> Any:
-    return client.post(f"/sources/{source['id']}/move", params=params)
+    return client.post(f"/api/sources/{source['id']}/move", params=params)
 
 
 def moved(client: TestClient, source: dict[str, Any], **params: Any) -> dict[str, Any]:
@@ -52,7 +52,7 @@ def managed_file(
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(audio_dir / fixture, path)
         source = make_source(client, "file", uri=str(path), **fields)
-        response = client.patch(f"/sources/{source['id']}", json={"managed": True})
+        response = client.patch(f"/api/sources/{source['id']}", json={"managed": True})
         assert response.status_code == 200, response.text
         return response.json()
 
@@ -70,7 +70,7 @@ def test_youtube_download_follows_the_catalogue(
     importers: dict[ImportKind, Importer] = {
         ImportKind.youtube: YouTubeImporter(ytdlp, web_transport())
     }
-    job = post(client, "/imports", {"kind": "youtube", "input": SINGLE_VIDEO})
+    job = post(client, "/api/imports", {"kind": "youtube", "input": SINGLE_VIDEO})
     assert run_queued(session, job_queue, settings, importers=importers) == {
         uuid.UUID(job["id"]): JobState.done
     }
@@ -109,11 +109,11 @@ def test_youtube_download_follows_the_catalogue(
     assert session.exec(select(Source.uri).where(Source.id == file.id)).one() == expected
     proposal = session.exec(select(ImportJob.proposal).where(ImportJob.id == job["id"])).one()
     assert [medium["path"] for medium in (proposal or {})["media"]] == [expected]
-    stream = client.get(f"/sources/{file.id}/stream")
+    stream = client.get(f"/api/sources/{file.id}/stream")
     assert stream.status_code == 200 and stream.content == content
     # A retried job finds the source where it is now: nothing new.
     sources = count(session, Source)
-    assert client.post(f"/imports/{job['id']}/retry").status_code == 200
+    assert client.post(f"/api/imports/{job['id']}/retry").status_code == 200
     run_queued(session, job_queue, settings, importers=importers)
     assert count(session, Source) == sources
 
@@ -128,7 +128,7 @@ def test_track_and_single_file_album_paths(
     nina, bob = make_artist(client), make_artist(client, "Bob")
     album = post(
         client,
-        "/release-groups",
+        "/api/release-groups",
         {"title": "Live/Studio", "artist_credit": credit(nina, bob, join=" & ")},
     )
     first = make_recording(client, nina, "Intro")
@@ -157,11 +157,11 @@ def test_track_and_single_file_album_paths(
     assert (library_dir / "Nina Simone & Bob" / "Live_Studio" / "Live_Studio.flac").is_file()
     assert not (library_dir / "y").exists()
     # Slices refer to their file by id: they play the new place.
-    sources = [s["source"] for s in client.get(f"/recordings/{second['id']}/sources").json()]
+    sources = [s["source"] for s in client.get(f"/api/recordings/{second['id']}/sources").json()]
     [piece] = [s for s in sources if s["kind"] == "slice"]
     assert piece["parent_id"] == whole["id"]
     assert piece["playback"]["file_source_id"] == whole["id"]
-    assert client.get(f"/sources/{piece['id']}/stream").status_code == 200
+    assert client.get(f"/api/sources/{piece['id']}/stream").status_code == 200
 
     # A recording on no release group: Artist/Title, names kept byte for byte (NFD stays NFD).
     title = unicodedata.normalize("NFD", "Café")
@@ -213,7 +213,7 @@ def test_refused_moves_change_nothing(
         client, "file", uri=str(audio_dir / "album.flac"), recording_id=recording["id"]
     )
     refused(unmanaged, "not managed")
-    elsewhere = client.patch(f"/sources/{unmanaged['id']}", json={"managed": True}).json()
+    elsewhere = client.patch(f"/api/sources/{unmanaged['id']}", json={"managed": True}).json()
     refused(elsewhere, "not in the managed repository")
     refused(make_source(client, "youtube", uri="https://y.example/v"), "only a file source")
 
@@ -233,7 +233,7 @@ def test_refused_moves_change_nothing(
     target.write_bytes(b"other")
     refused(file, "the target exists already: ep://library/Nina%20Simone/Sinnerman.flac")
     assert target.read_bytes() == b"other" and (library_dir / "a" / "file.flac").is_file()
-    assert client.get(f"/sources/{file['id']}").json()["uri"] == file["uri"]
+    assert client.get(f"/api/sources/{file['id']}").json()["uri"] == file["uri"]
 
     # ... or as another source's URI (a file that went missing).
     target.unlink()
@@ -294,7 +294,7 @@ def test_a_failed_copy_changes_nothing(
     assert response.status_code == 409 and "disk full" in response.json()["detail"]
     assert (library_dir / "a" / "file.flac").is_file()
     assert not (library_dir / "Nina Simone").exists()
-    assert client.get(f"/sources/{file['id']}").json()["uri"] == file["uri"]
+    assert client.get(f"/api/sources/{file['id']}").json()["uri"] == file["uri"]
 
 
 def test_an_old_file_left_behind_is_reported(

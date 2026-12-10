@@ -29,18 +29,18 @@ def subsonic(client: TestClient, **params: str) -> dict[str, object]:
 
 
 def test_off_by_default(client: TestClient) -> None:
-    assert client.get("/server").status_code == 200
+    assert client.get("/api/server").status_code == 200
     assert subsonic(client)["status"] == "ok"
 
 
 def test_api_needs_the_credentials(auth_client: TestClient) -> None:
-    response = auth_client.get("/server")
+    response = auth_client.get("/api/server")
     assert response.status_code == 401
     assert response.headers["www-authenticate"].startswith("Basic ")
-    assert auth_client.get("/server", auth=("leon", "wrong")).status_code == 401
-    assert auth_client.get("/server", auth=("other", AUTH[1])).status_code == 401
-    assert auth_client.get("/server", headers={"Authorization": "Basic !!"}).status_code == 401
-    assert auth_client.get("/server", auth=AUTH).status_code == 200
+    assert auth_client.get("/api/server", auth=("leon", "wrong")).status_code == 401
+    assert auth_client.get("/api/server", auth=("other", AUTH[1])).status_code == 401
+    assert auth_client.get("/api/server", headers={"Authorization": "Basic !!"}).status_code == 401
+    assert auth_client.get("/api/server", auth=AUTH).status_code == 200
     assert auth_client.get("/openapi.json").status_code == 401
 
 
@@ -51,7 +51,7 @@ def test_health_stays_open(auth_client: TestClient) -> None:
 def test_relay_websocket_needs_the_credentials(auth_client: TestClient) -> None:
     with (
         pytest.raises(WebSocketDisconnect) as refused,
-        auth_client.websocket_connect("/relay/control"),
+        auth_client.websocket_connect("/api/relay/control"),
     ):
         pass
     assert refused.value.code == 1008
