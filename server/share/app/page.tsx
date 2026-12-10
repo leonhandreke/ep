@@ -41,17 +41,15 @@ export default function Page() {
       return <ShareView share={phase.share} />;
     case "loading":
       return (
-        <Frame label="">
+        <Frame>
           <div className="loading" aria-label="Loading">
-            <span className="shape circle" />
-            <span className="shape square" />
-            <span className="shape triangle" />
+            <span className="bar" />
           </div>
         </Frame>
       );
     case "missing":
       return (
-        <Frame label="Not found">
+        <Frame>
           <div className="message">
             <h1>Nothing here.</h1>
             <p>This link does not lead to anything shared, or it is no longer there.</p>
@@ -60,7 +58,7 @@ export default function Page() {
       );
     case "failed":
       return (
-        <Frame label="Error">
+        <Frame>
           <div className="message">
             <h1>Could not load this.</h1>
             <p>{phase.message}</p>

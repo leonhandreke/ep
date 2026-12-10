@@ -2,21 +2,14 @@
 
 const base = "/share";
 
-export function Frame({ label, children }: { label: string; children: React.ReactNode }) {
+export function Frame({ children }: { children: React.ReactNode }) {
   return (
     <div className="frame">
       <header className="masthead">
         <div className="brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${base}/ep.png`} alt="" width={44} height={44} />
-          <span className="wordmark">EP</span>
+          <img src={`${base}/ep.png`} alt="EP" width={44} height={44} />
         </div>
-        <span className="label">{label}</span>
-        <span className="marks" aria-hidden="true">
-          <span className="shape circle" />
-          <span className="shape square" />
-          <span className="shape triangle" />
-        </span>
       </header>
       <main>{children}</main>
       <footer className="colophon">Shared from EP</footer>

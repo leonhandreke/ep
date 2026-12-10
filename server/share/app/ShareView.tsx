@@ -5,12 +5,10 @@ import { formatDuration, formatTotal, type Share, type ShareTrack } from "@/lib/
 import { usePlayer, type Player } from "@/lib/player";
 import { Frame } from "./Frame";
 
-const LABELS = { album: "Album", track: "Track", playlist: "Playlist" } as const;
-
 export function ShareView({ share }: { share: Share }) {
   const player = usePlayer(share);
   return (
-    <Frame label={LABELS[share.kind]}>
+    <Frame>
       {share.kind === "track" ? (
         <SingleTrack share={share} player={player} />
       ) : (
@@ -161,7 +159,7 @@ function SingleTrack({ share, player }: { share: Share; player: Player }) {
         {share.cover_url ? (
           <Cover src={share.cover_url} alt={`Cover of ${share.title}`} />
         ) : (
-          <Composition />
+          <Blank />
         )}
         {track.stream_url && (
           <button
@@ -232,23 +230,19 @@ function Picture({
 function Cover({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="cover">
-      <span className="backdrop" aria-hidden="true" />
-      <span className="dot" aria-hidden="true" />
-      <Picture src={src} alt={alt} fallback={<Shapes />} />
+      <Picture src={src} alt={alt} fallback={<div className="blank" aria-hidden="true" />} />
     </div>
   );
 }
 
-/** A playlist's cover: up to four of its tracks' covers, shapes for the rest. */
+/** A playlist's cover: up to four of its tracks' covers (none if they have none). */
 function Mosaic({ tracks }: { tracks: ShareTrack[] }) {
   const covers = [...new Set(tracks.map((t) => t.cover_url).filter((u): u is string => !!u))].slice(0, 4);
-  if (covers.length === 0) return <Composition />;
+  if (covers.length === 0) return null;
   const tiles: (string | null)[] = covers.length === 1 ? covers : [...covers, null, null, null].slice(0, 4);
-  const tile = (i: number) => <span key={i} className={`tile tile-${i}`} aria-hidden="true" />;
+  const tile = (i: number) => <span key={i} className="tile" aria-hidden="true" />;
   return (
     <div className="cover">
-      <span className="backdrop" aria-hidden="true" />
-      <span className="dot" aria-hidden="true" />
       <div className={`mosaic${covers.length === 1 ? " one" : ""}`}>
         {tiles.map((src, i) => (src ? <Picture key={i} src={src} fallback={tile(i)} /> : tile(i)))}
       </div>
@@ -256,23 +250,11 @@ function Mosaic({ tracks }: { tracks: ShareTrack[] }) {
   );
 }
 
-/** Where there is no picture: circle, square, triangle. */
-function Composition() {
+/** Where a single track has no picture: an empty square. */
+function Blank() {
   return (
-    <div className="cover composition" aria-hidden="true">
-      <span className="backdrop" />
-      <Shapes />
-    </div>
-  );
-}
-
-function Shapes() {
-  return (
-    <div className="canvas" aria-hidden="true">
-      <span className="c-circle" />
-      <span className="c-square" />
-      <span className="c-triangle" />
-      <span className="c-bar" />
+    <div className="cover" aria-hidden="true">
+      <div className="blank" />
     </div>
   );
 }
