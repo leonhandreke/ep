@@ -1,0 +1,22 @@
+{
+  "name": "ep-share",
+  "private": true,
+  "description": "EP's share page: an album, track or playlist for anyone with its link. Exported as static files and served by the server at /share.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/jost": "^5.2.8",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19",
+    "typescript": "^7.0.2"
+  }
+}

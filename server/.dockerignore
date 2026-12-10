@@ -2,3 +2,6 @@
 **/__pycache__
 .pytest_cache
 .ruff_cache
+share/node_modules
+share/.next
+share/out

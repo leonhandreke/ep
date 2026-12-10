@@ -1,3 +1,11 @@
+# The share page (share/): a Next.js app exported as static files, served at /share.
+FROM node:24-slim AS share
+WORKDIR /share
+COPY share/package.json share/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci
+COPY share/ ./
+RUN npm run build
+
 FROM python:3.15-slim-trixie
 
 # ffprobe reads duration and codec of audio files (ep.probe); ffmpeg remuxes yt-dlp's
@@ -28,6 +36,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 COPY . .
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked
+COPY --from=share /share/out /app/share/out
 
 EXPOSE 8000
 CMD ["uvicorn", "ep.main:app", "--host", "0.0.0.0", "--port", "8000"]
