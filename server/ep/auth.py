@@ -4,9 +4,11 @@ are set (``ep.settings``).
 ``BasicAuth`` is an ASGI middleware, so it guards HTTP requests and the relay's
 WebSockets alike: without the right ``Authorization: Basic`` header a request is answered
 401 (with ``WWW-Authenticate``), a WebSocket is closed before it is accepted (the
-client sees 403). Open to anyone: ``/health`` (container health checks) and the Subsonic
+client sees 403). Open to anyone: ``/health`` (container health checks), the Subsonic
 API, which checks its own credentials (``subsonic_credentials_valid``: Subsonic players
-send ``u`` and ``p`` or ``t`` and ``s`` as parameters, not a header).
+send ``u`` and ``p`` or ``t`` and ``s`` as parameters, not a header), and what a shared
+link shows: the share page (``/share``) and the public API it reads (``/api/share/``,
+``ep.api.share``: read only, an album, recording or playlist by its ID).
 """
 
 import base64
@@ -20,8 +22,8 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from ep import API_PREFIX
 from ep.settings import Settings, get_settings
 
-OPEN_PATHS = ("/health", f"{API_PREFIX}/health")
-OPEN_PREFIXES = ("/subsonic/",)
+OPEN_PATHS = ("/health", f"{API_PREFIX}/health", "/share")
+OPEN_PREFIXES = ("/subsonic/", f"{API_PREFIX}/share/", "/share/")
 
 
 def _equal(given: str, expected: str) -> bool:

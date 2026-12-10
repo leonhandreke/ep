@@ -201,7 +201,9 @@ def _item_length(item: PlaylistItem) -> int | None:
     return item.recording.length_ms if item.recording is not None else None
 
 
-def _detail(session: Session, settings: Settings, id: uuid.UUID) -> PlaylistDetail:
+def playlist_detail(session: Session, settings: Settings, id: uuid.UUID) -> PlaylistDetail:
+    """The playlist with its items as ``GET /playlists/{id}`` gives it (also the
+    share page's, ``ep.api.share``)."""
     playlist = _load(session, id)
     items = playlist.items
     episode_tracks = [item.episode_track for item in items if item.episode_track is not None]
@@ -324,7 +326,7 @@ def create_playlist(body: PlaylistCreate, session: SessionDep) -> PlaylistRead:
 @router.get("/{id}", responses=NOT_FOUND)
 def get_playlist(id: uuid.UUID, session: SessionDep, settings: SettingsDep) -> PlaylistDetail:
     """A playlist with its items in order, each with what it shows and how it plays."""
-    return _detail(session, settings, id)
+    return playlist_detail(session, settings, id)
 
 
 @router.patch("/{id}", responses=NOT_FOUND)
@@ -372,7 +374,7 @@ def add_playlist_item(
         session, playlist, body.position, recording_id, body.track_id, body.episode_track_id
     )
     session.commit()
-    return _detail(session, settings, id)
+    return playlist_detail(session, settings, id)
 
 
 def _release_track(
@@ -482,7 +484,7 @@ def add_playlist_item_from_musicbrainz(
         None,
     )
     session.commit()
-    return _detail(session, settings, id)
+    return playlist_detail(session, settings, id)
 
 
 @router.delete("/{id}/items", responses=NOT_FOUND)
@@ -500,7 +502,7 @@ def remove_playlist_items(
         raise not_found(f"playlist_item {', '.join(missing)} not found")
     remove_items(session, playlist, item_id)
     session.commit()
-    return _detail(session, settings, id)
+    return playlist_detail(session, settings, id)
 
 
 @router.put("/{id}/items/order", responses=NOT_FOUND | CONFLICT)
@@ -517,4 +519,4 @@ def set_playlist_item_order(
         )
     renumber(playlist, [items[item_id] for item_id in body.item_ids])
     session.commit()
-    return _detail(session, settings, id)
+    return playlist_detail(session, settings, id)

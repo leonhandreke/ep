@@ -397,7 +397,7 @@ def test_deleting_entities_deletes_their_notes_and_tags_and_breaks_links(
 
     paths = {"release_group": "release-groups", "recording": "recordings", "artist": "artists"}
     for type, entity in targets:
-        assert client.delete(f"/{paths[type]}/{entity['id']}").status_code == 204
+        assert client.delete(f"/api/{paths[type]}/{entity['id']}").status_code == 204
     assert session.exec(select(Note.entity_id)).all() == [uuid.UUID(author["id"])]
     assert session.exec(select(EntityTag)).all() == []
     note = get_note(client, "artist", author["id"])

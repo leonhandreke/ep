@@ -22,7 +22,7 @@ ENTITIES: dict[str, Factory] = {
 def test_external_ids(client: TestClient, path: str) -> None:
     entity = ENTITIES[path](client)
     other = ENTITIES[path](client)
-    url = f"/{path}/{entity['id']}/external-ids"
+    url = f"/api/{path}/{entity['id']}/external-ids"
 
     assert client.get(url).json() == []
     response = client.post(url, json={"scheme": "isrc", "value": "USRC17607839"})
@@ -39,13 +39,13 @@ def test_external_ids(client: TestClient, path: str) -> None:
     assert client.post(url, json={"scheme": "isrc", "value": ""}).status_code == 422
 
     # Removing via another entity's URL does not work.
-    other_url = f"/{path}/{other['id']}/external-ids"
+    other_url = f"/api/{path}/{other['id']}/external-ids"
     assert client.delete(f"{other_url}/{isrc['id']}").status_code == 404
     assert client.delete(f"{url}/{isrc['id']}").status_code == 204
     assert client.delete(f"{url}/{isrc['id']}").status_code == 404
     assert client.get(url).json() == [deezer]
 
-    missing = f"/{path}/{uuid.uuid4()}/external-ids"
+    missing = f"/api/{path}/{uuid.uuid4()}/external-ids"
     assert client.get(missing).status_code == 404
     assert client.post(missing, json={"scheme": "isrc", "value": "x"}).status_code == 404
 
@@ -53,6 +53,8 @@ def test_external_ids(client: TestClient, path: str) -> None:
 @pytest.mark.parametrize("path", ENTITIES)
 def test_external_ids_deleted_with_entity(client: TestClient, session: Session, path: str) -> None:
     entity = ENTITIES[path](client)
-    client.post(f"/{path}/{entity['id']}/external-ids", json={"scheme": "spotify", "value": "x"})
-    assert client.delete(f"/{path}/{entity['id']}").status_code == 204
+    client.post(
+        f"/api/{path}/{entity['id']}/external-ids", json={"scheme": "spotify", "value": "x"}
+    )
+    assert client.delete(f"/api/{path}/{entity['id']}").status_code == 204
     assert session.exec(select(ExternalId)).all() == []

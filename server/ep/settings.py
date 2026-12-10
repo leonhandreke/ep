@@ -78,6 +78,12 @@ class Settings(BaseSettings):
     # server URL (``https://user:password@host``).
     auth_username: str | None = None
     auth_password: str | None = None
+    # Sharing (``ep.api.share``): the address the server is reached at from outside
+    # (``https://ep.example.org``), which share links start with. Unset: no share links.
+    public_url: str | None = None
+    # The share page's files (the static build of ``server/share``): served at
+    # ``/share``. In the image they are at ``/app/share/out``.
+    share_dir: Path = Path(__file__).resolve().parent.parent / "share" / "out"
 
     @model_validator(mode="after")
     def _check_repositories(self) -> Settings:
@@ -90,6 +96,14 @@ class Settings(BaseSettings):
             raise ValueError("set both EP_AUTH_USERNAME and EP_AUTH_PASSWORD, or neither")
         if self.auth_username is not None and (":" in self.auth_username or not self.auth_password):
             raise ValueError("EP_AUTH_USERNAME must not contain ':', EP_AUTH_PASSWORD not be empty")
+        return self
+
+    @model_validator(mode="after")
+    def _check_public_url(self) -> Settings:
+        if self.public_url is not None:
+            if not self.public_url.startswith(("http://", "https://")):
+                raise ValueError("EP_PUBLIC_URL must be an http:// or https:// address")
+            self.public_url = self.public_url.rstrip("/")
         return self
 
     @property

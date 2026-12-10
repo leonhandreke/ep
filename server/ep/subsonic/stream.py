@@ -4,22 +4,20 @@ A song plays as in the app (``ep.playback``): a library track or recording what 
 playability says (the preferred source, a library file, a radio excerpt), an episode its
 file, a radio entry its slice. A whole file is sent as it is, with HTTP Range; a time
 range of a file (or any song with ``timeOffset``, seconds: the ``transcodeOffset``
-extension) is cut out by ffmpeg without re-encoding (``ep.subsonic.media``), streamed
+extension) is cut out by ffmpeg without re-encoding (``ep.cuts``), streamed
 as it is written (no Range, no length). Nothing is transcoded: ``format`` and
 ``maxBitRate`` are ignored.
 """
 
-import asyncio
-import contextlib
 import mimetypes
-from collections.abc import AsyncIterator
 from pathlib import Path
 
 from fastapi import Response
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse
 from sqlmodel import Session
 
 from ep import covers
+from ep.cuts import cut_response, is_whole_file
 from ep.models import (
     RadioEpisode,
     RadioEpisodeTrack,
@@ -32,10 +30,7 @@ from ep.models import (
 from ep.playback import Playback, playabilities, try_resolve
 from ep.repositories import InvalidUri, NotInRepository, confined_path
 from ep.settings import Settings
-from ep.subsonic.media import is_whole_file, transmux_format
 from ep.subsonic.protocol import Kind, Params, invalid, not_found, parse_id
-
-CHUNK = 64 * 1024
 
 
 def song_playback(session: Session, settings: Settings, song_id: str) -> Playback:
@@ -86,35 +81,7 @@ def stream(session: Session, settings: Settings, params: Params) -> Response:
     start = playback.start_ms + offset_ms
     if playback.end_ms is not None and start >= playback.end_ms:
         raise invalid("timeOffset is past the end of the song")
-    fmt = transmux_format(playback.codec)
-    args = ["-ss", f"{start / 1000:.3f}"]
-    if playback.end_ms is not None:
-        args += ["-to", f"{playback.end_ms / 1000:.3f}"]
-    command = [
-        "ffmpeg", "-nostdin", "-v", "error", *args, "-i", str(path),
-        "-map", "0:a:0", "-c", "copy", "-map_metadata", "-1", "-f", fmt.muxer, "pipe:1",
-    ]  # fmt: skip
-    return StreamingResponse(_run(command), media_type=fmt.media_type)
-
-
-async def _run(command: list[str]) -> AsyncIterator[bytes]:
-    """ffmpeg's output as it comes; killed when the client goes away."""
-    process = await asyncio.create_subprocess_exec(
-        *command,
-        stdin=asyncio.subprocess.DEVNULL,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.DEVNULL,
-    )
-    assert process.stdout is not None
-    try:
-        while chunk := await process.stdout.read(CHUNK):
-            yield chunk
-        await process.wait()
-    finally:
-        if process.returncode is None:
-            with contextlib.suppress(ProcessLookupError):
-                process.kill()
-            await process.wait()
+    return cut_response(path, playback, start)
 
 
 def cover_art(session: Session, settings: Settings, params: Params) -> Response:

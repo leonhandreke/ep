@@ -17,6 +17,7 @@ from ep.api import (
     repositories,
     search,
     server,
+    share,
     sources,
     tags,
     tracks,
@@ -46,3 +47,5 @@ router.include_router(match_review.router)
 router.include_router(urls.router)
 router.include_router(repositories.router)
 router.include_router(relay.router)
+router.include_router(share.router)
+router.include_router(share.links_router)

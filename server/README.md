@@ -68,6 +68,8 @@ Environment variables, over the TOML file named by `EP_CONFIG` (same names witho
 | `EP_ACOUSTID_USER_KEY` | none | AcoustID user API key, sent with lookups when set (AcoustID announces it as required from 2027) |
 | `EP_DISCOGS_TOKEN` | none | Discogs personal access token: which release of a release group to take also by how many Discogs users have each in their collection, with ListenBrainz listeners (`ep.metadata.popularity`; only releases MusicBrainz links to Discogs). Unset: ListenBrainz alone |
 | `EP_AUTH_USERNAME`, `EP_AUTH_PASSWORD` | none | HTTP Basic credentials, required for every request when both are set (see Authentication). Unset: no authentication |
+| `EP_PUBLIC_URL` | none | the address the server is reached at from outside (`https://ep.example.org`): share links (`GET /share-links/{kind}/{id}`) start with it. Unset: no share links (409) |
+| `EP_SHARE_DIR` | `server/share/out` (`/app/share/out` in the image) | the share page's static build, served at `/share` |
 
 ## Start, migrate
 
@@ -171,8 +173,20 @@ Off by default (the server is meant for the tailnet). With `EP_AUTH_USERNAME` an
 `EP_AUTH_PASSWORD` set, every request needs HTTP Basic auth with them (`ep.auth`): the
 API (401 with `WWW-Authenticate` otherwise), the relay's WebSockets (refused), and the
 Subsonic API (its own `u`/`p` or `u`/`t`/`s` parameters, or the header; error 40
-otherwise). `/health` stays open. Clients put the credentials in the server URL,
+otherwise). `/health` stays open, and so does what a shared link shows (see Sharing). Clients put the credentials in the server URL,
 `https://user:password@host`.
+
+## Sharing
+
+An album (release group), a track (recording) or a playlist can be shared by a link,
+`<EP_PUBLIC_URL>/share/<album|track|playlist>/<id>`, which the app copies from `GET
+/share-links/{kind}/{id}`. Anyone with it can play and download, without credentials and
+without a token: the ID is the secret. The page (`share/`, a Next.js app exported as
+static files, built into the image) reads the public API under `/api/share/`
+(`ep/api/share.py`: what the share shows, its tracks' audio, covers, a ZIP of its tracks);
+nothing else is reached from it. Both carry `X-Robots-Tag: noindex`. To work on the page:
+`cd share && npm install && npm run dev` (it proxies `/api` to `localhost:8000`);
+`npm run build` writes `share/out`, which the server serves.
 
 ## Subsonic API
 

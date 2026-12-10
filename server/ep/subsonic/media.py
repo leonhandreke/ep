@@ -1,11 +1,8 @@
-"""What a song's stream is: the file facts of ``ep.playback`` results as Subsonic shows them,
-and the container a time range of a file is cut into (``ep.subsonic.stream``).
+"""What a song's stream is: the file facts of ``ep.playback`` results as Subsonic shows them.
 
-A playback of a whole file streams the file as it is. A time range (a track of a
-single-file album, a radio entry) is cut out with ffmpeg without re-encoding
-(``-c copy``) into a container that can be written as a stream and says the cut's
-length: the codec decides which (``transmux_format``). A copied cut starts at a packet
-boundary: Opus up to half a second early.
+A playback of a whole file streams the file as it is; a time range (a track of a
+single-file album, a radio entry) is cut out (``ep.cuts``), in a container its codec
+decides (``transmux_format``).
 """
 
 import uuid
@@ -15,38 +12,10 @@ from pathlib import PurePosixPath
 
 from sqlmodel import Session, col
 
+from ep.cuts import is_whole_file, transmux_format
 from ep.models import Recording, Source
 from ep.playback import Playback, Resolved, playabilities_of, resolve_where_flagged
 from ep.settings import Settings
-
-
-@dataclass(frozen=True)
-class TransmuxFormat:
-    # ffmpeg's muxer name, the media type and file extension of its output.
-    muxer: str
-    media_type: str
-    suffix: str
-
-
-_TRANSMUX = {
-    "mp3": TransmuxFormat("mp3", "audio/mpeg", "mp3"),
-    "aac": TransmuxFormat("adts", "audio/aac", "aac"),
-    # Ogg FLAC: a raw FLAC stream's header would keep the whole file's length (ffmpeg
-    # cannot go back to rewrite it in a pipe).
-    "flac": TransmuxFormat("ogg", "audio/ogg", "oga"),
-    "opus": TransmuxFormat("ogg", "audio/ogg", "opus"),
-    "vorbis": TransmuxFormat("ogg", "audio/ogg", "ogg"),
-}
-# Anything else (ALAC, PCM, a file not probed): Matroska takes every codec.
-_MATROSKA = TransmuxFormat("matroska", "audio/x-matroska", "mka")
-
-
-def transmux_format(codec: str | None) -> TransmuxFormat:
-    return _TRANSMUX.get(codec or "", _MATROSKA)
-
-
-def is_whole_file(playback: Playback) -> bool:
-    return playback.start_ms == 0 and playback.end_ms is None
 
 
 @dataclass(frozen=True)
